@@ -1,0 +1,111 @@
+/** Tipos serializables de inversiones (compartidos entre servidor y cliente). */
+
+import type { AssetKind, OpSide, PriceProvider } from "@/lib/db/schema/investments";
+import type { AllocationSlice, PortfolioTotals, ValuePoint } from "./calc";
+
+export type { AllocationSlice, PortfolioTotals, ValuePoint };
+
+export interface PositionView {
+  assetId: string;
+  name: string;
+  symbol: string;
+  kind: AssetKind;
+  provider: PriceProvider;
+  providerId: string;
+  logoUrl: string | null;
+  /** Moneda de cotización del activo. */
+  quoteCurrency: string;
+  units: number;
+  /** Precio medio de compra (quote) de las unidades en cartera. */
+  avgPrice: number | null;
+  /** Precio actual (quote). */
+  price: number | null;
+  change24h: number | null;
+  /** Coste de las unidades en cartera (base, céntimos). */
+  investedCents: number;
+  valueCents: number;
+  pnlCents: number;
+  pnlRatio: number | null;
+  realizedCents: number;
+  dayChangeCents: number | null;
+  /** Peso en la cartera (0–1). */
+  weight: number;
+  stale: boolean;
+  priceAsOf: number | null;
+  opsCount: number;
+  firstDate: string | null;
+  /** Precios recientes (≈30 días) para la mini gráfica. */
+  sparkline: number[];
+}
+
+export interface Portfolio {
+  baseCurrency: string;
+  positions: PositionView[];
+  totals: PortfolioTotals;
+  byAsset: AllocationSlice[];
+  byKind: AllocationSlice[];
+  asOf: number;
+  stale: boolean;
+}
+
+export interface PortfolioSummary {
+  valueCents: number;
+  investedCents: number;
+  pnlCents: number;
+  pnlRatio: number | null;
+  dayChangeCents: number | null;
+  positions: PositionView[];
+  asOf: number;
+  stale: boolean;
+}
+
+export interface OperationView {
+  id: string;
+  side: OpSide;
+  date: string;
+  amountCents: number;
+  currency: string;
+  units: number;
+  unitPrice: number;
+  fxRate: number;
+  feeCents: number;
+  note: string | null;
+}
+
+export type ChartRange = "1M" | "3M" | "6M" | "1Y" | "MAX";
+
+export interface SeriesResponse {
+  baseCurrency: string;
+  points: ValuePoint[];
+  /** Solo para un activo: precios (quote) del rango. */
+  prices?: { date: string; price: number }[];
+  priceCurrency?: string;
+  stale: boolean;
+}
+
+/** Respuesta de /api/market/price. */
+export interface PricePreview {
+  /** Fecha real del precio. */
+  date: string;
+  unitPrice: number;
+  priceCurrency: string;
+  /** Moneda del importe y tipo (quote por 1 de esa moneda). */
+  currency: string;
+  fxRate: number | null;
+  units: number | null;
+  /** Importe pagado (céntimos de `currency`); calculado si se dieron unidades. */
+  amountCents: number | null;
+  /** Precio actual y valor hoy de esas unidades (en `currency`). */
+  currentPrice: number | null;
+  currentValueCents: number | null;
+  changeRatio: number | null;
+}
+
+export const KIND_LABELS: Record<AssetKind, string> = {
+  crypto: "Cripto",
+  stock: "Acciones",
+  etf: "ETF",
+  fund: "Fondos",
+  commodity: "Materias primas",
+  custom: "Otros",
+};

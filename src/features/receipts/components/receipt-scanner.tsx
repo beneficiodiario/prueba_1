@@ -1,0 +1,360 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { toast } from "@/components/ui";
+import type { ParsedReceipt } from "@/lib/db/schema/receipts";
+import { FALLBACK_CATEGORY } from "@/lib/categories";
+import { todayISO } from "@/lib/dates";
+import { setAiOcrConsent } from "../actions";
+import { ReceiptImageError } from "../browser-image";
+import { scanReceiptFile, terminateOcr, warmUpOcr, type ScanStage } from "../ocr-engine";
+import type { SaveReceiptFields } from "../schemas";
+import type { CategoryOption, ReviewCertainty, ReviewValues, ScanData } from "../types";
+import { AiConsentSheet } from "./ai-consent-sheet";
+import { CapturePanel } from "./capture-panel";
+import { ReviewForm } from "./review-form";
+import { ScanProgress } from "./scan-progress";
+import { SuccessView } from "./success-view";
+
+interface ReceiptScannerProps {
+  categories: CategoryOption[];
+  aiAvailable: boolean;
+  aiConsent: boolean;
+}
+
+type Phase =
+  | { kind: "capture"; error: string | null }
+  | { kind: "scanning"; previewUrl: string | null; stage: ScanStage | "ai"; percent: number }
+  | { kind: "review"; data: ScanData }
+  | { kind: "done"; amountCents: number; currency: string; merchant: string | null; transactionId: string };
+
+const EMPTY_CERTAINTY: ReviewCertainty = { total: "none", date: "none", merchant: "none", category: "none" };
+
+function valuesFrom(parsed: ParsedReceipt, categories: CategoryOption[]): ReviewValues {
+  const categoryId =
+    parsed.categoryId && categories.some((c) => c.id === parsed.categoryId) ? parsed.categoryId : FALLBACK_CATEGORY.expense;
+  return {
+    amountCents: parsed.totalCents,
+    currency: parsed.currency ?? "EUR",
+    merchant: parsed.merchant ?? "",
+    date: parsed.date ?? todayISO(),
+    categoryId,
+    paymentMethod: parsed.paymentMethod,
+    taxCents: parsed.taxCents,
+    note: "",
+  };
+}
+
+/** Los datos que devuelve la IA (ya validados en el servidor) se consideran fiables. */
+function aiCertainty(parsed: ParsedReceipt): ReviewCertainty {
+  const c = (v: unknown) => (v === null ? "none" : "high");
+  return { total: c(parsed.totalCents), date: c(parsed.date), merchant: c(parsed.merchant), category: c(parsed.categoryId) };
+}
+
+export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialConsent }: ReceiptScannerProps) {
+  const router = useRouter();
+  const reduced = useReducedMotion();
+  const [phase, setPhase] = useState<Phase>({ kind: "capture", error: null });
+  const [values, setValues] = useState<ReviewValues | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [consent, setConsent] = useState(initialConsent);
+  const [consentOpen, setConsentOpen] = useState(false);
+  const [consentSaving, setConsentSaving] = useState(false);
+  const previewRef = useRef<string | null>(null);
+  const scanIdRef = useRef(0);
+  // Guardas síncronas: el estado de React no se actualiza a tiempo ante un doble toque.
+  const savingRef = useRef(false);
+  /** Campos que la persona ya ha tocado en la revisión: la IA no los pisa. */
+  const touchedRef = useRef<Set<keyof ReviewValues>>(new Set());
+  const topRef = useRef<HTMLDivElement>(null);
+
+  // Libera el worker de OCR y la URL de la vista previa al salir de la pantalla.
+  useEffect(
+    () => () => {
+      void terminateOcr();
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    },
+    [],
+  );
+
+  const setPreview = useCallback((url: string | null) => {
+    if (previewRef.current && previewRef.current !== url) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = url;
+  }, []);
+
+  const scrollTop = useCallback(
+    () => topRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }),
+    [reduced],
+  );
+
+  const runAi = useCallback(
+    async (data: ScanData, scanId: number, silent: boolean) => {
+      setAiBusy(true);
+      try {
+        const form = new FormData();
+        form.set("image", data.storeBlob, "ticket.jpg");
+        const res = await fetch("/api/receipts/extract", { method: "POST", body: form });
+        const body = (await res.json().catch(() => null)) as { parsed?: ParsedReceipt | null } | null;
+        if (scanIdRef.current !== scanId) return;
+        const parsed = res.ok ? body?.parsed : null;
+        if (!parsed || parsed.totalCents === null) {
+          if (!silent) toast.info("La IA no ha podido leer mejor este ticket. Mantenemos la lectura del dispositivo.");
+          return;
+        }
+        // Se combinan: lo que la IA no encuentre se queda como lo leyó el dispositivo.
+        const merged: ParsedReceipt = {
+          merchant: parsed.merchant ?? data.parsed.merchant,
+          date: parsed.date ?? data.parsed.date,
+          totalCents: parsed.totalCents,
+          taxCents: parsed.taxCents ?? data.parsed.taxCents,
+          currency: parsed.currency ?? data.parsed.currency,
+          categoryId: parsed.categoryId ?? data.parsed.categoryId,
+          paymentMethod: parsed.paymentMethod ?? data.parsed.paymentMethod,
+          items: parsed.items.length > 0 ? parsed.items : data.parsed.items,
+          confidence: Math.max(parsed.confidence, data.parsed.confidence),
+        };
+        const certainty = aiCertainty(parsed);
+        const nextData: ScanData = {
+          ...data,
+          engine: "claude",
+          parsed: merged,
+          certainty: {
+            total: certainty.total,
+            date: certainty.date === "high" ? "high" : data.certainty.date,
+            merchant: certainty.merchant === "high" ? "high" : data.certainty.merchant,
+            category: certainty.category === "high" ? "high" : data.certainty.category,
+          },
+        };
+        setPhase({ kind: "review", data: nextData });
+        // Lo que la persona ya haya corregido a mano se respeta; el resto se rellena con la IA.
+        setValues((prev) => {
+          const fromAi = valuesFrom(merged, categories);
+          if (!prev) return fromAi;
+          const next = { ...fromAi, note: prev.note };
+          for (const key of touchedRef.current) Object.assign(next, { [key]: prev[key] });
+          return next;
+        });
+        if (!silent) toast.success("Lectura mejorada con IA");
+      } catch {
+        if (!silent && scanIdRef.current === scanId) toast.info("La IA no está disponible ahora. Mantenemos la lectura del dispositivo.");
+      } finally {
+        if (scanIdRef.current === scanId) setAiBusy(false);
+      }
+    },
+    [categories],
+  );
+
+  const handleFile = useCallback(
+    async (file: File) => {
+      const scanId = ++scanIdRef.current;
+      let objectUrl: string | null = null;
+      try {
+        objectUrl = URL.createObjectURL(file);
+      } catch {
+        objectUrl = null;
+      }
+      setPreview(objectUrl);
+      setErrors({});
+      setPhase({ kind: "scanning", previewUrl: objectUrl, stage: "prepare", percent: 0 });
+      scrollTop();
+      try {
+        const result = await scanReceiptFile(file, (p) => {
+          if (scanIdRef.current !== scanId) return;
+          setPhase((prev) => (prev.kind === "scanning" ? { ...prev, stage: p.stage, percent: Math.max(prev.percent, p.percent) } : prev));
+        });
+        if (scanIdRef.current !== scanId) return;
+        const previewUrl = URL.createObjectURL(result.storeBlob);
+        setPreview(previewUrl);
+        const parsed = result.analysis.parsed;
+        const nothing = parsed.totalCents === null && parsed.date === null && parsed.merchant === null;
+        const data: ScanData = {
+          engine: nothing ? "manual" : "tesseract",
+          ocrText: result.text,
+          parsed,
+          certainty: nothing ? EMPTY_CERTAINTY : result.analysis.certainty,
+          storeBlob: result.storeBlob,
+          previewUrl,
+          clientId: typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : undefined,
+        };
+        touchedRef.current = new Set();
+        setValues(valuesFrom(parsed, categories));
+        setPhase({ kind: "review", data });
+        // Con permiso dado, la IA repasa automáticamente las lecturas dudosas.
+        const doubtful = result.analysis.certainty.total !== "high" || parsed.confidence < 0.75;
+        if (aiAvailable && consent && doubtful) void runAi(data, scanId, true);
+      } catch (error) {
+        if (scanIdRef.current !== scanId) return;
+        setPreview(null);
+        const message =
+          error instanceof ReceiptImageError
+            ? error.message
+            : "No hemos podido leer la foto en este dispositivo. Inténtalo de nuevo o prueba con otra foto.";
+        setPhase({ kind: "capture", error: message });
+      }
+    },
+    [aiAvailable, categories, consent, runAi, scrollTop, setPreview],
+  );
+
+  const retake = () => {
+    scanIdRef.current++;
+    setPreview(null);
+    setValues(null);
+    setErrors({});
+    setAiBusy(false);
+    setPhase({ kind: "capture", error: null });
+    scrollTop();
+  };
+
+  const improveWithAi = () => {
+    if (phase.kind !== "review") return;
+    if (!consent) {
+      setConsentOpen(true);
+      return;
+    }
+    void runAi(phase.data, scanIdRef.current, false);
+  };
+
+  const acceptConsent = async () => {
+    setConsentSaving(true);
+    const res = await setAiOcrConsent(true);
+    setConsentSaving(false);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    setConsent(true);
+    setConsentOpen(false);
+    if (phase.kind === "review") void runAi(phase.data, scanIdRef.current, false);
+  };
+
+  const save = async () => {
+    if (phase.kind !== "review" || !values || savingRef.current) return;
+    const local: Record<string, string> = {};
+    if (!values.amountCents || values.amountCents <= 0) local.amountCents = "Escribe el importe del ticket.";
+    if (!values.date) local.date = "Elige la fecha del gasto.";
+    if (values.taxCents !== null && values.amountCents !== null && values.taxCents >= values.amountCents) {
+      local.taxCents = "El IVA debe ser menor que el total.";
+    }
+    if (Object.keys(local).length > 0) {
+      setErrors(local);
+      return;
+    }
+    setErrors({});
+    savingRef.current = true;
+    setSaving(true);
+    const { data } = phase;
+    const fields: SaveReceiptFields = {
+      clientId: data.clientId,
+      amountCents: values.amountCents as number,
+      currency: values.currency,
+      date: values.date,
+      categoryId: values.categoryId,
+      merchant: values.merchant.trim() || null,
+      note: values.note.trim() || null,
+      paymentMethod: values.paymentMethod,
+      taxCents: values.taxCents,
+      engine: data.engine,
+      ocrText: data.ocrText.slice(0, 20_000) || null,
+      parsed: data.parsed,
+    };
+    try {
+      const form = new FormData();
+      form.set("image", data.storeBlob, "ticket.jpg");
+      form.set("fields", JSON.stringify(fields));
+      const res = await fetch("/api/receipts", { method: "POST", body: form });
+      const body = (await res.json().catch(() => null)) as
+        | { receiptId: string; transactionId: string; error?: undefined }
+        | { error: string; fieldErrors?: Record<string, string> }
+        | null;
+      if (!res.ok || !body || body.error !== undefined) {
+        const err = body && body.error !== undefined ? body : null;
+        setErrors({ ...(err?.fieldErrors ?? {}), _: err?.error ?? "No hemos podido guardar el gasto. Inténtalo de nuevo." });
+        return;
+      }
+      scanIdRef.current++;
+      setPhase({
+        kind: "done",
+        amountCents: fields.amountCents,
+        currency: values.currency,
+        merchant: fields.merchant ?? null,
+        transactionId: body.transactionId,
+      });
+      setPreview(null);
+      setValues(null);
+      scrollTop();
+      router.refresh();
+    } catch {
+      setErrors({ _: "Sin conexión. Comprueba tu red e inténtalo de nuevo: no perderás lo que has escrito." });
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  const motionProps = reduced
+    ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    : {
+        initial: { opacity: 0, y: 16 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -8, transition: { duration: 0.15 } },
+        transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const },
+      };
+
+  return (
+    <div ref={topRef} className="scroll-mt-4">
+      <AnimatePresence mode="wait" initial={false}>
+        {phase.kind === "capture" && (
+          <motion.div key="capture" {...motionProps}>
+            <CapturePanel onFile={handleFile} onIntent={warmUpOcr} error={phase.error} aiAutoUpload={aiAvailable && consent} />
+          </motion.div>
+        )}
+        {phase.kind === "scanning" && (
+          <motion.div key="scanning" {...motionProps}>
+            <ScanProgress previewUrl={phase.previewUrl} stage={phase.stage} percent={phase.percent} />
+          </motion.div>
+        )}
+        {phase.kind === "review" && values && (
+          <motion.div key="review" {...motionProps}>
+            <ReviewForm
+              data={phase.data}
+              values={values}
+              onChange={(patch) => {
+                for (const key of Object.keys(patch) as (keyof ReviewValues)[]) touchedRef.current.add(key);
+                setValues((prev) => (prev ? { ...prev, ...patch } : prev));
+                const keys = Object.keys(patch);
+                if (keys.some((k) => errors[k])) setErrors((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => !keys.includes(k))));
+              }}
+              categories={categories}
+              errors={errors}
+              saving={saving}
+              aiAvailable={aiAvailable}
+              aiBusy={aiBusy}
+              onImproveWithAi={improveWithAi}
+              onSave={save}
+              onRetake={retake}
+            />
+          </motion.div>
+        )}
+        {phase.kind === "done" && (
+          <motion.div key="done" {...motionProps}>
+            <SuccessView
+              amountCents={phase.amountCents}
+              currency={phase.currency}
+              merchant={phase.merchant}
+              transactionId={phase.transactionId}
+              onScanAnother={() => {
+                warmUpOcr();
+                setPhase({ kind: "capture", error: null });
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AiConsentSheet open={consentOpen} onClose={() => setConsentOpen(false)} onAccept={acceptConsent} loading={consentSaving} />
+    </div>
+  );
+}

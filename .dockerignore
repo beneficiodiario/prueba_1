@@ -1,0 +1,34 @@
+# Dependencias y compilaciones locales (se generan dentro de la imagen)
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Datos locales y secretos: NUNCA dentro de la imagen
+data
+.env
+.env.*
+!.env.example
+*.pem
+*.db
+*.db-*
+
+# Apps nativas y recursos de móvil (no los usa el servidor)
+android
+ios
+mobile
+
+# Tests y herramientas
+test-results
+playwright-report
+.git
+.gitignore
+.vscode
+.idea
+.claude
+npm-debug.log*
+Dockerfile
+.dockerignore

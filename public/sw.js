@@ -1,0 +1,187 @@
+/*
+ * Service worker de Caudal.
+ *
+ * Privacidad primero: esta app muestra datos financieros privados, así que
+ * NUNCA se guardan en caché páginas HTML, respuestas RSC, llamadas a /api,
+ * peticiones que no sean GET ni nada de otros orígenes. Solo se cachean
+ * recursos estáticos inmutables y versionados (JS/CSS de Next, motor OCR,
+ * iconos y fuentes). Sin conexión, las navegaciones muestran /offline.html.
+ *
+ * Sin dependencias, sin importScripts, sin eval.
+ */
+
+/* @classify:start — funciones puras, probadas en src/components/pwa/sw.test.ts */
+
+var CACHE_PREFIX = "caudal-";
+/**
+ * Súbela al cambiar algo que no lleva versión en la URL y se sirve desde caché
+ * para siempre: los ficheros de /tesseract/ (al actualizar tesseract.js) o /icons/.
+ * Al activarse, el SW nuevo borra las cachés de la versión anterior.
+ */
+var CACHE_VERSION = "v1";
+
+/** Cachés y su tamaño máximo (entradas). Las más antiguas se descartan primero. */
+var CACHE_LIMITS = {
+  static: 300,
+  ocr: 24,
+};
+
+var OFFLINE_URL = "/offline.html";
+
+/**
+ * Decide qué hacer con una petición.
+ *   "bypass"   → el SW no interviene (red normal, sin caché).
+ *   "navigate" → navegación: solo red; sin conexión, página offline.
+ *   "static"   → recurso estático inmutable: caché primero (caché "static").
+ *   "ocr"      → motor y datos del OCR: caché primero (caché "ocr").
+ *
+ * @param {{ url: string, method: string, mode?: string, origin: string, headers?: Record<string, string | null | undefined> }} req
+ * @returns {"bypass" | "navigate" | "static" | "ocr"}
+ */
+function classifyRequest(req) {
+  var url;
+  try {
+    url = new URL(req.url);
+  } catch (e) {
+    return "bypass";
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return "bypass";
+  if (url.origin !== req.origin) return "bypass";
+  if (String(req.method).toUpperCase() !== "GET") return "bypass";
+
+  var path = url.pathname;
+  if (path === "/api" || path.indexOf("/api/") === 0) return "bypass";
+
+  var headers = req.headers || {};
+  var rsc = headers.rsc || headers.RSC;
+  if (rsc === "1" || url.searchParams.has("_rsc")) return "bypass";
+  if (headers.range) return "bypass";
+
+  if (req.mode === "navigate") return "navigate";
+
+  if (path.indexOf("/_next/static/") === 0) return "static";
+  if (path.indexOf("/tesseract/") === 0) return "ocr";
+  if (path.indexOf("/icons/") === 0) return "static";
+  if (path.indexOf("/fonts/") === 0 && /\.(woff2?|ttf|otf)$/i.test(path)) return "static";
+
+  return "bypass";
+}
+
+/**
+ * ¿Se puede guardar esta respuesta? Solo respuestas 200 del mismo origen que
+ * no sean privadas, no lleven cookies y no se marquen como no almacenables.
+ *
+ * @param {{ status: number, type?: string, headers: { get(name: string): string | null } }} res
+ * @returns {boolean}
+ */
+function isCacheableResponse(res) {
+  if (!res || res.status !== 200) return false;
+  if (res.type && res.type !== "basic" && res.type !== "default") return false;
+  if (res.headers.get("set-cookie")) return false;
+  var cc = (res.headers.get("cache-control") || "").toLowerCase();
+  if (/(^|[\s,])(no-store|private)([\s,=]|$)/.test(cc)) return false;
+  var vary = (res.headers.get("vary") || "").toLowerCase();
+  if (vary.indexOf("cookie") !== -1 || vary.indexOf("authorization") !== -1) return false;
+  var type = (res.headers.get("content-type") || "").toLowerCase();
+  if (type.indexOf("text/html") === 0 || type.indexOf("text/x-component") === 0) return false;
+  return true;
+}
+
+/** Nombre versionado de una caché. */
+function cacheName(kind) {
+  return CACHE_PREFIX + kind + "-" + CACHE_VERSION;
+}
+
+/** Cachés que hay que borrar al activar una versión nueva. */
+function staleCaches(names) {
+  var keep = [cacheName("static"), cacheName("ocr"), cacheName("shell")];
+  return names.filter(function (n) {
+    return n.indexOf(CACHE_PREFIX) === 0 && keep.indexOf(n) === -1;
+  });
+}
+
+/* @classify:end */
+
+self.addEventListener("install", function (event) {
+  event.waitUntil(
+    caches.open(cacheName("shell")).then(function (cache) {
+      return cache.add(new Request(OFFLINE_URL, { cache: "reload" }));
+    }),
+  );
+  // No se llama a skipWaiting aquí: la página decide cuándo actualizar (mensaje SKIP_WAITING).
+});
+
+self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    (async function () {
+      var names = await caches.keys();
+      await Promise.all(
+        staleCaches(names).map(function (n) {
+          return caches.delete(n);
+        }),
+      );
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener("message", function (event) {
+  if (event.origin && event.origin !== self.location.origin) return;
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+function headersOf(request) {
+  return {
+    rsc: request.headers.get("rsc"),
+    range: request.headers.get("range"),
+  };
+}
+
+async function trim(cache, max) {
+  var keys = await cache.keys();
+  for (var i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
+}
+
+async function cacheFirst(event, kind) {
+  var cache = await caches.open(cacheName(kind));
+  var hit = await cache.match(event.request);
+  if (hit) return hit;
+  var res = await fetch(event.request);
+  if (isCacheableResponse(res)) {
+    var copy = res.clone();
+    event.waitUntil(
+      cache.put(event.request, copy).then(function () {
+        return trim(cache, CACHE_LIMITS[kind]);
+      }),
+    );
+  }
+  return res;
+}
+
+// Sin "navigation preload" a propósito: duplicaría peticiones de navegación que el SW no
+// atiende (p. ej. /api/auth/callback/*, cuyo código OAuth solo puede usarse una vez).
+async function networkOnlyNavigation(event) {
+  try {
+    return await fetch(event.request);
+  } catch (e) {
+    var offline = await caches.match(OFFLINE_URL, { cacheName: cacheName("shell") });
+    return offline || Response.error();
+  }
+}
+
+self.addEventListener("fetch", function (event) {
+  var request = event.request;
+  var kind = classifyRequest({
+    url: request.url,
+    method: request.method,
+    mode: request.mode,
+    origin: self.location.origin,
+    headers: headersOf(request),
+  });
+  if (kind === "bypass") return;
+  if (kind === "navigate") {
+    event.respondWith(networkOnlyNavigation(event));
+    return;
+  }
+  event.respondWith(cacheFirst(event, kind));
+});

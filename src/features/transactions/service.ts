@@ -1,0 +1,349 @@
+import "server-only";
+import { z } from "zod";
+import { deleteReceiptsForTransaction } from "@/features/receipts/server/service";
+import { kv, newId, tables, withUserLock, type KVOp } from "@/lib/db";
+import type { Budget, CustomCategory, Transaction } from "@/lib/db/schema";
+import {
+  CATEGORY_ICON_KEYS,
+  DEFAULT_CATEGORIES,
+  FALLBACK_CATEGORY,
+  isDefaultCategoryId,
+  type CategoryKind,
+} from "@/lib/categories";
+import { ApiError, parseOrThrow } from "@/server/api";
+import { getUserSettings } from "@/server/settings";
+import {
+  createTransaction,
+  deleteTransaction,
+  getTransaction,
+  transactionInputSchema,
+  updateTransaction, MOVEMENTS_LOCK_SCOPE } from "@/server/transactions";
+import { CHART_COLORS } from "@/components/charts/palette";
+import { toTransactionDTO, type TransactionDTO } from "./types";
+
+/**
+ * Núcleo de las Server Actions de movimientos, sin sesión: cada función recibe
+ * `userId` (que la acción obtiene de `requireUser()`), valida y comprueba la propiedad.
+ *
+ * Todo lo que lee categorías propias o presupuestos para validar y después escribe
+ * (nombres únicos, un presupuesto por categoría, borrar una categoría y mover sus
+ * movimientos, crear un movimiento en una categoría propia) se hace dentro del mismo
+ * cerrojo por usuario, para que dos peticiones a la vez no dejen datos incoherentes.
+ */
+
+/** Ámbito del cerrojo por usuario de este módulo. */
+export const MOVEMENTS_LOCK = MOVEMENTS_LOCK_SCOPE;
+
+const idSchema = z.string().trim().min(1, "Falta el identificador.").max(64);
+
+/** Ejecuta `fn` con el cerrojo del módulo solo si hace falta (categorías propias). */
+function lockedIf<T>(needed: boolean, userId: string, fn: () => Promise<T>): Promise<T> {
+  return needed ? withUserLock(userId, MOVEMENTS_LOCK, fn) : fn();
+}
+
+// ───────────────────────── Categorías: validación ─────────────────────────
+
+/** Lanza 400 si `categoryId` no es una categoría predefinida o propia del usuario del tipo indicado. */
+export async function assertCategoryForUser(userId: string, categoryId: string, kind: CategoryKind): Promise<void> {
+  const fail = (msg: string): never => {
+    throw new ApiError(400, msg, { categoryId: msg });
+  };
+  const wrongKind = kind === "expense" ? "Elige una categoría de gasto." : "Elige una categoría de ingreso.";
+  const preset = DEFAULT_CATEGORIES.find((c) => c.id === categoryId);
+  if (preset) {
+    if (preset.kind !== kind) fail(wrongKind);
+    return;
+  }
+  const custom = await tables.categories.get(userId, categoryId);
+  if (!custom) fail("Esa categoría no existe. Elige otra.");
+  else if (custom.kind !== kind) fail(wrongKind);
+}
+
+async function assertReceiptForUser(userId: string, receiptId: string | null | undefined): Promise<void> {
+  if (!receiptId) return;
+  if (!(await tables.receipts.get(userId, receiptId))) {
+    throw new ApiError(400, "No encontramos ese ticket.", { receiptId: "No encontramos ese ticket." });
+  }
+}
+
+// ───────────────────────── Movimientos ─────────────────────────
+
+function assertTaxWithinAmount(taxCents: number | null | undefined, amountCents: number): void {
+  if (taxCents != null && taxCents > amountCents) {
+    const msg = "El IVA no puede ser mayor que el importe.";
+    throw new ApiError(400, msg, { taxCents: msg });
+  }
+}
+
+export async function createTransactionForUser(userId: string, input: unknown): Promise<TransactionDTO> {
+  const data = parseOrThrow(transactionInputSchema, input);
+  assertTaxWithinAmount(data.taxCents, data.amountCents);
+  // Una categoría propia podría estar borrándose a la vez: se valida y se crea bajo el cerrojo.
+  return lockedIf(!isDefaultCategoryId(data.categoryId), userId, async () => {
+    await assertCategoryForUser(userId, data.categoryId, data.kind);
+    await assertReceiptForUser(userId, data.receiptId);
+    return toTransactionDTO(await createTransaction(userId, data));
+  });
+}
+
+const updateSchema = z.object({ id: idSchema, data: transactionInputSchema.partial() });
+
+export async function updateTransactionForUser(userId: string, id: unknown, input: unknown): Promise<TransactionDTO> {
+  const parsed = parseOrThrow(updateSchema, { id, data: input });
+  const data = parsed.data;
+  // El esquema rellena currency="EUR" por defecto: solo se cambia si vino en la entrada.
+  const patch = { ...data };
+  if (typeof input !== "object" || input === null || !("currency" in input)) delete patch.currency;
+
+  const apply = async (existing: Transaction) => {
+    const kind = data.kind ?? existing.kind;
+    const categoryId = data.categoryId ?? existing.categoryId;
+    assertTaxWithinAmount(
+      data.taxCents !== undefined ? data.taxCents : existing.taxCents,
+      data.amountCents ?? existing.amountCents,
+    );
+    // Al cambiar de tipo, la categoría tiene que encajar con el nuevo tipo.
+    if (data.kind !== undefined || data.categoryId !== undefined) await assertCategoryForUser(userId, categoryId, kind);
+    if (data.receiptId) await assertReceiptForUser(userId, data.receiptId);
+    return toTransactionDTO(await updateTransaction(userId, parsed.id, patch));
+  };
+
+  const existing = await getTransaction(userId, parsed.id);
+  if (!existing) throw new ApiError(404, "No encontramos ese movimiento.");
+  const touchesCustom =
+    !isDefaultCategoryId(existing.categoryId) || (data.categoryId !== undefined && !isDefaultCategoryId(data.categoryId));
+  if (!touchesCustom) return apply(existing);
+  // Con una categoría propia de por medio, se vuelve a leer bajo el cerrojo: si la categoría
+  // se ha borrado entretanto, el movimiento ya está en la genérica y no se debe deshacer eso.
+  return withUserLock(userId, MOVEMENTS_LOCK, async () => {
+    const fresh = await getTransaction(userId, parsed.id);
+    if (!fresh) throw new ApiError(404, "No encontramos ese movimiento.");
+    return apply(fresh);
+  });
+}
+
+/** Borra y devuelve una copia para poder deshacer. */
+export async function deleteTransactionForUser(userId: string, id: unknown): Promise<TransactionDTO> {
+  const txId = parseOrThrow(idSchema, id);
+  const existing = await getTransaction(userId, txId);
+  if (!existing) throw new ApiError(404, "No encontramos ese movimiento.");
+  await deleteTransaction(userId, txId);
+  // El ticket fotografiado va con su gasto: al borrarlo se elimina también la foto guardada.
+  await deleteReceiptsForTransaction(userId, txId);
+  return toTransactionDTO(existing);
+}
+
+const restoreSchema = transactionInputSchema.extend({ id: idSchema });
+
+/**
+ * Vuelve a crear un movimiento borrado ("Deshacer") con su mismo id. Es idempotente:
+ * si ese id ya existe para este usuario (doble toque, reintento de red) devuelve la fila
+ * guardada sin duplicarla. Si una categoría personalizada se borró entretanto, usa la
+ * genérica de su tipo; un ticket que ya no es del usuario se descarta.
+ * Los ids viven dentro del hash del propio usuario: el de otra persona nunca se toca.
+ */
+export async function restoreTransactionForUser(userId: string, input: unknown): Promise<TransactionDTO> {
+  const data = parseOrThrow(restoreSchema, input);
+  assertTaxWithinAmount(data.taxCents, data.amountCents);
+  let receiptId = data.receiptId ?? null;
+  try {
+    await assertReceiptForUser(userId, receiptId);
+  } catch {
+    receiptId = null;
+  }
+  return lockedIf(!isDefaultCategoryId(data.categoryId), userId, async () => {
+    let categoryId = data.categoryId;
+    try {
+      await assertCategoryForUser(userId, categoryId, data.kind);
+    } catch {
+      categoryId = FALLBACK_CATEGORY[data.kind];
+    }
+    const values = {
+      kind: data.kind,
+      amountCents: data.amountCents,
+      currency: data.currency,
+      date: data.date,
+      categoryId,
+      merchant: data.merchant || null,
+      note: data.note || null,
+      paymentMethod: data.paymentMethod ?? null,
+      taxCents: data.taxCents ?? null,
+      receiptId,
+    };
+    try {
+      return toTransactionDTO(await createTransaction(userId, values, { id: data.id }));
+    } catch (error) {
+      // Ya restaurado: se devuelve tal cual. Cualquier otro 409 (p. ej. el tope) sigue siendo un error.
+      if (error instanceof ApiError && error.status === 409) {
+        const existing = await getTransaction(userId, data.id);
+        if (existing) return toTransactionDTO(existing);
+      }
+      throw error;
+    }
+  });
+}
+
+// ───────────────────────── Categorías personalizadas ─────────────────────────
+
+export const MAX_CUSTOM_CATEGORIES = 100;
+
+const hexColor = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-fA-F]{6}$/, "Elige un color.")
+  .transform((v) => v.toLowerCase())
+  .refine((v) => CHART_COLORS.some((c) => c.toLowerCase() === v), "Elige uno de los colores disponibles.");
+
+const categoryFields = {
+  name: z
+    .string({ error: "Ponle un nombre." })
+    .trim()
+    .min(1, "Ponle un nombre.")
+    .max(40, "Máximo 40 caracteres."),
+  icon: z.enum(CATEGORY_ICON_KEYS, { error: "Elige un icono." }),
+  color: hexColor,
+};
+
+export const categoryInputSchema = z.object({
+  kind: z.enum(["expense", "income"], { error: "Elige si es de gasto o de ingreso." }),
+  ...categoryFields,
+});
+
+/** El tipo no se puede cambiar: los movimientos ya asignados dejarían de encajar. */
+export const categoryUpdateSchema = z.object({
+  id: idSchema,
+  ...categoryFields,
+});
+
+/** Lanza 400 si ya hay una categoría (predefinida o propia) del mismo tipo con ese nombre. */
+function assertUniqueCategoryName(
+  custom: readonly CustomCategory[],
+  kind: CategoryKind,
+  name: string,
+  exceptId?: string,
+): void {
+  const lower = name.toLocaleLowerCase("es");
+  const clash =
+    DEFAULT_CATEGORIES.some((c) => c.kind === kind && c.name.toLocaleLowerCase("es") === lower) ||
+    custom.some((c) => c.kind === kind && c.id !== exceptId && c.name.toLocaleLowerCase("es") === lower);
+  if (clash) throw new ApiError(400, "Ya tienes una categoría con ese nombre.", { name: "Ya tienes una categoría con ese nombre." });
+}
+
+export async function createCategoryForUser(userId: string, input: unknown): Promise<CustomCategory> {
+  const data = parseOrThrow(categoryInputSchema, input);
+  return withUserLock(userId, MOVEMENTS_LOCK, async () => {
+    const custom = await tables.categories.all(userId);
+    if (custom.length >= MAX_CUSTOM_CATEGORIES) {
+      throw new ApiError(400, `Puedes tener hasta ${MAX_CUSTOM_CATEGORIES} categorías propias.`);
+    }
+    assertUniqueCategoryName(custom, data.kind, data.name);
+    const row: CustomCategory = { id: newId(), userId, ...data, createdAt: Date.now() };
+    await tables.categories.put(userId, row);
+    return row;
+  });
+}
+
+export async function updateCategoryForUser(userId: string, input: unknown): Promise<CustomCategory> {
+  const data = parseOrThrow(categoryUpdateSchema, input);
+  return withUserLock(userId, MOVEMENTS_LOCK, async () => {
+    const custom = await tables.categories.all(userId);
+    const existing = custom.find((c) => c.id === data.id);
+    if (!existing) throw new ApiError(404, "No encontramos esa categoría.");
+    assertUniqueCategoryName(custom, existing.kind, data.name, existing.id);
+    const row: CustomCategory = { ...existing, name: data.name, icon: data.icon, color: data.color };
+    await tables.categories.put(userId, row);
+    return row;
+  });
+}
+
+/**
+ * Escrituras por petición atómica al borrar una categoría. Un movimiento ocupa como mucho
+ * ~1 KB, así que cada petición queda muy por debajo del límite de 1 MB de Upstash.
+ */
+const CATEGORY_DELETE_CHUNK = 500;
+
+/**
+ * Borra una categoría personalizada: pasa sus movimientos a la categoría genérica de su
+ * tipo, elimina su presupuesto y la categoría, todo en una operación atómica. Devuelve
+ * cuántos movimientos se reasignaron.
+ *
+ * Si la categoría tiene más de `CATEGORY_DELETE_CHUNK` movimientos, se escriben en varios
+ * bloques atómicos y la categoría y su presupuesto se borran en el último: si algo falla a
+ * medias, la categoría sigue existiendo y repetir el borrado termina el trabajo.
+ */
+export async function deleteCategoryForUser(userId: string, id: unknown): Promise<{ reassigned: number; fallbackId: string }> {
+  const categoryId = parseOrThrow(idSchema, id);
+  return withUserLock(
+    userId,
+    MOVEMENTS_LOCK,
+    async () => {
+      const [existing, transactions, budgets] = await Promise.all([
+        tables.categories.get(userId, categoryId),
+        tables.transactions.all(userId),
+        tables.budgets.all(userId),
+      ]);
+      if (!existing) throw new ApiError(404, "No encontramos esa categoría.");
+      const fallbackId = FALLBACK_CATEGORY[existing.kind];
+      const now = Date.now();
+      const moves: KVOp[] = transactions
+        .filter((tx) => tx.categoryId === existing.id)
+        .map((tx) => tables.transactions.putOp(userId, { ...tx, categoryId: fallbackId, updatedAt: now }));
+      const finals: KVOp[] = [
+        ...budgets.filter((b) => b.categoryId === existing.id).map((b) => tables.budgets.deleteOp(userId, b.id)),
+        tables.categories.deleteOp(userId, existing.id),
+      ];
+      const ops = [...moves, ...finals];
+      for (let i = 0; i < ops.length; i += CATEGORY_DELETE_CHUNK) {
+        // El último bloque siempre incluye el borrado de la categoría y su presupuesto.
+        const end = ops.length - i <= CATEGORY_DELETE_CHUNK + finals.length ? ops.length : i + CATEGORY_DELETE_CHUNK;
+        await kv.atomic(ops.slice(i, end));
+        if (end === ops.length) break;
+      }
+      return { reassigned: moves.length, fallbackId };
+    },
+    { ttlMs: 30_000 },
+  );
+}
+
+// ───────────────────────── Presupuestos ─────────────────────────
+
+export const budgetInputSchema = z.object({
+  categoryId: z.string({ error: "Elige una categoría." }).trim().min(1, "Elige una categoría.").max(64),
+  monthlyLimitCents: z
+    .number({ error: "Introduce un límite." })
+    .int("El límite no es válido.")
+    .positive("El límite debe ser mayor que cero.")
+    .max(1_000_000_000_00, "El límite es demasiado grande."),
+});
+
+/** Crea o actualiza el presupuesto mensual de una categoría de gasto (uno por categoría). */
+export async function saveBudgetForUser(userId: string, input: unknown): Promise<Budget> {
+  const data = parseOrThrow(budgetInputSchema, input);
+  const { baseCurrency } = await getUserSettings(userId);
+  return withUserLock(userId, MOVEMENTS_LOCK, async () => {
+    const [budgets] = await Promise.all([
+      tables.budgets.all(userId),
+      assertCategoryForUser(userId, data.categoryId, "expense"),
+    ]);
+    const now = Date.now();
+    const existing = budgets.find((b) => b.categoryId === data.categoryId);
+    const row: Budget = existing
+      ? { ...existing, monthlyLimitCents: data.monthlyLimitCents, currency: baseCurrency, updatedAt: now }
+      : {
+          id: newId(),
+          userId,
+          categoryId: data.categoryId,
+          monthlyLimitCents: data.monthlyLimitCents,
+          currency: baseCurrency,
+          createdAt: now,
+          updatedAt: now,
+        };
+    await tables.budgets.put(userId, row);
+    return row;
+  });
+}
+
+export async function deleteBudgetForUser(userId: string, id: unknown): Promise<void> {
+  const budgetId = parseOrThrow(idSchema, id);
+  if (!(await tables.budgets.delete(userId, budgetId))) throw new ApiError(404, "No encontramos ese presupuesto.");
+}

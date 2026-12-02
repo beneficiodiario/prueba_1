@@ -1,0 +1,77 @@
+/**
+ * Configuración central de la marca, el dominio y los datos del titular.
+ * Cambia aquí el nombre de la aplicación y se actualiza en toda la web
+ * (cabeceras, footer, textos legales, SEO…).
+ */
+
+/** Dominio definitivo de la aplicación. */
+export const PRODUCTION_URL = "https://app.beneficiodiario.com";
+
+/**
+ * URL pública sin barra final. En producción es siempre el dominio definitivo (salvo que
+ * NEXT_PUBLIC_APP_URL diga otra cosa); en desarrollo, localhost.
+ */
+function resolveSiteUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const fallback = process.env.NODE_ENV === "production" ? PRODUCTION_URL : "http://localhost:3000";
+  return (configured || fallback).replace(/\/$/, "");
+}
+
+export const site = {
+  name: "Caudal",
+  tagline: "Tus gastos e inversiones, en un solo flujo",
+  description:
+    "Caudal es la aplicación de BeneficioDiario para controlar gastos, ingresos e inversiones: escanea tickets con la cámara, sigue en tiempo real el valor de tus criptomonedas, acciones y ETF, y consulta el saldo de tus wallets en modo solo lectura.",
+  url: resolveSiteUrl(),
+  locale: "es-ES",
+  language: "es",
+  themeColor: { light: "#ffffff", dark: "#080c18" },
+  brandColor: "#00b4d8",
+  keywords: [
+    "control de gastos",
+    "app de gastos",
+    "escanear tickets",
+    "OCR de tickets",
+    "seguimiento de inversiones",
+    "cartera de criptomonedas",
+    "rendimiento ETF",
+    "finanzas personales",
+    "Ledger solo lectura",
+    "BeneficioDiario",
+  ],
+} as const;
+
+/**
+ * Quién está detrás: BeneficioDiario, un portal online. No es una empresa, entidad ni
+ * organización con personalidad jurídica, así que no hay NIF, domicilio social ni datos
+ * registrales que publicar. El único canal de contacto es el correo.
+ */
+export const legal = {
+  ownerName: "BeneficioDiario",
+  /** Cómo se describe al titular en los textos legales. */
+  ownerDescription: "portal online sin personalidad jurídica propia, que no representa a ninguna empresa, entidad ni organización",
+  ownerUrl: "https://beneficiodiario.com",
+  email: "beneficiodiarioficial@gmail.com",
+  /** Fecha de última revisión de los textos legales (ISO). */
+  lastUpdated: "2026-12-02",
+} as const;
+
+export const routes = {
+  home: "/",
+  login: "/login",
+  register: "/registro",
+  forgot: "/recuperar",
+  reset: "/restablecer",
+  app: "/app",
+  transactions: "/app/movimientos",
+  scan: "/app/escanear",
+  investments: "/app/inversiones",
+  wallets: "/app/carteras",
+  settings: "/app/ajustes",
+  legal: {
+    privacy: "/legal/privacidad",
+    terms: "/legal/terminos",
+    cookies: "/legal/cookies",
+    notice: "/legal/aviso-legal",
+  },
+} as const;

@@ -1,0 +1,84 @@
+import "server-only";
+import { auth } from "@/lib/auth";
+import { tables } from "@/lib/db";
+import { ApiError } from "@/server/api";
+import { getUserSettings } from "@/server/settings";
+import type { ExportSource, Timestamp } from "./export";
+
+const ms = (value: Timestamp | null | undefined): number => {
+  if (value === null || value === undefined) return 0;
+  const t = value instanceof Date ? value.getTime() : new Date(value).getTime();
+  return Number.isFinite(t) ? t : 0;
+};
+
+/**
+ * Lee todos los datos del usuario (siempre por el id de la sesión): cada tabla UNA vez
+ * (`tables.x.all` = una orden a Redis) y se ordena en memoria.
+ * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + 8 tablas (8).
+ */
+export async function collectUserData(userId: string): Promise<ExportSource> {
+  const ctx = await auth.$context;
+  const [
+    account,
+    accounts,
+    sessions,
+    settings,
+    transactions,
+    categories,
+    budgets,
+    receipts,
+    assets,
+    investmentOps,
+    wallets,
+    walletBalances,
+  ] = await Promise.all([
+    ctx.internalAdapter.findUserById(userId),
+    ctx.internalAdapter.findAccounts(userId),
+    ctx.internalAdapter.listSessions(userId),
+    getUserSettings(userId),
+    tables.transactions.all(userId),
+    tables.categories.all(userId),
+    tables.budgets.all(userId),
+    tables.receipts.all(userId),
+    tables.assets.all(userId),
+    tables.investmentOps.all(userId),
+    tables.wallets.all(userId),
+    tables.walletBalances.all(userId),
+  ]);
+  if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
+
+  return {
+    account: {
+      id: account.id,
+      name: account.name,
+      email: account.email,
+      emailVerified: account.emailVerified,
+      image: account.image ?? null,
+      createdAt: account.createdAt,
+      updatedAt: account.updatedAt,
+    },
+    signInMethods: accounts
+      .filter((a) => a.userId === userId)
+      .map((a) => ({ providerId: a.providerId, createdAt: a.createdAt }))
+      .sort((a, b) => ms(a.createdAt) - ms(b.createdAt)),
+    sessions: sessions
+      .filter((s) => s.userId === userId)
+      .map((s) => ({
+        createdAt: s.createdAt,
+        updatedAt: s.updatedAt,
+        expiresAt: s.expiresAt,
+        ipAddress: s.ipAddress ?? null,
+        userAgent: s.userAgent ?? null,
+      }))
+      .sort((a, b) => ms(b.updatedAt) - ms(a.updatedAt)),
+    settings,
+    transactions: transactions.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt),
+    categories: categories.sort((a, b) => a.createdAt - b.createdAt),
+    budgets: budgets.sort((a, b) => a.createdAt - b.createdAt),
+    receipts: receipts.sort((a, b) => b.createdAt - a.createdAt),
+    assets: assets.sort((a, b) => a.createdAt - b.createdAt),
+    investmentOps: investmentOps.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt),
+    wallets: wallets.sort((a, b) => a.createdAt - b.createdAt),
+    walletBalances,
+  };
+}

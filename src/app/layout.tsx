@@ -1,0 +1,104 @@
+import type { Metadata, Viewport } from "next";
+import { Inter_Tight, JetBrains_Mono, Outfit } from "next/font/google";
+import "./globals.css";
+import { CookieConsent } from "@/components/legal/cookie-consent";
+import { PwaProvider } from "@/components/pwa/pwa-provider";
+import { Toaster } from "@/components/ui/toast";
+import { legal, site } from "@/lib/site";
+
+const outfit = Outfit({
+  variable: "--font-outfit",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
+
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.name} · ${site.tagline}`,
+    template: `%s · ${site.name}`,
+  },
+  description: site.description,
+  applicationName: site.name,
+  keywords: [...site.keywords],
+  authors: [{ name: legal.ownerName, url: legal.ownerUrl }],
+  creator: legal.ownerName,
+  publisher: legal.ownerName,
+  category: "finance",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    url: site.url,
+    siteName: site.name,
+    title: `${site.name} · ${site.tagline}`,
+    description: site.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} · ${site.tagline}`,
+    description: site.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  appleWebApp: {
+    capable: true,
+    title: site.name,
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: site.themeColor.light },
+    { media: "(prefers-color-scheme: dark)", color: site.themeColor.dark },
+  ],
+};
+
+/**
+ * Aplica el tema antes del primer pintado para evitar el parpadeo claro→oscuro.
+ * Preferencia en localStorage("theme"): "light" | "dark" | "system" (por defecto).
+ */
+const themeScript = `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang={site.language}
+      className={`${outfit.variable} ${interTight.variable} ${jetbrains.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-bg text-fg font-body">
+        {children}
+        <CookieConsent />
+        <PwaProvider />
+        <Toaster />
+      </body>
+    </html>
+  );
+}

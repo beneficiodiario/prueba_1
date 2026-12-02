@@ -1,0 +1,67 @@
+/**
+ * Tipos de las filas que guarda la aplicación (Upstash Redis).
+ * Cada usuario tiene sus propias "tablas": un hash por tabla, con el id de la fila
+ * como campo y la fila en JSON como valor (ver `src/lib/db/index.ts`).
+ * Las marcas de tiempo son números (milisegundos desde 1970), no objetos Date.
+ */
+
+/** Preferencias por usuario (una por usuario; se crea al primer acceso). */
+export interface UserSettings {
+  userId: string;
+  /** Moneda en la que se muestran totales y patrimonio. */
+  baseCurrency: string;
+  locale: string;
+  /** Consentimiento para enviar la imagen del ticket a un servicio de IA (si está configurado). */
+  aiOcrConsent: boolean;
+  onboardingDone: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type TransactionKind = "expense" | "income";
+export type PaymentMethod = "card" | "cash" | "transfer" | "bizum" | "direct_debit" | "other";
+
+/** Gasto o ingreso. Importes en unidades menores (céntimos), siempre positivos. */
+export interface Transaction {
+  id: string;
+  userId: string;
+  kind: TransactionKind;
+  amountCents: number;
+  currency: string;
+  /** Fecha civil "YYYY-MM-DD". */
+  date: string;
+  /** Id de categoría: slug de `DEFAULT_CATEGORIES` o id de una categoría personalizada. */
+  categoryId: string;
+  merchant: string | null;
+  note: string | null;
+  paymentMethod: PaymentMethod | null;
+  /** IVA u otro impuesto incluido en el importe (céntimos). */
+  taxCents: number | null;
+  /** Ticket del que se extrajo. */
+  receiptId: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Categoría creada por el usuario (las predefinidas viven en `src/lib/categories.ts`). */
+export interface CustomCategory {
+  id: string;
+  userId: string;
+  kind: TransactionKind;
+  name: string;
+  /** Clave de icono (ver `CATEGORY_ICON_KEYS`). */
+  icon: string;
+  color: string;
+  createdAt: number;
+}
+
+/** Presupuesto mensual por categoría (uno por usuario y categoría). */
+export interface Budget {
+  id: string;
+  userId: string;
+  categoryId: string;
+  monthlyLimitCents: number;
+  currency: string;
+  createdAt: number;
+  updatedAt: number;
+}

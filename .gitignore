@@ -1,0 +1,76 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# datos locales
+/data/
+/test-results/
+/playwright-report/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# apps nativas (Capacitor): compilaciones, firmas y copias generadas
+/android/app/release/
+/android/keystore.properties
+*.jks
+*.keystore
+/ios/App/build/
+/ios/DerivedData/
+*.xcuserstate
+*.ipa
+*.dSYM.zip
+
+# recursos de OCR generados por scripts/tesseract-assets.mjs
+/public/tesseract/
+# imagenes temporales de verificacion
+/public/dev-test/
+
+# módulo generado por scripts/tesseract-assets.mjs (postinstall / prebuild)
+/src/features/receipts/ocr-assets.generated.ts
+
+# sesiones guardadas por las pruebas e2e
+/e2e/.auth/
+
+# APK de prueba generado en local
+/apk/

@@ -1,0 +1,182 @@
+import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
+import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
+import { site } from "@/lib/site";
+
+/**
+ * Datos que alimentan los textos legales, la landing y /llms-full.txt. Edita aquí
+ * cuando cambie la infraestructura y se actualizan todos a la vez.
+ *
+ * Quién está detrás (nombre, descripción, web y correo) vive en `legal` de
+ * `@/lib/site`: es la única fuente y no hay más datos del titular que publicar.
+ */
+
+// ── Plazos que aplica el código ──────────────────────────────────────────────
+
+/**
+ * Plazos reales (los comprueba legal-data.test.ts contra src/lib/auth.ts).
+ * Si cambias uno en la configuración de acceso, cámbialo también aquí.
+ */
+export const retention = {
+  /** Validez del código de acceso de 6 cifras (ACCESS_CODE_MINUTES). */
+  accessCodeMinutes: 10,
+  /** Caducidad de la sesión sin uso (session.expiresIn). */
+  sessionDays: 30,
+  /** Validez del enlace para restablecer la contraseña (resetPasswordTokenExpiresIn). */
+  resetLinkHours: 1,
+} as const;
+
+// ── Infraestructura ──────────────────────────────────────────────────────────
+
+export interface ServiceProvider {
+  /** Nombre comercial. */
+  name: string;
+  /** Sociedad y país de establecimiento. */
+  entity: string;
+  /** Dónde presta el servicio para esta aplicación. */
+  location: string;
+  /** Qué hace para la aplicación y qué datos recibe. */
+  role: string;
+  /** Sociedad establecida fuera del Espacio Económico Europeo. */
+  outsideEea: boolean;
+}
+
+/** Proveedores que tratan datos personales por cuenta del servicio (encargados del tratamiento). */
+export const infrastructureProviders: readonly ServiceProvider[] = [
+  {
+    name: "Vercel",
+    entity: "Vercel Inc., Estados Unidos",
+    location: "funciones de servidor en la región de Fráncfort (Alemania, Unión Europea)",
+    role: "Ejecuta la aplicación y sirve la web: por su red pasan las peticiones que haces al usarla, con tu dirección IP.",
+    outsideEea: true,
+  },
+  {
+    name: "Upstash",
+    entity: "Upstash, Inc., Estados Unidos",
+    location: "base de datos Redis en la región de Fráncfort (Alemania, Unión Europea)",
+    role: "Guarda la base de datos: tu cuenta, tus sesiones, todo lo que introduces en la aplicación y las fotos de los tickets.",
+    outsideEea: true,
+  },
+  {
+    name: "Brevo",
+    entity: "Sendinblue SAS, Francia",
+    location: "Unión Europea",
+    role: "Envía los correos con el código de acceso y los de restablecimiento de contraseña. Recibe tu dirección de correo y el contenido de ese mensaje.",
+    outsideEea: false,
+  },
+];
+
+/** Proveedor de la lectura de tickets con IA: solo si el servicio la habilita y tú la activas. */
+export const aiProvider = {
+  name: "Anthropic",
+  entity: "Anthropic, PBC, Estados Unidos",
+} as const;
+
+/** Qué guarda la base de datos (Upstash Redis). No hay otro almacenamiento de ficheros. */
+export const storedData = [
+  "tu cuenta: nombre, correo electrónico y, solo si decides crear una, la contraseña transformada en un hash",
+  "los códigos de acceso de un solo uso, también como hash, hasta que caducan",
+  "tus sesiones iniciadas",
+  "gastos e ingresos, categorías y presupuestos",
+  "operaciones de inversión",
+  "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
+  "tus preferencias",
+  "las fotos de los tickets, recomprimidas y sin metadatos EXIF ni ubicación GPS",
+] as const;
+
+// ── Fuentes externas ─────────────────────────────────────────────────────────
+
+/** Fuentes de precios que consulta el servidor (src/server/market). Solo reciben símbolos. */
+export const marketDataSources = [
+  "CoinGecko (criptomonedas)",
+  "Yahoo Finance (acciones, ETF y fondos)",
+  "Frankfurter, con los tipos de referencia del Banco Central Europeo (divisas)",
+  "las API públicas de Coinbase y Binance (precios de criptomonedas cuando CoinGecko no responde)",
+] as const;
+
+/** Redes de wallets admitidas (src/server/chains/validate.ts). */
+export const walletNetworks = [
+  "Bitcoin (dirección o xpub)",
+  "Ethereum",
+  "Arbitrum One",
+  "OP Mainnet",
+  "Base",
+  "Polygon",
+  "BNB Chain",
+  "Solana",
+  "Litecoin",
+  "Dogecoin",
+  "XRP Ledger",
+  "Tron",
+] as const;
+
+/** Servicios públicos de cadenas de bloques que consulta el servidor (src/server/chains). */
+export const chainDataSources = [
+  "mempool.space y blockstream.info (Bitcoin)",
+  "litecoinspace.org, BlockCypher y Blockchair (Litecoin y Dogecoin)",
+  "instancias de Blockscout y nodos RPC públicos (Ethereum, Arbitrum, Optimism, Base, Polygon y BNB Chain)",
+  "nodos RPC públicos de Solana",
+  "servidores públicos del XRP Ledger",
+  "TronGrid (Tron)",
+] as const;
+
+// ── Cookies y almacenamiento ─────────────────────────────────────────────────
+
+export interface CookieEntry {
+  name: string;
+  purpose: string;
+  type: string;
+  duration: string;
+  owner: string;
+}
+
+const own = `${site.name} (propia)`;
+
+/**
+ * Inventario real de cookies y almacenamiento local.
+ * Nombre de better-auth 1.7 con `cookiePrefix: "${AUTH_COOKIE_PREFIX}"`; en HTTPS el
+ * navegador la recibe con el prefijo de seguridad `__Secure-`. La caché de sesión en
+ * cookie (`session_data`) está desactivada en src/lib/auth.ts.
+ *
+ * No figura la cookie `${AUTH_COOKIE_PREFIX}.state` porque solo existe con un inicio de
+ * sesión de terceros (Google o X), que el servicio no ofrece. Si algún día se activa uno,
+ * añádela aquí antes de publicarlo.
+ */
+export const cookieInventory: readonly CookieEntry[] = [
+  {
+    name: `${AUTH_COOKIE_PREFIX}.session_token`,
+    purpose: "Identifica tu sesión iniciada de forma segura (firmada, HttpOnly, SameSite=Lax).",
+    type: "Cookie técnica necesaria",
+    duration: `${retention.sessionDays} días desde el último uso (se renueva como máximo una vez al día) o hasta que cierres sesión`,
+    owner: own,
+  },
+  {
+    name: "theme",
+    purpose: "Recuerda si prefieres el tema claro u oscuro. Solo existe si lo cambias a mano.",
+    type: "Almacenamiento local (localStorage), preferencia solicitada por ti",
+    duration: "Hasta que lo borres desde el navegador",
+    owner: own,
+  },
+  {
+    name: "cookie-consent",
+    purpose: "Guarda tu elección en el aviso de cookies y la fecha en que la tomaste, para no volver a preguntarte.",
+    type: "Almacenamiento local (localStorage), técnico necesario",
+    duration: "Hasta que lo borres desde el navegador",
+    owner: own,
+  },
+  {
+    name: INSTALL_DISMISS_KEY,
+    purpose:
+      `Recuerda que pulsaste «Ahora no» en la invitación a instalar la app, para no volver a mostrarla durante ${INSTALL_DISMISS_DAYS} días.`,
+    type: "Almacenamiento local (localStorage), preferencia solicitada por ti",
+    duration: `${INSTALL_DISMISS_DAYS} días; se ignora pasado ese plazo`,
+    owner: own,
+  },
+  {
+    name: "caudal-static-*, caudal-ocr-*, caudal-shell-*",
+    purpose:
+      "Caché del service worker con el código de la app, los iconos, el motor de lectura de tickets y la página sin conexión, para que cargue más rápido. No contiene datos personales ni financieros.",
+    type: "Almacenamiento de caché del navegador (Cache Storage), técnico necesario",
+    duration: "Hasta que se publique una versión nueva de la app o la borres desde el navegador",
+    owner: own,
+  },
+];

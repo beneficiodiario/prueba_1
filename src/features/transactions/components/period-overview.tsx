@@ -1,0 +1,227 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Info, PiggyBank } from "lucide-react";
+import { DonutChart } from "@/components/charts";
+import { AnimatedNumber, Card, CardDescription, CardHeader, CardTitle, IconTile, ProgressBar } from "@/components/ui";
+import { findCategory, type Category } from "@/lib/categories";
+import { cn } from "@/lib/cn";
+import { formatMoney, formatPercent } from "@/lib/money";
+import { BUDGETS_PATH } from "../paths";
+import { capitalize } from "../period";
+import { CategoryTile } from "./category-tile";
+
+export interface SummaryData {
+  incomeCents: number;
+  expenseCents: number;
+  netCents: number;
+  count: number;
+  approximate: boolean;
+}
+
+export function ApproximateHint({ className }: { className?: string }) {
+  return (
+    <p className={cn("flex items-start gap-1.5 text-xs text-fg-muted", className)}>
+      <Info aria-hidden className="mt-px size-3.5 shrink-0" />
+      Importe aproximado: algún tipo de cambio no está disponible ahora mismo.
+    </p>
+  );
+}
+
+/** Balance del periodo (tarjeta de marca) + ingresos y gastos. */
+export function SummaryTiles({ summary, currency, periodLabel }: { summary: SummaryData; currency: string; periodLabel: string }) {
+  const fmt = (n: number) => formatMoney(Math.round(n), currency);
+  const fmtSigned = (n: number) => formatMoney(Math.round(n), currency, { signed: true });
+  // Importes largos (≥ 1 millón) no caben a 40 px en 360 px de ancho: se reduce la cifra.
+  const longNet = fmtSigned(summary.netCents).length > 12;
+  // Las cifras no llevan espacios partibles: sin esto desbordan la rejilla en móvil.
+  const wrap = "min-w-0 whitespace-normal! [overflow-wrap:anywhere]";
+  return (
+    <section aria-label="Resumen del periodo" className="flex flex-col gap-3">
+      <Card variant="brand" radius="blob" className="overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-white/10 blur-2xl" />
+        <p className="text-sm font-medium text-white/80">Balance · {capitalize(periodLabel)}</p>
+        <AnimatedNumber
+          value={summary.netCents}
+          format={fmtSigned}
+          className={cn(
+            "mt-1 block font-display font-extrabold leading-none tracking-[-0.04em]",
+            longNet ? "text-[32px] sm:text-4xl" : "text-[40px] sm:text-5xl",
+            wrap,
+          )}
+        />
+        <p className="mt-2 text-sm text-white/80">
+          {summary.count === 0
+            ? "Sin movimientos en este periodo"
+            : `${summary.count} ${summary.count === 1 ? "movimiento" : "movimientos"}`}
+        </p>
+      </Card>
+      <div className="grid grid-cols-2 gap-3">
+        <Card padding="sm" className="flex min-w-0 flex-col gap-2">
+          <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">
+            <IconTile icon={<ArrowDownLeft />} color="var(--success)" size="sm" shape="circle" />
+            Ingresos
+          </span>
+          <AnimatedNumber value={summary.incomeCents} format={fmt} className={cn("font-display text-xl font-bold text-success-fg", wrap)} />
+        </Card>
+        <Card padding="sm" className="flex min-w-0 flex-col gap-2">
+          <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">
+            <IconTile icon={<ArrowUpRight />} color="var(--fg-muted)" size="sm" shape="circle" />
+            Gastos
+          </span>
+          <AnimatedNumber value={summary.expenseCents} format={fmt} className={cn("font-display text-xl font-bold text-fg", wrap)} />
+        </Card>
+      </div>
+      {summary.approximate && <ApproximateHint className="px-1" />}
+    </section>
+  );
+}
+
+export interface BreakdownItem {
+  categoryId: string;
+  totalCents: number;
+  count: number;
+  share: number;
+}
+
+const LEGEND_PREVIEW = 5;
+
+/** Donut de gastos por categoría con leyenda pulsable que filtra la lista. */
+export function CategoryBreakdown({
+  items,
+  categories,
+  currency,
+  totalCents,
+  selectedId,
+  onSelect,
+}: {
+  items: BreakdownItem[];
+  categories: Category[];
+  currency: string;
+  totalCents: number;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const resolved = items.map((i) => ({ ...i, category: findCategory(i.categoryId, categories, "expense") }));
+  const selected = resolved.find((r) => r.categoryId === selectedId) ?? null;
+  const selectedIndex = selected ? resolved.indexOf(selected) : -1;
+  const visible = expanded ? resolved : resolved.slice(0, Math.max(LEGEND_PREVIEW, selectedIndex + 1));
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>En qué gastas</CardTitle>
+        <CardDescription>Toca una categoría para ver sus movimientos</CardDescription>
+      </CardHeader>
+      {resolved.length === 0 ? (
+        <p className="rounded-card bg-surface-sunken px-4 py-6 text-center text-sm text-fg-muted">Sin gastos en este periodo.</p>
+      ) : (
+        <>
+          <div className="flex justify-center">
+            <DonutChart
+              size={184}
+              thickness={20}
+              segments={resolved.map((r) => ({ id: r.categoryId, label: r.category.name, value: r.totalCents, color: r.category.color }))}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              formatValue={(n) => formatMoney(n, currency)}
+              ariaLabel="Gastos por categoría"
+              centerLabel={
+                <>
+                  <span className="line-clamp-1 text-xs font-medium text-fg-muted">{selected ? selected.category.name : "Total gastado"}</span>
+                  <span className="money mt-0.5 text-lg font-bold text-fg">
+                    {formatMoney(selected ? selected.totalCents : totalCents, currency, { compact: (selected?.totalCents ?? totalCents) >= 10_000_000 })}
+                  </span>
+                  {selected && (
+                    <span className="money text-xs font-semibold text-fg-muted">{formatPercent(selected.share, { signed: false, digits: 0 })}</span>
+                  )}
+                </>
+              }
+            />
+          </div>
+          <ul className="mt-4 flex flex-col gap-0.5">
+            {visible.map((r) => {
+              const active = r.categoryId === selectedId;
+              return (
+                <li key={r.categoryId}>
+                  <button
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onSelect(active ? null : r.categoryId)}
+                    className={cn(
+                      "flex min-h-12 w-full items-center gap-3 rounded-btn px-2 py-1.5 text-left transition-[background-color,transform] duration-200 ease-out-quart active:scale-[0.985]",
+                      active ? "bg-brand-500/10" : "hover:bg-surface-sunken",
+                    )}
+                  >
+                    <CategoryTile category={r.category} size="sm" />
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block truncate text-sm", active ? "font-semibold text-fg" : "font-medium text-fg")}>
+                        {r.category.name}
+                      </span>
+                      <span className="mt-1 block h-1 overflow-hidden rounded-pill bg-surface-sunken">
+                        <span
+                          className="block h-full rounded-pill"
+                          style={{ width: `${Math.max(2, r.share * 100)}%`, backgroundColor: r.category.color }}
+                        />
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className="money block text-sm font-semibold text-fg">{formatMoney(r.totalCents, currency)}</span>
+                      <span className="money block text-xs text-fg-subtle">{formatPercent(r.share, { signed: false, digits: 0 })}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {resolved.length > visible.length || expanded ? (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-2 h-11 w-full rounded-btn text-sm font-semibold text-brand-fg transition-colors hover:bg-brand-500/10"
+            >
+              {expanded ? "Ver menos" : `Ver las ${resolved.length} categorías`}
+            </button>
+          ) : null}
+        </>
+      )}
+    </Card>
+  );
+}
+
+export interface BudgetTeaserData {
+  count: number;
+  spentCents: number;
+  limitCents: number;
+  overCount: number;
+}
+
+/** Acceso a presupuestos con el progreso global del mes. */
+export function BudgetTeaser({ data, currency }: { data: BudgetTeaserData; currency: string }) {
+  const ratio = data.limitCents > 0 ? data.spentCents / data.limitCents : 0;
+  return (
+    <Link
+      href={BUDGETS_PATH}
+      className="group flex items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-e1 transition-[transform,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-e3 active:scale-[0.985]"
+    >
+      <IconTile icon={<PiggyBank />} size="md" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-[15px] font-semibold text-fg">Presupuestos</span>
+        {data.count === 0 ? (
+          <span className="mt-0.5 block text-sm text-fg-muted">Ponte un límite mensual por categoría</span>
+        ) : (
+          <>
+            <span className="mt-0.5 block truncate text-sm text-fg-muted">
+              {formatMoney(data.spentCents, currency)} de {formatMoney(data.limitCents, currency)} este mes
+              {data.overCount > 0 ? ` · ${data.overCount} superado${data.overCount === 1 ? "" : "s"}` : ""}
+            </span>
+            <ProgressBar value={ratio} autoTone size="sm" className="mt-2" ariaLabel="Presupuesto usado este mes" />
+          </>
+        )}
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-subtle transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  );
+}

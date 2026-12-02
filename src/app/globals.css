@@ -1,0 +1,459 @@
+@import "tailwindcss";
+
+/* Modo oscuro por clase en <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   TOKENS — heredados del lenguaje visual de beneficiodiario.com
+   ============================================================ */
+:root {
+  /* Superficies */
+  --bg: #ffffff;
+  --bg-subtle: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-sunken: #f1f5f9;
+
+  /* Texto */
+  --fg: #0f172a;
+  --fg-muted: #475569;
+  /* AA: ≥ 4,5:1 también sobre surface-sunken (antes #64748b: 4,34:1). */
+  --fg-subtle: #5f6f84;
+
+  /* Líneas */
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+
+  /* Marca (cian → azul océano) */
+  --brand-50: #ecfeff;
+  --brand-100: #cffafe;
+  --brand-200: #a5f3fc;
+  --brand-300: #67e8f9;
+  --brand-400: #22d3ee;
+  --brand-500: #00b4d8;
+  --brand-600: #0096c7;
+  --brand-700: #0077b6;
+  --brand-800: #005f92;
+  --brand-900: #084c72;
+  --brand-950: #063049;
+  /* AA sobre surface-sunken y sobre los tintes brand-500/12–20 (antes #0077b6: 4,34–4,44:1). */
+  --brand-fg: #006ea8;
+  --on-brand: #ffffff;
+
+  /* Semánticos */
+  --success: #10b981;
+  --success-fg: #047857;
+  --danger: #ef4444;
+  --danger-fg: #b91c1c;
+  /* Fondo de botón destructivo con texto blanco (≥ 4,5:1; --danger daba 3,76:1). */
+  --danger-solid: #dc2626;
+  --warning: #f59e0b;
+  /* AA sobre su píldora warning/14, también encima de surface-sunken (antes #b45309: 4,17–4,51:1). */
+  --warning-fg: #a74b08;
+  --info: #6366f1;
+  --info-fg: #4338ca;
+
+  /* Sombra */
+  --shadow-rgb: 15 23 42;
+  --shadow-k: 1;
+
+  /* Vidrio */
+  --glass-bg: rgb(255 255 255 / 0.72);
+  --glass-line: rgb(226 232 240 / 0.9);
+
+  /* Movimiento */
+  --dur-fast: 0.15s;
+  --dur-base: 0.25s;
+  --dur-slow: 0.4s;
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Estructura */
+  --nav-h: 68px;
+  --tabbar-h: 72px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #080c18;
+  --bg-subtle: #050912;
+  --surface: #111828;
+  --surface-2: #172033;
+  --surface-sunken: #0c1220;
+
+  --fg: #f1f5f9;
+  --fg-muted: #94a3b8;
+  --fg-subtle: #7889a0;
+
+  --line: #222e46;
+  --line-strong: #33415e;
+
+  --brand-fg: #38d6f5;
+  --on-brand: #0f172a;
+
+  --success-fg: #34d399;
+  --danger-fg: #f87171;
+  --warning-fg: #fbbf24;
+  --info-fg: #a5b4fc;
+
+  --shadow-rgb: 0 0 0;
+  --shadow-k: 5;
+
+  --glass-bg: rgb(17 24 40 / 0.72);
+  --glass-line: rgb(51 65 94 / 0.6);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Colores → utilidades bg-*, text-*, border-*, ring-*, fill-*, stroke-* */
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+  --color-brand-fg: var(--brand-fg);
+  --color-on-brand: var(--on-brand);
+
+  --color-success: var(--success);
+  --color-success-fg: var(--success-fg);
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-solid: var(--danger-solid);
+  --color-warning: var(--warning);
+  --color-warning-fg: var(--warning-fg);
+  --color-info: var(--info);
+  --color-info-fg: var(--info-fg);
+
+  /* Tipografía */
+  --font-display: var(--font-outfit), system-ui, sans-serif;
+  --font-body: var(--font-inter-tight), system-ui, sans-serif;
+  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Radios: nada de esquinas rectas */
+  --radius-chip: 10px;
+  --radius-field: 14px;
+  --radius-btn: 16px;
+  --radius-card: 20px;
+  --radius-blob: 28px;
+  --radius-sheet: 32px;
+  --radius-pill: 9999px;
+
+  /* Elevación */
+  --shadow-e1: 0 1px 2px 0 rgb(var(--shadow-rgb) / calc(0.06 * var(--shadow-k)));
+  --shadow-e2: 0 2px 8px -2px rgb(var(--shadow-rgb) / calc(0.06 * var(--shadow-k))),
+    0 1px 3px 0 rgb(var(--shadow-rgb) / calc(0.035 * var(--shadow-k)));
+  --shadow-e3: 0 10px 28px -8px rgb(var(--shadow-rgb) / calc(0.1 * var(--shadow-k))),
+    0 2px 6px -1px rgb(var(--shadow-rgb) / calc(0.04 * var(--shadow-k)));
+  --shadow-e4: 0 22px 56px -14px rgb(var(--shadow-rgb) / calc(0.16 * var(--shadow-k))),
+    0 6px 14px -4px rgb(var(--shadow-rgb) / calc(0.05 * var(--shadow-k)));
+  --shadow-glow: 0 8px 28px -6px rgb(0 180 216 / 0.42);
+  --shadow-glow-lg: 0 14px 40px -8px rgb(0 180 216 / 0.55);
+
+  /* Curvas y duraciones */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Animaciones → utilidades animate-* */
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-gradient-pan: text-gradient-pan 7s ease-in-out infinite;
+  --animate-wave-slow: wave-drift 16s linear infinite;
+  --animate-wave-mid: wave-drift 11s linear infinite;
+  --animate-wave-fast: wave-drift 7s linear infinite;
+  --animate-rise: rise 0.6s var(--ease-out-expo) both;
+  --animate-pop: pop 0.35s var(--ease-spring) both;
+  --animate-sheet-in: sheet-in 0.45s var(--ease-out-expo) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-scan: scan 2.2s var(--ease-in-out) infinite;
+  --animate-blob: blob 14s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-33.3333%); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes text-gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes live-ping {
+    0% { transform: scale(1); opacity: 0.7; }
+    70%, 100% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes wave-drift {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes sheet-in {
+    0% { transform: translateY(100%); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes scan {
+    0%, 100% { transform: translateY(0); opacity: 0.2; }
+    50% { transform: translateY(var(--scan-travel, 220px)); opacity: 1; }
+  }
+  @keyframes blob {
+    0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
+    33% { border-radius: 58% 42% 38% 62% / 55% 60% 40% 45%; }
+    66% { border-radius: 36% 64% 55% 45% / 62% 38% 62% 38%; }
+  }
+}
+
+/* Keyframes usados por utilidades propias (fuera de @theme para que se emitan siempre) */
+@keyframes live-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes text-gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+    transition: background-color var(--dur-slow) var(--ease-out-quart);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: color-mix(in srgb, var(--brand-500) 28%, transparent);
+  }
+
+  /* brand-fg: ≥ 3:1 frente al fondo en ambos temas (brand-500 sobre blanco daba 2,46:1). */
+  :focus-visible {
+    outline: 2px solid var(--brand-fg);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  button, [role="button"], a, summary, label[for] {
+    cursor: pointer;
+  }
+
+  input, select, textarea, button {
+    font: inherit;
+  }
+
+  /* iOS no hace zoom si el campo tiene ≥16px */
+  input, select, textarea {
+    font-size: 16px;
+  }
+
+  /* Barra de scroll discreta */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+/* ============================================================
+   UTILIDADES DE MARCA
+   ============================================================ */
+
+/* Cifras de dinero: Outfit con números tabulares */
+@utility money {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vidrio esmerilado */
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+}
+
+/* Rejilla tenue de 64px, como en el hero de referencia */
+@utility grid-bg {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--brand-500) 5.5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--brand-500) 5.5%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility mask-radial {
+  mask-image: radial-gradient(#000 25%, transparent 72%);
+  -webkit-mask-image: radial-gradient(#000 25%, transparent 72%);
+}
+
+@utility mask-fade-b {
+  mask-image: linear-gradient(#000 60%, transparent);
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+}
+
+/* Degradado de marca. Lleva texto blanco casi siempre (botones, héroes, avatares): sus paradas
+   deben dar ≥ 4,5:1 con blanco. Antes iba de brand-500 (2,46:1) a brand-700; ahora de brand-700
+   (4,87:1) a brand-800 (6,88:1). El cian vivo sigue en brillos (shadow-glow), gráficos y acentos. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(to right bottom, var(--brand-700), var(--brand-800));
+}
+
+/* Degradado cian → azul de la web de referencia. Solo para elementos SIN texto pequeño
+   (botón flotante con icono, adornos): el blanco sobre su extremo claro no llega a 4,5:1. */
+@utility bg-brand-vivid {
+  background-image: linear-gradient(to right bottom, var(--brand-500), var(--brand-700));
+}
+
+@utility text-gradient {
+  /* Parada central en brand-600 (3,39:1 en claro) en vez de brand-500 (2,46:1): texto grande ≥ 3:1. */
+  background-image: linear-gradient(100deg, var(--brand-fg), var(--brand-600) 45%, var(--brand-fg));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-gradient-pan 7s ease-in-out infinite;
+}
+
+/* Brillo que barre la tarjeta al pasar el cursor */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right bottom, transparent 42%, rgb(255 255 255 / 0.16) 50%, transparent 58%);
+    transform: translateX(-120%);
+    transition: transform 0.9s var(--ease-out-expo);
+    pointer-events: none;
+  }
+  &:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+/* Punto "en directo" con pulso */
+@utility live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--success);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: inherit;
+    animation: live-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+
+/* Esqueleto de carga */
+@utility skeleton {
+  background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--surface-2) 37%, var(--surface-sunken) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 12px;
+}
+
+/* Forma orgánica (squircle suave) para iconos y avatares */
+@utility squircle {
+  border-radius: 34% 34% 34% 34% / 34% 34% 34% 34%;
+}
+
+/* Áreas seguras (notch / barra de gestos) */
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+@utility pb-tabbar {
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 28px);
+}
+
+/* Ocultar barra de scroll en carruseles */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Respeto a "reducir movimiento" */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

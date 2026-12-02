@@ -1,0 +1,179 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import HomePage from "@/app/(marketing)/page";
+import AvisoLegalPage from "@/app/legal/aviso-legal/page";
+import CookiesPage from "@/app/legal/cookies/page";
+import PrivacidadPage from "@/app/legal/privacidad/page";
+import TerminosPage from "@/app/legal/terminos/page";
+import { faq, heroCopy, pillars, privacyPoints, steps } from "@/components/marketing/content";
+import { buildLlmsFullTxt, buildLlmsTxt } from "@/components/marketing/llms";
+import { legal } from "@/lib/site";
+import { cookieInventory } from "./legal-data";
+import { SiteFooter } from "./site-footer";
+
+/**
+ * Candados sobre todo el texto público: lo que se ve en la landing y en los
+ * textos legales, y lo que leen buscadores e IA. Nada pendiente, nada inventado.
+ */
+
+const pages: Record<string, () => ReactElement> = {
+  landing: () => <HomePage />,
+  "aviso legal": () => <AvisoLegalPage />,
+  privacidad: () => <PrivacidadPage />,
+  cookies: () => <CookiesPage />,
+  términos: () => <TerminosPage />,
+  pie: () => <SiteFooter />,
+};
+
+const html = Object.fromEntries(Object.entries(pages).map(([name, render]) => [name, renderToStaticMarkup(render())]));
+
+/** Texto visible: sin scripts, estilos ni etiquetas (las clases de Tailwind llevan corchetes). */
+function visibleText(markup: string): string {
+  return markup
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+}
+
+const copyModules = [
+  heroCopy.title,
+  heroCopy.lead,
+  ...pillars.flatMap((p) => [p.title, p.summary]),
+  ...steps.flatMap((s) => [s.title, s.body]),
+  ...privacyPoints.flatMap((p) => [p.title, p.body]),
+  ...faq.flatMap((f) => [f.question, f.answer]),
+].join("\n");
+
+const llms = { "llms.txt": buildLlmsTxt(), "llms-full.txt": buildLlmsFullTxt() };
+
+const publicTexts: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(html).map(([name, markup]) => [name, visibleText(markup)])),
+  "textos de la landing": copyModules,
+  ...llms,
+};
+
+const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+
+describe("texto público", () => {
+  it("se renderiza y no está vacío", () => {
+    for (const [name, text] of Object.entries(publicTexts)) expect(text.length, name).toBeGreaterThan(200);
+  });
+
+  it.each(Object.keys(publicTexts))("%s: nada pendiente ni datos de entidad que no existen", (name) => {
+    const text = publicTexts[name];
+    // Con límite de palabra: «independiente» sí puede aparecer.
+    expect(text).not.toMatch(/\bpendientes?\b/i);
+    expect(text).not.toMatch(/por (completar|confirmar|configurar)/i);
+    expect(text).not.toMatch(/\bNIF\b/);
+    expect(text).not.toMatch(/\bCIF\b/);
+    expect(text).not.toMatch(/domicilio/i);
+    expect(text).not.toMatch(/tel[eé]fono/i);
+    expect(text).not.toMatch(/datos registrales|registro mercantil/i);
+    expect(text).not.toContain("example.com");
+    // Corchetes solo como enlaces de Markdown en llms.txt: nunca un marcador "[…]".
+    expect(text).not.toMatch(/\[[^\]]*\](?!\()/);
+  });
+
+  it.each(Object.keys(publicTexts))("%s: no ofrece inicio de sesión con Google ni con X", (name) => {
+    const text = publicTexts[name];
+    expect(text).not.toMatch(/Google/);
+    expect(text).not.toMatch(/X \(Twitter\)|Twitter|Continuar con X|con X\b|Google o X/);
+  });
+
+  it("el aviso de cookies tampoco menciona Google ni X", () => {
+    const banner = readFileSync(path.resolve(process.cwd(), "src/components/legal/cookie-consent.tsx"), "utf8");
+    expect(banner).not.toMatch(/Google|Twitter|con X\b|o X\b/);
+  });
+
+  it("el único correo publicado es el de contacto", () => {
+    const found = new Set<string>();
+    for (const markup of Object.values(html)) for (const m of markup.match(EMAIL_RE) ?? []) found.add(m);
+    for (const text of Object.values(llms)) for (const m of text.match(EMAIL_RE) ?? []) found.add(m);
+    for (const m of copyModules.match(EMAIL_RE) ?? []) found.add(m);
+    expect([...found]).toEqual([legal.email]);
+    const security = readFileSync(path.resolve(process.cwd(), "public/.well-known/security.txt"), "utf8");
+    expect(security.match(EMAIL_RE)).toEqual([legal.email]);
+  });
+});
+
+describe("textos legales", () => {
+  it("identifican a BeneficioDiario tal como es, con su web y su correo", () => {
+    for (const name of ["aviso legal", "privacidad", "términos"]) {
+      expect(publicTexts[name], name).toContain(legal.ownerName);
+      expect(publicTexts[name], name).toContain(legal.ownerDescription);
+      expect(html[name], name).toContain(`href="${legal.ownerUrl}"`);
+      expect(html[name], name).toContain(`href="mailto:${legal.email}"`);
+    }
+    for (const claim of [/\bS\.L\.|\bS\.A\.|sociedad limitada|aut[oó]nomo|asociaci[oó]n/i]) {
+      expect(publicTexts["aviso legal"]).not.toMatch(claim);
+    }
+  });
+
+  it("la privacidad dice dónde están los datos, quién los trata y cuánto duran", () => {
+    const text = publicTexts.privacidad;
+    for (const s of [
+      "Upstash",
+      "Fráncfort",
+      "Vercel",
+      "Brevo",
+      "Sendinblue SAS",
+      "Anthropic",
+      "Marco de Privacidad de Datos UE-EE. UU.",
+      "cláusulas contractuales tipo",
+      "10 minutos",
+      "30 días",
+      "Agencia Española de Protección de Datos",
+      "14 años",
+      "Ajustes → Tus datos",
+    ]) {
+      expect(text).toContain(s);
+    }
+    expect(text).not.toMatch(/copias de seguridad se conservan/);
+    expect(text).not.toMatch(/máximo de \d+ días/);
+  });
+
+  it("la política de cookies muestra exactamente el inventario", () => {
+    const cookies = html.cookies;
+    for (const c of cookieInventory) expect(cookies).toContain(c.name);
+    expect(cookies).not.toContain("caudal.state");
+    expect(cookies.match(/<tr class="align-top">/g)).toHaveLength(cookieInventory.length);
+  });
+
+  it("los términos mantienen el aviso de que no es asesoramiento y la ley aplicable", () => {
+    const text = publicTexts["términos"];
+    expect(text).toMatch(/no presta asesoramiento financiero/);
+    expect(text).toMatch(/ley española/);
+    expect(text).toMatch(/lugar donde residas/);
+    expect(text).toMatch(/código de 6 cifras/);
+  });
+});
+
+describe("landing", () => {
+  it("el primer paso explica el acceso por código", () => {
+    expect(steps[0].body).toMatch(/código de 6 cifras/);
+    expect(steps[0].body).toMatch(/primera vez/);
+    expect(publicTexts.landing).toContain(steps[0].body);
+  });
+
+  it("el pie presenta Caudal como app de BeneficioDiario", () => {
+    expect(publicTexts.pie).toMatch(new RegExp(`Una app de ${legal.ownerName}`));
+    expect(html.pie).toContain(`href="${legal.ownerUrl}"`);
+  });
+
+  it("FAQPage en JSON-LD es idéntico a las preguntas visibles", () => {
+    const blocks = [...html.landing.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) =>
+      JSON.parse(m[1]) as unknown,
+    );
+    const all = blocks.flatMap((b) => (Array.isArray(b) ? b : [b])) as { "@type": string; mainEntity?: { name: string; acceptedAnswer: { text: string } }[] }[];
+    const faqPage = all.find((b) => b["@type"] === "FAQPage");
+    expect(faqPage?.mainEntity?.map((q) => [q.name, q.acceptedAnswer.text])).toEqual(faq.map((f) => [f.question, f.answer]));
+    for (const f of faq) expect(publicTexts.landing).toContain(f.question);
+  });
+});

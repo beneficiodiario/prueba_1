@@ -1,0 +1,48 @@
+import type { PaymentMethod, Transaction, TransactionKind } from "@/lib/db/schema";
+
+/** Movimiento serializable (sin marcas de tiempo) que viaja entre servidor y cliente. */
+export interface TransactionDTO {
+  id: string;
+  kind: TransactionKind;
+  amountCents: number;
+  currency: string;
+  date: string;
+  categoryId: string;
+  merchant: string | null;
+  note: string | null;
+  paymentMethod: PaymentMethod | null;
+  taxCents: number | null;
+  receiptId: string | null;
+}
+
+export function toTransactionDTO(t: Transaction): TransactionDTO {
+  return {
+    id: t.id,
+    kind: t.kind,
+    amountCents: t.amountCents,
+    currency: t.currency,
+    date: t.date,
+    categoryId: t.categoryId,
+    merchant: t.merchant,
+    note: t.note,
+    paymentMethod: t.paymentMethod,
+    taxCents: t.taxCents,
+    receiptId: t.receiptId,
+  };
+}
+
+/** Totales de un día en la moneda base (para la cabecera de cada grupo de la lista). */
+export interface DayTotal {
+  date: string;
+  incomeCents: number;
+  expenseCents: number;
+}
+
+/** Presupuesto con su progreso del mes, listo para pintar. */
+export interface BudgetProgressDTO {
+  id: string;
+  categoryId: string;
+  limitCents: number;
+  spentCents: number;
+  ratio: number;
+}

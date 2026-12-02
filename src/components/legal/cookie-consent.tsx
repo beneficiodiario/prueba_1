@@ -1,0 +1,249 @@
+"use client";
+
+import { useCallback, useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Cookie } from "lucide-react";
+import { Button, Sheet, Switch } from "@/components/ui";
+import { routes } from "@/lib/site";
+import {
+  CONSENT_CHANGE_EVENT,
+  CONSENT_OPEN_EVENT,
+  CONSENT_STORAGE_KEY,
+  createConsent,
+  parseConsent,
+  serializeConsent,
+  type ConsentStorage,
+  type CookieConsentState,
+} from "./consent-store";
+
+/** Copia en memoria por si el navegador bloquea localStorage (modo privado estricto). */
+let memoryRaw: string | null = null;
+
+function storage(): ConsentStorage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function readRaw(): string | null {
+  const s = storage();
+  if (!s) return memoryRaw;
+  try {
+    return s.getItem(CONSENT_STORAGE_KEY) ?? memoryRaw;
+  } catch {
+    return memoryRaw;
+  }
+}
+
+function subscribe(callback: () => void): () => void {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === null || e.key === CONSENT_STORAGE_KEY) callback();
+  };
+  window.addEventListener(CONSENT_CHANGE_EVENT, callback);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(CONSENT_CHANGE_EVENT, callback);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** Guarda la decisión y avisa a todos los componentes suscritos. */
+export function saveCookieConsent(analytics: boolean): CookieConsentState {
+  const state = createConsent(analytics);
+  const raw = serializeConsent(state);
+  memoryRaw = raw;
+  try {
+    storage()?.setItem(CONSENT_STORAGE_KEY, raw);
+  } catch {
+    /* se mantiene solo en memoria durante esta visita */
+  }
+  window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));
+  return state;
+}
+
+/** Abre el panel de preferencias de cookies desde cualquier parte (p. ej. el pie de página). */
+export function openCookiePreferences(): void {
+  window.dispatchEvent(new Event(CONSENT_OPEN_EVENT));
+}
+
+export interface UseCookieConsent {
+  /** Decisión guardada, o `null` si aún no ha decidido. */
+  consent: CookieConsentState | null;
+  /** `false` durante el render del servidor y la hidratación. */
+  ready: boolean;
+  /** `true` solo si ha aceptado la categoría de analítica. */
+  analyticsAllowed: boolean;
+  save: (analytics: boolean) => CookieConsentState;
+  openPreferences: () => void;
+}
+
+/** Estado de las preferencias de cookies de este dispositivo. */
+export function useCookieConsent(): UseCookieConsent {
+  const raw = useSyncExternalStore<string | null | undefined>(subscribe, readRaw, () => undefined);
+  const consent = useMemo(() => (raw === undefined ? null : parseConsent(raw)), [raw]);
+  return {
+    consent,
+    ready: raw !== undefined,
+    analyticsAllowed: consent?.analytics === true,
+    save: saveCookieConsent,
+    openPreferences: openCookiePreferences,
+  };
+}
+
+const EXPO = [0.16, 1, 0.3, 1] as const;
+
+/**
+ * Aviso informativo de cookies (no bloquea la navegación) + panel de preferencias.
+ * Hoy solo existen cookies técnicas necesarias; la categoría de analítica se ofrece
+ * desactivada y se guarda, pero no activa nada.
+ */
+export function CookieConsent() {
+  const { consent, ready, save } = useCookieConsent();
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [analytics, setAnalytics] = useState(false);
+  const pathname = usePathname();
+  const reduced = useReducedMotion();
+  const noticeTitleId = useId();
+  const analyticsLabelId = useId();
+  const analyticsDescId = useId();
+  const necessaryLabelId = useId();
+
+  const openPrefs = useCallback(() => {
+    setAnalytics(parseConsent(readRaw())?.analytics ?? false);
+    setPrefsOpen(true);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(CONSENT_OPEN_EVENT, openPrefs);
+    return () => window.removeEventListener(CONSENT_OPEN_EVENT, openPrefs);
+  }, [openPrefs]);
+
+  const decide = (value: boolean) => {
+    save(value);
+    setPrefsOpen(false);
+  };
+
+  // El aviso es informativo (solo hay cookies necesarias): se muestra en las páginas
+  // públicas —por las que se pasa siempre antes de entrar— y no tapa la app en uso.
+  const inPrivateZone = pathname === routes.app || pathname.startsWith(`${routes.app}/`);
+  const showNotice = ready && consent === null && !prefsOpen && !inPrivateZone;
+
+  return (
+    <>
+      <AnimatePresence>
+        {showNotice && (
+          <motion.section
+            key="cookie-notice"
+            role="region"
+            aria-labelledby={noticeTitleId}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.5, delay: reduced ? 0 : 0.8, ease: EXPO }}
+            className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+12px)] z-[45] rounded-blob p-4 shadow-e4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[400px] sm:p-5"
+          >
+            <div className="flex items-start gap-3">
+              <span
+                aria-hidden
+                className="squircle inline-flex size-10 shrink-0 items-center justify-center bg-brand-500/14 text-brand-fg"
+              >
+                <Cookie className="size-5" strokeWidth={2.1} />
+              </span>
+              <div className="min-w-0">
+                <h2 id={noticeTitleId} className="font-display text-base font-bold leading-snug text-fg">
+                  Solo cookies necesarias
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-fg-muted">
+                  Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes. Nada de
+                  publicidad ni analítica.{" "}
+                  <Link
+                    href={routes.legal.cookies}
+                    className="font-medium text-brand-fg underline decoration-brand-500/40 underline-offset-2 hover:decoration-brand-500"
+                  >
+                    Política de cookies
+                  </Link>
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button variant="secondary" size="sm" onClick={openPrefs}>
+                Configurar
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => save(false)}>
+                Entendido
+              </Button>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
+      <Sheet
+        open={prefsOpen}
+        onClose={() => setPrefsOpen(false)}
+        title="Preferencias de cookies"
+        description="Elige qué categorías permites en este dispositivo. Puedes cambiarlo cuando quieras desde el pie de página."
+        footer={
+          <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+            <Button variant="secondary" onClick={() => decide(false)}>
+              Rechazar opcionales
+            </Button>
+            <Button variant="secondary" onClick={() => decide(analytics)}>
+              Aceptar seleccionadas
+            </Button>
+          </div>
+        }
+      >
+        <ul className="flex flex-col gap-3 pb-1">
+          <li className="rounded-card border border-line bg-surface-2 p-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h3 id={necessaryLabelId} className="font-display text-[15px] font-bold text-fg">
+                  Necesarias
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-fg-muted">
+                  Mantienen tu sesión iniciada de forma segura y recuerdan el tema claro u oscuro y tu respuesta a este
+                  aviso. Sin ellas la aplicación no funciona, por eso siempre están activas.
+                </p>
+              </div>
+              <Switch checked disabled onCheckedChange={() => undefined} aria-labelledby={necessaryLabelId} />
+            </div>
+          </li>
+          <li className="rounded-card border border-line bg-surface-2 p-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h3 id={analyticsLabelId} className="font-display text-[15px] font-bold text-fg">
+                  Analíticas
+                </h3>
+                <p id={analyticsDescId} className="mt-1 text-sm leading-relaxed text-fg-muted">
+                  Servirían para medir de forma agregada cómo se usa la web. Hoy no usamos ninguna herramienta de
+                  analítica, así que activarla no instala nada. Si algún día la añadimos, te lo preguntaremos de nuevo
+                  antes de usarla.
+                </p>
+              </div>
+              <Switch
+                checked={analytics}
+                onCheckedChange={setAnalytics}
+                aria-labelledby={analyticsLabelId}
+              />
+            </div>
+          </li>
+        </ul>
+        <p className="mt-3 text-sm text-fg-muted">
+          Más detalle en la{" "}
+          <Link
+            href={routes.legal.cookies}
+            onClick={() => setPrefsOpen(false)}
+            className="font-medium text-brand-fg underline decoration-brand-500/40 underline-offset-2 hover:decoration-brand-500"
+          >
+            política de cookies
+          </Link>
+          .
+        </p>
+      </Sheet>
+    </>
+  );
+}

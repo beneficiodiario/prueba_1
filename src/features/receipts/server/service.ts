@@ -1,0 +1,272 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { getUserCategories } from "@/features/transactions/queries";
+import { DEFAULT_CATEGORIES, isDefaultCategoryId } from "@/lib/categories";
+import { tables, withUserLock } from "@/lib/db";
+import type { OcrEngine, ParsedReceipt, Receipt, ReceiptStatus } from "@/lib/db/schema/receipts";
+import { ApiError, parseOrThrow } from "@/server/api";
+import {
+  deleteFile,
+  readStoredFile,
+  saveFile,
+  storageKey,
+  StorageQuotaError,
+  type StorageQuota,
+  type StorageQuotaReason,
+} from "@/server/storage";
+import { MOVEMENTS_LOCK_SCOPE, createTransaction, deleteTransaction, updateTransaction } from "@/server/transactions";
+import { saveReceiptFieldsSchema, type SaveReceiptFields } from "../schemas";
+import { normalizeReceiptImage } from "./image";
+
+/**
+ * Datos de tickets sobre Redis. Las filas viven en `tables.receipts` (un hash por usuario)
+ * y las fotos en el almacén de ficheros (`@/server/storage`). Todas las funciones reciben
+ * el `userId` de la sesión: las claves salen de él, así que nadie puede ver ni borrar
+ * tickets de otra persona (un id ajeno simplemente no existe en su hash → 404).
+ */
+
+export interface SavedReceipt {
+  receiptId: string;
+  transactionId: string;
+}
+
+/**
+ * Cupos por persona para las fotos de tickets, lo primero que se alcance: número de fotos y
+ * espacio que ocupan guardadas (en base64, ~4/3 del JPEG). Cada foto ocupa unos 100–300 KB
+ * (máx. 400 KB) en una base de datos de 250 MB compartida por todos; además hay un tope
+ * global para toda la instalación (ver `@/server/storage`). Al llegar al tope hay que borrar antiguos.
+ */
+export const MAX_RECEIPT_PHOTOS_PER_USER = 120;
+export const MAX_RECEIPT_PHOTO_BYTES_PER_USER = 20 * 1024 * 1024;
+/** Texto del OCR que se conserva como referencia (la fila debe ser pequeña: se lee entera). */
+export const MAX_STORED_OCR_CHARS = 4000;
+
+const RECEIPT_QUOTA: StorageQuota = { maxFiles: MAX_RECEIPT_PHOTOS_PER_USER, maxBytes: MAX_RECEIPT_PHOTO_BYTES_PER_USER };
+const QUOTA_MESSAGES: Record<StorageQuotaReason, string> = {
+  files: `Has llegado al máximo de ${MAX_RECEIPT_PHOTOS_PER_USER} tickets con foto. Borra algunos antiguos desde «Tickets recientes» para poder guardar más.`,
+  bytes: `Tus fotos de tickets ya ocupan el máximo de ${MAX_RECEIPT_PHOTO_BYTES_PER_USER / (1024 * 1024)} MB. Borra algunos antiguos desde «Tickets recientes» para poder guardar más.`,
+  global: "Ahora mismo no queda espacio para guardar más fotos de tickets. Puedes añadir el gasto sin foto desde Movimientos.",
+};
+const DUPLICATE_IN_PROGRESS = "Este gasto ya se está guardando. Espera un momento y revisa tus movimientos.";
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Si el ticket `receiptId` ya existe (doble envío o reintento tras un corte), devuelve lo ya guardado. */
+function previousSave(row: Receipt | null): SavedReceipt | null {
+  if (!row) return null;
+  // La otra petición aún no ha terminado (o se cortó a mitad): no se crea un segundo gasto.
+  if (!row.transactionId) throw new ApiError(409, DUPLICATE_IN_PROGRESS);
+  return { receiptId: row.id, transactionId: row.transactionId };
+}
+
+/** La categoría tiene que ser de gasto y predefinida o del propio usuario (0 órdenes si es predefinida). */
+async function assertExpenseCategory(userId: string, categoryId: string): Promise<void> {
+  const fail = (msg: string): never => {
+    throw new ApiError(400, msg, { categoryId: msg });
+  };
+  const preset = DEFAULT_CATEGORIES.find((c) => c.id === categoryId);
+  const category = preset ?? (await getUserCategories(userId)).find((c) => c.id === categoryId);
+  if (!category) fail("Esa categoría no existe. Elige otra.");
+  else if (category.kind !== "expense") fail("Elige una categoría de gasto.");
+}
+
+/** Guarda la foto aplicando los cupos de tickets, con mensajes propios de esta pantalla. */
+async function saveReceiptPhoto(key: string, data: Buffer): Promise<void> {
+  try {
+    await saveFile(key, data, { quota: RECEIPT_QUOTA });
+  } catch (error) {
+    if (error instanceof StorageQuotaError) throw new ApiError(error.status, QUOTA_MESSAGES[error.reason]);
+    throw error;
+  }
+}
+
+/**
+ * Guarda la foto (re-codificada y sin metadatos), crea el registro del ticket y el gasto
+ * asociado. Orden: fila del ticket (reserva el id) → foto (comprueba y reserva el cupo bajo
+ * el cerrojo "fotos") → gasto → fila confirmada. Así nunca queda una foto sin fila ni un
+ * gasto sin su ticket; si algo falla a mitad (también si no hay cupo), se deshace lo hecho
+ * en orden inverso. La re-codificación, lo pesado, va antes y fuera de cualquier cerrojo.
+ */
+export async function saveScannedReceipt(userId: string, image: Uint8Array, rawFields: SaveReceiptFields): Promise<SavedReceipt> {
+  const fields = parseOrThrow(saveReceiptFieldsSchema, rawFields);
+  if (fields.taxCents != null && fields.taxCents >= fields.amountCents) {
+    throw new ApiError(400, "Revisa los datos introducidos.", { taxCents: "El IVA debe ser menor que el total." });
+  }
+  const receiptId = fields.clientId ?? randomUUID();
+  if (fields.clientId) {
+    const previous = previousSave(await tables.receipts.get(userId, receiptId));
+    if (previous) return previous;
+  }
+  await assertExpenseCategory(userId, fields.categoryId);
+  const normalized = await normalizeReceiptImage(image);
+
+  const key = storageKey(userId, receiptId, "jpg");
+  const row: Receipt = {
+    id: receiptId,
+    userId,
+    storageKey: key,
+    mime: "image/jpeg",
+    sizeBytes: normalized.sizeBytes,
+    width: normalized.width,
+    height: normalized.height,
+    engine: fields.engine,
+    ocrText: fields.ocrText ? fields.ocrText.slice(0, MAX_STORED_OCR_CHARS) : null,
+    parsed: fields.parsed ?? null,
+    status: "pending",
+    transactionId: null,
+    createdAt: Date.now(),
+  };
+
+  // Primero la fila: si otra petición con el mismo clientId se adelantó, HSETNX lo detecta
+  // aquí, antes de tocar su foto.
+  if (!(await tables.receipts.insertIfAbsent(userId, row))) {
+    const previous = previousSave(await tables.receipts.get(userId, receiptId));
+    if (previous) return previous;
+    throw new ApiError(409, DUPLICATE_IN_PROGRESS);
+  }
+  let fileSaved = false;
+  let transactionId: string | null = null;
+  try {
+    await saveReceiptPhoto(key, normalized.data);
+    fileSaved = true;
+    const createExpense = () =>
+      createTransaction(userId, {
+        kind: "expense",
+        amountCents: fields.amountCents,
+        currency: fields.currency,
+        date: fields.date,
+        categoryId: fields.categoryId,
+        merchant: fields.merchant ?? null,
+        note: fields.note ?? null,
+        paymentMethod: fields.paymentMethod ?? null,
+        taxCents: fields.taxCents ?? null,
+        receiptId,
+      });
+    // Con una categoría propia, el gasto se crea bajo el mismo cerrojo que usa su borrado y se
+    // vuelve a comprobar que sigue existiendo: así nunca queda apuntando a una categoría eliminada.
+    const tx = isDefaultCategoryId(fields.categoryId)
+      ? await createExpense()
+      : await withUserLock(userId, MOVEMENTS_LOCK_SCOPE, async () => {
+          await assertExpenseCategory(userId, fields.categoryId);
+          return createExpense();
+        });
+    transactionId = tx.id;
+    // Solo si la fila sigue ahí: si la persona borró el ticket pendiente mientras tanto, no se
+    // resucita (sin foto) y se deshace el gasto.
+    if (!(await tables.receipts.replaceIfExists(userId, { ...row, transactionId: tx.id, status: "confirmed" }))) {
+      throw new ApiError(409, "Has borrado este ticket mientras se guardaba. Vuelve a escanearlo si lo necesitas.");
+    }
+    return { receiptId, transactionId: tx.id };
+  } catch (error) {
+    // Compensación en orden inverso; los fallos de limpieza no ocultan el error original.
+    if (transactionId) await deleteTransaction(userId, transactionId).catch(() => undefined);
+    // La fila solo se borra si la foto se borró (o nunca llegó a guardarse): si no, quedaría una
+    // foto sin fila ocupando cupo y sin forma de borrarla. Con la fila, el ticket sigue en
+    // «Tickets recientes» como pendiente y la persona puede eliminarlo.
+    const photoGone = fileSaved ? await deleteFile(key).then(() => true, () => false) : true;
+    if (photoGone) await tables.receipts.delete(userId, receiptId).catch(() => undefined);
+    throw error;
+  }
+}
+
+export interface ReceiptListItem {
+  id: string;
+  status: ReceiptStatus;
+  engine: OcrEngine;
+  /** Epoch ms. */
+  createdAt: number;
+  transactionId: string | null;
+  merchant: string | null;
+  date: string | null;
+  amountCents: number | null;
+  currency: string | null;
+  categoryId: string | null;
+}
+
+/**
+ * Tickets recientes del usuario con los datos del gasto asociado (si sigue existiendo).
+ * Dos órdenes: todos los tickets (HVALS) y solo los gastos de los que se muestran (HMGET).
+ */
+export async function listRecentReceipts(userId: string, limit = 20): Promise<ReceiptListItem[]> {
+  const take = Math.min(Math.max(Math.trunc(limit) || 1, 1), 100);
+  const receipts = (await tables.receipts.all(userId))
+    .sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? 1 : -1))
+    .slice(0, take);
+  const txIds = [...new Set(receipts.map((r) => r.transactionId).filter((id): id is string => Boolean(id)))];
+  const txById = new Map((await tables.transactions.getMany(userId, txIds)).map((tx) => [tx.id, tx]));
+
+  return receipts.map((receipt) => {
+    const parsed: ParsedReceipt | null = receipt.parsed ?? null;
+    const tx = receipt.transactionId ? txById.get(receipt.transactionId) : undefined;
+    return {
+      id: receipt.id,
+      status: receipt.status,
+      engine: receipt.engine,
+      createdAt: receipt.createdAt,
+      transactionId: tx?.id ?? null,
+      merchant: tx?.merchant ?? parsed?.merchant ?? null,
+      date: tx?.date ?? parsed?.date ?? null,
+      amountCents: tx?.amountCents ?? parsed?.totalCents ?? null,
+      currency: tx?.currency ?? parsed?.currency ?? null,
+      categoryId: tx?.categoryId ?? parsed?.categoryId ?? null,
+    };
+  });
+}
+
+function isValidId(id: unknown): id is string {
+  return typeof id === "string" && ID_RE.test(id);
+}
+
+/**
+ * Foto del ticket si pertenece al usuario; null en cualquier otro caso (→ 404).
+ * Una sola orden: la clave sale del usuario de la sesión, así que no hace falta leer la fila.
+ */
+export async function getReceiptImage(userId: string, receiptId: string): Promise<Buffer | null> {
+  if (!isValidId(receiptId)) return null;
+  return readStoredFile(storageKey(userId, receiptId, "jpg"));
+}
+
+/**
+ * Borra la foto y el ticket; el gasto se conserva pero deja de apuntar al ticket.
+ * Orden: desvincular el gasto → borrar la foto → borrar la fila. Si se corta a mitad,
+ * repetir el borrado lo completa (cada paso es idempotente) y nunca queda una foto sin fila.
+ */
+export async function deleteReceipt(userId: string, receiptId: string): Promise<void> {
+  const row = isValidId(receiptId) ? await tables.receipts.get(userId, receiptId) : null;
+  if (!row) throw new ApiError(404, "No encontramos ese ticket.");
+  if (row.transactionId) {
+    try {
+      await updateTransaction(userId, row.transactionId, { receiptId: null });
+    } catch (error) {
+      // El gasto ya no existe: no hay nada que desvincular.
+      if (!(error instanceof ApiError && error.status === 404)) throw error;
+    }
+  }
+  await deleteFile(row.storageKey);
+  await tables.receipts.delete(userId, receiptId);
+}
+
+/**
+ * Borra los tickets (fila + foto) asociados a un movimiento del usuario. Se llama al borrar
+ * ese movimiento para no dejar fotos huérfanas. Devuelve cuántos tickets borró; no falla si
+ * no hay ninguno. Coste: una lectura de los tickets y, si hay alguno, un borrado de filas en
+ * bloque más uno por foto (un movimiento tiene normalmente un único ticket).
+ * Las fotos se borran antes que las filas, y una fila solo se borra si su foto se borró:
+ * un fallo a mitad nunca deja una foto sin fila ocupando cupo (el ticket sigue en el
+ * historial y la persona puede borrarlo después).
+ */
+export async function deleteReceiptsForTransaction(userId: string, transactionId: string): Promise<number> {
+  if (typeof transactionId !== "string" || transactionId.length === 0 || transactionId.length > 64) return 0;
+  const rows = (await tables.receipts.all(userId)).filter((r) => r.transactionId === transactionId);
+  if (rows.length === 0) return 0;
+  // Una tras otra: cada borrado toma el cerrojo "fotos" del usuario (en paralelo solo esperarían).
+  const removable: string[] = [];
+  for (const row of rows) {
+    try {
+      await deleteFile(row.storageKey);
+      removable.push(row.id);
+    } catch {
+      // Esa fila se queda (con su foto) y se puede borrar después desde el historial.
+    }
+  }
+  return tables.receipts.deleteMany(userId, removable);
+}

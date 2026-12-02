@@ -1,0 +1,517 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  aiProvider,
+  chainDataSources,
+  infrastructureProviders,
+  marketDataSources,
+  retention,
+  storedData,
+} from "@/components/legal/legal-data";
+import {
+  H3,
+  LegalDocument,
+  LegalEmail,
+  OwnerLink,
+  P,
+  Table,
+  UL,
+  type LegalSection,
+} from "@/components/legal/legal-document";
+import { legal, routes, site } from "@/lib/site";
+
+const title = "Política de privacidad";
+const description = `Qué datos trata ${site.name}, para qué, con qué base jurídica, dónde se guardan, con quién se comparten, cuánto tiempo se conservan y cómo ejercer tus derechos (RGPD y LOPDGDD).`;
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: routes.legal.privacy },
+  openGraph: { title: `${title} · ${site.name}`, description, url: routes.legal.privacy, type: "article", siteName: site.name, locale: "es_ES" },
+  twitter: { title: `${title} · ${site.name}`, description },
+};
+
+const settingsPath = "Ajustes → Tus datos";
+const providersOutsideEea = infrastructureProviders.filter((p) => p.outsideEea);
+
+const sections: LegalSection[] = [
+  {
+    id: "responsable",
+    title: "Responsable del tratamiento",
+    content: (
+      <>
+        <UL>
+          <li>
+            <strong>Responsable:</strong> <OwnerLink />, {legal.ownerDescription}.
+          </li>
+          <li>
+            <strong>Contacto para privacidad:</strong> <LegalEmail />
+          </li>
+        </UL>
+        <P>
+          No se ha designado un delegado de protección de datos porque la actividad no está entre los supuestos del
+          artículo 37 del RGPD ni del artículo 34 de la LOPDGDD. Para cualquier cuestión sobre tus datos puedes escribir
+          a la dirección anterior.
+        </P>
+        <P>
+          Esta política se aplica al sitio web {site.url} y a la aplicación {site.name} en cualquier dispositivo
+          (navegador, app instalada en la pantalla de inicio o versión empaquetada para iOS y Android).
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "datos",
+    title: "Qué datos tratamos",
+    content: (
+      <>
+        <P>Solo tratamos los datos necesarios para que la aplicación funcione. Por categorías:</P>
+        <H3>Datos de tu cuenta y del acceso</H3>
+        <UL>
+          <li>Nombre y dirección de correo electrónico.</li>
+          <li>
+            Los códigos de acceso de 6 cifras que te enviamos por correo para entrar. Se guardan transformados con una
+            función hash, nunca en claro, y caducan a los {retention.accessCodeMinutes} minutos.
+          </li>
+          <li>
+            Si decides crear una contraseña (es opcional), nunca se guarda en claro: se almacena transformada con una
+            función de derivación de claves (hash) resistente a ataques, de forma que ni siquiera el responsable puede
+            conocerla.
+          </li>
+        </UL>
+        <H3>Datos financieros que tú introduces</H3>
+        <UL>
+          <li>
+            Gastos e ingresos: importe, moneda, fecha, categoría, comercio, método de pago, impuestos y notas que
+            añadas.
+          </li>
+          <li>Categorías y presupuestos que crees.</li>
+          <li>
+            Operaciones de inversión: activo (por ejemplo, su símbolo de cotización), cantidad, precio, comisiones y
+            fecha.
+          </li>
+          <li>
+            Wallets en modo solo lectura: red, dirección pública o clave pública extendida (xpub), la etiqueta que le
+            pongas, su origen declarado (por ejemplo, «Ledger») y los últimos saldos leídos de la cadena de bloques.
+            Ten en cuenta que una dirección o una xpub permite ver en la cadena de bloques todos los movimientos
+            asociados a ella.{" "}
+            <strong>
+              Nunca tratamos frases semilla ni claves privadas; la aplicación no tiene ningún campo para ellas.
+            </strong>
+          </li>
+        </UL>
+        <H3>Fotos de tickets</H3>
+        <UL>
+          <li>
+            El texto del ticket se reconoce en tu propio dispositivo. La imagen se sube a tu cuenta solo cuando guardas
+            el gasto (o, si has activado la lectura con IA, también en el momento de leerla, para reenviarla al
+            proveedor de IA sin guardarla). Antes de almacenarla o reenviarla la recomprimimos y eliminamos sus
+            metadatos (EXIF), incluidas las coordenadas GPS y los datos del dispositivo.
+          </li>
+          <li>
+            El texto reconocido en el ticket y los campos propuestos (comercio, importe, fecha, categoría) que tú revisas
+            antes de guardar.
+          </li>
+        </UL>
+        <H3>Preferencias</H3>
+        <UL>
+          <li>
+            Moneda principal, idioma, si has completado la introducción y si has dado tu consentimiento a la lectura de
+            tickets con IA.
+          </li>
+          <li>
+            En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies y si
+            has descartado la invitación a instalar la app. Lo detalla la{" "}
+            <Link href={routes.legal.cookies}>Política de cookies</Link>.
+          </li>
+        </UL>
+        <H3>Datos técnicos y de seguridad</H3>
+        <UL>
+          <li>
+            De cada sesión iniciada: dirección IP, tipo de navegador y dispositivo (user agent), fecha de inicio y de
+            caducidad.
+          </li>
+          <li>
+            Contadores temporales de intentos (por ejemplo, de peticiones de código) para frenar abusos, que caducan
+            solos.
+          </li>
+          <li>
+            Los registros técnicos que generan los proveedores de infraestructura al atender las peticiones (por
+            ejemplo, dirección IP, fecha, ruta solicitada y código de respuesta). La aplicación no escribe en ellos
+            contraseñas, códigos de acceso, direcciones de wallets ni el contenido de los tickets.
+          </li>
+        </UL>
+        <P>
+          No tratamos categorías especiales de datos (artículo 9 del RGPD) y te pedimos que no las incluyas en notas o
+          descripciones. No elaboramos perfiles con fines publicitarios ni compramos datos a terceros.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "donde",
+    title: "Dónde se guardan tus datos",
+    content: (
+      <>
+        <P>
+          Todo lo que guarda {site.name} está en una única base de datos Upstash Redis alojada en la región de Fráncfort
+          (Alemania, Unión Europea). No hay otro almacenamiento de ficheros: las fotos de los tickets también se guardan
+          ahí. En concreto, la base de datos contiene:
+        </P>
+        <UL>
+          {storedData.map((item) => (
+            <li key={item}>{item.charAt(0).toUpperCase() + item.slice(1)}.</li>
+          ))}
+        </UL>
+        <P>
+          Además guarda, sin ningún dato tuyo, una caché temporal de precios de mercado que caduca sola. La aplicación se
+          ejecuta en funciones de servidor de Vercel, también en la región de Fráncfort.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "finalidades",
+    title: "Finalidades y bases jurídicas",
+    content: (
+      <>
+        <Table
+          caption="Finalidades del tratamiento y su base jurídica"
+          head={["Finalidad", "Datos", "Base jurídica (RGPD)"]}
+          rows={[
+            [
+              "Crear y gestionar tu cuenta, permitirte entrar con un código enviado por correo (o con tu contraseña, si la creas) y restablecer la contraseña.",
+              "Cuenta, códigos de acceso, sesión",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Prestar el servicio: guardar y mostrarte tus movimientos, categorías, presupuestos, inversiones y wallets; calcular resúmenes y rentabilidades.",
+              "Datos financieros, preferencias",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Leer tickets en tu dispositivo y guardar la foto y los campos cuando guardas el gasto.",
+              "Fotos y texto de tickets",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Lectura de tickets más precisa con IA, enviando la foto a un proveedor de IA. Opcional, desactivada por defecto y solo disponible si el servicio la tiene habilitada.",
+              "Foto del ticket (sin metadatos)",
+              "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento en Ajustes",
+            ],
+            [
+              "Consultar precios de mercado y tipos de cambio.",
+              "Símbolos de los activos y divisas (ningún dato tuyo)",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Leer el saldo público de las wallets que añades.",
+              "Dirección pública, o las direcciones que se derivan de la xpub",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Proteger la cuenta y el servicio: sesiones seguras, límites de intentos, prevención del fraude y de abusos, diagnóstico de errores.",
+              "Datos técnicos y de sesión",
+              "Interés legítimo en la seguridad del servicio y de las cuentas (art. 6.1.f y considerando 49)",
+            ],
+            [
+              "Atender el ejercicio de tus derechos, conservar la prueba de haberlo hecho y responder a requerimientos de autoridades.",
+              "Datos de contacto y de la solicitud",
+              "Obligación legal (art. 6.1.c)",
+            ],
+          ]}
+        />
+        <P>
+          Facilitar tu correo es necesario para usar la aplicación: sin él no podemos enviarte el código de acceso ni
+          crear tu cuenta. Los datos financieros los decides tú; no es obligatorio introducir ninguno en concreto. Sobre
+          el interés legítimo, hemos ponderado que las medidas de seguridad son las que razonablemente esperas de un
+          servicio que guarda tus datos y que el impacto en tu privacidad es mínimo; puedes oponerte escribiendo a{" "}
+          <LegalEmail />.
+        </P>
+        <P>
+          No usamos tus datos para publicidad, no los vendemos y no tomamos decisiones basadas únicamente en tratamientos
+          automatizados que produzcan efectos jurídicos sobre ti o te afecten de forma significativa (art. 22 RGPD). Las
+          categorías que se proponen al leer un ticket son solo sugerencias que tú confirmas o cambias.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "destinatarios",
+    title: "Destinatarios y encargados del tratamiento",
+    content: (
+      <>
+        <P>
+          No cedemos tus datos a terceros salvo obligación legal. Para prestar el servicio intervienen los siguientes
+          proveedores, que tratan los datos por nuestra cuenta como encargados del tratamiento (art. 28 RGPD) según sus
+          condiciones de servicio y de tratamiento de datos, o que actúan de forma independiente cuando así se indica:
+        </P>
+        <UL>
+          {infrastructureProviders.map((p) => (
+            <li key={p.name}>
+              <strong>{p.name}</strong> ({p.entity}), {p.location}. {p.role} Encargado del tratamiento.
+            </li>
+          ))}
+          <li>
+            <strong>{aiProvider.name}</strong> ({aiProvider.entity}), solo si el servicio tiene habilitada la lectura
+            de tickets con IA y tú la activas con tu consentimiento expreso; está desactivada por defecto. Recibe desde
+            nuestro servidor la foto del ticket ya sin metadatos y devuelve los campos leídos; no recibe tu nombre ni tu
+            correo. Actúa como encargado del tratamiento según sus condiciones comerciales y su acuerdo de tratamiento de
+            datos.
+          </li>
+          <li>
+            <strong>Fuentes de datos de mercado</strong>: {marketDataSources.join("; ")}. Las consultas salen de nuestro
+            servidor y solo contienen símbolos de activos y divisas: <strong>no reciben ningún dato tuyo</strong>, ni
+            siquiera tu dirección IP (ven la del servidor).
+          </li>
+          <li>
+            <strong>Servicios públicos de cadenas de bloques</strong>, para leer el saldo de tus wallets:{" "}
+            {chainDataSources.join("; ")}. Desde nuestro servidor les enviamos únicamente la dirección pública (si
+            añades una xpub, las direcciones que se derivan de ella; la xpub en sí no sale del servidor). No reciben tu
+            nombre, tu correo ni tu dirección IP (ven la del servidor). Son servicios independientes que tratan esas
+            consultas según sus propias condiciones; la base jurídica para enviarles la dirección es la ejecución del
+            contrato (art. 6.1.b), porque sin esa consulta no podemos mostrarte el saldo que pides.
+          </li>
+        </UL>
+        <P>
+          Además, podremos comunicar datos a jueces, tribunales, al Ministerio Fiscal o a las autoridades competentes
+          cuando una ley lo exija.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "transferencias",
+    title: "Transferencias internacionales",
+    content: (
+      <>
+        <P>
+          La base de datos y las funciones de servidor de la aplicación están en la Unión Europea (región de Fráncfort).
+          Aun así, algunos proveedores son sociedades establecidas en Estados Unidos, por lo que no puede descartarse que
+          se acceda a datos desde fuera del Espacio Económico Europeo:
+        </P>
+        <UL>
+          {providersOutsideEea.map((p) => (
+            <li key={p.name}>
+              <strong>{p.name}</strong> ({p.entity}): {p.location}.
+            </li>
+          ))}
+          <li>
+            <strong>{aiProvider.name}</strong> ({aiProvider.entity}), solo si activas la lectura con IA.
+          </li>
+          <li>
+            Algunas fuentes de precios y servicios de cadenas de bloques citados en el apartado anterior, que pueden
+            estar fuera del EEE. A ellos solo les llegan símbolos de activos o direcciones públicas de wallets, nunca tu
+            nombre, tu correo ni tu IP.
+          </li>
+        </UL>
+        <P>
+          Para esos casos, los proveedores ofrecen como garantías la adhesión al Marco de Privacidad de Datos UE-EE. UU.
+          (Data Privacy Framework), objeto de una decisión de adecuación de la Comisión Europea, o las cláusulas
+          contractuales tipo aprobadas por la Comisión (art. 46.2.c RGPD), según el caso. En el de las fuentes públicas
+          de precios y de cadenas de bloques, que no firman contratos con quienes las consultan, el envío de una
+          dirección de wallet se ampara en que es necesario para prestarte el servicio que solicitas (art. 49.1.b RGPD).
+          Puedes pedir más información sobre estas garantías escribiendo a <LegalEmail />.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "conservacion",
+    title: "Plazos de conservación",
+    content: (
+      <>
+        <UL>
+          <li>
+            <strong>Datos de la cuenta y todo lo que introduces</strong> (movimientos, fotos de tickets, inversiones,
+            wallets, preferencias): mientras mantengas la cuenta. Cuando la borras desde {settingsPath}, se eliminan de
+            forma inmediata y definitiva de la base de datos, fotos incluidas.
+          </li>
+          <li>
+            <strong>Datos borrados por ti</strong> (un gasto, un ticket, una wallet): se eliminan en el momento.
+          </li>
+          <li>
+            <strong>Códigos de acceso</strong>: caducan a los {retention.accessCodeMinutes} minutos y solo sirven una vez.
+          </li>
+          <li>
+            <strong>Sesiones</strong>: caducan a los {retention.sessionDays} días sin uso o cuando cierras sesión, y se
+            eliminan al borrar la cuenta.
+          </li>
+          <li>
+            <strong>Enlaces de restablecimiento de contraseña</strong>: caducan en {retention.resetLinkHours} hora.
+          </li>
+          <li>
+            <strong>Cachés de precios y contadores de intentos</strong>: caducan solos. La caché de precios no contiene
+            datos tuyos.
+          </li>
+          <li>
+            <strong>Fotos enviadas a la lectura con IA</strong>: nuestro servidor no las guarda si no guardas el gasto;
+            el proveedor de IA las conserva según sus condiciones, solo el tiempo necesario para prestar el servicio y
+            prevenir abusos.
+          </li>
+          <li>
+            <strong>Registros técnicos de la infraestructura</strong>: los conservan los proveedores (Vercel, Upstash y
+            Brevo) durante los plazos que fijan sus propias políticas.
+          </li>
+          <li>
+            <strong>Comunicaciones contigo</strong> (por ejemplo, solicitudes de derechos): mientras se atienden y,
+            después, bloqueadas durante los plazos de prescripción de las acciones que pudieran derivarse, conforme al
+            artículo 32 de la LOPDGDD.
+          </li>
+        </UL>
+      </>
+    ),
+  },
+  {
+    id: "derechos",
+    title: "Tus derechos y cómo ejercerlos",
+    content: (
+      <>
+        <P>En cualquier momento puedes ejercer los siguientes derechos:</P>
+        <UL>
+          <li>
+            <strong>Acceso</strong>: saber qué datos tuyos tratamos y obtener una copia.
+          </li>
+          <li>
+            <strong>Rectificación</strong>: corregir datos inexactos o incompletos.
+          </li>
+          <li>
+            <strong>Supresión</strong>: pedir que borremos tus datos.
+          </li>
+          <li>
+            <strong>Oposición</strong>: oponerte a los tratamientos basados en interés legítimo.
+          </li>
+          <li>
+            <strong>Limitación</strong>: pedir que suspendamos el tratamiento en los casos del artículo 18 del RGPD.
+          </li>
+          <li>
+            <strong>Portabilidad</strong>: recibir tus datos en un formato estructurado, de uso común y lectura mecánica.
+          </li>
+          <li>
+            <strong>No ser objeto de decisiones automatizadas</strong> con efectos jurídicos o significativos (no las
+            tomamos).
+          </li>
+          <li>
+            <strong>Retirar tu consentimiento</strong> a la lectura con IA cuando quieras, sin que ello afecte a la
+            licitud del tratamiento anterior.
+          </li>
+        </UL>
+        <H3>Directamente en la aplicación</H3>
+        <P>
+          La mayoría de los derechos se ejercen al instante, sin esperar a nadie: en <strong>{settingsPath}</strong>{" "}
+          puedes descargar toda tu información en JSON o CSV (acceso y portabilidad) y borrar tu cuenta (supresión). Para
+          borrarla te pediremos tu contraseña o, si no tienes, que hayas entrado hace menos de 24 horas (puedes volver a
+          entrar con un código). Cualquier dato puedes corregirlo o borrarlo desde la propia pantalla donde aparece
+          (rectificación) y la lectura con IA se activa o desactiva en Ajustes (consentimiento).
+        </P>
+        <H3>Por correo electrónico</H3>
+        <P>
+          También puedes escribir a <LegalEmail /> indicando el derecho que quieres ejercer. Para proteger tu cuenta, te
+          pediremos que escribas desde el correo con el que te registraste o que acredites tu identidad por otro medio
+          proporcionado. Responderemos en el plazo de un mes, prorrogable dos meses más si la solicitud es compleja,
+          en cuyo caso te avisaremos. El ejercicio de los derechos es gratuito.
+        </P>
+        <H3>Reclamación ante la autoridad de control</H3>
+        <P>
+          Si consideras que no hemos tratado tus datos correctamente, puedes presentar una reclamación ante la Agencia
+          Española de Protección de Datos (AEPD), C/ Jorge Juan 6, 28001 Madrid,{" "}
+          <a href="https://www.aepd.es" rel="noopener noreferrer" target="_blank">
+            www.aepd.es
+          </a>
+          . Te agradeceremos que antes nos escribas para intentar resolverlo.
+        </P>
+        <P>
+          También te asisten los derechos digitales del título X de la LOPDGDD que sean aplicables a este servicio, como
+          el derecho a la seguridad digital y el acceso de los herederos a los datos de personas fallecidas en los
+          términos del artículo 3 de esa ley.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "menores",
+    title: "Menores de edad",
+    content: (
+      <>
+        <P>
+          {site.name} está dirigido a personas mayores de 14 años, edad a partir de la cual el artículo 7 de la LOPDGDD
+          permite consentir el tratamiento de los propios datos. Si tienes menos de 14 años, no puedes crear una cuenta.
+          Si sabemos que se ha creado una cuenta de un menor de 14 años sin el consentimiento de sus progenitores o
+          tutores, la eliminaremos. Si eres madre, padre o tutor y crees que es el caso, escríbenos a <LegalEmail />.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "seguridad",
+    title: "Medidas de seguridad",
+    content: (
+      <>
+        <P>
+          Aplicamos medidas técnicas y organizativas adecuadas al riesgo (art. 32 RGPD), entre ellas:
+        </P>
+        <UL>
+          <li>Conexión cifrada (HTTPS con HSTS) en todas las páginas.</li>
+          <li>
+            Acceso con códigos de un solo uso que caducan a los {retention.accessCodeMinutes} minutos, guardados como
+            hash y con un número limitado de intentos.
+          </li>
+          <li>Contraseñas, si las creas, almacenadas solo como hash con una función de derivación de claves resistente.</li>
+          <li>
+            Cookie de sesión firmada, inaccesible para JavaScript (HttpOnly), con SameSite=Lax y marcada como segura.
+          </li>
+          <li>
+            Política de seguridad de contenidos estricta: no se carga ningún script de terceros ni herramientas de
+            analítica.
+          </li>
+          <li>
+            Aislamiento de datos: cada consulta se limita a la cuenta con sesión iniciada; las fotos de tickets solo se
+            sirven a su propietario tras comprobar la sesión.
+          </li>
+          <li>Límites de intentos al pedir y comprobar códigos, al entrar con contraseña y al restablecerla.</li>
+          <li>Eliminación de metadatos EXIF y GPS de las fotos al subirlas.</li>
+          <li>Wallets en solo lectura: no existe forma de introducir claves privadas.</li>
+        </UL>
+        <P>
+          Ningún sistema es infalible. Si detectamos una violación de seguridad que afecte a tus datos, la notificaremos
+          a la AEPD en un máximo de 72 horas y, si supone un alto riesgo para ti, también te lo comunicaremos sin
+          dilación (arts. 33 y 34 RGPD). Si descubres una vulnerabilidad, escríbenos a <LegalEmail />.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "cambios",
+    title: "Cambios en esta política",
+    content: (
+      <>
+        <P>
+          Podemos actualizar esta política para reflejar cambios en el servicio o en la normativa. La fecha de la última
+          actualización figura al principio. Si el cambio es relevante (por ejemplo, un nuevo proveedor que trate tus
+          datos o una nueva finalidad), te avisaremos dentro de la aplicación o por correo antes de que se aplique y, si
+          requiere tu consentimiento, te lo pediremos.
+        </P>
+        <P>
+          Consulta también la <Link href={routes.legal.cookies}>Política de cookies</Link> y los{" "}
+          <Link href={routes.legal.terms}>Términos y condiciones</Link>.
+        </P>
+      </>
+    ),
+  },
+];
+
+export default function PrivacidadPage() {
+  return (
+    <LegalDocument
+      title={title}
+      path={routes.legal.privacy}
+      intro={
+        <p>
+          En {site.name} tus datos financieros son solo tuyos. Aquí explicamos, sin letra pequeña, qué tratamos, por qué,
+          dónde se guarda, con quién se comparte y cómo puedes descargarlo o borrarlo todo cuando quieras.
+        </p>
+      }
+      sections={sections}
+    />
+  );
+}

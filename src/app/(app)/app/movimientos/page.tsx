@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import { MovementsView, type InitialSheet, type KindFilter } from "@/features/transactions/components/movements-view";
+import { firstParam, resolvePeriod } from "@/features/transactions/period";
+import { loadMovementsPage } from "@/features/transactions/page-data";
+import { toTransactionDTO } from "@/features/transactions/types";
+import { monthKey, todayISO } from "@/lib/dates";
+import { requireUser } from "@/server/session";
+
+export const metadata: Metadata = { title: "Movimientos" };
+
+const PAGE_SIZE = 50;
+const MAX_PAGES = 20; // listTransactions devuelve como mucho 1000 filas
+
+export default async function MovementsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const user = await requireUser();
+  const sp = await searchParams;
+  const today = todayISO();
+  const period = resolvePeriod({ periodo: firstParam(sp.periodo), mes: firstParam(sp.mes) }, today);
+
+  const tipo = firstParam(sp.tipo);
+  const kindFilter: KindFilter = tipo === "gastos" || tipo === "ingresos" ? tipo : "todos";
+  const kind = kindFilter === "gastos" ? "expense" : kindFilter === "ingresos" ? "income" : undefined;
+  const q = (firstParam(sp.q) ?? "").trim().slice(0, 80);
+  const pageParam = Number.parseInt(firstParam(sp.pagina) ?? "1", 10);
+  const page = Number.isFinite(pageParam) ? Math.min(Math.max(pageParam, 1), MAX_PAGES) : 1;
+
+  const nuevo = firstParam(sp.nuevo);
+  const editar = firstParam(sp.editar);
+
+  // Una sola carga por petición (ajustes + movimientos, categorías y presupuestos: 4 órdenes).
+  const { baseCurrency, categories, category, summary, breakdown, rows, total, budgets, editing, dayTotals, hasAny } =
+    await loadMovementsPage(user.id, {
+      today,
+      period,
+      kind,
+      rawCategory: firstParam(sp.categoria) ?? null,
+      q,
+      limit: PAGE_SIZE * page,
+      editar,
+    });
+  const transactions = rows.map(toTransactionDTO);
+
+  let initialSheet: InitialSheet = null;
+  let sheetKey: string | null = null;
+  if (editing) {
+    initialSheet = { mode: "edit", transaction: toTransactionDTO(editing) };
+    sheetKey = `editar:${editing.id}`;
+  } else if (nuevo === "gasto" || nuevo === "ingreso") {
+    initialSheet = { mode: "new", kind: nuevo === "ingreso" ? "income" : "expense" };
+    sheetKey = `nuevo:${nuevo}`;
+  }
+
+  return (
+    <MovementsView
+      baseCurrency={baseCurrency}
+      categories={categories}
+      today={today}
+      currentMonth={monthKey(today)}
+      period={period}
+      summary={summary}
+      breakdown={breakdown}
+      budgets={{
+        count: budgets.length,
+        spentCents: budgets.reduce((s, b) => s + b.spentCents, 0),
+        limitCents: budgets.reduce((s, b) => s + b.limitCents, 0),
+        overCount: budgets.filter((b) => b.ratio > 1).length,
+      }}
+      transactions={transactions}
+      dayTotals={dayTotals}
+      total={total}
+      hasAny={hasAny}
+      filters={{ kind: kindFilter, categoryId: category?.id ?? null, q }}
+      page={page}
+      pageSize={PAGE_SIZE}
+      maxPages={MAX_PAGES}
+      initialSheet={initialSheet}
+      sheetKey={sheetKey}
+    />
+  );
+}
