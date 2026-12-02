@@ -3,7 +3,7 @@
  * mostrar en 30 días. Se guarda solo en este dispositivo (localStorage).
  */
 
-export const INSTALL_DISMISS_KEY = "caudal:install-dismissed-at";
+export const INSTALL_DISMISS_KEY = "controldiario:install-dismissed-at";
 export const INSTALL_DISMISS_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 

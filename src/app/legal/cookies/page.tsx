@@ -4,6 +4,7 @@ import { CookiePreferencesButton } from "@/components/legal/cookie-preferences-b
 import { cookieInventory } from "@/components/legal/legal-data";
 import { H3, LegalDocument, LegalEmail, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
 import { routes, site } from "@/lib/site";
+import { socialMeta } from "@/lib/social-meta";
 
 const title = "Política de cookies";
 const description = `${site.name} solo usa una cookie técnica para mantener tu sesión y almacenamiento local para tus preferencias, sin analítica ni publicidad. Lista completa, duración y cómo gestionarlas.`;
@@ -12,8 +13,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.legal.cookies },
-  openGraph: { title: `${title} · ${site.name}`, description, url: routes.legal.cookies, type: "article", siteName: site.name, locale: "es_ES" },
-  twitter: { title: `${title} · ${site.name}`, description },
+  ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.legal.cookies, type: "article" }),
 };
 
 const sections: LegalSection[] = [

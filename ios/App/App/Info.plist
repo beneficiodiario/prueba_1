@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
 	<key>CFBundleDisplayName</key>
-        <string>Caudal</string>
+        <string>ControlDiario</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -21,9 +21,9 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Caudal usa la cámara para fotografiar tus tickets y leer el importe, la fecha y el comercio.</string>
+	<string>ControlDiario usa la cámara para fotografiar tus tickets y leer el importe, la fecha y el comercio.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Caudal accede a tus fotos solo cuando eliges una imagen de un ticket para añadir un gasto.</string>
+	<string>ControlDiario accede a tus fotos solo cuando eliges una imagen de un ticket para añadir un gasto.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

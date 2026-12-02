@@ -1,8 +1,14 @@
 import Link from "next/link";
-import { Logo } from "@/components/brand/logo";
+import { TriangleAlert } from "lucide-react";
+import { Logo, LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
-import { legal, routes, site } from "@/lib/site";
+import { legal, routes, site, social } from "@/lib/site";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
+
+/**
+ * Pie de página público, con la misma estructura que el de beneficiodiario.com:
+ * marca y canal, columnas de enlaces, aviso, enlaces legales y firma.
+ */
 
 export const legalLinks = [
   { href: routes.legal.notice, label: "Aviso legal" },
@@ -11,7 +17,7 @@ export const legalLinks = [
   { href: routes.legal.terms, label: "Términos y condiciones" },
 ] as const;
 
-const productLinks = [
+const appLinks = [
   { href: "/#funciones", label: "Qué hace" },
   { href: "/#como-funciona", label: "Cómo funciona" },
   { href: "/#privacidad", label: "Privacidad y seguridad" },
@@ -23,43 +29,65 @@ const accountLinks = [
   { href: routes.login, label: "Entrar" },
 ] as const;
 
-const linkClass =
-  "inline-flex min-h-11 items-center text-[15px] text-fg-muted transition-colors duration-200 hover:text-fg sm:min-h-9";
+const communityLinks = [
+  { href: social.telegram, label: "Telegram" },
+  { href: social.instagram, label: "Instagram" },
+  { href: social.youtube, label: "YouTube" },
+  { href: legal.ownerUrl, label: "beneficiodiario.com" },
+] as const;
 
-/** Pie de página público con enlaces de producto y legales. Reutilizable en cualquier zona. */
+const linkClass =
+  "inline-flex min-h-11 items-center text-sm text-fg-muted transition-colors duration-200 hover:text-brand-fg sm:min-h-8";
+const headingClass = "font-display text-xs font-bold uppercase tracking-[0.1em] text-fg";
+
+/** Firma de BeneficioDiario: logo y línea de derechos. */
+export function SignatureLine({ className }: { className?: string }) {
+  return (
+    <p className={cn("flex items-center gap-2", className)}>
+      <LogoMark size={18} />
+      <span>
+        © {new Date().getFullYear()} {legal.ownerName}. Todos los derechos reservados.
+      </span>
+    </p>
+  );
+}
+
+/** Pie de página público. Reutilizable en cualquier zona. */
 export function SiteFooter({ className }: { className?: string }) {
-  const year = new Date().getFullYear();
   return (
     <footer className={cn("relative border-t border-line bg-bg-subtle", className)}>
-      <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-[calc(var(--safe-bottom)+32px)] sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div className="max-w-sm">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-14 pb-[calc(var(--safe-bottom)+32px)] sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+          <div className="col-span-2 max-w-sm lg:col-span-1">
             <Link href={routes.home} aria-label={`${site.name}, inicio`} className="inline-flex rounded-xl">
-              <Logo size={30} />
+              <Logo size={32} />
             </Link>
-            <p className="mt-4 text-[15px] leading-relaxed text-fg-muted">
-              Gastos, ingresos e inversiones en un solo sitio. Escanea tickets, sigue tus criptomonedas, acciones y ETF y
-              consulta tus wallets en modo solo lectura.
+            <p className="mt-4 text-sm leading-relaxed text-fg-muted">
+              Gastos, ingresos e inversiones en un solo sitio. Gratis y sin publicidad.
             </p>
-            <p className="mt-3 text-[15px] text-fg-muted">
+            <p className="mt-3 text-sm text-fg-muted">
               Una app de{" "}
-              <a href={legal.ownerUrl} rel="noopener" className="font-semibold text-fg underline-offset-4 hover:underline">
-                {legal.ownerName}
-              </a>
-              .
-            </p>
-            <p className="mt-1 text-[15px] text-fg-muted">
-              Contacto:{" "}
-              <a href={`mailto:${legal.email}`} className="break-all text-fg underline-offset-4 hover:underline">
-                {legal.email}
+              <a href={legal.ownerUrl} rel="noopener" className="font-display font-bold text-fg">
+                Beneficio<span className="text-brand-fg">Diario</span>
               </a>
             </p>
+            <a
+              href={social.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex h-11 items-center gap-2 rounded-pill bg-[#cc0000] px-5 font-display text-sm font-bold text-white transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              <svg aria-hidden viewBox="0 0 24 24" className="size-4 fill-current">
+                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.500 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.600 15.600V8.4l6.200 3.600-6.200 3.600Z" />
+              </svg>
+              {social.youtubeHandle}
+            </a>
           </div>
 
           <nav aria-label="Producto">
-            <h2 className="font-display text-sm font-bold text-fg">Producto</h2>
+            <h2 className={headingClass}>Producto</h2>
             <ul className="mt-3">
-              {productLinks.map((l) => (
+              {appLinks.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={linkClass}>
                     {l.label}
@@ -70,7 +98,7 @@ export function SiteFooter({ className }: { className?: string }) {
           </nav>
 
           <nav aria-label="Cuenta">
-            <h2 className="font-display text-sm font-bold text-fg">Tu cuenta</h2>
+            <h2 className={headingClass}>Tu cuenta</h2>
             <ul className="mt-3">
               {accountLinks.map((l) => (
                 <li key={l.href}>
@@ -82,8 +110,21 @@ export function SiteFooter({ className }: { className?: string }) {
             </ul>
           </nav>
 
+          <nav aria-label="Comunidad">
+            <h2 className={headingClass}>Comunidad</h2>
+            <ul className="mt-3">
+              {communityLinks.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <nav aria-label="Información legal">
-            <h2 className="font-display text-sm font-bold text-fg">Legal</h2>
+            <h2 className={headingClass}>Legal</h2>
             <ul className="mt-3">
               {legalLinks.map((l) => (
                 <li key={l.href}>
@@ -99,13 +140,28 @@ export function SiteFooter({ className }: { className?: string }) {
           </nav>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-sm text-fg-subtle sm:flex-row sm:items-start sm:justify-between">
-          <p>
-            © {year} {legal.ownerName}. {site.name} es gratuito y no muestra publicidad.
+        <div className="mt-10 rounded-card border border-warning/25 bg-warning/6 p-4 sm:p-5">
+          <p className="flex gap-3 text-xs leading-relaxed text-fg-muted">
+            <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-fg" />
+            <span>
+              {site.name} es una herramienta de registro y consulta de {legal.ownerName}, con fines informativos. No es
+              asesoramiento financiero, de inversión ni fiscal: toda inversión conlleva riesgo y puedes perder parte o
+              la totalidad de tu capital.
+            </span>
           </p>
-          <p className="max-w-md sm:text-right">
-            {site.name} es una herramienta de registro y consulta. No es asesoramiento financiero, de inversión ni
-            fiscal.
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-line pt-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+          <SignatureLine />
+          <p>
+            Contacto:{" "}
+            <a href={`mailto:${legal.email}`} className="break-all hover:text-brand-fg">
+              {legal.email}
+            </a>
+            {" · "}
+            <a href="/sitemap.xml" className="hover:text-brand-fg">
+              Sitemap
+            </a>
           </p>
         </div>
       </div>

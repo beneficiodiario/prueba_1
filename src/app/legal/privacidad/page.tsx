@@ -19,6 +19,7 @@ import {
   type LegalSection,
 } from "@/components/legal/legal-document";
 import { legal, routes, site } from "@/lib/site";
+import { socialMeta } from "@/lib/social-meta";
 
 const title = "Política de privacidad";
 const description = `Qué datos trata ${site.name}, para qué, con qué base jurídica, dónde se guardan, con quién se comparten, cuánto tiempo se conservan y cómo ejercer tus derechos (RGPD y LOPDGDD).`;
@@ -27,8 +28,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.legal.privacy },
-  openGraph: { title: `${title} · ${site.name}`, description, url: routes.legal.privacy, type: "article", siteName: site.name, locale: "es_ES" },
-  twitter: { title: `${title} · ${site.name}`, description },
+  ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.legal.privacy, type: "article" }),
 };
 
 const settingsPath = "Ajustes → Tus datos";

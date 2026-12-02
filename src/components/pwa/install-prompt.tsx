@@ -38,7 +38,7 @@ function Step({ index, icon, children }: { index: number; icon: ReactNode; child
   );
 }
 
-/** Pasos reales para añadir Caudal a la pantalla de inicio en Safari de iOS. */
+/** Pasos reales para añadir ControlDiario a la pantalla de inicio en Safari de iOS. */
 export function IosInstallSheet({ open, onClose }: IosInstallSheetProps) {
   return (
     <Sheet

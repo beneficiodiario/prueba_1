@@ -162,8 +162,9 @@ describe("landing", () => {
     expect(publicTexts.landing).toContain(steps[0].body);
   });
 
-  it("el pie presenta Caudal como app de BeneficioDiario", () => {
-    expect(publicTexts.pie).toMatch(new RegExp(`Una app de ${legal.ownerName}`));
+  it("el pie presenta ControlDiario como app de BeneficioDiario", () => {
+    // El nombre va en dos tonos, como en el portal: "Beneficio" + "Diario".
+    expect(publicTexts.pie).toMatch(/Una app de Beneficio ?Diario/);
     expect(html.pie).toContain(`href="${legal.ownerUrl}"`);
   });
 

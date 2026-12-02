@@ -77,11 +77,11 @@ describe("dónde están los datos", () => {
 describe("inventario de cookies y almacenamiento", () => {
   it("es exactamente lo que guarda la app en el navegador", () => {
     expect(cookieInventory.map((c) => c.name)).toEqual([
-      "caudal.session_token",
+      "controldiario.session_token",
       "theme",
       CONSENT_STORAGE_KEY,
       INSTALL_DISMISS_KEY,
-      "caudal-static-*, caudal-ocr-*, caudal-shell-*",
+      "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
     ]);
     const layout = source("src/app/layout.tsx");
     expect(layout).toContain('localStorage.getItem("theme")');
@@ -90,7 +90,7 @@ describe("inventario de cookies y almacenamiento", () => {
 
   it("solo hay una cookie, la de sesión; sin analítica ni publicidad", () => {
     const cookies = cookieInventory.filter((c) => c.type.startsWith("Cookie"));
-    expect(cookies.map((c) => c.name)).toEqual(["caudal.session_token"]);
+    expect(cookies.map((c) => c.name)).toEqual(["controldiario.session_token"]);
     for (const c of cookieInventory) expect(`${c.purpose} ${c.type}`).not.toMatch(/anal[ií]tic|publicidad|terceros/i);
   });
 

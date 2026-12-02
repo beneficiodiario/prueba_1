@@ -2,9 +2,9 @@ import type { CapacitorConfig } from "@capacitor/cli";
 import { PRODUCTION_URL, site } from "./src/lib/site";
 
 /**
- * Apps nativas de Caudal (Android e iOS) con Capacitor.
+ * Apps nativas de ControlDiario (Android e iOS) con Capacitor.
  *
- * Caudal se renderiza en el servidor (sesión, base de datos, API), así que no
+ * ControlDiario se renderiza en el servidor (sesión, base de datos, API), así que no
  * se puede exportar como ficheros estáticos: la app nativa es una "carcasa"
  * fina que carga la web desplegada por HTTPS (`server.url`). Por defecto, la de producción
  * (app.beneficiodiario.com); el inicio de sesión es el código de 6 cifras por correo, que
@@ -38,14 +38,14 @@ const isDevServer = url?.startsWith("http://") ?? false;
 const host = url ? new URL(url).host : undefined;
 
 const config: CapacitorConfig = {
-  appId: "app.caudal.mobile",
+  appId: "com.beneficiodiario.controldiario",
   appName: site.name,
   // Pantalla de arranque/sin conexión empaquetada en la app (ver mobile/www).
   webDir: "mobile/www",
   backgroundColor: site.themeColor.dark,
   loggingBehavior: "debug",
   // Permite a la web saber que corre dentro de la app nativa (ver src/components/pwa/platform.ts).
-  appendUserAgent: "CaudalApp",
+  appendUserAgent: "ControlDiarioApp",
   server: {
     url,
     cleartext: isDevServer,

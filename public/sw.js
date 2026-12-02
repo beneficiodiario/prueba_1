@@ -1,5 +1,5 @@
 /*
- * Service worker de Caudal.
+ * Service worker de ControlDiario.
  *
  * Privacidad primero: esta app muestra datos financieros privados, así que
  * NUNCA se guardan en caché páginas HTML, respuestas RSC, llamadas a /api,
@@ -12,7 +12,7 @@
 
 /* @classify:start — funciones puras, probadas en src/components/pwa/sw.test.ts */
 
-var CACHE_PREFIX = "caudal-";
+var CACHE_PREFIX = "controldiario-";
 /**
  * Súbela al cambiar algo que no lleva versión en la URL y se sirve desde caché
  * para siempre: los ficheros de /tesseract/ (al actualizar tesseract.js) o /icons/.
@@ -61,7 +61,7 @@ function classifyRequest(req) {
 
   if (path.indexOf("/_next/static/") === 0) return "static";
   if (path.indexOf("/tesseract/") === 0) return "ocr";
-  if (path.indexOf("/icons/") === 0) return "static";
+  if (path.indexOf("/icons/") === 0 || path.indexOf("/brand/") === 0) return "static";
   if (path.indexOf("/fonts/") === 0 && /\.(woff2?|ttf|otf)$/i.test(path)) return "static";
 
   return "bypass";

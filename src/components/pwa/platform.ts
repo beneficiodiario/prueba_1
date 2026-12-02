@@ -4,7 +4,7 @@
  */
 
 /** Marca que la carcasa nativa de Capacitor añade al user agent (capacitor.config.ts → appendUserAgent). */
-export const NATIVE_UA_MARKER = "CaudalApp";
+export const NATIVE_UA_MARKER = "ControlDiarioApp";
 
 export interface PlatformInfo {
   /** iPhone, iPad o iPod (incluido iPadOS, que se presenta como Mac). */
@@ -14,7 +14,7 @@ export interface PlatformInfo {
   iosSafari: boolean;
   /** Navegador integrado de otra app (Instagram, Facebook, TikTok…): no permite instalar. */
   inAppBrowser: boolean;
-  /** Dentro de la app nativa de Caudal (Capacitor). */
+  /** Dentro de la app nativa de ControlDiario (Capacitor). */
   nativeShell: boolean;
   mobile: boolean;
 }

@@ -1,4 +1,4 @@
-package app.caudal.mobile;
+package com.beneficiodiario.controldiario;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

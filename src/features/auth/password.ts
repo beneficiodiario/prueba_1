@@ -40,7 +40,7 @@ const COMMON = new Set([
   "12345678", "123456789", "1234567890", "password", "password1", "password123", "qwertyui",
   "qwerty123", "qwertyuiop", "11111111", "00000000", "iloveyou", "contraseña", "contrasena",
   "123456789a", "abcd1234", "1q2w3e4r", "asdfghjk", "superman", "football", "baseball",
-  "princesa", "estrella", "barcelona", "realmadrid", "tequiero", "caudal123", "sunshine",
+  "princesa", "estrella", "barcelona", "realmadrid", "tequiero", "caudal123", "controldiario", "beneficiodiario", "sunshine",
 ]);
 
 /** Número de tipos de carácter distintos: minúsculas, mayúsculas, dígitos, otros. */

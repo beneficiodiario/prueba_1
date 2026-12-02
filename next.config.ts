@@ -57,6 +57,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // El logo, los iconos y las imágenes para compartir son públicos: redes sociales y
+      // clientes de correo tienen que poder mostrarlos desde otro origen.
+      ...["/brand/:path*", "/icons/:path*", "/opengraph-image", "/twitter-image"].map((source) => ({
+        source,
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+      })),
       {
         source: "/sw.js",
         headers: [

@@ -6,7 +6,7 @@ import { InstallPrompt } from "./install-prompt";
 import { shouldRegisterServiceWorker } from "./platform";
 
 const SW_URL = "/sw.js";
-const CACHE_PREFIX = "caudal-";
+const CACHE_PREFIX = "controldiario-";
 /** Cada cuánto se comprueba si hay versión nueva al volver a la app. */
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 /** El aviso de actualización se queda visible un buen rato (máx. de setTimeout ≈ 24 días). */

@@ -148,7 +148,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
       onClose={close}
       size="lg"
       title={result ? "Wallet conectada" : "Conectar wallet"}
-      description={result ? "Ya puedes seguir su saldo en Caudal." : "Solo lectura: pega una dirección pública o una xpub."}
+      description={result ? "Ya puedes seguir su saldo en ControlDiario." : "Solo lectura: pega una dirección pública o una xpub."}
       footer={
         result ? (
           <Button fullWidth onClick={close} data-autofocus="">

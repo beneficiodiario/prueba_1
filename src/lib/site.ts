@@ -18,10 +18,12 @@ function resolveSiteUrl(): string {
 }
 
 export const site = {
-  name: "Caudal",
+  name: "ControlDiario",
+  /** El nombre en dos partes, como el de BeneficioDiario: la segunda va en color de marca. */
+  nameParts: ["Control", "Diario"],
   tagline: "Tus gastos e inversiones, en un solo flujo",
   description:
-    "Caudal es la aplicación de BeneficioDiario para controlar gastos, ingresos e inversiones: escanea tickets con la cámara, sigue en tiempo real el valor de tus criptomonedas, acciones y ETF, y consulta el saldo de tus wallets en modo solo lectura.",
+    "ControlDiario es la aplicación de BeneficioDiario para controlar gastos, ingresos e inversiones: escanea tickets con la cámara, sigue en tiempo real el valor de tus criptomonedas, acciones y ETF, y consulta el saldo de tus wallets en modo solo lectura.",
   url: resolveSiteUrl(),
   locale: "es-ES",
   language: "es",
@@ -54,6 +56,15 @@ export const legal = {
   email: "beneficiodiarioficial@gmail.com",
   /** Fecha de última revisión de los textos legales (ISO). */
   lastUpdated: "2026-12-02",
+} as const;
+
+/** Canales de BeneficioDiario (los mismos del pie de beneficiodiario.com). */
+export const social = {
+  telegram: "https://t.me/beneficiodiariocom",
+  instagram: "https://www.instagram.com/beneficiodiario_com",
+  youtube: "https://www.youtube.com/@beneficiodiario_com",
+  youtubeHandle: "@beneficiodiario_com",
+  xHandle: "@BeneficioDiario",
 } as const;
 
 export const routes = {

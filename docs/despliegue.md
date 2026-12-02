@@ -1,4 +1,4 @@
-# Despliegue de Caudal
+# Despliegue de ControlDiario
 
 Producción: **Vercel** (proyecto nuevo) + **Upstash Redis** (base de datos, almacén gratuito de Vercel) + **Brevo** (correo del código de acceso). Dirección: <https://app.beneficiodiario.com>.
 
@@ -50,7 +50,7 @@ Brevo envía el código de 6 cifras. El plan gratuito permite unos **300 correos
 4. **SMTP y API → Claves de API → Generar una nueva clave** (con permiso de correo transaccional). Cópiala: solo se muestra una vez.
 5. En Vercel, pégala como `BREVO_API_KEY` y redespliega.
 6. En Brevo, **Seguridad → Direcciones IP autorizadas**: deja el bloqueo por IP **desactivado** para la API. Las funciones de Vercel cambian de IP y, si hay lista blanca, Brevo rechazaría los envíos.
-7. `MAIL_FROM` es opcional. Si no lo defines, se usa el primer remitente verificado de la cuenta. Formato: `Caudal <beneficiodiarioficial@gmail.com>`.
+7. `MAIL_FROM` es opcional. Si no lo defines, se usa el primer remitente verificado de la cuenta. Formato: `ControlDiario <beneficiodiarioficial@gmail.com>`.
 
 Al arrancar, el servidor escribe una línea en el registro (Vercel → Logs):
 

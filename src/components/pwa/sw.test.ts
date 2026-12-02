@@ -143,8 +143,8 @@ describe("sw.js · isCacheableResponse", () => {
 describe("sw.js · versiones de caché", () => {
   it("borra solo cachés propias de otras versiones", () => {
     const current = [sw.cacheName("static"), sw.cacheName("ocr"), sw.cacheName("shell")];
-    const stale = sw.staleCaches([...current, "caudal-static-v0", "caudal-ocr-old", "otra-app-cache"]);
-    expect(stale).toEqual(["caudal-static-v0", "caudal-ocr-old"]);
+    const stale = sw.staleCaches([...current, "controldiario-static-v0", "controldiario-ocr-old", "otra-app-cache"]);
+    expect(stale).toEqual(["controldiario-static-v0", "controldiario-ocr-old"]);
   });
 
   it("limita el tamaño de cada caché", () => {

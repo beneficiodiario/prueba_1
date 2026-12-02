@@ -100,7 +100,7 @@ describe("topes de envío de correo", () => {
   it("con correo real, el tope diario global corta los envíos y avisa una sola vez", async () => {
     vi.stubEnv("MAIL_TRANSPORT", "brevo");
     vi.stubEnv("BREVO_API_KEY", "clave-de-prueba");
-    vi.stubEnv("MAIL_FROM", "Caudal <hola@example.test>");
+    vi.stubEnv("MAIL_FROM", "ControlDiario <hola@example.test>");
     vi.stubEnv("MAIL_DAILY_LIMIT", "3");
     const fetchMock = vi.fn(async () => new Response("{}", { status: 201, headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
@@ -157,7 +157,7 @@ describe("topes de correo cuando se conoce la conexión (IP)", () => {
   it("con correo real, una sola conexión no puede gastar el cupo de todos pidiendo códigos para direcciones distintas", async () => {
     vi.stubEnv("MAIL_TRANSPORT", "brevo");
     vi.stubEnv("BREVO_API_KEY", "clave-de-prueba");
-    vi.stubEnv("MAIL_FROM", "Caudal <hola@example.test>");
+    vi.stubEnv("MAIL_FROM", "ControlDiario <hola@example.test>");
     const fetchMock = vi.fn(async () => new Response("{}", { status: 201, headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     captureConsole();
@@ -212,7 +212,7 @@ describe("si el correo con el código no sale, la pantalla se entera", () => {
   it("un fallo de Brevo responde 503 EMAIL_SEND_FAILED; al recuperarse, vuelve a responder bien", async () => {
     vi.stubEnv("MAIL_TRANSPORT", "brevo");
     vi.stubEnv("BREVO_API_KEY", "clave-de-prueba");
-    vi.stubEnv("MAIL_FROM", "Caudal <hola@example.test>");
+    vi.stubEnv("MAIL_FROM", "ControlDiario <hola@example.test>");
     const json = { "content-type": "application/json" };
     const fetchMock = vi.fn(
       async () => new Response(JSON.stringify({ code: "unauthorized", message: "Key not found" }), { status: 401, headers: json }),

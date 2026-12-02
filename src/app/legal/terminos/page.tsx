@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LegalDocument, LegalEmail, OwnerLink, P, UL, type LegalSection } from "@/components/legal/legal-document";
 import { marketDataSources, retention } from "@/components/legal/legal-data";
 import { legal, routes, site } from "@/lib/site";
+import { socialMeta } from "@/lib/social-meta";
 
 const title = "Términos y condiciones";
 const description = `Condiciones de uso de ${site.name}: cuenta, uso aceptable, tus contenidos, datos de mercado sin garantía, ausencia de asesoramiento financiero y wallets en solo lectura.`;
@@ -11,8 +12,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.legal.terms },
-  openGraph: { title: `${title} · ${site.name}`, description, url: routes.legal.terms, type: "article", siteName: site.name, locale: "es_ES" },
-  twitter: { title: `${title} · ${site.name}`, description },
+  ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.legal.terms, type: "article" }),
 };
 
 const sections: LegalSection[] = [

@@ -43,7 +43,7 @@ describe("better-auth en producción", () => {
     expect(res.status).toBe(200);
     const cookie = res.headers.getSetCookie().find((c) => c.includes("session_token="));
     expect(cookie).toBeDefined();
-    expect(cookie).toMatch(/^__Secure-caudal\.session_token=/);
+    expect(cookie).toMatch(/^__Secure-controldiario.session_token=/);
     expect(cookie).toMatch(/;\s*Secure/i);
     expect(cookie).toMatch(/;\s*HttpOnly/i);
     expect(cookie).toMatch(/;\s*SameSite=Lax/i);

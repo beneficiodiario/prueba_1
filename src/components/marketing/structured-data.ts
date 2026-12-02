@@ -1,4 +1,4 @@
-import { legal, site } from "@/lib/site";
+import { legal, site, social } from "@/lib/site";
 import type { FaqItem } from "./content";
 
 /** Datos estructurados schema.org. Sin valoraciones ni reseñas inventadas. */
@@ -28,6 +28,8 @@ export function organizationJsonLd() {
     "@id": publisherId,
     name: legal.ownerName,
     url: legal.ownerUrl,
+    logo: `${site.url}/brand/logo-bd.png`,
+    sameAs: [social.telegram, social.instagram, social.youtube],
     description: `${legal.ownerName}, ${legal.ownerDescription}.`,
     email: legal.email,
     contactPoint: {

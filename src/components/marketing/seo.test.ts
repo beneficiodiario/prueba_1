@@ -3,7 +3,7 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { serializeJsonLd } from "@/components/legal/json-ld";
 import { cookieInventory, walletNetworks } from "@/components/legal/legal-data";
-import { legal, PRODUCTION_URL, routes, site } from "@/lib/site";
+import { legal, PRODUCTION_URL, routes, site, social } from "@/lib/site";
 import { faq } from "./content";
 import { SAMPLE_ASSETS, formatUnits, simulateHolding } from "./invest-sample";
 import { buildLlmsFullTxt, buildLlmsTxt } from "./llms";
@@ -170,7 +170,8 @@ describe("dominio de producción", () => {
     ]);
     const urls = urlsIn(json).filter((u) => !u.startsWith("https://schema.org"));
     expect(urls.length).toBeGreaterThan(3);
-    for (const u of urls) expect(u.startsWith(PRODUCTION_URL) || u.startsWith(legal.ownerUrl)).toBe(true);
+    const channels: string[] = [social.telegram, social.instagram, social.youtube];
+    for (const u of urls) expect(u.startsWith(PRODUCTION_URL) || u.startsWith(legal.ownerUrl) || channels.includes(u)).toBe(true);
     expect(json).toContain(`"url":"${PRODUCTION_URL}/"`);
     expect(json).not.toContain("localhost");
   });
@@ -218,7 +219,7 @@ describe("JSON-LD", () => {
     for (const absent of ["example.com", "taxID", "vatID", "address", "telephone", "legalName"]) expect(json).not.toContain(absent);
   });
 
-  it("SoftwareApplication Caudal lo publica BeneficioDiario, es gratis y no inventa valoraciones", () => {
+  it("SoftwareApplication ControlDiario lo publica BeneficioDiario, es gratis y no inventa valoraciones", () => {
     const app = softwareApplicationJsonLd();
     expect(app.name).toBe(site.name);
     expect(app.publisher).toEqual({ "@id": organizationJsonLd()["@id"] });

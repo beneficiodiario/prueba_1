@@ -32,7 +32,7 @@ function setState(next: Partial<InstallState>) {
 
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (e) => {
-    // Evita el mini-banner por defecto: Caudal lo ofrece en el momento adecuado.
+    // Evita el mini-banner por defecto: ControlDiario lo ofrece en el momento adecuado.
     e.preventDefault();
     setState({ deferred: e as BeforeInstallPromptEvent });
   });
@@ -93,7 +93,7 @@ function subscribeStandalone(cb: () => void) {
   return () => m.removeEventListener("change", cb);
 }
 
-/** `true` si Caudal se está usando como app (PWA instalada o carcasa nativa). */
+/** `true` si ControlDiario se está usando como app (PWA instalada o carcasa nativa). */
 export function useStandalone(): boolean {
   return useSyncExternalStore(subscribeStandalone, readStandalone, () => false);
 }

@@ -20,7 +20,7 @@ export interface SecretDetection {
 }
 
 export const SECRET_WARNING =
-  "Eso parece una clave privada o frase semilla. Nunca la escribas aquí ni en ninguna web. Caudal solo necesita tu dirección pública.";
+  "Eso parece una clave privada o frase semilla. Nunca la escribas aquí ni en ninguna web. ControlDiario solo necesita tu dirección pública.";
 
 const EXTENDED_PRIVATE_PREFIX = /^(xprv|yprv|zprv|Yprv|Zprv|tprv|uprv|vprv|Uprv|Vprv|Ltpv|Mtpv|dgpv)[1-9A-HJ-NP-Za-km-z]{20,}$/;
 /** Versiones WIF: Bitcoin (0x80), testnet (0xef), Litecoin (0xb0), Dogecoin (0x9e). */
@@ -148,7 +148,7 @@ export function detectSecret(input: string): SecretDetection | null {
   if (looksLikeMnemonic(trimmed)) {
     return {
       kind: "mnemonic",
-      message: "Eso parece una frase semilla (palabras de recuperación). Nunca la escribas aquí ni en ninguna web: quien la tenga puede vaciar tu wallet. Caudal solo necesita tu dirección pública.",
+      message: "Eso parece una frase semilla (palabras de recuperación). Nunca la escribas aquí ni en ninguna web: quien la tenga puede vaciar tu wallet. ControlDiario solo necesita tu dirección pública.",
     };
   }
   if (isKeystore(trimmed)) return { kind: "keystore", message: SECRET_WARNING };

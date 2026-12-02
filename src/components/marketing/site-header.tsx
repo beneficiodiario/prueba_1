@@ -16,7 +16,7 @@ import { navLinks } from "./content";
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
 /**
- * Botones de acceso: "Abrir Caudal" con sesión; "Entrar" + "Crear cuenta" sin ella.
+ * Botones de acceso: "Abrir ControlDiario" con sesión; "Entrar" + "Crear cuenta" sin ella.
  * La sesión se consulta una sola vez al cargar (las dos copias comparten la misma consulta):
  * `authClient` desactiva volver a pedirla al recuperar el foco y el sondeo periódico.
  */

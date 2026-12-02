@@ -233,7 +233,7 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
         <EmptyState
           icon={<Wallet />}
           title="Sigue tus wallets sin riesgo"
-          description="Pega la dirección pública de tu Ledger, MetaMask o Phantom y verás su saldo aquí: nunca te pediremos tu frase semilla, así que nadie puede mover tus fondos desde Caudal."
+          description="Pega la dirección pública de tu Ledger, MetaMask o Phantom y verás su saldo aquí: nunca te pediremos tu frase semilla, así que nadie puede mover tus fondos desde ControlDiario."
           action={
             <Button leftIcon={<Plus />} onClick={() => setLocalAddOpen(true)}>
               Conectar mi primera wallet
@@ -337,7 +337,7 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
         onConfirm={() => void confirmRemove()}
         loading={busy}
         title={`¿Dejar de seguir «${removing?.label ?? ""}»?`}
-        description="Borraremos su dirección y sus saldos de Caudal. Tus fondos no se ven afectados: siguen en tu wallet."
+        description="Borraremos su dirección y sus saldos de ControlDiario. Tus fondos no se ven afectados: siguen en tu wallet."
         confirmLabel="Dejar de seguir"
       />
     </div>

@@ -1,6 +1,6 @@
 import { routes } from "@/lib/site";
 
-const ORIGIN = "http://caudal.invalid";
+const ORIGIN = "http://controldiario.invalid";
 const MAX_LENGTH = 2048;
 // Espacios, tabuladores, saltos de línea y otros caracteres de control: el parser de URL
 // elimina algunos (p. ej. "/\t/evil.com" → "//evil.com"), así que se rechazan de entrada.

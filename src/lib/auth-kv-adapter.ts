@@ -274,7 +274,7 @@ export const kvAuthAdapter = () =>
   createAdapterFactory({
     config: {
       adapterId: "caudal-kv",
-      adapterName: "Caudal KV (Upstash Redis)",
+      adapterName: "ControlDiario KV (Upstash Redis)",
       usePlural: false,
       supportsJSON: true,
       // Las fechas viajan como texto ISO (ordenables); better-auth las convierte al leer.

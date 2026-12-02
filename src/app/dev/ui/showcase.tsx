@@ -182,7 +182,7 @@ export function Showcase() {
     <main className="mx-auto w-full max-w-5xl px-4 pb-tabbar pt-6 sm:px-6">
       <PageHeader
         title="Kit de interfaz"
-        subtitle="Todos los componentes de Caudal, en sus estados reales."
+        subtitle="Todos los componentes de ControlDiario, en sus estados reales."
         back={{ href: "/", label: "Inicio" }}
         actions={<ThemeToggle />}
       />

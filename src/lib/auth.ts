@@ -14,6 +14,7 @@ import {
   accessCodeMail,
   isDemoOutboxEnabled,
   reserveMailSend,
+  resetPasswordMail,
   sendFailureOf,
   sendMail,
   takeSendFailure,
@@ -209,19 +210,7 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
-      await sendMail({
-        to: user.email,
-        subject: `Restablece tu contraseña de ${site.name}`,
-        text: [
-          `Hola ${user.name || ""},`.trim(),
-          "",
-          `Hemos recibido una solicitud para restablecer tu contraseña de ${site.name}.`,
-          "Abre este enlace para elegir una nueva (caduca en 1 hora):",
-          url,
-          "",
-          "Si no lo has pedido tú, ignora este mensaje: tu contraseña no cambiará.",
-        ].join("\n"),
-      });
+      await sendMail(resetPasswordMail(user.email, user.name || "", url));
     },
   },
   socialProviders: {

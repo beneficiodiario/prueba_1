@@ -1,18 +1,18 @@
-// Genera todos los iconos de Caudal a partir del símbolo de marca
-// (el mismo dibujo que src/components/brand/logo.tsx).
+// Genera todos los iconos de ControlDiario a partir del logo de BeneficioDiario
+// (public/brand/logo-bd.png, el mismo fichero que usa beneficiodiario.com).
 //
 //   node scripts/generate-icons.mjs        (npm run icons)
 //
 // Salidas:
-//   public/icons/icon-{192,512}.png             icono "any" (forma orgánica, fondo transparente)
-//   public/icons/icon-maskable-{192,512}.png    icono "maskable" (fondo de marca a sangre, dibujo en el 80 % central)
+//   public/icons/icon-{192,512}.png             icono "any" (logo sobre transparente)
+//   public/icons/icon-maskable-{192,512}.png    icono "maskable" (fondo blanco a sangre, logo en la zona segura)
 //   public/icons/badge-96.png                   insignia monocroma (notificaciones Android)
 //   public/icons/shortcut-*.png                 iconos de accesos directos del manifiesto
-//   src/app/icon.svg, src/app/apple-icon.png (180, opaco), src/app/favicon.ico (16/32/48)
+//   src/app/icon.png, src/app/apple-icon.png (180, opaco), src/app/favicon.ico (16/32/48)
 //   mobile/assets/*                             originales para @capacitor/assets (opcional)
 //   android/…/res, ios/…/Assets.xcassets         iconos y splash nativos (si existen los proyectos)
 
-import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -22,70 +22,54 @@ const p = (...parts) => path.join(root, ...parts);
 const BG_LIGHT = "#ffffff";
 const BG_DARK = "#080c18";
 
-const GRADIENT = (id, units = "userSpaceOnUse") =>
-  units === "userSpaceOnUse"
-    ? `<linearGradient id="${id}" x1="4" y1="3" x2="36" y2="37" gradientUnits="userSpaceOnUse"><stop stop-color="#22d3ee"/><stop offset="0.55" stop-color="#00b4d8"/><stop offset="1" stop-color="#0077b6"/></linearGradient>`
-    : `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22d3ee"/><stop offset="0.55" stop-color="#00b4d8"/><stop offset="1" stop-color="#0077b6"/></linearGradient>`;
+const LOGO = await readFile(p("public", "brand", "logo-bd.png"));
+const { width: LOGO_W, height: LOGO_H } = await sharp(LOGO).metadata();
+const dataUri = (buffer) => `data:image/png;base64,${buffer.toString("base64")}`;
+const LOGO_URI = dataUri(LOGO);
+/** Misma silueta del logo en blanco (insignia monocroma de las notificaciones). */
+const LOGO_WHITE_URI = dataUri(
+  await sharp(LOGO)
+    .composite([{ input: { create: { width: 1, height: 1, channels: 4, background: "#ffffff" } }, tile: true, blend: "in" }])
+    .png()
+    .toBuffer(),
+);
 
-/** Forma orgánica del símbolo (cuadrado suave) en una rejilla de 40×40. */
-const SHAPE =
-  "M20 1.5c7.4 0 12.6 1.3 15.4 4.1S39.5 12.6 39.5 20s-1.3 11.6-4.1 14.4S27.4 38.5 20 38.5 7.4 37.2 4.6 34.4.5 27.4.5 20 1.8 8.4 4.6 5.6 12.6 1.5 20 1.5Z";
-const WAVE_TOP = "M9.5 16.2c3.5-3.2 7-3.2 10.5 0s7 3.2 10.5 0";
-const WAVE_BOTTOM = "M9.5 24.4c3.5-3.2 7-3.2 10.5 0s7 3.2 10.5 0";
-
-/** Las dos corrientes, escaladas respecto al centro (20,20). */
-function waves({ scale = 1, color = "#fff", secondOpacity = 0.68 } = {}) {
-  const t = `translate(20 20) scale(${scale}) translate(-20 -20)`;
-  return `<g transform="${t}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round">
-    <path d="${WAVE_TOP}"/>
-    <path d="${WAVE_BOTTOM}" stroke-opacity="${secondOpacity}"/>
-  </g>`;
+/** El logo centrado en la rejilla de 40×40, ocupando `width` unidades de ancho. */
+function logo(width, uri = LOGO_URI) {
+  const height = (width * LOGO_H) / LOGO_W;
+  return `<image href="${uri}" x="${(40 - width) / 2}" y="${(40 - height) / 2}" width="${width}" height="${height}"/>`;
 }
 
-/** Símbolo completo con margen opcional (en unidades de la rejilla de 40). */
+const svg40 = (inner, viewBox = "0 0 40 40") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${inner}</svg>`;
+
+/** Logo sobre transparente, con margen opcional (en unidades de la rejilla de 40). */
 function markSvg(pad = 0) {
   const s = 40 + pad * 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${s} ${s}" fill="none">
-  <defs>${GRADIENT("g")}</defs>
-  <path d="${SHAPE}" fill="url(#g)"/>
-  ${waves()}
-</svg>`;
+  return svg40(logo(39), `${-pad} ${-pad} ${s} ${s}`);
 }
 
-/** Fondo de marca a sangre + corrientes (maskable, apple-touch, icono nativo). */
+/** Fondo blanco a sangre + logo (maskable, apple-touch, icono nativo). */
 function fullBleedSvg(scale) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <defs>${GRADIENT("g", "objectBoundingBox")}</defs>
-  <rect width="40" height="40" fill="url(#g)"/>
-  ${waves({ scale })}
-</svg>`;
+  return svg40(`<rect width="40" height="40" fill="${BG_LIGHT}"/>${logo(30 * scale)}`);
 }
 
-/** Solo las corrientes sobre transparente (capa frontal adaptativa / insignia). */
-function wavesOnlySvg(scale, { solid = false } = {}) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  ${waves({ scale, secondOpacity: solid ? 1 : 0.68 })}
-</svg>`;
+/** Solo el logo sobre transparente (capa frontal adaptativa de Android / insignia). */
+function foregroundSvg(width, { white = false } = {}) {
+  return svg40(logo(width, white ? LOGO_WHITE_URI : LOGO_URI));
 }
 
-function gradientSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <defs>${GRADIENT("g", "objectBoundingBox")}</defs>
-  <rect width="40" height="40" fill="url(#g)"/>
-</svg>`;
+/** Fondo del icono adaptativo. */
+function backgroundSvg() {
+  return svg40(`<rect width="40" height="40" fill="${BG_LIGHT}"/>`);
 }
 
 /** Icono redondo (ic_launcher_round de Android antiguos). */
 function roundSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <defs>${GRADIENT("g", "objectBoundingBox")}</defs>
-  <circle cx="20" cy="20" r="20" fill="url(#g)"/>
-  ${waves({ scale: 0.82 })}
-</svg>`;
+  return svg40(`<circle cx="20" cy="20" r="20" fill="${BG_LIGHT}"/>${logo(27)}`);
 }
 
 /**
- * Accesos directos: forma de marca con un glifo de lucide (24×24, trazo 2).
+ * Accesos directos: fondo de marca con un glifo de lucide (24×24, trazo 2).
  * Glifos: scan-line, plus, trending-up (ISC, lucide.dev).
  */
 const GLYPHS = {
@@ -96,25 +80,19 @@ const GLYPHS = {
 
 function shortcutSvg(glyph) {
   const paths = GLYPHS[glyph].map((d) => `<path d="${d}"/>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <defs>${GRADIENT("g")}</defs>
-  <path d="${SHAPE}" fill="url(#g)"/>
-  <g transform="translate(9.2 9.2) scale(0.9)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${paths}</g>
-</svg>`;
+  return svg40(`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00b4d8"/><stop offset="1" stop-color="#0077b6"/></linearGradient></defs>
+  <rect width="40" height="40" rx="11" fill="url(#g)"/>
+  <g transform="translate(9.2 9.2) scale(0.9)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`);
 }
 
-/** Pantalla de arranque: color de fondo + símbolo centrado. */
+/** Pantalla de arranque: color de fondo + logo centrado. */
 function splashSvg(width, height, bg, markRatio = 0.2) {
   const m = Math.round(Math.min(width, height) * markRatio);
   const x = Math.round((width - m) / 2);
   const y = Math.round((height - m) / 2);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <rect width="${width}" height="${height}" fill="${bg}"/>
-  <svg x="${x}" y="${y}" width="${m}" height="${m}" viewBox="0 0 40 40" fill="none">
-    <defs>${GRADIENT("g")}</defs>
-    <path d="${SHAPE}" fill="url(#g)"/>
-    ${waves()}
-  </svg>
+  <svg x="${x}" y="${y}" width="${m}" height="${m}" viewBox="0 0 40 40">${logo(40)}</svg>
 </svg>`;
 }
 
@@ -181,10 +159,10 @@ const out = async (promise) => written.push(path.relative(root, await promise));
 await mkdir(p("public", "icons"), { recursive: true });
 for (const size of [192, 512]) {
   await out(png(markSvg(1.5), size, p("public", "icons", `icon-${size}.png`)));
-  // Zona segura maskable: círculo de radio 40 %. Las corrientes a 0,82 quedan en ~31 %.
-  await out(png(fullBleedSvg(0.82), size, p("public", "icons", `icon-maskable-${size}.png`), { opaque: true }));
+  // Zona segura maskable: círculo de radio 40 %.
+  await out(png(fullBleedSvg(0.86), size, p("public", "icons", `icon-maskable-${size}.png`), { opaque: true }));
 }
-await out(png(wavesOnlySvg(1.3, { solid: true }), 96, p("public", "icons", "badge-96.png")));
+await out(png(foregroundSvg(36, { white: true }), 96, p("public", "icons", "badge-96.png")));
 for (const [name, glyph] of [
   ["shortcut-scan", "scan"],
   ["shortcut-add", "add"],
@@ -193,19 +171,19 @@ for (const [name, glyph] of [
   await out(png(shortcutSvg(glyph), 96, p("public", "icons", `${name}-96.png`)));
 }
 
-await writeFile(p("src", "app", "icon.svg"), markSvg(0) + "\n");
-written.push("src/app/icon.svg");
+await rm(p("src", "app", "icon.svg"), { force: true });
+await out(png(markSvg(1), 192, p("src", "app", "icon.png")));
 // iOS no admite transparencia y aplica su propia máscara redondeada.
-await out(png(fullBleedSvg(0.92), 180, p("src", "app", "apple-icon.png"), { opaque: true }));
+await out(png(fullBleedSvg(1), 180, p("src", "app", "apple-icon.png"), { opaque: true }));
 await out(ico(markSvg(0), [16, 32, 48], p("src", "app", "favicon.ico")));
 
 // ── Originales para Capacitor (@capacitor/assets, opcional) ─────────────────
 const assets = p("mobile", "assets");
-await out(png(fullBleedSvg(0.92), 1024, path.join(assets, "icon.png"), { opaque: true }));
-await out(png(fullBleedSvg(0.92), 1024, path.join(assets, "icon-only.png"), { opaque: true }));
-// Capa frontal adaptativa: zona segura de 66/108 → corrientes a 0,72.
-await out(png(wavesOnlySvg(0.72), 1024, path.join(assets, "icon-foreground.png")));
-await out(png(gradientSvg(), 1024, path.join(assets, "icon-background.png"), { opaque: true }));
+await out(png(fullBleedSvg(1), 1024, path.join(assets, "icon.png"), { opaque: true }));
+await out(png(fullBleedSvg(1), 1024, path.join(assets, "icon-only.png"), { opaque: true }));
+// Capa frontal adaptativa: zona segura de 66/108.
+await out(png(foregroundSvg(22), 1024, path.join(assets, "icon-foreground.png")));
+await out(png(backgroundSvg(), 1024, path.join(assets, "icon-background.png"), { opaque: true }));
 await out(png(splashSvg(2732, 2732, BG_LIGHT, 0.14), 2732, path.join(assets, "splash.png")));
 await out(png(splashSvg(2732, 2732, BG_DARK, 0.14), 2732, path.join(assets, "splash-dark.png")));
 
@@ -215,9 +193,9 @@ if (await exists(res)) {
   const densities = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
   for (const [d, k] of Object.entries(densities)) {
     const dir = path.join(res, `mipmap-${d}`);
-    await out(png(fullBleedSvg(0.82), Math.round(48 * k), path.join(dir, "ic_launcher.png"), { opaque: true }));
+    await out(png(fullBleedSvg(0.9), Math.round(48 * k), path.join(dir, "ic_launcher.png"), { opaque: true }));
     await out(png(roundSvg(), Math.round(48 * k), path.join(dir, "ic_launcher_round.png")));
-    await out(png(wavesOnlySvg(0.72), Math.round(108 * k), path.join(dir, "ic_launcher_foreground.png")));
+    await out(png(foregroundSvg(22), Math.round(108 * k), path.join(dir, "ic_launcher_foreground.png")));
   }
   // Splash: se regeneran con las mismas dimensiones que las del proyecto, claro y oscuro (-night).
   const dirs = (await readdir(res)).filter((d) => /^drawable(-(port|land)-\w+)?$/.test(d));
@@ -240,7 +218,7 @@ if (await exists(res)) {
 // ── iOS (si existe el proyecto nativo) ──────────────────────────────────────
 const xcassets = p("ios", "App", "App", "Assets.xcassets");
 if (await exists(xcassets)) {
-  await out(png(fullBleedSvg(0.92), 1024, path.join(xcassets, "AppIcon.appiconset", "AppIcon-512@2x.png"), { opaque: true }));
+  await out(png(fullBleedSvg(1), 1024, path.join(xcassets, "AppIcon.appiconset", "AppIcon-512@2x.png"), { opaque: true }));
   const splash = path.join(xcassets, "Splash.imageset");
   for (const name of ["splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"]) {
     await out(png(splashSvg(2732, 2732, BG_LIGHT, 0.14), 2732, path.join(splash, name)));

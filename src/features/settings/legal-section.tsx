@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Cookie, FileText, Info, Landmark, LogOut, ShieldCheck } from "lucide-react";
+import { SignatureLine } from "@/components/legal/site-footer";
 import { Button, IconTile, ListGroup, ListRow, toast } from "@/components/ui";
 import { authErrorMessage, callAuth } from "@/features/auth/errors";
 import { authClient } from "@/lib/auth-client";
@@ -69,6 +70,7 @@ export function LegalSection({ version }: { version: string }) {
       >
         Cerrar sesión
       </Button>
+      <SignatureLine className="justify-center pt-2 text-xs text-fg-subtle" />
     </section>
   );
 }

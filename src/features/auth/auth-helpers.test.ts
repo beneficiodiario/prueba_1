@@ -265,7 +265,7 @@ describe("normalizeCode / codeFromPastedText", () => {
   it("extrae el código de un texto pegado si no hay ambigüedad", () => {
     expect(codeFromPastedText("123 456")).toBe("123456");
     expect(codeFromPastedText("Tu código es 654 321.")).toBe("654321");
-    expect(codeFromPastedText("654321 es tu código de Caudal")).toBe("654321");
+    expect(codeFromPastedText("654321 es tu código de ControlDiario")).toBe("654321");
     expect(codeFromPastedText("111111 o 222222")).toBeNull();
     expect(codeFromPastedText("hola")).toBeNull();
     expect(codeFromPastedText("1234567890")).toBeNull();
@@ -339,10 +339,10 @@ describe("decideSignInMethods", () => {
 
 describe("extractAccessCode", () => {
   it("saca el código del asunto o del cuerpo, y nada de un correo sin código", () => {
-    expect(extractAccessCode({ subject: "482913 es tu código de Caudal", text: "…" })).toBe("482913");
+    expect(extractAccessCode({ subject: "482913 es tu código de ControlDiario", text: "…" })).toBe("482913");
     expect(extractAccessCode({ subject: "Tu acceso", text: "Tu código es:\n\n    120034\n" })).toBe("120034");
     expect(
-      extractAccessCode({ subject: "Restablece tu contraseña de Caudal", text: "Abre este enlace: http://x/restablecer?token=abc" }),
+      extractAccessCode({ subject: "Restablece tu contraseña de ControlDiario", text: "Abre este enlace: http://x/restablecer?token=abc" }),
     ).toBeNull();
     expect(extractAccessCode(null)).toBeNull();
   });

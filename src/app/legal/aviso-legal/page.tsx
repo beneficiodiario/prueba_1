@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDocument, LegalEmail, OwnerLink, P, UL, type LegalSection } from "@/components/legal/legal-document";
 import { legal, routes, site } from "@/lib/site";
+import { socialMeta } from "@/lib/social-meta";
 
 const title = "Aviso legal";
 const description = `Quién ofrece ${site.name} y cómo contactar, condiciones de uso del sitio web, propiedad intelectual, responsabilidad y legislación aplicable (LSSI-CE).`;
@@ -10,8 +11,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.legal.notice },
-  openGraph: { title: `${title} · ${site.name}`, description, url: routes.legal.notice, type: "article", siteName: site.name, locale: "es_ES" },
-  twitter: { title: `${title} · ${site.name}`, description },
+  ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.legal.notice, type: "article" }),
 };
 
 const sections: LegalSection[] = [

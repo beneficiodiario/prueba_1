@@ -10,6 +10,7 @@ import {
   websiteJsonLd,
 } from "@/components/marketing/structured-data";
 import { site } from "@/lib/site";
+import { socialMeta } from "@/lib/social-meta";
 
 const title = `${site.name} · Control de gastos e inversiones con escáner de tickets`;
 const description =
@@ -19,8 +20,7 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/" },
-  openGraph: { title, description, url: "/", type: "website", siteName: site.name, locale: "es_ES" },
-  twitter: { title, description },
+  ...socialMeta({ title, description, path: "/" }),
 };
 
 /** Página estática: no lee cookies ni sesión en el servidor. */

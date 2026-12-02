@@ -4,7 +4,7 @@ import "./globals.css";
 import { CookieConsent } from "@/components/legal/cookie-consent";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toast";
-import { legal, site } from "@/lib/site";
+import { legal, site, social } from "@/lib/site";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -41,19 +41,10 @@ export const metadata: Metadata = {
   publisher: legal.ownerName,
   category: "finance",
   alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "es_ES",
-    url: site.url,
-    siteName: site.name,
-    title: `${site.name} · ${site.tagline}`,
-    description: site.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} · ${site.tagline}`,
-    description: site.description,
-  },
+  // Sin título, descripción ni URL fijos: cada página aporta los suyos al compartirse
+  // (Next los toma de `title` y `description`). La imagen es la de `opengraph-image`.
+  openGraph: { type: "website", locale: "es_ES", siteName: site.name },
+  twitter: { card: "summary_large_image", site: social.xHandle, creator: social.xHandle },
   robots: {
     index: true,
     follow: true,

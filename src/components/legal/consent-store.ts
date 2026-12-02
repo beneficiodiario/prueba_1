@@ -5,9 +5,9 @@
 
 export const CONSENT_STORAGE_KEY = "cookie-consent";
 /** Evento que avisa a los componentes de que la preferencia ha cambiado. */
-export const CONSENT_CHANGE_EVENT = "caudal:cookie-consent";
+export const CONSENT_CHANGE_EVENT = "controldiario:cookie-consent";
 /** Evento que pide abrir el panel de preferencias. */
-export const CONSENT_OPEN_EVENT = "caudal:cookie-preferences";
+export const CONSENT_OPEN_EVENT = "controldiario:cookie-preferences";
 
 export interface CookieConsentState {
   /** Las cookies necesarias no se pueden desactivar: siempre `true`. */

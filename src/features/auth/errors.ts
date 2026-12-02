@@ -36,7 +36,7 @@ export const CODE_ERROR = {
 } as const;
 
 /**
- * Topes de envío de correo de Caudal (ver `reserveMailSend` en el servidor):
+ * Topes de envío de correo de ControlDiario (ver `reserveMailSend` en el servidor):
  * por destinatario (cada 15 minutos y cada 24 horas), por conexión y global del día.
  */
 export const MAIL_LIMIT_CODES = {

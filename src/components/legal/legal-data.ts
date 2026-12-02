@@ -172,7 +172,7 @@ export const cookieInventory: readonly CookieEntry[] = [
     owner: own,
   },
   {
-    name: "caudal-static-*, caudal-ocr-*, caudal-shell-*",
+    name: "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
     purpose:
       "Caché del service worker con el código de la app, los iconos, el motor de lectura de tickets y la página sin conexión, para que cargue más rápido. No contiene datos personales ni financieros.",
     type: "Almacenamiento de caché del navegador (Cache Storage), técnico necesario",

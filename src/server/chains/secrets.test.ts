@@ -38,7 +38,7 @@ describe("detectSecret: bloquea material secreto", () => {
 
   it("el aviso es claro", () => {
     expect(SECRET_WARNING).toBe(
-      "Eso parece una clave privada o frase semilla. Nunca la escribas aquí ni en ninguna web. Caudal solo necesita tu dirección pública.",
+      "Eso parece una clave privada o frase semilla. Nunca la escribas aquí ni en ninguna web. ControlDiario solo necesita tu dirección pública.",
     );
   });
 });

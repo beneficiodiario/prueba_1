@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { SignatureLine } from "@/components/legal/site-footer";
 import { FlowWave } from "@/components/charts";
 import { routes, site } from "@/lib/site";
 
@@ -52,9 +53,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                   </Link>
                 </li>
               ))}
-              <li className="px-2">© {new Date().getFullYear()} {site.name}</li>
             </ul>
           </nav>
+          <SignatureLine className="justify-center pb-1 text-[13px] text-fg-subtle lg:justify-start lg:px-2" />
         </footer>
       </div>
 
@@ -72,7 +73,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-brand-400/25 blur-3xl animate-blob"
         />
         <div className="relative z-10 flex flex-1 flex-col justify-center px-12 xl:px-16">
-          <p className="font-display text-base font-semibold text-brand-200">{site.name}</p>
+          <p className="font-display text-base font-semibold text-brand-200">{site.name} · una app de BeneficioDiario</p>
           <h2 className="mt-3 max-w-[14ch] font-display text-5xl font-extrabold leading-[1.02] tracking-[-0.04em] xl:text-6xl">
             Tu dinero, en un solo flujo.
           </h2>

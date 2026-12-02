@@ -35,7 +35,7 @@ export function Hero() {
           <p className="animate-rise mt-6 max-w-xl text-lg leading-relaxed text-fg-muted [animation-delay:120ms] sm:text-xl">
             {heroCopy.lead}
           </p>
-          <div className="animate-rise mt-8 flex flex-col gap-3 [animation-delay:240ms] min-[400px]:flex-row">
+          <div className="animate-rise mt-8 flex flex-col gap-3 [animation-delay:240ms] min-[440px]:flex-row">
             <Link href={routes.register} className={buttonClasses({ size: "lg" })}>
               Crear cuenta gratis
             </Link>

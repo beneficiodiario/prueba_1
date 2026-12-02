@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 export type ThemePreference = "light" | "dark" | "system";
 
 const STORAGE_KEY = "theme";
-const EVENT = "caudal:theme";
+const EVENT = "controldiario:theme";
 
 function readPreference(): ThemePreference {
   try {

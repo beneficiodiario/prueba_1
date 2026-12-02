@@ -302,7 +302,7 @@ export function buildTransactionsCsv(transactions: Transaction[], customCategori
   return CSV_BOM + lines.join(CSV_EOL) + CSV_EOL;
 }
 
-/** "caudal-datos-2026-12-02.json" */
+/** "controldiario-datos-2026-12-02.json" */
 export function exportFilename(appName: string, kind: "datos" | "movimientos", isoDate: string, ext: "json" | "csv"): string {
   const slug =
     appName

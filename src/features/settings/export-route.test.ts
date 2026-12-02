@@ -36,7 +36,7 @@ describe("GET /api/export", () => {
     expect(json.status).toBe(200);
     expect(json.headers.get("Cache-Control")).toContain("no-store");
     expect(json.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
-    expect(json.headers.get("Content-Disposition")).toMatch(/^attachment; filename="caudal-datos-\d{4}-\d{2}-\d{2}\.json"$/);
+    expect(json.headers.get("Content-Disposition")).toMatch(/^attachment; filename="controldiario-datos-\d{4}-\d{2}-\d{2}\.json"$/);
     const body = (await json.json()) as { account: { id: string }; transactions: unknown[] };
     expect(body.account.id).toBe(current.id);
     expect(body.transactions).toHaveLength(1);
@@ -44,7 +44,7 @@ describe("GET /api/export", () => {
     const csv = await call("csv");
     expect(csv.status).toBe(200);
     expect(csv.headers.get("Content-Type")).toBe("text/csv; charset=utf-8");
-    expect(csv.headers.get("Content-Disposition")).toMatch(/filename="caudal-movimientos-\d{4}-\d{2}-\d{2}\.csv"/);
+    expect(csv.headers.get("Content-Disposition")).toMatch(/filename="controldiario-movimientos-\d{4}-\d{2}-\d{2}\.csv"/);
     const bytes = new Uint8Array(await csv.arrayBuffer());
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // BOM UTF-8
     const text = new TextDecoder().decode(bytes);

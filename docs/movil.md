@@ -1,6 +1,6 @@
-# Caudal en el móvil
+# ControlDiario en el móvil
 
-Hay dos formas de tener Caudal como app. Las dos usan el mismo código y el mismo servidor: <https://app.beneficiodiario.com>.
+Hay dos formas de tener ControlDiario como app. Las dos usan el mismo código y el mismo servidor: <https://app.beneficiodiario.com>.
 
 | | PWA (instalada desde el navegador) | App nativa (Capacitor) |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Hay dos formas de tener Caudal como app. Las dos usan el mismo código y el mism
 Ya está lista: manifiesto (`src/app/manifest.ts`), iconos (`public/icons`), service worker (`public/sw.js`) y página sin conexión (`public/offline.html`).
 
 - **iPhone/iPad**: Safari → **Compartir** → **Añadir a pantalla de inicio** → **Añadir**. (En iOS solo Safari muestra estos pasos dentro de la app.)
-- **Android**: Chrome muestra la tarjeta **Instala Caudal en tu móvil** unos segundos después de entrar en la app, o menú ⋮ → **Instalar aplicación**.
+- **Android**: Chrome muestra la tarjeta **Instala ControlDiario en tu móvil** unos segundos después de entrar en la app, o menú ⋮ → **Instalar aplicación**.
 - Si alguien pulsa **Ahora no**, la invitación no vuelve a salir en 30 días en ese dispositivo.
 
 Qué guarda el service worker en el dispositivo: solo JavaScript/CSS versionado de Next, iconos, fuentes y el motor de OCR (`/tesseract`). **Nunca** HTML de la app, respuestas de `/api`, fotos de tickets ni nada con cookies. Sin conexión, cualquier página muestra “Estás sin conexión” con un botón **Reintentar**.
@@ -30,14 +30,14 @@ El service worker solo se registra en producción (`npm run build && npm start`)
 
 ### Cómo funciona
 
-Caudal se renderiza en el servidor (sesiones, base de datos, API), así que no se puede exportar a ficheros estáticos. La app nativa es una **carcasa fina** que abre la web desplegada (`server.url` en `capacitor.config.ts`). Dentro del paquete solo van:
+ControlDiario se renderiza en el servidor (sesiones, base de datos, API), así que no se puede exportar a ficheros estáticos. La app nativa es una **carcasa fina** que abre la web desplegada (`server.url` en `capacitor.config.ts`). Dentro del paquete solo van:
 
 - `mobile/www/index.html`: pantalla de arranque.
 - `mobile/www/offline.html`: se muestra si el servidor no responde (`server.errorPath`), con **Reintentar**.
 
 Ambas se generan con `node mobile/prepare-shell.mjs` (incluido en `npm run cap:sync`) a partir de `mobile/shell/index.html` y `public/offline.html`, con la URL de `CAP_SERVER_URL` (o, si no está, `https://app.beneficiodiario.com`) incrustada.
 
-La web sabe que está dentro de la app nativa porque el user agent termina en `CaudalApp` (y por `window.Capacitor`); `isNativeShell()` de `@/components/pwa` lo comprueba.
+La web sabe que está dentro de la app nativa porque el user agent termina en `ControlDiarioApp` (y por `window.Capacitor`); `isNativeShell()` de `@/components/pwa` lo comprueba.
 
 ### Requisitos
 
@@ -71,13 +71,13 @@ CAP_SERVER_URL=http://192.168.1.50:3000 npm run cap:sync    # móvil real en tu 
 
 Con una URL `http://` la configuración activa `cleartext` (tráfico sin cifrar) y la depuración del WebView (`chrome://inspect` en Android, Safari → Desarrollo en iOS). Añade esa URL a `TRUSTED_ORIGINS` en `.env.local` para que el acceso la acepte. En local, sin correo real, el código aparece en pantalla («Ver mi código»). Ojo: `npm run dev` solo escucha en tu propio equipo (`127.0.0.1`); con `npm run dev:lan` cualquiera conectado a tu misma red puede abrir la app y, en modo demo, ver el código de cualquier correo. Úsalo solo en una red de confianza y el tiempo justo. **Nunca publiques una compilación hecha así**: vuelve a ejecutar `cap:sync` con la URL https antes de compilar para tiendas.
 
-### APK de prueba (`apk/caudal-prueba.apk`)
+### APK de prueba (`apk/controldiario-prueba.apk`)
 
-Compilación de depuración que **no lleva la dirección fija**: al abrirla pide la del PC (la que muestra `npm run movil`) y la recuerda; si no llega al servidor, ofrece cambiarla. Admite direcciones de la red local y `app.beneficiodiario.com`. Esa pantalla y su configuración se aplicaron sobre una copia del proyecto Android en `%LOCALAPPDATA%\caudal-android\build` (fuera de OneDrive, junto al JDK y el SDK), no sobre `android/`: el `android/` del repositorio sigue apuntando a producción. No sirve para las tiendas.
+Compilación de depuración que abre `https://app.beneficiodiario.com` (identificador `com.beneficiodiario.controldiario`). Se compila fuera de OneDrive, sobre una copia de `android/` en `%LOCALAPPDATA%caudal-androiduild`, junto al JDK y el SDK. No sirve para las tiendas (está firmada con la clave de depuración).
 
 ### Cambiar el identificador de la app
 
-El identificador es `app.caudal.mobile`. Si quieres uno propio (p. ej. `com.tuempresa.caudal`), cámbialo **antes de la primera publicación** (después ya no se puede):
+El identificador es `com.beneficiodiario.controldiario`. Si quieres uno propio (p. ej. `com.tuempresa.caudal`), cámbialo **antes de la primera publicación** (después ya no se puede):
 
 1. `capacitor.config.ts` → `appId`.
 2. Android: `android/app/build.gradle` (`namespace` y `applicationId`), `android/app/src/main/res/values/strings.xml` (`package_name`, `custom_url_scheme`) y mueve `MainActivity.java` a la carpeta del nuevo paquete (`android/app/src/main/java/com/tuempresa/caudal/`) cambiando su línea `package`.
@@ -111,7 +111,7 @@ Google Play (Play Console):
 - [ ] **Seguridad de los datos**: declara datos personales (correo, nombre), información financiera (movimientos, inversiones introducidas por el usuario), fotos (tickets, solo si el usuario las sube); cifrados en tránsito; el usuario puede pedir su eliminación (borrar cuenta en Ajustes). Sin publicidad. Revisa con cuidado qué cuenta como «compartir»: la foto del ticket va a Anthropic si el usuario activa la lectura con IA, y las direcciones públicas de wallets se consultan en exploradores y nodos públicos de cada red.
 - [ ] **Enlace web para eliminar la cuenta**: Google Play exige una URL donde pedir el borrado sin reinstalar la app. Puedes indicar `<APP_URL>/legal/privacidad#derechos` (explica cómo borrarla en Ajustes o por correo).
 - [ ] Clasificación de contenido, público objetivo (los Términos permiten usarla desde los 14 años; elige los grupos de edad en coherencia), categoría **Finanzas**, permisos: cámara.
-- [ ] Las apps financieras pueden requerir la declaración de **Funciones financieras** en Play Console: Caudal es un gestor de finanzas personales sin préstamos ni operaciones.
+- [ ] Las apps financieras pueden requerir la declaración de **Funciones financieras** en Play Console: ControlDiario es un gestor de finanzas personales sin préstamos ni operaciones.
 
 App Store (App Store Connect, desde un Mac):
 

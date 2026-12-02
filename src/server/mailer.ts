@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { MAIL_LIMIT_CODES } from "@/features/auth/errors";
 import { kv, resolveDriver } from "@/lib/kv";
 import { site } from "@/lib/site";
+import { actionContent, codeContent, mailHtml, mailSignatureText } from "./mail-template";
 
 export interface Mail {
   to: string;
@@ -465,15 +466,21 @@ export function accessCodeMail(to: string, code: string, purpose: "sign-in" | "e
     "Caduca en 10 minutos y solo sirve una vez.",
     "Si no lo has pedido tú, ignora este mensaje: nadie puede entrar sin el código.",
     "",
-    `${site.name} · ${site.url}`,
+    mailSignatureText(),
   ].join("\n");
-  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#ffffff;border-radius:24px;padding:32px">
-<tr><td style="font-size:20px;font-weight:700;padding-bottom:8px">${site.name}</td></tr>
-<tr><td style="font-size:16px;line-height:24px;color:#475569;padding-bottom:20px">Tu código para ${what}:</td></tr>
-<tr><td align="center" style="background:#ecfeff;border-radius:16px;padding:20px;font-size:34px;font-weight:700;letter-spacing:8px;color:#0077b6">${code}</td></tr>
-<tr><td style="font-size:14px;line-height:22px;color:#64748b;padding-top:20px">Caduca en 10 minutos y solo sirve una vez. Si no lo has pedido tú, ignora este mensaje: nadie puede entrar sin el código.</td></tr>
-</table></td></tr></table></body></html>`;
+  const html = mailHtml(`Tu código es ${code}. Caduca en 10 minutos.`, codeContent(what, code));
   return { to, subject: `${code} es tu código de ${site.name}`, text, html };
+}
+
+/** Correo con el enlace para elegir una contraseña nueva. */
+export function resetPasswordMail(to: string, name: string, url: string): Mail {
+  const hello = `Hola ${name}`.trim() + ",";
+  const intro = `${hello} hemos recibido una solicitud para restablecer tu contraseña de ${site.name}.`;
+  const note = "El enlace caduca en 1 hora. Si no lo has pedido tú, ignora este mensaje: tu contraseña no cambiará.";
+  return {
+    to,
+    subject: `Restablece tu contraseña de ${site.name}`,
+    text: [intro, "", "Abre este enlace para elegir una nueva:", url, "", note, "", mailSignatureText()].join("\n"),
+    html: mailHtml("Elige una contraseña nueva.", actionContent(intro, "Elegir contraseña nueva", url, note)),
+  };
 }
