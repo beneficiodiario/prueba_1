@@ -15,6 +15,7 @@ import type {
 } from "@/lib/db/schema";
 import { findCategory, mergeCategories, PAYMENT_METHODS } from "@/lib/categories";
 import { fromCents, minorUnitDigits } from "@/lib/money";
+import type { ProfileExport } from "@/features/profile/server/lifecycle";
 
 /**
  * Marca temporal tal como llega: las filas de la app guardan milisegundos (number);
@@ -59,6 +60,8 @@ export interface ExportSource {
   investmentOps: InvestmentOp[];
   wallets: Wallet[];
   walletBalances: WalletBalance[];
+  /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
+  profile?: ProfileExport | null;
 }
 
 export interface ExportOptions {
@@ -123,6 +126,24 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
           onboardingDone: source.settings.onboardingDone,
           createdAt: iso(source.settings.createdAt),
           updatedAt: iso(source.settings.updatedAt),
+        }
+      : null,
+    profile: source.profile
+      ? {
+          displayName: source.profile.displayName,
+          handle: source.profile.handle,
+          isPublic: source.profile.isPublic,
+          publicUrl: source.profile.isPublic && source.profile.handle ? `${baseUrl}/u/${encodeURIComponent(source.profile.handle)}` : null,
+          frameId: source.profile.frameId,
+          unlockedFrames: source.profile.unlockedFrames,
+          /** Requiere haber iniciado sesión con esta misma cuenta. */
+          avatarUrl: source.profile.hasAvatar ? `${baseUrl}/api/profile/avatar` : null,
+          referralCode: source.profile.referralCode,
+          memberSince: source.profile.memberSince,
+          joinedWithInvitation: source.profile.joinedWithInvitation,
+          referrals: source.profile.referrals,
+          createdAt: iso(source.profile.createdAt),
+          updatedAt: iso(source.profile.updatedAt),
         }
       : null,
     transactions: source.transactions.map((t) => ({

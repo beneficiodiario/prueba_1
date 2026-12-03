@@ -1,5 +1,6 @@
 import "server-only";
 import { IMAGE_INDEX_KEY, USER_KEY_NAMES, kv, releaseUserLocks, takeOverUserLocks, userKey } from "@/lib/db";
+import { purgeProfileTraces } from "@/features/profile/server/lifecycle";
 import { deleteUserFiles } from "./storage";
 
 /**
@@ -11,7 +12,9 @@ import { deleteUserFiles } from "./storage";
  *     mitad de una escritura protegida termina primero (hasta 10 s); quien llegue después
  *     (p. ej. una sincronización de wallets lanzada con `after()`) se queda sin cerrojo y
  *     falla en vez de dejar claves sin dueño. Caducan solos.
- *  2. Las fotos de tickets (y sus bytes vuelven al contador global).
+ *  2. Lo que el perfil tiene fuera de `u:<id>:*` (`purgeProfileTraces`): su dirección pública,
+ *     su código de invitación, su rastro en quien le invitó y en quienes invitó, y los bytes
+ *     de su foto de perfil. Después, las fotos de tickets (y sus bytes vuelven al contador global).
  *  3. Todas las tablas y preferencias, de golpe, en una operación atómica.
  *  4. Un barrido final de `u:<userId>:*` (`sweepUserData`), por si alguna escritura que ya
  *     estaba en marcha llegó después o queda alguna clave que no esté en la lista.
@@ -25,6 +28,8 @@ import { deleteUserFiles } from "./storage";
 export async function purgeUserData(userId: string): Promise<void> {
   const lockToken = await takeOverUserLocks(userId);
   try {
+    // Antes que las claves propias: hay que leer el perfil para soltar lo que tiene fuera.
+    await purgeProfileTraces(userId);
     await deleteUserFiles(userId);
     await kv.atomic(USER_KEY_NAMES.map((name) => ({ op: "del" as const, key: userKey(userId, name) })));
     await sweepUserData(userId);

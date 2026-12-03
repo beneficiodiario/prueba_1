@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Mail } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
+import { applyReferralAction } from "@/features/profile/actions";
+import { applyReferralBestEffort, withReferral } from "@/features/profile/ui-logic";
 import { authClient } from "@/lib/auth-client";
 import { routes } from "@/lib/site";
 import { CodeSignIn } from "./code-sign-in";
@@ -30,21 +32,30 @@ export interface LoginFormProps {
   next: string;
   /** Mensaje si se vuelve de Google/X con error. */
   oauthError: string | null;
+  /**
+   * Código de invitación de la URL (`?ref=`), ya validado. Quien crea su cuenta entrando con un código
+   * también cuenta como invitada: se aplica justo tras entrar (el servidor ignora cuentas antiguas).
+   */
+  referral?: string | null;
 }
 
-export function LoginForm({ methods, next, oauthError }: LoginFormProps) {
+export function LoginForm({ methods, next, oauthError, referral = null }: LoginFormProps) {
   const router = useRouter();
   const [mode, setMode] = useState<"code" | "password">(methods.primary);
   const [step, setStep] = useState<"email" | "code">("email");
   const [socialError, setSocialError] = useState<string | null>(null);
 
-  const registerHref = next === routes.app ? routes.register : `${routes.register}?next=${encodeURIComponent(next)}`;
+  const registerHref = withReferral(
+    next === routes.app ? routes.register : `${routes.register}?next=${encodeURIComponent(next)}`,
+    referral,
+  );
   function switchMode(to: "code" | "password") {
     setMode(to);
     // El botón que se ha pulsado desaparece: el foco pasa al correo del otro formulario.
     requestAnimationFrame(() => document.getElementById(to === "code" ? `${CODE_ID}-email` : `${ID}-email`)?.focus());
   }
-  const goNext = () => {
+  const goNext = async () => {
+    await applyReferralBestEffort(referral, applyReferralAction);
     router.replace(next);
     router.refresh();
   };

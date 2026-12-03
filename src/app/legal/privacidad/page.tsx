@@ -113,6 +113,29 @@ const sections: LegalSection[] = [
             antes de guardar.
           </li>
         </UL>
+        <H3>Perfil, marcos e invitaciones</H3>
+        <UL>
+          <li>
+            Si personalizas tu perfil: el nombre público que elijas, la dirección pública de tu perfil, el marco que
+            usas y los que has conseguido, y si el perfil es público o privado. Si no eliges un nombre, se usa el de tu
+            cuenta o «Persona usuaria»; nunca se saca de tu correo.
+          </li>
+          <li>
+            La foto de perfil, si subes una. En nuestro servidor la recortamos a 256 × 256 píxeles, la recomprimimos y
+            le quitamos todos los metadatos (EXIF, ubicación GPS, datos del dispositivo); nunca se guarda el archivo
+            original. Puedes quitarla cuando quieras y se borra en el momento.
+          </li>
+          <li>
+            Los hitos (por ejemplo, «apunta tu primer movimiento» o «30 días distintos con movimientos») se calculan con
+            lo que ya guardas, contando hábitos y nunca importes. Solo se guardan los marcos que consigues.
+          </li>
+          <li>
+            Tu código de invitación. Si entras con el enlace de invitación de otra persona, guardamos que te invitó, para
+            contarlo cuando apuntes tu primer movimiento. Quien invita solo ve cuántas personas han empezado a usar la
+            app con su código, nunca quiénes. El código viaja en el propio enlace: no usamos cookies ni almacenamiento
+            del navegador para ello.
+          </li>
+        </UL>
         <H3>Preferencias</H3>
         <UL>
           <li>
@@ -132,8 +155,8 @@ const sections: LegalSection[] = [
             caducidad.
           </li>
           <li>
-            Contadores temporales de intentos (por ejemplo, de peticiones de código) para frenar abusos, que caducan
-            solos.
+            Contadores temporales de intentos (por ejemplo, de peticiones de código o de subidas de foto de perfil),
+            algunos asociados a tu dirección IP, para frenar abusos. Caducan solos.
           </li>
           <li>
             Los registros técnicos que generan los proveedores de infraestructura al atender las peticiones (por
@@ -171,6 +194,32 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "perfil-publico",
+    title: "Perfil público",
+    content: (
+      <>
+        <P>
+          Tu perfil es <strong>privado por defecto</strong>. Solo si tú lo haces público, cualquiera que tenga el enlace
+          (en {site.url}/u/ seguido de la dirección que elijas) puede ver exclusivamente:
+        </P>
+        <UL>
+          <li>tu nombre público, tu foto de perfil y el marco que uses;</li>
+          <li>las insignias de los hitos que hayas conseguido (su nombre y su descripción, sin cifras tuyas);</li>
+          <li>el mes y el año en que te uniste;</li>
+          <li>tu código de invitación, para que quien lo visite pueda unirse con él.</li>
+        </UL>
+        <P>
+          Nunca muestra tu correo, importes, comercios, categorías, contadores ni identificadores internos. La página pide
+          a los buscadores que no la indexen, pero quien tenga el enlace puede verla y compartirla, y las redes sociales o
+          aplicaciones de mensajería pueden mostrar una vista previa con tu nombre y tu foto. Puedes volver a hacerlo
+          privado en cualquier momento: la página deja de verse en menos de un minuto, aunque la foto y la imagen de
+          vista previa pueden seguir unos minutos en las cachés de los navegadores, de la red de distribución y de las
+          propias redes sociales.
+        </P>
+      </>
+    ),
+  },
+  {
     id: "finalidades",
     title: "Finalidades y bases jurídicas",
     content: (
@@ -198,6 +247,21 @@ const sections: LegalSection[] = [
               "Lectura de tickets más precisa con IA, enviando la foto a un proveedor de IA. Opcional, desactivada por defecto y solo disponible si el servicio la tiene habilitada.",
               "Foto del ticket (sin metadatos)",
               "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento en Ajustes",
+            ],
+            [
+              "Personalizar tu perfil (nombre, foto y marcos) y calcular tus hitos.",
+              "Datos del perfil y foto de perfil; recuentos de uso, sin importes",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Mostrar tu perfil público a quien tenga el enlace. Opcional y desactivado por defecto.",
+              "Nombre público, foto, marco, insignias, mes de alta y código de invitación",
+              "Consentimiento (art. 6.1.a), que retiras haciendo privado el perfil",
+            ],
+            [
+              "Invitaciones: contar las personas que se unen con tu código y evitar abusos (solo cuentas nuevas, una vez por cuenta).",
+              "Código de invitación y vínculo entre las dos cuentas",
+              "Ejecución del contrato (art. 6.1.b) e interés legítimo en evitar abusos (art. 6.1.f)",
             ],
             [
               "Consultar precios de mercado y tipos de cambio.",
@@ -328,7 +392,15 @@ const sections: LegalSection[] = [
             forma inmediata y definitiva de la base de datos, fotos incluidas.
           </li>
           <li>
-            <strong>Datos borrados por ti</strong> (un gasto, un ticket, una wallet): se eliminan en el momento.
+            <strong>Datos borrados por ti</strong> (un gasto, un ticket, una wallet, tu foto de perfil): se eliminan en
+            el momento.
+          </li>
+          <li>
+            <strong>Perfil, marcos e invitaciones</strong>: mientras mantengas la cuenta. Al borrarla se eliminan tu perfil
+            y tu foto, se liberan tu dirección pública y tu código de invitación, y desaparece el vínculo de invitación en
+            las dos cuentas: quien te invitó deja de contarte y las personas a las que invitaste dejan de constar como
+            invitadas por ti. Los marcos que otras personas ya hayan conseguido gracias a ello se conservan, sin ningún
+            dato tuyo.
           </li>
           <li>
             <strong>Códigos de acceso</strong>: caducan a los {retention.accessCodeMinutes} minutos y solo sirven una vez.
@@ -466,10 +538,17 @@ const sections: LegalSection[] = [
           </li>
           <li>
             Aislamiento de datos: cada consulta se limita a la cuenta con sesión iniciada; las fotos de tickets solo se
-            sirven a su propietario tras comprobar la sesión.
+            sirven a su propietario tras comprobar la sesión, y la foto de perfil solo se muestra a otras personas si
+            haces público tu perfil.
           </li>
-          <li>Límites de intentos al pedir y comprobar códigos, al entrar con contraseña y al restablecerla.</li>
-          <li>Eliminación de metadatos EXIF y GPS de las fotos al subirlas.</li>
+          <li>
+            Límites de intentos al pedir y comprobar códigos, al entrar con contraseña y al restablecerla, y límites de
+            uso al subir fotos y al aplicar invitaciones.
+          </li>
+          <li>
+            Eliminación de metadatos EXIF y GPS de las fotos al subirlas; la foto de perfil se vuelve a codificar en el
+            servidor y nunca se sirve el archivo original.
+          </li>
           <li>Wallets en solo lectura: no existe forma de introducir claves privadas.</li>
         </UL>
         <P>

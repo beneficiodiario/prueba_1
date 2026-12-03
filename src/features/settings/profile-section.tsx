@@ -2,12 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Mail, MailCheck, Pencil } from "lucide-react";
+import { KeyRound, Mail, MailCheck, Pencil, UserRound } from "lucide-react";
 import { Avatar, Badge, Button, Field, IconTile, Input, ListGroup, ListRow, Sheet, toast } from "@/components/ui";
 import { GoogleLogo, XLogo } from "@/features/auth/brand-logos";
 import { authErrorMessage, callAuth } from "@/features/auth/errors";
 import { validateName } from "@/features/auth/validation";
 import { authClient } from "@/lib/auth-client";
+import { routes } from "@/lib/site";
 import type { SignInMethod } from "./account-data";
 
 const METHOD_LABELS: Record<SignInMethod, string> = {
@@ -83,6 +84,13 @@ export function ProfileSection({ name, email, image, methods }: ProfileSectionPr
         </div>
       </div>
       <ListGroup>
+        <ListRow
+          leading={<IconTile icon={UserRound} size="sm" />}
+          title="Mi perfil"
+          subtitle="Foto, marcos, hitos e invitaciones"
+          href={routes.profile}
+          chevron
+        />
         <ListRow
           leading={<IconTile icon={Pencil} size="sm" />}
           title="Nombre"

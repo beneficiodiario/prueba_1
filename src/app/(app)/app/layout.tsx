@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell/app-shell";
+import { DEFAULT_FRAME } from "@/features/profile/catalog";
+import { getHeaderProfile } from "@/features/profile/server/service";
+import type { HeaderProfile } from "@/features/profile/types";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = {
@@ -7,7 +10,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Marco y versión de la foto para la cabecera (una sola orden). Si falla, la app se pinta igual. */
+async function headerProfile(userId: string): Promise<HeaderProfile> {
+  try {
+    return await getHeaderProfile(userId);
+  } catch {
+    return { frameId: DEFAULT_FRAME, avatarVersion: null };
+  }
+}
+
 export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const user = await requireUser();
-  return <AppShell user={{ name: user.name, email: user.email, image: user.image }}>{children}</AppShell>;
+  const header = await headerProfile(user.id);
+  return (
+    <AppShell user={{ name: user.name, email: user.email, image: user.image }} profile={header}>
+      {children}
+    </AppShell>
+  );
 }

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Mail } from "lucide-react";
 import { Button, Checkbox, Field, FieldError, Input } from "@/components/ui";
+import { applyReferralAction } from "@/features/profile/actions";
+import { applyReferralBestEffort, withReferral } from "@/features/profile/ui-logic";
 import { authClient } from "@/lib/auth-client";
 import { routes } from "@/lib/site";
 import { CodeSignIn } from "./code-sign-in";
@@ -30,6 +32,8 @@ export interface RegisterFormProps {
   methods: SignInMethods;
   next: string;
   oauthError: string | null;
+  /** Código de invitación de la URL (`?ref=`), ya validado; se aplica justo tras crear la cuenta. */
+  referral?: string | null;
 }
 
 /** Nombre opcional (acceso con código): solo se valida la longitud. */
@@ -37,7 +41,7 @@ function validateOptionalName(value: string): string | undefined {
   return value.trim().length > MAX_NAME ? `El nombre es demasiado largo: máximo ${MAX_NAME} caracteres.` : undefined;
 }
 
-export function RegisterForm({ methods, next, oauthError }: RegisterFormProps) {
+export function RegisterForm({ methods, next, oauthError, referral = null }: RegisterFormProps) {
   const router = useRouter();
   const [mode, setMode] = useState<"code" | "password">(methods.primary);
   const [step, setStep] = useState<"email" | "code">("email");
@@ -50,7 +54,10 @@ export function RegisterForm({ methods, next, oauthError }: RegisterFormProps) {
   const [formError, setFormError] = useState<string | null>(oauthError);
   const [submitting, setSubmitting] = useState(false);
 
-  const loginHref = next === routes.app ? routes.login : `${routes.login}?next=${encodeURIComponent(next)}`;
+  const loginHref = withReferral(
+    next === routes.app ? routes.login : `${routes.login}?next=${encodeURIComponent(next)}`,
+    referral,
+  );
   const prefix = mode === "code" ? CODE_ID : ID;
 
   function consentErrors(): Partial<Record<Fields, string>> {
@@ -87,6 +94,7 @@ export function RegisterForm({ methods, next, oauthError }: RegisterFormProps) {
     const trimmed = name.trim();
     // Primera vez con código: la cuenta se crea sin nombre. Si lo ha escrito, se guarda ahora.
     if (trimmed) await callAuth(() => authClient.updateUser({ name: trimmed }));
+    await applyReferralBestEffort(referral, applyReferralAction);
     router.replace(next);
     router.refresh();
   }
@@ -121,6 +129,7 @@ export function RegisterForm({ methods, next, oauthError }: RegisterFormProps) {
       setSubmitting(false);
       return;
     }
+    await applyReferralBestEffort(referral, applyReferralAction);
     router.replace(next);
     router.refresh();
   }

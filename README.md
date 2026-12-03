@@ -165,6 +165,27 @@ Nombre visible: **ControlDiario**, una app de BeneficioDiario. Logo en `public/b
 
 ---
 
+## Perfil, marcos e invitaciones
+
+- **Mi perfil** (`/app/perfil`): foto, marco, nombre y dirección pública, hitos y enlace de invitación.
+- **Perfil público** (`/u/<dirección>`): apagado por defecto. Solo enseña nombre, foto, marco, hitos y desde cuándo se usa la app.
+- **Invitaciones** (`/r/<código>`): cuentan cuando la persona invitada apunta su primer movimiento. Sin cookies.
+- **Catálogo** de marcos e hitos: `src/features/profile/catalog.ts`. Las fechas de los eventos se cambian ahí. Los marcos de tienda aparecen como «Próximamente»: no hay pagos.
+
+Comandos de administración (usan las credenciales de `.env.local`). **En este equipo `.env.local` apunta a los datos de pruebas: para actuar sobre producción añade `--prefix caudal`.** Prueba primero con `--dry-run`.
+
+```powershell
+node scripts/grant-reward.mjs correo@ejemplo.com fundador --prefix caudal --dry-run
+```
+
+```powershell
+node scripts/moderar-perfil.mjs direccion --ocultar --prefix caudal --dry-run
+```
+
+`--ocultar` retira el perfil y la foto y no deja volver a publicarlo; `--restaurar` quita esa marca.
+
+---
+
 ## Arquitectura
 
 - **Redis, sin SQL.** Todo vive en Upstash Redis. Cada usuario tiene sus propias claves (`u:<userId>:tx`, `:cat`, `:bud`, `:rcp`, `:ast`, `:ops`, `:wal`, `:wbal`, `:settings`, y las fotos en `:img:<fichero>` con su índice `:imgs`): hashes `id → fila`, de modo que una consulta nunca puede tocar datos de otra persona. Hay claves globales para cuentas y sesiones (`ba:*`), caché de precios (`pc:*`), límites de uso (`rl:*`), cerrojos (`lock:*`), el contador de espacio de fotos (`stats:img:bytes`) y el buzón del modo demo (`outbox:*`). Todas llevan delante `KV_PREFIX`.

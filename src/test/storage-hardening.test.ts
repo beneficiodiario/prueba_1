@@ -223,7 +223,7 @@ describe("baja de la cuenta frente a escrituras en curso", () => {
     ({ id: "w1", userId, chain: "bitcoin", address: "bc1qtest", label: "Prueba", createdAt: Date.now() }) as unknown as Wallet;
 
   it("la lista de cerrojos incluye todos los ámbitos que usa la app", () => {
-    expect([...USER_LOCK_SCOPES].sort()).toEqual(["carteras", "fotos", "inversiones", "movimientos"]);
+    expect([...USER_LOCK_SCOPES].sort()).toEqual(["carteras", "fotos", "inversiones", "movimientos", "perfil"]);
   });
 
   it("una escritura bajo cerrojo que llega durante o después de la baja falla y no deja claves", async () => {

@@ -69,6 +69,14 @@ describe("dónde están los datos", () => {
     expect(storedData.some((d) => d.includes("fotos de los tickets") && d.includes("EXIF"))).toBe(true);
   });
 
+  it("el perfil, la foto de perfil y las invitaciones figuran entre lo guardado", () => {
+    const text = storedData.join(" ");
+    expect(text).toMatch(/tu perfil: nombre público, dirección pública/);
+    expect(storedData.some((d) => d.includes("foto de perfil") && d.includes("EXIF"))).toBe(true);
+    expect(text).toMatch(/invitaciones/);
+    expect(source("src/features/profile/server/avatar.ts")).toContain("export const AVATAR_SIZE = 256;");
+  });
+
   it("los correos los envía Brevo cuando hay clave", () => {
     expect(source("src/server/mailer.ts")).toContain('if (env.BREVO_API_KEY?.trim()) return "brevo";');
   });

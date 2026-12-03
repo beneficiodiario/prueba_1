@@ -29,10 +29,17 @@ import type {
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
  *   u:<userId>:imgs      hash      fichero → bytes que ocupa la foto guardada (base64)
+ *   u:<userId>:profile   valor     perfil (nombre público, dirección, marco, marcos conseguidos…)
+ *   u:<userId>:avatar    valor     foto de perfil (WebP 256×256 en base64)
+ *   u:<userId>:refs      hash      persona invitada → 0 (aún sin movimientos) | 1 (ya cuenta)
+ *   u:<userId>:invitedBy valor     quién le invitó (src/features/profile/server)
  *
  * Claves globales: `ba:*` (cuentas y sesiones), `pc:*` (caché de precios),
- * `rl:*` (límites de uso), `lock:*` (cerrojos), `outbox:*` (correo en modo demo) y
- * `stats:img:bytes` (bytes de fotos guardadas en toda la instalación).
+ * `rl:*` (límites de uso), `lock:*` (cerrojos), `outbox:*` (correo en modo demo),
+ * `stats:img:bytes` (bytes de fotos guardadas en toda la instalación),
+ * `stats:avatar:bytes` (bytes de fotos de perfil), `profile:handle:<dirección>` y
+ * `profile:ref:<código>` (dirección pública y código de invitación → id; se sueltan al
+ * cambiarlos y al borrar la cuenta).
  *
  * No hay SQL: cada tabla se lee entera (`all`) y se filtra, ordena y agrega en
  * memoria. Un usuario tiene como mucho unos miles de filas, así que es una sola
@@ -143,6 +150,14 @@ export const SETTINGS_KEY = "settings";
 export const IMAGES_KEY = "img";
 /** Índice (hash fichero → bytes guardados) de las fotos del usuario. */
 export const IMAGE_INDEX_KEY = "imgs";
+/** Perfil (src/features/profile/server). */
+export const PROFILE_KEY = "profile";
+/** Foto de perfil. */
+export const AVATAR_KEY = "avatar";
+/** Personas invitadas por el usuario. */
+export const REFERRALS_KEY = "refs";
+/** Quién invitó al usuario. */
+export const INVITED_BY_KEY = "invitedBy";
 
 /** Todos los sufijos de clave con datos de un usuario (para borrar la cuenta y para exportar). */
 export const USER_KEY_NAMES: readonly string[] = [
@@ -150,6 +165,10 @@ export const USER_KEY_NAMES: readonly string[] = [
   SETTINGS_KEY,
   IMAGES_KEY,
   IMAGE_INDEX_KEY,
+  PROFILE_KEY,
+  AVATAR_KEY,
+  REFERRALS_KEY,
+  INVITED_BY_KEY,
 ];
 
 /**
@@ -157,7 +176,7 @@ export const USER_KEY_NAMES: readonly string[] = [
  * estos, y la baja de la cuenta (`takeOverUserLocks`) los toma todos para frenar a quien
  * estuviera escribiendo. Si añades uno, añádelo aquí.
  */
-export const USER_LOCK_SCOPES = ["movimientos", "carteras", "inversiones", "fotos"] as const;
+export const USER_LOCK_SCOPES = ["movimientos", "carteras", "inversiones", "fotos", "perfil"] as const;
 export type UserLockScope = (typeof USER_LOCK_SCOPES)[number];
 
 /** Clave del cerrojo de un ámbito del usuario. */

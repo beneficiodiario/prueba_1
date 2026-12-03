@@ -6,7 +6,7 @@ import { legal, routes, site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
 
 const title = "Términos y condiciones";
-const description = `Condiciones de uso de ${site.name}: cuenta, uso aceptable, tus contenidos, datos de mercado sin garantía, ausencia de asesoramiento financiero y wallets en solo lectura.`;
+const description = `Condiciones de uso de ${site.name}: cuenta, uso aceptable, tus contenidos, perfil e invitaciones, datos de mercado sin garantía, ausencia de asesoramiento financiero y wallets en solo lectura.`;
 
 export const metadata: Metadata = {
   title,
@@ -50,6 +50,10 @@ const sections: LegalSection[] = [
             aproximado con precios obtenidos de fuentes públicas.
           </li>
           <li>Consultar en modo solo lectura el saldo de direcciones públicas de wallets de criptomonedas.</li>
+          <li>
+            Personalizar tu perfil con un nombre, una foto y marcos, conseguir marcos por hitos y eventos y, si quieres,
+            compartir un perfil público y tu enlace de invitación.
+          </li>
           <li>Exportar tus datos y borrar tu cuenta cuando quieras.</li>
         </UL>
         <P>
@@ -109,6 +113,10 @@ const sections: LegalSection[] = [
             precios de mercado o a la lectura de tickets).
           </li>
           <li>Subir contenido ilícito, malicioso o que vulnere derechos de terceros.</li>
+          <li>
+            Usar en tu perfil fotos o nombres que no cumplan lo dicho en «Perfil, marcos e invitaciones», o crear
+            cuentas falsas para inflar las invitaciones o conseguir recompensas.
+          </li>
         </UL>
       </>
     ),
@@ -119,16 +127,63 @@ const sections: LegalSection[] = [
     content: (
       <>
         <P>
-          Los datos y archivos que introduces (movimientos, notas, fotos de tickets, operaciones, direcciones de wallets)
-          son tuyos y lo siguen siendo. Nos concedes únicamente una licencia no exclusiva, gratuita y limitada al tiempo
-          en que mantengas la cuenta para almacenarlos, procesarlos y mostrártelos con el único fin de prestarte el
-          servicio. No los usamos para publicidad ni los compartimos salvo en los casos descritos en la Política de
-          privacidad.
+          Los datos y archivos que introduces (movimientos, notas, fotos de tickets, operaciones, direcciones de wallets,
+          tu nombre público y tu foto de perfil) son tuyos y lo siguen siendo. Nos concedes únicamente una licencia no
+          exclusiva, gratuita y limitada al tiempo en que mantengas la cuenta para almacenarlos, procesarlos y
+          mostrártelos con el único fin de prestarte el servicio; si haces público tu perfil, también para mostrar su
+          contenido a quien tenga el enlace mientras siga público. No los usamos para publicidad ni los compartimos salvo
+          en los casos descritos en la Política de privacidad.
         </P>
         <P>
           Eres responsable de tener derecho a subir lo que subes. Puedes descargar una copia completa en cualquier
           momento desde Ajustes → Tus datos.
         </P>
+      </>
+    ),
+  },
+  {
+    id: "perfil",
+    title: "Perfil, marcos e invitaciones",
+    content: (
+      <>
+        <P>
+          Tu perfil es privado salvo que tú lo hagas público. Lo que pongas en un perfil público lo puede ver cualquiera
+          que tenga el enlace, así que piensa bien qué foto y qué nombre usas.
+        </P>
+        <UL>
+          <li>
+            <strong>Fotos y nombres aceptables.</strong> Usa solo fotos y nombres sobre los que tengas derecho. No se
+            permiten contenidos sexuales, violentos, de odio, discriminatorios, que acosen o amenacen, que muestren datos
+            personales de otras personas o a menores sin permiso de sus responsables, que suplanten a otra persona, marca
+            o entidad (incluidos {site.name} y {legal.ownerName}), ni publicidad o enlaces engañosos.
+          </li>
+          <li>
+            <strong>Avisos.</strong> Si ves un perfil que incumple estas normas, escríbenos a <LegalEmail /> indicando su
+            dirección. Lo revisaremos lo antes posible.
+          </li>
+          <li>
+            <strong>Retirada de contenidos.</strong> Podemos hacer privado un perfil, quitar su foto y su nombre público
+            o pedirte que cambies el nombre o la dirección cuando incumplan estas normas o lo exija la ley, sin aviso
+            previo si el caso lo justifica. Un perfil retirado no se puede volver a hacer público ni tener foto hasta que
+            lo revisemos: escríbenos a <LegalEmail /> si crees que es un error. Si se repite o es grave, se aplica lo previsto en «Baja y terminación».
+          </li>
+          <li>
+            <strong>Marcos y recompensas.</strong> Los marcos y demás recompensas (por hitos, eventos, regalos o
+            invitaciones) son elementos decorativos de la aplicación: no tienen valor económico, no se pueden canjear por
+            dinero ni transferir a otra cuenta, y su catálogo, su diseño y las condiciones para conseguirlos pueden
+            cambiar o retirarse. Los marcos de evento solo se pueden conseguir en sus fechas.
+          </li>
+          <li>
+            <strong>Invitaciones.</strong> Una invitación solo vale para cuentas nuevas, una vez por cuenta, y cuenta
+            cuando la persona invitada apunta su primer movimiento. Podemos anular las invitaciones y recompensas obtenidas
+            con cuentas falsas o de forma fraudulenta.
+          </li>
+          <li>
+            <strong>Tienda.</strong> Algunos marcos aparecen como «Próximamente»: la tienda aún no está abierta y no se
+            puede comprar nada. Si algún día se abre, se aplicará lo dicho sobre las funciones de pago en «Descripción del
+            servicio».
+          </li>
+        </UL>
       </>
     ),
   },
@@ -259,7 +314,7 @@ const sections: LegalSection[] = [
       <>
         <P>
           Puedes dejar de usar el servicio y borrar tu cuenta en cualquier momento desde Ajustes → Tus datos. El borrado es
-          inmediato e irreversible e incluye todos tus datos y las fotos de los tickets; descarga antes una copia si la
+          inmediato e irreversible e incluye todos tus datos, tu perfil y las fotos de los tickets y de perfil; descarga antes una copia si la
           quieres conservar. Para confirmar que eres tú, te pediremos tu contraseña o, si no tienes, que hayas entrado
           hace menos de 24 horas (puedes volver a entrar con un código). También puedes pedirlo escribiendo a <LegalEmail />.
         </P>

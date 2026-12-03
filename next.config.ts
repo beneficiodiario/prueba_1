@@ -59,7 +59,19 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // El logo, los iconos y las imágenes para compartir son públicos: redes sociales y
       // clientes de correo tienen que poder mostrarlos desde otro origen.
-      ...["/brand/:path*", "/icons/:path*", "/opengraph-image", "/twitter-image"].map((source) => ({
+      // Igual la foto de un perfil PÚBLICO (la ruta ya responde 404 si el perfil es privado).
+      ...[
+        "/brand/:path*",
+        "/icons/:path*",
+        "/opengraph-image",
+        "/twitter-image",
+        "/api/public/avatar/:handle",
+        // Imágenes para compartir del perfil público y de la invitación.
+        "/u/:handle/opengraph-image",
+        "/u/:handle/twitter-image",
+        "/r/:code/opengraph-image",
+        "/r/:code/twitter-image",
+      ].map((source) => ({
         source,
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
       })),

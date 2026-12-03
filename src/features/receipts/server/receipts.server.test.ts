@@ -604,8 +604,9 @@ describe("coste en órdenes a Redis", () => {
 
     console.info("[medida] órdenes a Redis:", JSON.stringify(report));
     // Guardar: fila (2) + foto bajo el cerrojo "fotos" (cerrojo, índice, contador global,
-    // escritura atómica, soltar = 5) + gasto (2) + confirmar (1).
-    expect(report.save).toBeLessThanOrEqual(10);
+    // escritura atómica, soltar = 5) + gasto (2) + confirmar (1). Es el PRIMER movimiento de la
+    // cuenta: +1 para ver si vino invitada (los siguientes no cuestan nada extra).
+    expect(report.save).toBeLessThanOrEqual(11);
     expect(report.list).toBe(2);
     expect(report.image).toBe(1);
     // Borrar: fila (1) + desvincular el gasto (2) + foto bajo cerrojo (4) + fila (1).

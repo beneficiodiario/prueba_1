@@ -53,7 +53,7 @@ export const infrastructureProviders: readonly ServiceProvider[] = [
     name: "Upstash",
     entity: "Upstash, Inc., Estados Unidos",
     location: "base de datos Redis en la región de Fráncfort (Alemania, Unión Europea)",
-    role: "Guarda la base de datos: tu cuenta, tus sesiones, todo lo que introduces en la aplicación y las fotos de los tickets.",
+    role: "Guarda la base de datos: tu cuenta, tus sesiones, todo lo que introduces en la aplicación, las fotos de los tickets y la foto de perfil.",
     outsideEea: true,
   },
   {
@@ -81,6 +81,9 @@ export const storedData = [
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",
   "las fotos de los tickets, recomprimidas y sin metadatos EXIF ni ubicación GPS",
+  "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado y tu código de invitación",
+  "la foto de perfil, si subes una, recortada a 256 × 256 píxeles, recomprimida y sin metadatos EXIF ni ubicación GPS",
+  "las invitaciones: quién te invitó, si entraste con un código, y a qué cuentas invitaste tú, solo para contarlas y para borrar ese vínculo cuando se elimina cualquiera de las dos cuentas",
 ] as const;
 
 // ── Fuentes externas ─────────────────────────────────────────────────────────

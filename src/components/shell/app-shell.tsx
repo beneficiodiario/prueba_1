@@ -18,8 +18,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Logo, LogoMark } from "@/components/brand/logo";
-import { Avatar } from "@/components/ui/avatar";
 import { Sheet } from "@/components/ui/sheet";
+import { AvatarFrame } from "@/features/profile/components/avatar-frame";
+import { avatarUrl, type HeaderProfile } from "@/features/profile/types";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/site";
 import { ThemeToggle } from "./theme";
@@ -76,6 +77,8 @@ function isActive(pathname: string, item: NavItem): boolean {
 
 export interface AppShellProps {
   user: { name: string; email: string; image: string | null };
+  /** Marco y foto del perfil (ver `getHeaderProfile`). */
+  profile: HeaderProfile;
   children: ReactNode;
 }
 
@@ -84,8 +87,11 @@ export interface AppShellProps {
  * - Móvil: cabecera mínima + barra inferior flotante con el botón de captura en el centro.
  * - Escritorio: lateral flotante de vidrio.
  */
-export function AppShell({ user, children }: AppShellProps) {
+export function AppShell({ user, profile, children }: AppShellProps) {
   const pathname = usePathname();
+  const avatarName = user.name || user.email;
+  const photo = profile.avatarVersion !== null ? avatarUrl(profile.avatarVersion) : user.image;
+  const onProfile = pathname.startsWith(routes.profile);
   const [quickOpen, setQuickOpen] = useState(false);
   // Al elegir una acción se cierra la hoja (también si solo cambia la query de la misma ruta).
   const closeQuick = () => setQuickOpen(false);
@@ -133,12 +139,21 @@ export function AppShell({ user, children }: AppShellProps) {
               item={{ href: routes.settings, label: "Ajustes", icon: Settings }}
               active={pathname.startsWith(routes.settings)}
             />
-            <div className="mt-2 flex items-center gap-3 rounded-card border border-line bg-surface/60 p-2.5">
-              <Avatar name={user.name || user.email} src={user.image ?? undefined} size="sm" decorative />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold leading-tight text-fg">{user.name || "Tu cuenta"}</p>
-                <p className="truncate text-xs text-fg-subtle">{user.email}</p>
-              </div>
+            <div className="mt-2 flex items-center gap-2 rounded-card border border-line bg-surface/60 p-1.5">
+              <Link
+                href={routes.profile}
+                aria-current={onProfile ? "page" : undefined}
+                className={cn(
+                  "flex min-w-0 flex-1 items-center gap-2.5 rounded-btn p-1 transition-colors hover:bg-surface-sunken",
+                  onProfile && "bg-brand-500/10",
+                )}
+              >
+                <AvatarFrame frameId={profile.frameId} size={40} name={avatarName} src={photo} decorative />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold leading-tight text-fg">{user.name || "Tu cuenta"}</span>
+                  <span className="block truncate text-xs text-fg-subtle">Mi perfil</span>
+                </span>
+              </Link>
               <ThemeToggle className="size-9" />
             </div>
           </div>
@@ -157,12 +172,20 @@ export function AppShell({ user, children }: AppShellProps) {
               <ThemeToggle className="size-10" />
               <Link
                 href={routes.settings}
-                aria-label="Ajustes y cuenta"
+                aria-label="Ajustes"
                 aria-current={pathname.startsWith(routes.settings) ? "page" : undefined}
+                className="grid size-10 place-items-center rounded-full text-fg-muted transition-[transform,color,background-color] duration-200 hover:bg-surface-sunken hover:text-fg active:scale-90"
+              >
+                <Settings aria-hidden className="size-5" />
+              </Link>
+              <Link
+                href={routes.profile}
+                aria-label="Mi perfil"
+                aria-current={onProfile ? "page" : undefined}
                 // Avatar de 32 px dentro de un área táctil de 44 px.
                 className="grid size-11 place-items-center rounded-full transition-transform duration-200 active:scale-90"
               >
-                <Avatar name={user.name || user.email} src={user.image ?? undefined} size="sm" />
+                <AvatarFrame frameId={profile.frameId} size={32} name={avatarName} src={photo} decorative />
               </Link>
             </div>
           </div>

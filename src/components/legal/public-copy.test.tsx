@@ -153,6 +153,27 @@ describe("textos legales", () => {
     expect(text).toMatch(/lugar donde residas/);
     expect(text).toMatch(/código de 6 cifras/);
   });
+
+  it("perfil: la privacidad explica qué enseña el perfil público, la foto y las invitaciones", () => {
+    const text = publicTexts.privacidad;
+    expect(text).toMatch(/privado por defecto/);
+    expect(text).toMatch(/Nunca muestra tu correo, importes/);
+    expect(text).toMatch(/256 × 256/);
+    expect(text).toMatch(/nunca quiénes/);
+    expect(text).toMatch(/no usamos cookies/);
+    expect(text).toMatch(/se liberan tu dirección pública y tu código de invitación/);
+    expect(text).toMatch(/Consentimiento \(art\. 6\.1\.a\), que retiras haciendo privado el perfil/);
+  });
+
+  it("perfil: los términos fijan normas de fotos y nombres, avisos, retirada, recompensas sin valor y tienda cerrada", () => {
+    const text = publicTexts["términos"];
+    expect(text).toMatch(/Fotos y nombres aceptables/);
+    expect(text).toContain(`escríbenos a ${legal.email}`);
+    expect(text).toMatch(/Podemos hacer privado un perfil, quitar su foto/);
+    expect(text).toMatch(/no tienen valor económico/);
+    expect(text).toMatch(/pueden\s+cambiar o retirarse/);
+    expect(text).toMatch(/la tienda aún no está abierta/);
+  });
 });
 
 describe("landing", () => {

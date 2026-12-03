@@ -62,6 +62,8 @@ export default defineConfig({
           // Sin correo real: los códigos de acceso se leen del buzón de demostración.
           MAIL_TRANSPORT: "log",
           DEMO_OUTBOX: "1",
+          // Todas las pruebas suben fotos desde la misma IP y el almacén en fichero se conserva entre ejecuciones.
+          AVATAR_UPLOADS_PER_IP_DAY: "500",
           NEXT_PUBLIC_APP_URL: baseURL,
           BETTER_AUTH_URL: baseURL,
           BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-0001",

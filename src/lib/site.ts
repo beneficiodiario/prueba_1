@@ -55,7 +55,7 @@ export const legal = {
   ownerUrl: "https://beneficiodiario.com",
   email: "beneficiodiarioficial@gmail.com",
   /** Fecha de última revisión de los textos legales (ISO). */
-  lastUpdated: "2026-12-02",
+  lastUpdated: "2026-12-03",
 } as const;
 
 /** Canales de BeneficioDiario (los mismos del pie de beneficiodiario.com). */
@@ -79,6 +79,7 @@ export const routes = {
   investments: "/app/inversiones",
   wallets: "/app/carteras",
   settings: "/app/ajustes",
+  profile: "/app/perfil",
   legal: {
     privacy: "/legal/privacidad",
     terms: "/legal/terminos",

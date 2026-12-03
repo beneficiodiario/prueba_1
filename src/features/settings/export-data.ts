@@ -1,4 +1,5 @@
 import "server-only";
+import { exportProfile } from "@/features/profile/server/lifecycle";
 import { auth } from "@/lib/auth";
 import { tables } from "@/lib/db";
 import { ApiError } from "@/server/api";
@@ -14,7 +15,7 @@ const ms = (value: Timestamp | null | undefined): number => {
 /**
  * Lee todos los datos del usuario (siempre por el id de la sesión): cada tabla UNA vez
  * (`tables.x.all` = una orden a Redis) y se ordena en memoria.
- * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + 8 tablas (8).
+ * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + 8 tablas (8) + perfil (2).
  */
 export async function collectUserData(userId: string): Promise<ExportSource> {
   const ctx = await auth.$context;
@@ -31,6 +32,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     investmentOps,
     wallets,
     walletBalances,
+    profile,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
     ctx.internalAdapter.findAccounts(userId),
@@ -44,6 +46,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     tables.investmentOps.all(userId),
     tables.wallets.all(userId),
     tables.walletBalances.all(userId),
+    exportProfile(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
 
@@ -80,5 +83,6 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     investmentOps: investmentOps.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt),
     wallets: wallets.sort((a, b) => a.createdAt - b.createdAt),
     walletBalances,
+    profile,
   };
 }

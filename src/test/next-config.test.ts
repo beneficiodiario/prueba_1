@@ -26,6 +26,18 @@ describe("cabeceras de seguridad (next.config.ts)", () => {
     expect(csp).not.toMatch(/connect-src[^;]*ws:/);
   });
 
+  it("solo los recursos públicos (y la foto de un perfil público) se pueden cargar desde otro origen", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.resetModules();
+    const { default: config } = await import("../../next.config");
+    const rules = (await config.headers?.()) ?? [];
+    const crossOrigin = rules
+      .filter((r) => r.headers.some((h) => h.key === "Cross-Origin-Resource-Policy" && h.value === "cross-origin"))
+      .map((r) => r.source);
+    expect(crossOrigin).toContain("/api/public/avatar/:handle");
+    expect(crossOrigin.filter((s) => s.startsWith("/api/"))).toEqual(["/api/public/avatar/:handle"]);
+  });
+
   it("desarrollo: no envía HSTS (fijaría HTTPS para localhost en el navegador)", async () => {
     const h = await headersFor("development");
     expect(h.has("Strict-Transport-Security")).toBe(false);

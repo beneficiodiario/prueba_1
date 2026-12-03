@@ -3,6 +3,7 @@ import { z } from "zod";
 import { newId, tables, type UserLockScope } from "@/lib/db";
 import type { Transaction } from "@/lib/db/schema";
 import { isISODate } from "@/lib/dates";
+import { activateReferralOnFirstMovement } from "@/features/profile/server/activation";
 import { ApiError } from "./api";
 
 /**
@@ -73,7 +74,8 @@ export async function createTransaction(
 ): Promise<Transaction> {
   const data = transactionInputSchema.parse(input);
   assertTaxWithinAmount(data.amountCents, data.taxCents);
-  if ((await tables.transactions.count(userId)) >= MAX_TRANSACTIONS_PER_USER) {
+  const existing = await tables.transactions.count(userId);
+  if (existing >= MAX_TRANSACTIONS_PER_USER) {
     throw new ApiError(409, "Has llegado al máximo de movimientos. Borra los que ya no necesites para añadir más.");
   }
   const now = Date.now();
@@ -96,6 +98,9 @@ export async function createTransaction(
   if (!(await tables.transactions.insertIfAbsent(userId, row))) {
     throw new ApiError(409, "Ese movimiento ya existe.");
   }
+  // Primer movimiento de la cuenta: si vino invitada, la invitación empieza a contar. Solo en
+  // ese caso cuesta órdenes (ninguna en un movimiento normal) y nunca hace fallar el alta.
+  if (existing === 0) await activateReferralOnFirstMovement(userId);
   return row;
 }
 
