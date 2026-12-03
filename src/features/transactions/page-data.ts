@@ -45,6 +45,8 @@ export interface MovementsPageData {
   editing: Transaction | null;
   dayTotals: DayTotal[];
   hasAny: boolean;
+  /** Fecha del movimiento más reciente de cualquier periodo (null si no hay ninguno). */
+  latestDate: string | null;
 }
 
 /**
@@ -72,5 +74,7 @@ export async function loadMovementsPage(userId: string, query: MovementsPageQuer
   const dayTotals = await getDayTotals(userId, filter, rows.map((t) => t.date), baseCurrency, data);
   const hasAny = total > 0 || data.transactions.length > 0;
 
-  return { baseCurrency, categories, category, filter, summary, breakdown, rows, total, budgets, editing, dayTotals, hasAny };
+  const latestDate = data.transactions.reduce<string | null>((max, t) => (max === null || t.date > max ? t.date : max), null);
+
+  return { baseCurrency, categories, category, filter, summary, breakdown, rows, total, budgets, editing, dayTotals, hasAny, latestDate };
 }

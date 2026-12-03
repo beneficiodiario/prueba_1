@@ -17,10 +17,11 @@ import {
 import { CategoryIcon } from "@/components/category-icon";
 import type { Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
+import { formatDate } from "@/lib/dates";
 import type { TransactionKind } from "@/lib/db/schema";
 import { routes } from "@/lib/site";
 import { BUDGETS_PATH } from "../paths";
-import { type PeriodSlug, type ResolvedPeriod } from "../period";
+import { formatMonthLabel, type PeriodSlug, type ResolvedPeriod } from "../period";
 import type { DayTotal, TransactionDTO } from "../types";
 import { BudgetTeaser, CategoryBreakdown, SummaryTiles, type BreakdownItem, type BudgetTeaserData, type SummaryData } from "./period-overview";
 import { PeriodControl } from "./period-control";
@@ -47,6 +48,8 @@ export interface MovementsViewProps {
   total: number;
   /** El usuario tiene algún movimiento (en cualquier fecha). */
   hasAny: boolean;
+  /** Fecha del movimiento más reciente (para avisar si está fuera del periodo que se mira). */
+  latestDate: string | null;
   filters: { kind: KindFilter; categoryId: string | null; q: string };
   page: number;
   pageSize: number;
@@ -131,6 +134,9 @@ export function MovementsView(props: MovementsViewProps) {
     update(month === props.currentMonth ? { mes: null, periodo: null } : { mes: month, periodo: null });
 
   const shown = transactions.length;
+  // El movimiento más reciente cae fuera de lo que se está mirando (p. ej. un ticket antiguo recién escaneado).
+  const elsewhere =
+    props.latestDate && (props.latestDate < period.from || props.latestDate > period.to) ? props.latestDate : null;
   const maxPages = props.maxPages ?? Number.POSITIVE_INFINITY;
   // En la última página permitida "Cargar más" no traería nada nuevo: se invita a acotar.
   const capped = shown < total && page >= maxPages;
@@ -304,9 +310,18 @@ export function MovementsView(props: MovementsViewProps) {
               <EmptyState
                 icon={<ReceiptText />}
                 title="Sin movimientos en este periodo"
-                description="Cambia de periodo o apunta lo que hayas gastado."
+                description={
+                  elsewhere
+                    ? `Tu movimiento más reciente es del ${formatDate(elsewhere)}.`
+                    : "Cambia de periodo o apunta lo que hayas gastado."
+                }
                 action={
                   <div className="flex flex-col gap-2 sm:flex-row">
+                    {elsewhere && (
+                      <Button variant="secondary" onClick={() => setMonth(elsewhere.slice(0, 7))}>
+                        Ver {formatMonthLabel(elsewhere.slice(0, 7))}
+                      </Button>
+                    )}
                     <Button leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
                       Añadir gasto
                     </Button>

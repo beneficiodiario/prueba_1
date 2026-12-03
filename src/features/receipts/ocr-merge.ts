@@ -1,5 +1,5 @@
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
-import { scoreConfidence, type Certainty, type ReceiptAnalysis } from "./parser";
+import { scoreConfidence, vatFromTable, type Certainty, type ReceiptAnalysis } from "./parser";
 
 /**
  * Combina los análisis de varias pasadas de OCR campo a campo:
@@ -62,13 +62,20 @@ export function mergeAnalyses(analyses: ReceiptAnalysis[]): ReceiptAnalysis {
       ? { value: merchantSource.parsed.categoryId, certainty: "high" as Certainty }
       : pick(analyses.map((a) => ({ value: a.parsed.categoryId, certainty: a.certainty.category })));
 
-  const totalSource = analyses.find((a) => a.parsed.totalCents === total.value) ?? analyses[0];
+  // Entre las pasadas que dieron ese total, la más segura de él.
+  const totalSource =
+    analyses
+      .filter((a) => a.parsed.totalCents === total.value)
+      .sort((a, b) => RANK[b.certainty.total] - RANK[a.certainty.total])[0] ?? analyses[0];
   const firstWith = <K extends keyof ParsedReceipt>(key: K): ParsedReceipt[K] | null => {
     if (totalSource.parsed[key] !== null) return totalSource.parsed[key];
     return analyses.find((a) => a.parsed[key] !== null)?.parsed[key] ?? null;
   };
   let taxCents = firstWith("taxCents");
   if (taxCents !== null && total.value !== null && taxCents >= total.value) taxCents = null;
+  // La base del cuadro de IVA puede venir de otra pasada que no leyó bien el total (y al revés).
+  const vatBaseCents = pick(analyses.map((a) => ({ value: a.vatBaseCents, certainty: "high" as Certainty }))).value;
+  taxCents = vatFromTable(total.value, vatBaseCents, taxCents);
   const baseCents = totalSource.baseCents ?? analyses.find((a) => a.baseCents !== null)?.baseCents ?? null;
 
   // Unión sin duplicados ENTRE pasadas, pero respetando las repeticiones reales dentro de una
@@ -108,7 +115,7 @@ export function mergeAnalyses(analyses: ReceiptAnalysis[]): ReceiptAnalysis {
     confidence: 0,
   };
   parsed.confidence = scoreConfidence(certainty, parsed);
-  return { parsed, certainty, baseCents };
+  return { parsed, certainty, baseCents, vatBaseCents };
 }
 
 /**

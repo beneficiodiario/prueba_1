@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, RotateCcw, Sparkles, ZoomIn } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { formatMonthLabel, isOtherMonth } from "@/features/transactions/period";
 import { AmountInput, Button, Chip, Field, FieldError, Input, Sheet, Textarea } from "@/components/ui";
 import { PAYMENT_METHODS } from "@/lib/categories";
 import { cn } from "@/lib/cn";
@@ -176,6 +177,21 @@ export function ReviewForm({
       <Field label={<Label2 check={unsure(certainty.date)}>Fecha</Label2>} error={errors.date}>
         <Input type="date" value={values.date} max={todayISO()} onChange={(e) => onChange({ date: e.target.value })} required />
       </Field>
+      {isOtherMonth(values.date, todayISO()) && (
+        <div role="status" className="-mt-2 rounded-card border border-warning/30 bg-warning/8 p-3.5 text-sm leading-snug text-fg-muted">
+          <p>
+            El ticket es de <strong className="font-semibold text-fg">{formatMonthLabel(values.date.slice(0, 7))}</strong>: el
+            gasto contará en ese mes, no en el actual.
+          </p>
+          <button
+            type="button"
+            onClick={() => onChange({ date: todayISO() })}
+            className="mt-1 inline-flex min-h-11 items-center font-semibold text-brand-fg hover:underline"
+          >
+            Usar la fecha de hoy
+          </button>
+        </div>
+      )}
 
       <div>
         <p id={categoryLabelId} className="mb-2 text-sm font-medium text-fg">

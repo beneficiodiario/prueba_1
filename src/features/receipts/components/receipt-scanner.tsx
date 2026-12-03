@@ -28,7 +28,7 @@ type Phase =
   | { kind: "capture"; error: string | null }
   | { kind: "scanning"; previewUrl: string | null; stage: ScanStage | "ai"; percent: number }
   | { kind: "review"; data: ScanData }
-  | { kind: "done"; amountCents: number; currency: string; merchant: string | null; transactionId: string };
+  | { kind: "done"; amountCents: number; currency: string; merchant: string | null; transactionId: string; date: string };
 
 const EMPTY_CERTAINTY: ReviewCertainty = { total: "none", date: "none", merchant: "none", category: "none" };
 
@@ -282,6 +282,7 @@ export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialCons
         currency: values.currency,
         merchant: fields.merchant ?? null,
         transactionId: body.transactionId,
+        date: fields.date,
       });
       setPreview(null);
       setValues(null);
@@ -346,6 +347,7 @@ export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialCons
               currency={phase.currency}
               merchant={phase.merchant}
               transactionId={phase.transactionId}
+              date={phase.date}
               onScanAnother={() => {
                 warmUpOcr();
                 setPhase({ kind: "capture", error: null });

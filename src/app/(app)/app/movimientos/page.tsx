@@ -32,7 +32,7 @@ export default async function MovementsPage({
   const editar = firstParam(sp.editar);
 
   // Una sola carga por petición (ajustes + movimientos, categorías y presupuestos: 4 órdenes).
-  const { baseCurrency, categories, category, summary, breakdown, rows, total, budgets, editing, dayTotals, hasAny } =
+  const { baseCurrency, categories, category, summary, breakdown, rows, total, budgets, editing, dayTotals, hasAny, latestDate } =
     await loadMovementsPage(user.id, {
       today,
       period,
@@ -73,6 +73,7 @@ export default async function MovementsPage({
       dayTotals={dayTotals}
       total={total}
       hasAny={hasAny}
+      latestDate={latestDate}
       filters={{ kind: kindFilter, categoryId: category?.id ?? null, q }}
       page={page}
       pageSize={PAGE_SIZE}

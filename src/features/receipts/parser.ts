@@ -23,6 +23,8 @@ export interface ReceiptAnalysis {
   };
   /** Base imponible total, si se detectó el desglose de IVA. */
   baseCents: number | null;
+  /** Base imponible de la fila "TOTAL" del cuadro de IVA (el total pagado menos esta base es el IVA). */
+  vatBaseCents: number | null;
 }
 
 export interface ParseOptions {
@@ -563,7 +565,9 @@ function findTax(lines: string[]): TaxInfo {
     if (!rateMatch) continue;
     const rate = Number(rateMatch[1]);
     if (!VAT_RATES.includes(rate) || rate === 0) continue;
-    const amounts = amountsIn(line)
+    // En una fila de IVA, un guion suelto antes de la cifra ("21% -   7,69") es ruido del OCR,
+    // no un signo: solo es negativo si va pegado ("-2,00").
+    const amounts = amountsIn(line.replace(/-\s+(?=\d)/g, " "))
       .map((a) => a.cents)
       .filter((c) => c > 0);
     let pair: [number, number] | null = null;
@@ -655,9 +659,51 @@ function isAmountOnlyLine(line: string): boolean {
   return (rest.match(/[A-Z]/g) ?? []).length <= 2;
 }
 
-function findTotal(lines: string[], tax: TaxInfo): { cents: number | null; certainty: Certainty; line: number } {
-  const candidates: TotalCandidate[] = [];
+// ───────────────────────────── cuadro de IVA ─────────────────────────────
+
+/** Tipo máximo de IVA en España: sirve para saber si "total − base" puede ser un IVA. */
+const MAX_VAT_RATE = 21;
+
+interface VatTable {
+  /** Línea de la fila "TOTAL" del cuadro (su primera cifra es la base, no lo que se paga). */
+  totalLine: number;
+  baseCents: number;
+}
+
+/**
+ * Busca la fila de totales del cuadro de IVA ("BASE IMPONIBLE  CUOTA" … "TOTAL  29,11  3,57").
+ * Esa línea dice TOTAL pero NO es lo que se paga. Solo cuenta como tal si, tras la base, trae
+ * otra cifra (la cuota, aunque el OCR la lea mal); si además trae el total con IVA como
+ * tercera cifra, no se descarta.
+ */
+function findVatTable(lines: string[]): VatTable | null {
+  const header = lines.findIndex((l) => BASE_RE.test(l) && (CUOTA_RE.test(l) || IVA_RE.test(l)) && amountsIn(l).length === 0);
+  if (header < 0) return null;
+  for (let i = header + 1; i <= Math.min(header + 10, lines.length - 1); i++) {
+    const line = lines[i];
+    if (!TOTAL_WORD_RE.test(line)) continue;
+    const amounts = amountsIn(line);
+    if (amounts.length === 0 || amounts[0].cents <= 0) return null;
+    const [base, tax, gross] = amounts.map((a) => a.cents);
+    if (amounts.length >= 3 && Math.abs(base + tax - gross) <= 2) return null;
+    const afterBase = stripNonAmounts(line).slice(amounts[0].index).replace(/^\d[\d.,\s]*?[.,]\s?\d{2}/, "");
+    return /\d/.test(afterBase) ? { totalLine: i, baseCents: base } : null;
+  }
+  return null;
+}
+
+/** ¿Puede `total` ser la base más su IVA? */
+function isGrossOf(total: number, base: number): boolean {
+  return total > base && total - base <= Math.round((base * MAX_VAT_RATE) / 100) + 2;
+}
+
+/** Importe con un dígito de más pegado ("32,688"): ruido del OCR, solo se mira en líneas de total. */
+const NOISY_AMOUNT_RE = /(?<![\d.,])(\d{1,5}),(\d{2})\d(?![\d.,])/;
+
+function findTotal(lines: string[], tax: TaxInfo, table: VatTable | null): { cents: number | null; certainty: Certainty; line: number } {
+  const candidates: (TotalCandidate & { noisy: boolean })[] = [];
   lines.forEach((line, i) => {
+    if (table && i === table.totalLine) return;
     // "TOTAL CON PROPINA" / "TOTAL CON DTO." son totales finales aunque nombren propina o descuento.
     const withTip = TOTAL_WITH_TIP_RE.test(line) || TOTAL_AFTER_DISCOUNT_RE.test(line);
     // "TOTAL (IVA INCL.)" es un total válido aunque contenga "TOTAL IVA".
@@ -677,6 +723,14 @@ function findTotal(lines: string[], tax: TaxInfo): { cents: number | null; certa
       return a.length ? a[a.length - 1] : null;
     };
     let found = last(line);
+    let noisy = false;
+    if (found === null) {
+      const m = stripNonAmounts(line).match(NOISY_AMOUNT_RE);
+      if (m) {
+        found = { cents: Number(m[1]) * 100 + Number(m[2]), index: m.index ?? 0, decimal: true };
+        noisy = true;
+      }
+    }
     // Importe en la(s) línea(s) siguiente(s): "TOTAL" y debajo "12,50 €".
     if (found === null) {
       const shortLabel = line.replace(/[^A-Z ]/g, " ").trim().split(/\s+/).length <= 4;
@@ -691,8 +745,10 @@ function findTotal(lines: string[], tax: TaxInfo): { cents: number | null; certa
     }
     if (found === null || found.cents <= 0 || found.cents > MAX_PLAUSIBLE_CENTS) return;
     // Sin decimales ("15 €") nunca alcanza certeza alta: es fácil que el OCR haya perdido "5,".
-    const penalty = found.decimal ? 0 : 3;
-    candidates.push({ cents: found.cents, score: weight - penalty + i * 0.01, line: i });
+    const penalty = (found.decimal ? 0 : 3) + (noisy ? 2 : 0);
+    // Con cuadro de IVA, lo que se paga es mayor que la base: una cifra igual o menor no es el total.
+    if (table && found.cents <= table.baseCents && !withTip) return;
+    candidates.push({ cents: found.cents, score: weight - penalty + i * 0.01, line: i, noisy });
   });
 
   // Validaciones cruzadas.
@@ -703,7 +759,9 @@ function findTotal(lines: string[], tax: TaxInfo): { cents: number | null; certa
     else if (GIVEN_RE.test(line)) given ??= lastAmount(line);
   }
   const cashTotal = given !== null && change !== null && given > change ? given - change : null;
-  const vatTotal = tax.baseCents !== null && tax.taxCents !== null ? tax.baseCents + tax.taxCents : null;
+  let vatTotal = tax.baseCents !== null && tax.taxCents !== null ? tax.baseCents + tax.taxCents : null;
+  // Si las filas leídas no suman la base del cuadro, falta alguna: su suma no es el total.
+  if (table && (tax.baseCents === null || Math.abs(tax.baseCents - table.baseCents) > 2)) vatTotal = null;
 
   const sameAmount = new Map<number, number>();
   for (const c of candidates) sameAmount.set(c.cents, (sameAmount.get(c.cents) ?? 0) + 1);
@@ -718,7 +776,10 @@ function findTotal(lines: string[], tax: TaxInfo): { cents: number | null; certa
   if (candidates.length > 0) {
     candidates.sort((a, b) => b.score - a.score);
     const top = candidates[0];
-    const strong = top.score >= 8 || (top.score >= 6 && (top.cents === cashTotal || top.cents === vatTotal));
+    let strong = top.score >= 8 || (top.score >= 6 && (top.cents === cashTotal || top.cents === vatTotal));
+    // Una lectura con ruido, o que no cuadra con el cuadro de IVA, pide otra pasada del OCR.
+    if (table && !isGrossOf(top.cents, table.baseCents)) strong = false;
+    if (top.noisy && !(table && isGrossOf(top.cents, table.baseCents)) && top.cents !== vatTotal) strong = false;
     return { cents: top.cents, certainty: strong ? "high" : "low", line: top.line };
   }
   if (cashTotal !== null) return { cents: cashTotal, certainty: "low", line: -1 };
@@ -728,6 +789,8 @@ function findTotal(lines: string[], tax: TaxInfo): { cents: number | null; certa
   let fallback: { cents: number; line: number } | null = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    // Con cuadro de IVA no se adivina con "el mayor importe": sería la base o una de sus filas.
+    if (table) break;
     if (NOT_TOTAL_RE.test(line) || GIVEN_RE.test(line)) continue;
     // Una línea de IVA ("IVA 21% 2,10") nunca es el total.
     if (IVA_RE.test(line) && !IVA_INCL_RE.test(line)) continue;
@@ -838,7 +901,8 @@ export function analyzeReceiptText(text: string, opts: ParseOptions = {}): Recei
   const fixed = lines.map((l) => upper(fixDigits(l)).replace(/\s{2,}/g, " "));
 
   const tax = findTax(fixed);
-  const total = findTotal(fixed, tax);
+  const table = findVatTable(fixed);
+  const total = findTotal(fixed, tax, table);
   const date = findDate(lines, today);
   const chain = findChain(lines);
   const generic = chain ? null : genericMerchant(lines);
@@ -855,6 +919,8 @@ export function analyzeReceiptText(text: string, opts: ParseOptions = {}): Recei
   const recovered = recoverTaxFromTotal(tax, total.cents);
   let taxCents = recovered.taxCents;
   if (taxCents !== null && total.cents !== null && taxCents >= total.cents) taxCents = null;
+  // Con la base del cuadro y el total pagado, el IVA es exacto aunque alguna fila se lea mal.
+  taxCents = vatFromTable(total.cents, table?.baseCents ?? null, taxCents);
 
   const certainty: ReceiptAnalysis["certainty"] = {
     total: total.certainty,
@@ -879,7 +945,18 @@ export function analyzeReceiptText(text: string, opts: ParseOptions = {}): Recei
     },
     certainty,
     baseCents: recovered.baseCents,
+    vatBaseCents: table?.baseCents ?? null,
   };
+}
+
+/**
+ * IVA = total pagado − base del cuadro, si es un IVA posible y no contradice las filas leídas
+ * (si faltan filas, su suma solo puede quedarse corta). Si no, se conserva `fallback`.
+ */
+export function vatFromTable(totalCents: number | null, vatBaseCents: number | null, fallback: number | null): number | null {
+  if (totalCents === null || vatBaseCents === null || !isGrossOf(totalCents, vatBaseCents)) return fallback;
+  const exact = totalCents - vatBaseCents;
+  return fallback !== null && fallback > exact + 2 ? fallback : exact;
 }
 
 /** Interpreta el texto OCR de un ticket español y devuelve los datos del gasto. */

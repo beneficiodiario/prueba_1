@@ -43,6 +43,11 @@ export function formatMonthLabel(month: string, locale = "es-ES"): string {
   return `${name} ${y}`;
 }
 
+/** ¿La fecha ("YYYY-MM-DD") cae en un mes distinto del de hoy? (false si está vacía o incompleta). */
+export function isOtherMonth(date: string, today: ISODate): boolean {
+  return isISODate(date) && date.slice(0, 7) !== today.slice(0, 7);
+}
+
 export function shiftMonth(month: string, delta: number): string {
   return monthKey(addMonths(`${month}-01`, delta));
 }
