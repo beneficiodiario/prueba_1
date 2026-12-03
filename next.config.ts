@@ -43,6 +43,15 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Paquetes con binarios nativos: se cargan desde node_modules en el servidor.
   serverExternalPackages: ["sharp"],
+  // Las imágenes para compartir del perfil y de la invitación se generan en cada visita y leen
+  // la fuente y el logo de disco: hay que incluirlos a mano en la función desplegada (el rastreo
+  // automático no detecta la fuente, y sin ella la imagen responde 500 en Vercel).
+  outputFileTracingIncludes: Object.fromEntries(
+    ["/u/**", "/r/**"].map((routes) => [
+      routes,
+      ["./node_modules/@fontsource/outfit/files/outfit-latin-{500,800}-normal.woff", "./public/brand/logo-bd.png"],
+    ]),
+  ),
   experimental: {
     serverActions: { bodySizeLimit: "8mb" },
   },
