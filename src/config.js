@@ -22,8 +22,8 @@ export const TOP_BAR_HEIGHT = 90
 export const ADSENSE = {
   client: 'ca-pub-9078026717479448', // ID de editor de AdSense
   slots: {
-    banner: '',    // slot del banner superior. ej: '1234567890'
-    inArticle: '', // slot de dentro de los artículos. ej: '0987654321'
+    banner:    '7937940897', // Display · banner superior y hueco de /noticias
+    inArticle: '3998695888', // In-article · dentro del cuerpo de los posts
   },
 }
 

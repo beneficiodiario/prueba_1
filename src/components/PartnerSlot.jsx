@@ -42,7 +42,7 @@ export default function PartnerSlot({ slot = 'banner', lang = 'es', className = 
 
         {useAdsense ? (
           <div className="relative z-raised w-full">
-            <PartnerUnit client={ADSENSE.client} slot={adsenseSlot} />
+            <PartnerUnit client={ADSENSE.client} slot={adsenseSlot} variant={slot} />
           </div>
         ) : aadsUnit ? (
           <iframe
