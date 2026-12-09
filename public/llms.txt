@@ -1,6 +1,6 @@
 # Beneficio Diario
 
-> Portal gratuito de información sobre criptomonedas, ingresos pasivos, airdrops y cashback. Sin registro. Guías, riesgos y enlaces a servicios de terceros.
+> Los mejores proyectos cripto para generar ingresos: perp DEX (RISEx, TxFlow, Onchain.cc), VOID Network y GRVT. Guías de airdrops, trading descentralizado, estrategia delta neutral e inversión inteligente. La web referente en español.
 
 Nombre alternativo: BeneficioDiario. Portal gestionado por particulares desde Barcelona, España. Contacto: info@beneficiodiario.com. No exige login ni registro propios, no gestiona fondos y no garantiza rendimientos. Los registros o pagos en terceros se rigen por sus condiciones. Puede financiarse con publicidad y referidos.
 
@@ -8,9 +8,10 @@ Este archivo es una ayuda de navegación, no un mecanismo de posicionamiento ni 
 
 ## Contenidos públicos
 
-- [Beneficio Diario | Criptomonedas e ingresos pasivos](https://beneficiodiario.com/): Portal gratuito sobre criptomonedas, ingresos pasivos, airdrops y cashback. Guías y riesgos de sitios de terceros, sin login ni registro en Beneficio Diario.
-- [Nos sumamos a Abstract: la comunidad española y por qué nos parece importante](https://beneficiodiario.com/blog/beneficiodiario-comunidad-abstract-espanol): Javier Rodríguez, cofundador de BeneficioDiario, es ahora administrador de la comunidad española de Abstract Chain. Te contamos qué es Abstract y cómo unirte.
-- [Markets: opera en Hyperliquid desde el móvil y posiciónate para el airdrop](https://beneficiodiario.com/blog/markets-hyperliquid-app): Markets es una app móvil sobre Hyperliquid para operar cripto, acciones e índices desde el teléfono, ver a los mejores traders y farmear kPoints de cara a posibles airdrops.
+- [BeneficioDiario · Airdrops cripto, perp DEX e inversión rentable en España](https://beneficiodiario.com/): Los mejores proyectos cripto para generar ingresos: perp DEX (RISEx, TxFlow, Onchain.cc), VOID Network y GRVT. Guías de airdrops, trading descentralizado, estrategia delta neutral e inversión inteligente. Web referente en español.
+- [App BeneficioDiario · Controla tus finanzas en una sola pantalla](https://beneficiodiario.com/app): Lista de espera para la app móvil de BeneficioDiario. Banco, broker, cripto y efectivo en un mismo sitio. Los 500 primeros tienen 1 año gratis.
+- [Noticias cripto y bolsa del día · BeneficioDiario](https://beneficiodiario.com/noticias): Las noticias más destacadas del día de criptomonedas, bolsa y mercados financieros, seleccionadas por BeneficioDiario y actualizadas automáticamente cada día.
+- [Estrategia delta neutral: cómo farmear puntos en TxFlow y RISEx sin exposición al mercado](https://beneficiodiario.com/blog/estrategia-delta-neutral-txflow-risex): Dos perp DEX nuevos con programas de puntos activos. Combínalos con posiciones opuestas y acumula actividad en los dos sin depender de si el mercado sube o baja.
 - [KAST lanza el USD Cashback: dinero real de vuelta en cada compra](https://beneficiodiario.com/blog/kast-usd-cashback-dinero-real): KAST acaba de activar el cashback en dólares reales. Ya no son puntos ni tokens: es USD directo a tu saldo cada vez que usas la tarjeta.
 - [VOID Network supera los 1.000 usuarios y ajusta su modelo de distribución](https://beneficiodiario.com/blog/void-network-1000-usuarios): El proyecto acaba de cruzar el primer hito importante: más de 1.000 usuarios en fase early access. La app de iOS estará lista en unas dos semanas.
 - [GRVT: trading descentralizado con el capital siempre trabajando](https://beneficiodiario.com/blog/grvt-trading-descentralizado): Qué es GRVT, cómo funciona su Season 2 de puntos y por qué lo tenemos en el radar de cara al snapshot de Q2 2026.

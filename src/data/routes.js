@@ -29,6 +29,19 @@ const APP_WAITLIST_META = {
   },
 }
 
+const NEWS_META = {
+  es: {
+    title: 'Noticias cripto y bolsa del día · BeneficioDiario',
+    description: 'Las noticias más destacadas del día de criptomonedas, bolsa y mercados financieros, seleccionadas por BeneficioDiario y actualizadas automáticamente cada día.',
+    path: '/noticias',
+  },
+  en: {
+    title: 'Daily crypto and stocks news · BeneficioDiario',
+    description: 'The top crypto, stocks and financial market stories of the day, curated by BeneficioDiario and updated automatically every day.',
+    path: '/en/news',
+  },
+}
+
 export const INDEXABLE_ROUTES = [
   ...['es', 'en'].map(lang => ({ ...PAGES.home[lang], lang,
     alternates: { es: '/', en: '/en' }, image: SITE.logo,
@@ -36,6 +49,9 @@ export const INDEXABLE_ROUTES = [
   })),
   ...['es', 'en'].map(lang => ({ ...APP_WAITLIST_META[lang], lang,
     alternates: { es: '/app', en: '/en/app' }, image: SITE.logo, jsonLd: null,
+  })),
+  ...['es', 'en'].map(lang => ({ ...NEWS_META[lang], lang,
+    alternates: { es: '/noticias', en: '/en/news' }, image: SITE.logo, jsonLd: null,
   })),
   ...blogPosts.flatMap(post => ['es', 'en'].filter(lang => post.content?.[lang]).map(lang => ({
     ...articleMeta(post, lang), lastmod: post.modifiedAt || articleDate(post),

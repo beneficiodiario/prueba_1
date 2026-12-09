@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-09T20:25:32.962Z",
+  "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
+  "items": [
+    {
+      "id": "21-segundos-para-descifrar-una-clave-de-bitcoin-un-nuevo-doc",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "¿21 segundos para descifrar una clave de Bitcoin? Un nuevo documento cuántico de Google explica cómo",
+        "en": "¿21 segundos para descifrar una clave de Bitcoin? Un nuevo documento cuántico de Google explica cómo"
+      },
+      "summary": {
+        "es": "Un nuevo artículo de Google Quantum AI sugiere que las futuras computadoras cuánticas podrían romper la criptografía de Bitcoin y Ethereum más rápido de lo que se pensaba. La investigación rápidamente llamó la atención en todo el mundo cripto. Sin embargo,…",
+        "en": "Un nuevo artículo de Google Quantum AI sugiere que las futuras computadoras cuánticas podrían romper la criptografía de Bitcoin y Ethereum más rápido de lo que se pensaba. La investigación rápidamente llamó la atención en todo el mundo cripto. Sin embargo,…"
+      },
+      "source": {
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/investigacion-cuantica-de-google-claves-cripto-coinbase/"
+      },
+      "publishedAt": "2026-12-09T13:07:18.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-fed-eleva-las-tasas-de-interes-y-complica-el-panorama-par",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "La FED eleva las tasas de interés y complica el panorama para bitcoin",
+        "en": "La FED eleva las tasas de interés y complica el panorama para bitcoin"
+      },
+      "summary": {
+        "es": "El endurecimiento de la política monetaria llega en un momento particularmente delicado para el mercado de bitcoin. La nota La FED eleva las tasas de interés y complica el panorama para bitcoin se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
+        "en": "El endurecimiento de la política monetaria llega en un momento particularmente delicado para el mercado de bitcoin. La nota La FED eleva las tasas de interés y complica el panorama para bitcoin se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/mercados/fed-eleva-tasas-interes-complica-panorama-bitcoin/"
+      },
+      "publishedAt": "2026-12-09T19:05:44.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-fed-planta-cara-a-las-presiones-de-trump-y-vuelve-a-eleva",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "La Fed planta cara a las presiones de Trump y vuelve a elevar los tipos hasta el 4,25%",
+        "en": "La Fed planta cara a las presiones de Trump y vuelve a elevar los tipos hasta el 4,25%"
+      },
+      "summary": {
+        "es": "La Reserva Federal aprueba un incremento moderado del precio del dinero para contener la inflación, en 25 puntos básicos, hasta la horquilla del 4% al 4,25%, pese a las presiones del presidente estadounidense para que lo rebaje. Leer",
+        "en": "La Reserva Federal aprueba un incremento moderado del precio del dinero para contener la inflación, en 25 puntos básicos, hasta la horquilla del 4% al 4,25%, pese a las presiones del presidente estadounidense para que lo rebaje. Leer"
+      },
+      "source": {
+        "name": "Expansión",
+        "url": "https://www.expansion.com/mercados/2026/12/09/fed-planta-cara-presiones-trump-vuelve-elevar-tipos-4-25.html"
+      },
+      "publishedAt": "2026-12-09T19:01:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "el-ataque-cuantico-a-bitcoin-que-google-calcula-en-21-segund",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "El ataque cuántico a Bitcoin que Google calcula en 21 segundos exige hardware inexistente",
+        "en": "El ataque cuántico a Bitcoin que Google calcula en 21 segundos exige hardware inexistente"
+      },
+      "summary": {
+        "es": "El estudio supone entre 13 y 37 computadoras cuánticas conectadas, todas más grandes que cualquiera construida hasta hoy. La nota El ataque cuántico a Bitcoin que Google calcula en 21 segundos exige hardware inexistente se publicó primero en CriptoNoticias -…",
+        "en": "El estudio supone entre 13 y 37 computadoras cuánticas conectadas, todas más grandes que cualquiera construida hasta hoy. La nota El ataque cuántico a Bitcoin que Google calcula en 21 segundos exige hardware inexistente se publicó primero en CriptoNoticias -…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tecnologia/ataque-bitcoin-21-segundos-google-exige-maquinas-no-existen/"
+      },
+      "publishedAt": "2026-12-09T16:18:54.000Z",
+      "tags": []
+    },
+    {
+      "id": "mientras-temes-a-la-cuantica-la-sec-deja-tus-bitcoin-sin-seg",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Mientras temes a la cuántica, la SEC deja tus bitcoin sin seguro frente a los robos de hoy",
+        "en": "Mientras temes a la cuántica, la SEC deja tus bitcoin sin seguro frente a los robos de hoy"
+      },
+      "summary": {
+        "es": "El regulador integra los activos digitales a las finanzas tradicionales pese a la alerta de la NSA, pero el peligro real hoy vive en su letra pequeña. La nota Mientras temes a la cuántica, la SEC deja tus bitcoin sin seguro frente a los robos de hoy se…",
+        "en": "El regulador integra los activos digitales a las finanzas tradicionales pese a la alerta de la NSA, pero el peligro real hoy vive en su letra pequeña. La nota Mientras temes a la cuántica, la SEC deja tus bitcoin sin seguro frente a los robos de hoy se…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/opinion/mientras-temes-cuantica-sec-deja-tus-bitcoin-sin-defensa/"
+      },
+      "publishedAt": "2026-12-09T16:02:07.000Z",
+      "tags": []
+    },
+    {
+      "id": "cinven-intenta-una-estrategia-arriesgada-para-superar-la-seq",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "Cinven intenta una estrategia arriesgada para superar la sequía de liquidez que sufre el capital riesgo",
+        "en": "Cinven intenta una estrategia arriesgada para superar la sequía de liquidez que sufre el capital riesgo"
+      },
+      "summary": {
+        "es": "La venta de participaciones podría indicar confianza en las perspectivas a largo plazo de la firma, pero si el comprador sólo invierte a una valoración baja, podría conseguir el efecto contrario. Leer",
+        "en": "La venta de participaciones podría indicar confianza en las perspectivas a largo plazo de la firma, pero si el comprador sólo invierte a una valoración baja, podría conseguir el efecto contrario. Leer"
+      },
+      "source": {
+        "name": "Expansión",
+        "url": "https://www.expansion.com/economia/financial-times/2026/12/09/cinven-intenta-estrategia-arriesgada-superar-sequia-liquidez-sufre-capital-riesgo.html"
+      },
+      "publishedAt": "2026-12-09T18:35:23.000Z",
+      "tags": []
+    }
+  ]
+}

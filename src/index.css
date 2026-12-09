@@ -268,6 +268,14 @@
     background: currentColor;
     animation: live-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
   }
+
+  /* Marquesina de noticias — bucle continuo. Los items se duplican en el
+     componente, así que translateX(-50%) deja la segunda mitad donde
+     estaba la primera y el recorrido vuelve a empezar sin salto. */
+  .news-marquee {
+    animation: news-marquee 60s linear infinite;
+  }
+  .news-marquee:hover { animation-play-state: paused; }
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -307,6 +315,11 @@
 @keyframes marquee {
   from { transform: translateX(0); }
   to   { transform: translateX(-33.3333%); }
+}
+
+@keyframes news-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
 }
 
 @keyframes live-ping {

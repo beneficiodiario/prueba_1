@@ -8,6 +8,7 @@ import { TOP_BAR_HEIGHT } from './config'
 import { SafeBoundary } from './components/SafeBoundary'
 
 import Navbar from './components/Navbar'
+import NewsTicker from './components/NewsTicker'
 import Hero from './components/Hero'
 import Novedades from './components/Novedades'
 import Marquee from './components/Marquee'
@@ -142,6 +143,7 @@ export default function App({ initialLang = 'es' }) {
       <Navbar lang={lang} setLang={setLang} topOffset={topAdOpen ? TOP_BAR_HEIGHT : 0} />
 
       <main id="contenido">
+        <NewsTicker lang={lang} />
         <Hero {...props} />
         <LearningGuides {...props} />
         <Novedades {...props} />
