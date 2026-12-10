@@ -1,120 +1,120 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T20:25:32.962Z",
+  "updatedAt": "2026-12-10T23:47:10.504Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "21-segundos-para-descifrar-una-clave-de-bitcoin-un-nuevo-doc",
+      "id": "solana-ensaya-una-defensa-para-sus-wallets-ante-la-amenaza-c",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "¿21 segundos para descifrar una clave de Bitcoin? Un nuevo documento cuántico de Google explica cómo",
-        "en": "¿21 segundos para descifrar una clave de Bitcoin? Un nuevo documento cuántico de Google explica cómo"
+        "es": "Solana ensaya una defensa para sus wallets ante la amenaza cuántica",
+        "en": "Solana ensaya una defensa para sus wallets ante la amenaza cuántica"
       },
       "summary": {
-        "es": "Un nuevo artículo de Google Quantum AI sugiere que las futuras computadoras cuánticas podrían romper la criptografía de Bitcoin y Ethereum más rápido de lo que se pensaba. La investigación rápidamente llamó la atención en todo el mundo cripto. Sin embargo,…",
-        "en": "Un nuevo artículo de Google Quantum AI sugiere que las futuras computadoras cuánticas podrían romper la criptografía de Bitcoin y Ethereum más rápido de lo que se pensaba. La investigación rápidamente llamó la atención en todo el mundo cripto. Sin embargo,…"
-      },
-      "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/investigacion-cuantica-de-google-claves-cripto-coinbase/"
-      },
-      "publishedAt": "2026-12-09T13:07:18.000Z",
-      "tags": []
-    },
-    {
-      "id": "la-fed-eleva-las-tasas-de-interes-y-complica-el-panorama-par",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "La FED eleva las tasas de interés y complica el panorama para bitcoin",
-        "en": "La FED eleva las tasas de interés y complica el panorama para bitcoin"
-      },
-      "summary": {
-        "es": "El endurecimiento de la política monetaria llega en un momento particularmente delicado para el mercado de bitcoin. La nota La FED eleva las tasas de interés y complica el panorama para bitcoin se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
-        "en": "El endurecimiento de la política monetaria llega en un momento particularmente delicado para el mercado de bitcoin. La nota La FED eleva las tasas de interés y complica el panorama para bitcoin se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
+        "es": "La migración a nuevos sistemas de seguridad plantea un desafío: conservar el acceso a los activos sin exponer los secretos que los protegen. La nota Solana ensaya una defensa para sus wallets ante la amenaza cuántica se publicó primero en CriptoNoticias -…",
+        "en": "La migración a nuevos sistemas de seguridad plantea un desafío: conservar el acceso a los activos sin exponer los secretos que los protegen. La nota Solana ensaya una defensa para sus wallets ante la amenaza cuántica se publicó primero en CriptoNoticias -…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/fed-eleva-tasas-interes-complica-panorama-bitcoin/"
+        "url": "https://www.criptonoticias.com/tecnologia/solana-ensaya-defensa-wallets-amenaza-cuantica/"
       },
-      "publishedAt": "2026-12-09T19:05:44.000Z",
+      "publishedAt": "2026-12-10T21:03:18.000Z",
       "tags": []
     },
     {
-      "id": "la-fed-planta-cara-a-las-presiones-de-trump-y-vuelve-a-eleva",
+      "id": "ethereum-bnb-chain-solana-y-otras-redes-la-batalla-por-la-to",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Ethereum, BNB Chain, Solana y otras redes: la batalla por la tokenización",
+        "en": "Ethereum, BNB Chain, Solana y otras redes: la batalla por la tokenización"
+      },
+      "summary": {
+        "es": "El avance de los activos tokenizados abre un nuevo frente de atención para las criptomonedas vinculadas al sector. La nota Ethereum, BNB Chain, Solana y otras redes: la batalla por la tokenización se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
+        "en": "El avance de los activos tokenizados abre un nuevo frente de atención para las criptomonedas vinculadas al sector. La nota Ethereum, BNB Chain, Solana y otras redes: la batalla por la tokenización se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/mercados/ethereum-bnb-chain-solana-otras-redes-batalla-tokenizacion/"
+      },
+      "publishedAt": "2026-12-10T20:17:23.000Z",
+      "tags": []
+    },
+    {
+      "id": "bitcoin-entre-las-tasas-de-interes-y-la-inflacion-en-estados",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Bitcoin entre las tasas de interés y la inflación en Estados Unidos",
+        "en": "Bitcoin entre las tasas de interés y la inflación en Estados Unidos"
+      },
+      "summary": {
+        "es": "La política monetaria de Estados Unidos amenaza (una vez más) con dificultar la recuperación de BTC y restringir el regreso de capital. La nota Bitcoin entre las tasas de interés y la inflación en Estados Unidos se publicó primero en CriptoNoticias -…",
+        "en": "La política monetaria de Estados Unidos amenaza (una vez más) con dificultar la recuperación de BTC y restringir el regreso de capital. La nota Bitcoin entre las tasas de interés y la inflación en Estados Unidos se publicó primero en CriptoNoticias -…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/mercados/bitcoin-entre-tasas-interes-inflacion-estados-unidos/"
+      },
+      "publishedAt": "2026-12-10T18:01:21.000Z",
+      "tags": []
+    },
+    {
+      "id": "una-ia-gratuita-permitio-a-hackers-chinos-atacar-290-organiz",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Una IA gratuita permitió a hackers chinos atacar 290 organizaciones en el mundo",
+        "en": "Una IA gratuita permitió a hackers chinos atacar 290 organizaciones en el mundo"
+      },
+      "summary": {
+        "es": "10. Casi 60 países quedaron bajo la mira de una operación que combinó IA, espionaje y búsqueda de información sensible. La nota Una IA gratuita permitió a hackers chinos atacar 290 organizaciones en el mundo se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "10. Casi 60 países quedaron bajo la mira de una operación que combinó IA, espionaje y búsqueda de información sensible. La nota Una IA gratuita permitió a hackers chinos atacar 290 organizaciones en el mundo se publicó primero en CriptoNoticias - Noticias de…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/ia-gratuita-hackers-chinos-atacar-organizaciones-ciberespionaje/"
+      },
+      "publishedAt": "2026-12-10T23:25:32.000Z",
+      "tags": []
+    },
+    {
+      "id": "euribor-hoy-10-de-diciembre-cae-a-su-nivel-mas-bajo-en-30-di",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "La Fed planta cara a las presiones de Trump y vuelve a elevar los tipos hasta el 4,25%",
-        "en": "La Fed planta cara a las presiones de Trump y vuelve a elevar los tipos hasta el 4,25%"
+        "es": "Euríbor hoy, 10 de diciembre: cae a su nivel más bajo en 30 días",
+        "en": "Euríbor hoy, 10 de diciembre: cae a su nivel más bajo en 30 días"
       },
       "summary": {
-        "es": "La Reserva Federal aprueba un incremento moderado del precio del dinero para contener la inflación, en 25 puntos básicos, hasta la horquilla del 4% al 4,25%, pese a las presiones del presidente estadounidense para que lo rebaje. Leer",
-        "en": "La Reserva Federal aprueba un incremento moderado del precio del dinero para contener la inflación, en 25 puntos básicos, hasta la horquilla del 4% al 4,25%, pese a las presiones del presidente estadounidense para que lo rebaje. Leer"
+        "es": "El Euríbor a 12 meses encadena otra bajada: cede 15 milésimas, hasta el 3,281%, su nivel más bajo de los últimos 30 días. La media provisional de diciembre se modera al 3,320%, ya a solo seis milésimas de la de noviembre, aunque sigue más de un punto por…",
+        "en": "El Euríbor a 12 meses encadena otra bajada: cede 15 milésimas, hasta el 3,281%, su nivel más bajo de los últimos 30 días. La media provisional de diciembre se modera al 3,320%, ya a solo seis milésimas de la de noviembre, aunque sigue más de un punto por…"
       },
       "source": {
         "name": "Expansión",
-        "url": "https://www.expansion.com/mercados/2026/12/09/fed-planta-cara-presiones-trump-vuelve-elevar-tipos-4-25.html"
+        "url": "https://www.expansion.com/mercados/euribor/2026/12/10/euribor-hoy-10-diciembre-cae-nivel-30-dias.html"
       },
-      "publishedAt": "2026-12-09T19:01:00.000Z",
+      "publishedAt": "2026-12-10T12:14:28.000Z",
       "tags": []
     },
     {
-      "id": "el-ataque-cuantico-a-bitcoin-que-google-calcula-en-21-segund",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "El ataque cuántico a Bitcoin que Google calcula en 21 segundos exige hardware inexistente",
-        "en": "El ataque cuántico a Bitcoin que Google calcula en 21 segundos exige hardware inexistente"
-      },
-      "summary": {
-        "es": "El estudio supone entre 13 y 37 computadoras cuánticas conectadas, todas más grandes que cualquiera construida hasta hoy. La nota El ataque cuántico a Bitcoin que Google calcula en 21 segundos exige hardware inexistente se publicó primero en CriptoNoticias -…",
-        "en": "El estudio supone entre 13 y 37 computadoras cuánticas conectadas, todas más grandes que cualquiera construida hasta hoy. La nota El ataque cuántico a Bitcoin que Google calcula en 21 segundos exige hardware inexistente se publicó primero en CriptoNoticias -…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/ataque-bitcoin-21-segundos-google-exige-maquinas-no-existen/"
-      },
-      "publishedAt": "2026-12-09T16:18:54.000Z",
-      "tags": []
-    },
-    {
-      "id": "mientras-temes-a-la-cuantica-la-sec-deja-tus-bitcoin-sin-seg",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Mientras temes a la cuántica, la SEC deja tus bitcoin sin seguro frente a los robos de hoy",
-        "en": "Mientras temes a la cuántica, la SEC deja tus bitcoin sin seguro frente a los robos de hoy"
-      },
-      "summary": {
-        "es": "El regulador integra los activos digitales a las finanzas tradicionales pese a la alerta de la NSA, pero el peligro real hoy vive en su letra pequeña. La nota Mientras temes a la cuántica, la SEC deja tus bitcoin sin seguro frente a los robos de hoy se…",
-        "en": "El regulador integra los activos digitales a las finanzas tradicionales pese a la alerta de la NSA, pero el peligro real hoy vive en su letra pequeña. La nota Mientras temes a la cuántica, la SEC deja tus bitcoin sin seguro frente a los robos de hoy se…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/opinion/mientras-temes-cuantica-sec-deja-tus-bitcoin-sin-defensa/"
-      },
-      "publishedAt": "2026-12-09T16:02:07.000Z",
-      "tags": []
-    },
-    {
-      "id": "cinven-intenta-una-estrategia-arriesgada-para-superar-la-seq",
+      "id": "creand-preve-un-impulso-para-la-renta-variable-europea-en-20",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Cinven intenta una estrategia arriesgada para superar la sequía de liquidez que sufre el capital riesgo",
-        "en": "Cinven intenta una estrategia arriesgada para superar la sequía de liquidez que sufre el capital riesgo"
+        "es": "Creand prevé un impulso para la renta variable europea en 2027",
+        "en": "Creand prevé un impulso para la renta variable europea en 2027"
       },
       "summary": {
-        "es": "La venta de participaciones podría indicar confianza en las perspectivas a largo plazo de la firma, pero si el comprador sólo invierte a una valoración baja, podría conseguir el efecto contrario. Leer",
-        "en": "La venta de participaciones podría indicar confianza en las perspectivas a largo plazo de la firma, pero si el comprador sólo invierte a una valoración baja, podría conseguir el efecto contrario. Leer"
+        "es": "Creand propone un giro táctico en las carteras: rebajar el entusiasmo sobre Estados Unidos a una posición neutral y redoblar la apuesta por Europa, tanto en renta variable como en renta fija. Leer",
+        "en": "Creand propone un giro táctico en las carteras: rebajar el entusiasmo sobre Estados Unidos a una posición neutral y redoblar la apuesta por Europa, tanto en renta variable como en renta fija. Leer"
       },
       "source": {
         "name": "Expansión",
-        "url": "https://www.expansion.com/economia/financial-times/2026/12/09/cinven-intenta-estrategia-arriesgada-superar-sequia-liquidez-sufre-capital-riesgo.html"
+        "url": "https://www.expansion.com/mercados/2026/12/11/creand-preve-impulso-renta-variable-europea-2027.html"
       },
-      "publishedAt": "2026-12-09T18:35:23.000Z",
+      "publishedAt": "2026-12-10T23:14:02.000Z",
       "tags": []
     }
   ]
