@@ -1,120 +1,120 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T23:47:10.504Z",
+  "updatedAt": "2026-12-12T00:12:57.025Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "solana-ensaya-una-defensa-para-sus-wallets-ante-la-amenaza-c",
+      "id": "riesgo-de-ataque-cuantico-que-debo-hacer-con-mis-bitcoin",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Solana ensaya una defensa para sus wallets ante la amenaza cuántica",
-        "en": "Solana ensaya una defensa para sus wallets ante la amenaza cuántica"
+        "es": "Riesgo de ataque cuántico: ¿qué debo hacer con mis bitcoin?",
+        "en": "Riesgo de ataque cuántico: ¿qué debo hacer con mis bitcoin?"
       },
       "summary": {
-        "es": "La migración a nuevos sistemas de seguridad plantea un desafío: conservar el acceso a los activos sin exponer los secretos que los protegen. La nota Solana ensaya una defensa para sus wallets ante la amenaza cuántica se publicó primero en CriptoNoticias -…",
-        "en": "La migración a nuevos sistemas de seguridad plantea un desafío: conservar el acceso a los activos sin exponer los secretos que los protegen. La nota Solana ensaya una defensa para sus wallets ante la amenaza cuántica se publicó primero en CriptoNoticias -…"
+        "es": "Una sola transacción puede exponer los bitcoin que decidiste no gastar. Aprende a detectar los riesgos y qué hacer en cada caso. La nota Riesgo de ataque cuántico: ¿qué debo hacer con mis bitcoin? se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
+        "en": "Una sola transacción puede exponer los bitcoin que decidiste no gastar. Aprende a detectar los riesgos y qué hacer en cada caso. La nota Riesgo de ataque cuántico: ¿qué debo hacer con mis bitcoin? se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/solana-ensaya-defensa-wallets-amenaza-cuantica/"
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/riesgo-ataque-cuantico-debo-hacer-mis-bitcoin/"
       },
-      "publishedAt": "2026-12-10T21:03:18.000Z",
+      "publishedAt": "2026-12-11T21:33:55.000Z",
       "tags": []
     },
     {
-      "id": "ethereum-bnb-chain-solana-y-otras-redes-la-batalla-por-la-to",
+      "id": "bitcoin-migra-usd-30-000-millones-para-reducir-su-exposicion",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Ethereum, BNB Chain, Solana y otras redes: la batalla por la tokenización",
-        "en": "Ethereum, BNB Chain, Solana y otras redes: la batalla por la tokenización"
+        "es": "Bitcoin migra USD 30.000 millones para reducir su exposición cuántica",
+        "en": "Bitcoin migra USD 30.000 millones para reducir su exposición cuántica"
       },
       "summary": {
-        "es": "El avance de los activos tokenizados abre un nuevo frente de atención para las criptomonedas vinculadas al sector. La nota Ethereum, BNB Chain, Solana y otras redes: la batalla por la tokenización se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
-        "en": "El avance de los activos tokenizados abre un nuevo frente de atención para las criptomonedas vinculadas al sector. La nota Ethereum, BNB Chain, Solana y otras redes: la batalla por la tokenización se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
+        "es": "Mientras algunos usuarios actualizan sus direcciones, las monedas atribuidas a Satoshi permanecen como uno de los mayores desafíos. La nota Bitcoin migra USD 30.000 millones para reducir su exposición cuántica se publicó primero en CriptoNoticias - Noticias…",
+        "en": "Mientras algunos usuarios actualizan sus direcciones, las monedas atribuidas a Satoshi permanecen como uno de los mayores desafíos. La nota Bitcoin migra USD 30.000 millones para reducir su exposición cuántica se publicó primero en CriptoNoticias - Noticias…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/ethereum-bnb-chain-solana-otras-redes-batalla-tokenizacion/"
+        "url": "https://www.criptonoticias.com/tecnologia/bitcoin-migra-millones-reducir-exposicion-cuantica/"
       },
-      "publishedAt": "2026-12-10T20:17:23.000Z",
+      "publishedAt": "2026-12-11T23:18:26.000Z",
       "tags": []
     },
     {
-      "id": "bitcoin-entre-las-tasas-de-interes-y-la-inflacion-en-estados",
+      "id": "el-mayor-cambio-para-las-stablecoins-en-ee-uu-ya-esta-en-mar",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Bitcoin entre las tasas de interés y la inflación en Estados Unidos",
-        "en": "Bitcoin entre las tasas de interés y la inflación en Estados Unidos"
+        "es": "El mayor cambio para las stablecoins en EE. UU. ya está en marcha, pero falta una pieza",
+        "en": "El mayor cambio para las stablecoins en EE. UU. ya está en marcha, pero falta una pieza"
       },
       "summary": {
-        "es": "La política monetaria de Estados Unidos amenaza (una vez más) con dificultar la recuperación de BTC y restringir el regreso de capital. La nota Bitcoin entre las tasas de interés y la inflación en Estados Unidos se publicó primero en CriptoNoticias -…",
-        "en": "La política monetaria de Estados Unidos amenaza (una vez más) con dificultar la recuperación de BTC y restringir el regreso de capital. La nota Bitcoin entre las tasas de interés y la inflación en Estados Unidos se publicó primero en CriptoNoticias -…"
+        "es": "La medida abre una puerta para Wall Street, pero deja sin resolver cuánto les costará a los bancos tener criptomonedas. La nota El mayor cambio para las stablecoins en EE. UU. ya está en marcha, pero falta una pieza se publicó primero en CriptoNoticias -…",
+        "en": "La medida abre una puerta para Wall Street, pero deja sin resolver cuánto les costará a los bancos tener criptomonedas. La nota El mayor cambio para las stablecoins en EE. UU. ya está en marcha, pero falta una pieza se publicó primero en CriptoNoticias -…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/bitcoin-entre-tasas-interes-inflacion-estados-unidos/"
+        "url": "https://www.criptonoticias.com/regulacion/stablecoins-ee-uu-cambio-bitcoin-criptomonedas/"
       },
-      "publishedAt": "2026-12-10T18:01:21.000Z",
+      "publishedAt": "2026-12-11T22:54:58.000Z",
       "tags": []
     },
     {
-      "id": "una-ia-gratuita-permitio-a-hackers-chinos-atacar-290-organiz",
+      "id": "se-viene-una-nueva-temporada-de-forks-de-bitcoin",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Una IA gratuita permitió a hackers chinos atacar 290 organizaciones en el mundo",
-        "en": "Una IA gratuita permitió a hackers chinos atacar 290 organizaciones en el mundo"
+        "es": "Se viene una nueva temporada de forks de Bitcoin",
+        "en": "Se viene una nueva temporada de forks de Bitcoin"
       },
       "summary": {
-        "es": "10. Casi 60 países quedaron bajo la mira de una operación que combinó IA, espionaje y búsqueda de información sensible. La nota Una IA gratuita permitió a hackers chinos atacar 290 organizaciones en el mundo se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "10. Casi 60 países quedaron bajo la mira de una operación que combinó IA, espionaje y búsqueda de información sensible. La nota Una IA gratuita permitió a hackers chinos atacar 290 organizaciones en el mundo se publicó primero en CriptoNoticias - Noticias de…"
+        "es": "Bitcoin resuelve sus guerras con bifurcaciones, y la migración poscuántica abre varios frentes de batalla. La nota Se viene una nueva temporada de forks de Bitcoin se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y criptomonedas.",
+        "en": "Bitcoin resuelve sus guerras con bifurcaciones, y la migración poscuántica abre varios frentes de batalla. La nota Se viene una nueva temporada de forks de Bitcoin se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y criptomonedas."
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/ia-gratuita-hackers-chinos-atacar-organizaciones-ciberespionaje/"
+        "url": "https://www.criptonoticias.com/opinion/nueva-temporada-forks-bitcoin/"
       },
-      "publishedAt": "2026-12-10T23:25:32.000Z",
+      "publishedAt": "2026-12-11T20:51:21.000Z",
       "tags": []
     },
     {
-      "id": "euribor-hoy-10-de-diciembre-cae-a-su-nivel-mas-bajo-en-30-di",
+      "id": "valores-para-ganar-con-la-subida-de-tipos",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Euríbor hoy, 10 de diciembre: cae a su nivel más bajo en 30 días",
-        "en": "Euríbor hoy, 10 de diciembre: cae a su nivel más bajo en 30 días"
+        "es": "Valores para ganar con la subida de tipos",
+        "en": "Valores para ganar con la subida de tipos"
       },
       "summary": {
-        "es": "El Euríbor a 12 meses encadena otra bajada: cede 15 milésimas, hasta el 3,281%, su nivel más bajo de los últimos 30 días. La media provisional de diciembre se modera al 3,320%, ya a solo seis milésimas de la de noviembre, aunque sigue más de un punto por…",
-        "en": "El Euríbor a 12 meses encadena otra bajada: cede 15 milésimas, hasta el 3,281%, su nivel más bajo de los últimos 30 días. La media provisional de diciembre se modera al 3,320%, ya a solo seis milésimas de la de noviembre, aunque sigue más de un punto por…"
+        "es": "La política más restrictiva de la Fed y el BCE allana el camino alcista para la banca y obliga a ser más selectivos con las tecnológicas. A priri representan la cara y la cruz de los grandes sectores a los que les impacta la subida de tipos. Leer",
+        "en": "La política más restrictiva de la Fed y el BCE allana el camino alcista para la banca y obliga a ser más selectivos con las tecnológicas. A priri representan la cara y la cruz de los grandes sectores a los que les impacta la subida de tipos. Leer"
       },
       "source": {
         "name": "Expansión",
-        "url": "https://www.expansion.com/mercados/euribor/2026/12/10/euribor-hoy-10-diciembre-cae-nivel-30-dias.html"
+        "url": "https://www.expansion.com/inversion/2026/12/12/valores-ganar-subida-tipos.html"
       },
-      "publishedAt": "2026-12-10T12:14:28.000Z",
+      "publishedAt": "2026-12-11T23:28:12.000Z",
       "tags": []
     },
     {
-      "id": "creand-preve-un-impulso-para-la-renta-variable-europea-en-20",
+      "id": "las-acciones-caen-y-el-dolar-se-dispara-despues-de-la-subida",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Creand prevé un impulso para la renta variable europea en 2027",
-        "en": "Creand prevé un impulso para la renta variable europea en 2027"
+        "es": "Las acciones caen y el dólar se dispara después de la subida de tipos de la Reserva Federal",
+        "en": "Las acciones caen y el dólar se dispara después de la subida de tipos de la Reserva Federal"
       },
       "summary": {
-        "es": "Creand propone un giro táctico en las carteras: rebajar el entusiasmo sobre Estados Unidos a una posición neutral y redoblar la apuesta por Europa, tanto en renta variable como en renta fija. Leer",
-        "en": "Creand propone un giro táctico en las carteras: rebajar el entusiasmo sobre Estados Unidos a una posición neutral y redoblar la apuesta por Europa, tanto en renta variable como en renta fija. Leer"
+        "es": "Los índices de Wall Street retroceden después de que el banco central elevara los costes de endeudamiento y los datos confirmaran una elevada inflación en EEUU. Leer",
+        "en": "Los índices de Wall Street retroceden después de que el banco central elevara los costes de endeudamiento y los datos confirmaran una elevada inflación en EEUU. Leer"
       },
       "source": {
         "name": "Expansión",
-        "url": "https://www.expansion.com/mercados/2026/12/11/creand-preve-impulso-renta-variable-europea-2027.html"
+        "url": "https://www.expansion.com/economia/financial-times/2026/12/11/acciones-caen-dolar-dispara-despues-subida-tipos-reserva-federal.html"
       },
-      "publishedAt": "2026-12-10T23:14:02.000Z",
+      "publishedAt": "2026-12-11T08:45:09.000Z",
       "tags": []
     }
   ]
