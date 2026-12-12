@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 315" role="img" aria-label="MyInvestor">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#38bdf8" stop-opacity=".55"/></linearGradient>
+<radialGradient id="r" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs>
+<rect width="600" height="315" fill="#1e3a8a"/><rect width="600" height="315" fill="url(#g)"/><rect width="600" height="315" fill="url(#r)"/>
+<g stroke="#fff" stroke-opacity=".08"><path d="M0 0V315"/><path d="M75 0V315"/><path d="M150 0V315"/><path d="M225 0V315"/><path d="M300 0V315"/><path d="M375 0V315"/><path d="M450 0V315"/><path d="M525 0V315"/><path d="M600 0V315"/><path d="M0 0H600"/><path d="M0 75H600"/><path d="M0 150H600"/><path d="M0 225H600"/><path d="M0 300H600"/></g>
+<path d="M60 250 L160 190 L240 215 L340 130 L420 150 L520 80" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+<text x="40" y="62" fill="#fff" font-family="Outfit, Segoe UI, sans-serif" font-size="40" font-weight="800">MyInvestor</text>
+<text x="40" y="96" fill="#fff" fill-opacity=".85" font-family="Inter, Segoe UI, sans-serif" font-size="20">Fondos indexados · cuenta remunerada</text>
+<rect x="40" y="250" width="150" height="36" rx="18" fill="#fff" fill-opacity=".14"/><text x="115" y="274" text-anchor="middle" fill="#fff" font-family="Inter, Segoe UI, sans-serif" font-size="15" font-weight="600">Imagen demo</text>
+</svg>

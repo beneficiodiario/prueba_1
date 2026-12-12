@@ -78,6 +78,10 @@ export const routes = {
   scan: "/app/escanear",
   investments: "/app/inversiones",
   wallets: "/app/carteras",
+  recurring: "/app/recurrentes",
+  splits: "/app/dividir",
+  collection: "/app/coleccion",
+  links: "/app/links",
   settings: "/app/ajustes",
   profile: "/app/perfil",
   legal: {

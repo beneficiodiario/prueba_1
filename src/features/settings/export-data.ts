@@ -32,6 +32,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     investmentOps,
     wallets,
     walletBalances,
+    recurring,
+    splits,
+    cards,
     profile,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
@@ -46,6 +49,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     tables.investmentOps.all(userId),
     tables.wallets.all(userId),
     tables.walletBalances.all(userId),
+    tables.recurring.all(userId),
+    tables.splits.all(userId),
+    tables.cards.all(userId),
     exportProfile(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
@@ -83,6 +89,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     investmentOps: investmentOps.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt),
     wallets: wallets.sort((a, b) => a.createdAt - b.createdAt),
     walletBalances,
+    recurring: recurring.sort((a, b) => a.createdAt - b.createdAt),
+    splits: splits.sort((a, b) => b.date.localeCompare(a.date)),
+    cards: cards.sort((a, b) => a.createdAt - b.createdAt),
     profile,
   };
 }

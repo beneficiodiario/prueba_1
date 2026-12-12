@@ -61,7 +61,8 @@ export function DashboardHero({
         aria-hidden
         className="absolute -right-16 -top-24 size-72 rounded-full bg-brand-400/55 blur-3xl"
       />
-      <div className="absolute inset-x-0 bottom-0 h-[58%] opacity-45">
+      {/* Río más tenue: a 0,45 aclaraba tanto el pie de la tarjeta que el texto blanco de las celdas apenas se leía. */}
+      <div className="absolute inset-x-0 bottom-0 h-[58%] opacity-30">
         <FlowWave className="h-full" tone="light" intensity={calm ? 0.35 : 0.9} />
       </div>
 
@@ -111,7 +112,7 @@ export function DashboardHero({
               <li key={cell.label} className={cn("min-w-0", cells.length === 3 && i === 2 && "max-sm:col-span-2")}>
                 <Link
                   href={cell.href}
-                  className="group flex h-full flex-col gap-0.5 rounded-[18px] bg-white/14 px-3.5 py-3 ring-1 ring-inset ring-white/20 backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-white/22 active:scale-[0.97]"
+                  className="group flex h-full flex-col gap-0.5 rounded-[18px] bg-[rgb(2_24_48/0.3)] px-3.5 py-3 ring-1 ring-inset ring-white/25 backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-[rgb(2_24_48/0.42)] active:scale-[0.97]"
                 >
                   <span className="flex items-center justify-between gap-1 text-[13px] text-white/95">
                     <span className="truncate">{cell.label}</span>

@@ -76,7 +76,11 @@ export function BarChart({
   const bottom = height - PAD_BOTTOM;
   const y = linearScale([scale.min, scale.max], [bottom, PAD_TOP]);
   const zeroY = y(0);
-  const groupW = n > 0 ? width / n : 0;
+  // Las etiquetas del eje van en su propio margen: antes se dibujaban debajo de las barras.
+  const axisLabels = scale.ticks.slice(1).map((t) => ({ t, text: formatValue(t) }));
+  const axisW = axisLabels.length ? Math.max(...axisLabels.map((l) => l.text.length)) * 6.6 + 10 : 0;
+  const plotW = Math.max(0, width - axisW);
+  const groupW = n > 0 ? plotW / n : 0;
   const gap = 4;
   const barW = clamp((groupW * 0.62 - gap * (series.length - 1)) / Math.max(1, series.length), 4, 22);
   const clusterW = barW * series.length + gap * (series.length - 1);
@@ -96,7 +100,7 @@ export function BarChart({
   };
 
   const activeDatum = active !== null ? data[active] : null;
-  const tooltipX = active !== null ? clamp(groupW * active + groupW / 2, 80, Math.max(80, width - 80)) : 0;
+  const tooltipX = active !== null ? clamp(axisW + groupW * active + groupW / 2, 80, Math.max(80, width - 80)) : 0;
 
   return (
     <div className={cn("w-full", className)}>
@@ -147,7 +151,7 @@ export function BarChart({
               {scale.ticks.map((t) => (
                 <line
                   key={t}
-                  x1={0}
+                  x1={axisW}
                   x2={width}
                   y1={y(t)}
                   y2={y(t)}
@@ -157,14 +161,21 @@ export function BarChart({
                   strokeLinecap="round"
                 />
               ))}
-              {scale.ticks.slice(1).map((t) => (
-                <text key={t} x={2} y={y(t) - 6} className="fill-fg-subtle text-[11px] tabular">
-                  {formatValue(t)}
+              {axisLabels.map(({ t, text }) => (
+                <text
+                  key={t}
+                  x={axisW - 8}
+                  y={y(t)}
+                  textAnchor="end"
+                  dominantBaseline="middle"
+                  className="fill-fg-subtle text-[11px] tabular"
+                >
+                  {text}
                 </text>
               ))}
 
               {data.map((d, i) => {
-                const gx = groupW * i;
+                const gx = axisW + groupW * i;
                 const x0 = gx + (groupW - clusterW) / 2;
                 return (
                   <g key={i}>

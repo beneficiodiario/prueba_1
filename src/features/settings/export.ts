@@ -5,8 +5,11 @@
 import type {
   Asset,
   Budget,
+  CollectionCard,
   CustomCategory,
   InvestmentOp,
+  RecurringExpense,
+  SplitExpense,
   Receipt,
   Transaction,
   UserSettings,
@@ -60,6 +63,10 @@ export interface ExportSource {
   investmentOps: InvestmentOp[];
   wallets: Wallet[];
   walletBalances: WalletBalance[];
+  /** Herramientas (opcionales: las exportaciones antiguas de los tests no las traen). */
+  recurring?: RecurringExpense[];
+  splits?: SplitExpense[];
+  cards?: CollectionCard[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
   profile?: ProfileExport | null;
 }
@@ -246,7 +253,22 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
         updatedAt: iso(b.updatedAt),
       })),
     })),
+    // Las filas de herramientas no llevan datos derivados: se exportan tal cual, sin el id de usuario.
+    recurring: (source.recurring ?? []).map(exportToolRow),
+    splits: (source.splits ?? []).map(exportToolRow),
+    cards: (source.cards ?? []).map(exportToolRow),
   };
+}
+
+/** Fila de herramienta sin el id de usuario y con las fechas en ISO. */
+function exportToolRow<T extends { userId: string; createdAt: number; updatedAt: number }>(row: T) {
+  const out: Omit<T, "userId" | "createdAt" | "updatedAt"> & { userId?: string; createdAt: string | null; updatedAt: string | null } = {
+    ...row,
+    createdAt: iso(row.createdAt),
+    updatedAt: iso(row.updatedAt),
+  };
+  delete out.userId;
+  return out;
 }
 
 export type ExportJson = ReturnType<typeof buildExportJson>;

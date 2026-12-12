@@ -134,7 +134,9 @@ export function labelIndices(count: number, maxLabels: number): number[] {
 
 /** Arco SVG (sentido horario, ángulos en radianes con 0 = arriba). */
 export function arcPath(cx: number, cy: number, r: number, start: number, end: number): string {
-  const pt = (a: number) => `${cx + r * Math.sin(a)},${cy - r * Math.cos(a)}`;
+  // Redondeo a 3 decimales: Math.sin/cos de Node y del navegador difieren en el último bit y el SSR no hidrataba igual.
+  const round = (n: number) => Math.round(n * 1000) / 1000;
+  const pt = (a: number) => `${round(cx + r * Math.sin(a))},${round(cy - r * Math.cos(a))}`;
   const span = end - start;
   if (span >= Math.PI * 2 - 1e-6) {
     const mid = start + Math.PI;

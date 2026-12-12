@@ -4,7 +4,10 @@ import { kv, type KVOp } from "@/lib/kv";
 import type {
   Asset,
   Budget,
+  CollectionCard,
   CustomCategory,
+  RecurringExpense,
+  SplitExpense,
   InvestmentOp,
   Receipt,
   Transaction,
@@ -26,6 +29,9 @@ import type {
  *   u:<userId>:ops       hash  id → operación            (tables.investmentOps)
  *   u:<userId>:wal       hash  id → wallet               (tables.wallets)
  *   u:<userId>:wbal      hash  id → saldo de wallet      (tables.walletBalances)
+ *   u:<userId>:rec       hash  id → gasto recurrente     (tables.recurring)
+ *   u:<userId>:spl       hash  id → gasto compartido     (tables.splits)
+ *   u:<userId>:crd       hash  id → carta de colección   (tables.cards)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
  *   u:<userId>:imgs      hash      fichero → bytes que ocupa la foto guardada (base64)
@@ -142,6 +148,9 @@ export const tables = {
   investmentOps: defineUserTable<InvestmentOp>("ops"),
   wallets: defineUserTable<Wallet>("wal"),
   walletBalances: defineUserTable<WalletBalance>("wbal"),
+  recurring: defineUserTable<RecurringExpense>("rec"),
+  splits: defineUserTable<SplitExpense>("spl"),
+  cards: defineUserTable<CollectionCard>("crd"),
 } as const;
 
 /** Claves del usuario que no son tablas. */
@@ -176,7 +185,7 @@ export const USER_KEY_NAMES: readonly string[] = [
  * estos, y la baja de la cuenta (`takeOverUserLocks`) los toma todos para frenar a quien
  * estuviera escribiendo. Si añades uno, añádelo aquí.
  */
-export const USER_LOCK_SCOPES = ["movimientos", "carteras", "inversiones", "fotos", "perfil"] as const;
+export const USER_LOCK_SCOPES = ["movimientos", "carteras", "inversiones", "fotos", "perfil", "herramientas"] as const;
 export type UserLockScope = (typeof USER_LOCK_SCOPES)[number];
 
 /** Clave del cerrojo de un ámbito del usuario. */

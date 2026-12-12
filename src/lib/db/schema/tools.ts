@@ -1,0 +1,82 @@
+/**
+ * Filas de las herramientas: gastos recurrentes, gastos compartidos y colección de cartas.
+ * Importes en céntimos; fechas civiles "YYYY-MM-DD"; marcas de tiempo en milisegundos.
+ */
+
+export type RecurringKind = "mortgage" | "loan" | "insurance" | "rent" | "subscription" | "utility" | "other";
+
+/** Gasto que se repite cada mes (hipoteca, préstamo, seguro, suscripción…). */
+export interface RecurringExpense {
+  id: string;
+  userId: string;
+  name: string;
+  kind: RecurringKind;
+  /** Cuota mensual. */
+  monthlyCents: number;
+  currency: string;
+  /** Día del mes en que se carga (1-31; en meses más cortos, el último día). */
+  chargeDay: number;
+  startDate: string;
+  /** Último cargo previsto. null = sin fin (seguro, suscripción). */
+  endDate: string | null;
+  /** Capital o saldo pendiente (hipotecas, préstamos). null = no aplica. */
+  pendingCents: number | null;
+  /** Interés nominal anual en tanto por uno (0.025 = 2,5 %). Sirve para separar intereses y capital. */
+  annualRate: number | null;
+  /** Categoría con la que se apunta el movimiento al marcar el cargo. */
+  categoryId: string;
+  note: string | null;
+  /** Último mes ("YYYY-MM") cuyo cargo ya se apuntó como movimiento. */
+  lastPaidMonth: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SplitParticipant {
+  id: string;
+  name: string;
+  shareCents: number;
+  /** Ya ha pagado su parte (o es la propia persona usuaria). */
+  paid: boolean;
+  paidAt: number | null;
+  isMe: boolean;
+}
+
+/** Gasto compartido: una cena, un viaje… y quién ha pagado ya su parte. */
+export interface SplitExpense {
+  id: string;
+  userId: string;
+  title: string;
+  totalCents: number;
+  currency: string;
+  date: string;
+  mode: "equal" | "custom";
+  participants: SplitParticipant[];
+  note: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type CardGame = "pokemon";
+
+/** Carta de la colección. Los precios no se guardan aquí: se leen (con caché) al mostrarla. */
+export interface CollectionCard {
+  id: string;
+  userId: string;
+  game: CardGame;
+  /** Id de la carta en TCGdex ("swsh3-136"). */
+  externalId: string;
+  name: string;
+  setName: string;
+  number: string;
+  rarity: string | null;
+  /** URL base de la imagen en TCGdex (sin calidad ni extensión). */
+  imageBase: string | null;
+  quantity: number;
+  /** Variante para el precio: normal o holo/reverse. */
+  finish: "normal" | "holo";
+  /** Lo que pagaste por unidad (opcional), para ver la ganancia. */
+  purchaseCents: number | null;
+  createdAt: number;
+  updatedAt: number;
+}

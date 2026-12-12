@@ -1,0 +1,108 @@
+import "server-only";
+import { z } from "zod";
+import { newId, tables, withUserLock } from "@/lib/db";
+import type { SplitExpense, SplitParticipant } from "@/lib/db/schema";
+import { isISODate } from "@/lib/dates";
+import { ApiError, parseOrThrow } from "@/server/api";
+import { equalShares, sumShares } from "./calc";
+
+const MAX_ROWS = 500;
+const MAX_PEOPLE = 30;
+
+const inputSchema = z
+  .object({
+    title: z.string().trim().min(1, "Ponle un nombre (Cena, Viaje a Lisboa…).").max(80),
+    totalCents: z.number().int().positive("Introduce el total.").max(10_000_000_00),
+    currency: z.string().length(3).default("EUR"),
+    date: z.string().refine(isISODate, "Fecha no válida."),
+    mode: z.enum(["equal", "custom"]),
+    /** ¿Entras tú en el reparto? (si pagaste por otros sin consumir, no). */
+    includeMe: z.boolean().default(true),
+    people: z
+      .array(
+        z.object({
+          id: z.string().max(64).optional(),
+          name: z.string().trim().min(1, "Falta un nombre.").max(40),
+          shareCents: z.number().int().min(0).optional(),
+        }),
+      )
+      .min(1, "Añade al menos a una persona.")
+      .max(MAX_PEOPLE, `Como mucho ${MAX_PEOPLE} personas.`),
+    myShareCents: z.number().int().min(0).optional(),
+    note: z.string().trim().max(300).nullable().default(null),
+  });
+
+/** Construye los participantes con sus partes y conserva quién había pagado ya (si se edita). */
+function buildParticipants(data: z.output<typeof inputSchema>, previous: SplitParticipant[] = []): SplitParticipant[] {
+  const prevById = new Map(previous.map((p) => [p.id, p]));
+  const names = data.includeMe ? [{ id: "me", name: "Yo" }, ...data.people] : data.people;
+  let shares: number[];
+  if (data.mode === "equal") {
+    shares = equalShares(data.totalCents, names.length);
+  } else {
+    shares = [...(data.includeMe ? [data.myShareCents ?? 0] : []), ...data.people.map((p) => p.shareCents ?? 0)];
+    if (sumShares(shares.map((shareCents) => ({ shareCents }))) !== data.totalCents) {
+      throw new ApiError(400, "Las partes no suman el total.", { people: "Las partes tienen que sumar el total." });
+    }
+  }
+  return names.map((person, i) => {
+    const isMe = data.includeMe && i === 0;
+    const id = isMe ? "me" : person.id && prevById.has(person.id) ? person.id : newId();
+    const prev = prevById.get(id);
+    const sameShare = prev?.shareCents === shares[i];
+    return {
+      id,
+      name: isMe ? "Yo" : person.name,
+      shareCents: shares[i],
+      isMe,
+      // Tu parte cuenta como pagada; un cambio de importe deja la marca de los demás sin tocar solo si no cambió.
+      paid: isMe ? true : Boolean(prev?.paid && sameShare),
+      paidAt: isMe ? null : prev?.paid && sameShare ? prev.paidAt : null,
+    };
+  });
+}
+
+export async function listSplits(userId: string): Promise<SplitExpense[]> {
+  const rows = await tables.splits.all(userId);
+  return rows.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+}
+
+export async function saveSplit(userId: string, id: string | null, input: unknown): Promise<SplitExpense> {
+  const data = parseOrThrow(inputSchema, input);
+  return withUserLock(userId, "herramientas", async () => {
+    const now = Date.now();
+    const base = { title: data.title, totalCents: data.totalCents, currency: data.currency, date: data.date, mode: data.mode, note: data.note };
+    if (!id) {
+      if ((await tables.splits.count(userId)) >= MAX_ROWS) throw new ApiError(400, `Como mucho ${MAX_ROWS} gastos compartidos.`);
+      const row: SplitExpense = { id: newId(), userId, ...base, participants: buildParticipants(data), createdAt: now, updatedAt: now };
+      await tables.splits.put(userId, row);
+      return row;
+    }
+    const current = await tables.splits.get(userId, id);
+    if (!current) throw new ApiError(404, "Ese gasto compartido ya no existe.");
+    const row: SplitExpense = { ...current, ...base, participants: buildParticipants(data, current.participants), updatedAt: now };
+    await tables.splits.put(userId, row);
+    return row;
+  });
+}
+
+const toggleSchema = z.object({ splitId: z.string().min(1).max(64), participantId: z.string().min(1).max(64), paid: z.boolean() });
+
+export async function setParticipantPaid(userId: string, input: unknown): Promise<SplitExpense> {
+  const { splitId, participantId, paid } = parseOrThrow(toggleSchema, input);
+  return withUserLock(userId, "herramientas", async () => {
+    const current = await tables.splits.get(userId, splitId);
+    if (!current) throw new ApiError(404, "Ese gasto compartido ya no existe.");
+    if (!current.participants.some((p) => p.id === participantId && !p.isMe)) throw new ApiError(404, "Esa persona ya no está en el reparto.");
+    const participants = current.participants.map((p) =>
+      p.id === participantId ? { ...p, paid, paidAt: paid ? Date.now() : null } : p,
+    );
+    const row = { ...current, participants, updatedAt: Date.now() };
+    await tables.splits.put(userId, row);
+    return row;
+  });
+}
+
+export async function deleteSplit(userId: string, id: string): Promise<void> {
+  if (!(await tables.splits.delete(userId, id))) throw new ApiError(404, "Ese gasto compartido ya no existe.");
+}

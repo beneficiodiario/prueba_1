@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, PiggyBank, ScanLine, TrendingUp, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Layers, PiggyBank, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { colorAt } from "@/components/charts";
 import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/ui";
@@ -9,6 +9,13 @@ import { CashflowBars, CategoryDonut } from "@/features/dashboard/charts";
 import { DashboardHero, type HeroCell } from "@/features/dashboard/hero";
 import { startDashboardMovements } from "@/features/dashboard/movements";
 import { AssetLogo } from "@/features/investments/components/bits";
+import { INTEREST_LINKS } from "@/features/links/catalog";
+import { LinksGrid } from "@/features/links/components/links-grid";
+import { nextCharge, summarize as summarizeRecurring } from "@/features/recurring/calc";
+import { listRecurring } from "@/features/recurring/service";
+import { summarizeSplits } from "@/features/splits/calc";
+import { listSplits } from "@/features/splits/service";
+import { tables } from "@/lib/db";
 import { getPortfolioSummary } from "@/features/investments/service";
 import type { PortfolioSummary } from "@/features/investments/types";
 import { TransactionRow } from "@/features/transactions/components";
@@ -66,7 +73,7 @@ export default async function DashboardPage() {
   const today = todayISO();
   const m = movementBlocks(currency, today);
 
-  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull] = await Promise.all([
+  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, recurring, splits, cardCount] = await Promise.all([
     safe(m.cashflow, {
       incomeCents: 0,
       expenseCents: 0,
@@ -83,6 +90,9 @@ export default async function DashboardPage() {
     // null = no se pudo cargar: no se confunde con "no tienes inversiones/carteras".
     safe<PortfolioSummary | null>(getPortfolioSummary(user.id, currency), null),
     safe<WalletsSummary | null>(getWalletsSummary(user.id, currency), null),
+    safe(listRecurring(user.id), []),
+    safe(listSplits(user.id), []),
+    safe(tables.cards.count(user.id), 0),
   ]);
 
   const portfolioFailed = portfolioOrNull === null;
@@ -146,6 +156,39 @@ export default async function DashboardPage() {
   const topPositions = [...portfolio.positions].sort((a, b) => b.valueCents - a.valueCents).slice(0, 4);
   const budgetsAtRisk = [...budgets].sort((a, b) => b.ratio - a.ratio).slice(0, 3);
 
+  // Herramientas: resumen de una línea cada una (sin llamadas a terceros: la colección solo cuenta cartas).
+  const recurringTotals = summarizeRecurring(recurring, today);
+  const nextRecurring = recurring
+    .map((r) => ({ r, date: nextCharge(r, today) }))
+    .filter((x): x is { r: (typeof recurring)[number]; date: string } => x.date !== null)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const splitTotals = summarizeSplits(splits);
+  const tools: ToolTile[] = [
+    {
+      href: routes.recurring,
+      icon: <CalendarClock className="size-5" />,
+      color: "var(--info)",
+      title: "Gastos recurrentes",
+      text: recurring.length
+        ? `${formatMoney(recurringTotals.monthlyCents, currency, { trimZeros: true })} al mes${nextRecurring ? ` · próximo: ${nextRecurring.r.name}, ${formatDate(nextRecurring.date, "day-month")}` : ""}`
+        : "Hipoteca, seguros, suscripciones…",
+    },
+    {
+      href: routes.splits,
+      icon: <Users className="size-5" />,
+      color: "var(--success)",
+      title: "Dividir gastos",
+      text: splitTotals.owedCents > 0 ? `Te deben ${formatMoney(splitTotals.owedCents, currency, { trimZeros: true })}` : "Reparte una cena y marca quién ha pagado",
+    },
+    {
+      href: routes.collection,
+      icon: <Layers className="size-5" />,
+      color: "var(--warning)",
+      title: "Mi colección",
+      text: cardCount ? `${cardCount} ${cardCount === 1 ? "carta" : "cartas"} distintas · ver valor` : "Tus cartas de Pokémon con su precio",
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
       <header className="flex flex-col gap-0.5">
@@ -190,8 +233,10 @@ export default async function DashboardPage() {
 
       {isNewUser ? <FirstSteps /> : null}
 
-      {/* min-w-0 en cada tarjeta: sin él, el ancho medido de los gráficos impide que la columna encoja. */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6 [&>*]:min-w-0">
+      {/* min-w-0 en cada tarjeta: sin él, el ancho medido de los gráficos impide que la columna encoja.
+          Dos columnas desde xl: entre 1024 y 1280 px, con el lateral, cada tarjeta se quedaba en ~330 px
+          y los importes se partían en dos líneas. */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-6 [&>*]:min-w-0">
         {/* Ingresos y gastos */}
         <Card radius="blob" padding="lg" className="flex flex-col gap-5">
           <SectionHeading title="Ingresos y gastos" href={routes.transactions} linkLabel="Ver movimientos" />
@@ -230,7 +275,7 @@ export default async function DashboardPage() {
         <Card radius="blob" padding="lg" className="flex flex-col gap-5">
           <SectionHeading title={`En qué se va ${monthName(today)}`} href={routes.transactions} linkLabel="Ver detalle" />
           {donutSegments.length > 0 ? (
-            <div className="flex flex-col items-center gap-5 sm:max-lg:flex-row sm:max-lg:items-center">
+            <div className="flex flex-col items-center gap-5 sm:max-xl:flex-row sm:max-xl:items-center">
               <div className="shrink-0">
                 <CategoryDonut segments={donutSegments} totalCents={cashflow.expenseCents} currency={currency} />
               </div>
@@ -346,7 +391,7 @@ export default async function DashboardPage() {
 
         {/* Presupuestos */}
         {budgetsAtRisk.length > 0 ? (
-          <Card radius="blob" padding="lg" className="flex flex-col gap-4 lg:col-span-2">
+          <Card radius="blob" padding="lg" className="flex flex-col gap-4 xl:col-span-2">
             <SectionHeading title="Presupuestos del mes" href={BUDGETS_PATH} linkLabel="Gestionar" />
             <ul className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
               {budgetsAtRisk.map(({ budget, category, spentCents, limitCents, ratio }) => (
@@ -370,14 +415,52 @@ export default async function DashboardPage() {
           </Card>
         ) : null}
       </div>
+
+      {/* Herramientas */}
+      <section aria-labelledby="herramientas" className="flex flex-col gap-3">
+        <h2 id="herramientas" className="text-xl font-bold">
+          Herramientas
+        </h2>
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {tools.map((tool) => (
+            <li key={tool.href} className="min-w-0">
+              <Link href={tool.href} className="block h-full">
+                <Card interactive padding="md" className="flex h-full items-start gap-3">
+                  <IconTile icon={tool.icon} color={tool.color} />
+                  <span className="min-w-0">
+                    <span className="block font-display text-base font-bold text-fg">{tool.title}</span>
+                    <span className="block text-sm text-fg-muted">{tool.text}</span>
+                  </span>
+                </Card>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Links de interés: siempre al final */}
+      <section aria-labelledby="links-interes" className="flex flex-col gap-3">
+        <SectionHeading title="Links de interés" href={routes.links} linkLabel="Ver todos" id="links-interes" />
+        <LinksGrid links={INTEREST_LINKS} compact className="xl:grid-cols-4" />
+      </section>
     </div>
   );
 }
 
-function SectionHeading({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
+interface ToolTile {
+  href: string;
+  icon: React.ReactNode;
+  color: string;
+  title: string;
+  text: string;
+}
+
+function SectionHeading({ title, href, linkLabel, id }: { title: string; href: string; linkLabel: string; id?: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 className="text-xl font-bold first-letter:uppercase">{title}</h2>
+      <h2 id={id} className="text-xl font-bold first-letter:uppercase">
+        {title}
+      </h2>
       <Link
         href={href}
         className="group inline-flex min-h-11 shrink-0 items-center gap-0.5 text-sm font-semibold text-brand-fg"

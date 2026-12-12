@@ -4,12 +4,16 @@ import {
   ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
+  CalendarClock,
   ChevronRight,
   House,
+  Layers,
+  Link2,
   Plus,
   ScanLine,
   Settings,
   TrendingUp,
+  Users,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -38,6 +42,14 @@ const PRIMARY_NAV: NavItem[] = [
   { href: routes.transactions, label: "Movimientos", icon: ArrowLeftRight },
   { href: routes.investments, label: "Inversiones", icon: TrendingUp },
   { href: routes.wallets, label: "Carteras", icon: Wallet },
+];
+
+/** Herramientas: en el lateral (escritorio) y en la hoja de "Añadir" (móvil, donde no caben en la barra). */
+const TOOLS_NAV: NavItem[] = [
+  { href: routes.recurring, label: "Recurrentes", icon: CalendarClock },
+  { href: routes.splits, label: "Dividir gastos", icon: Users },
+  { href: routes.collection, label: "Mi colección", icon: Layers },
+  { href: routes.links, label: "Links de interés", icon: Link2 },
 ];
 
 const QUICK_ACTIONS: { href: string; label: string; hint: string; icon: LucideIcon; color: string }[] = [
@@ -109,7 +121,7 @@ export function AppShell({ user, profile, children }: AppShellProps) {
 
       {/* ───── Lateral (escritorio) ───── */}
       <aside className="sticky top-0 z-30 hidden h-dvh w-[272px] shrink-0 p-4 lg:block">
-        <div className="glass flex h-full flex-col rounded-blob p-4 shadow-e2">
+        <div className="glass no-scrollbar flex h-full flex-col overflow-y-auto rounded-blob p-4 shadow-e2">
           <Link href={routes.app} className="mb-6 mt-1 flex items-center px-2" aria-label="Ir al inicio">
             <Logo size={34} />
           </Link>
@@ -134,7 +146,14 @@ export function AppShell({ user, profile, children }: AppShellProps) {
             />
           </nav>
 
-          <div className="mt-auto flex flex-col gap-1">
+          <nav aria-label="Herramientas" className="mt-5 flex flex-col gap-1">
+            <p className="px-3.5 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">Herramientas</p>
+            {TOOLS_NAV.map((item) => (
+              <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
+            ))}
+          </nav>
+
+          <div className="mt-auto flex flex-col gap-1 pt-4">
             <RailLink
               item={{ href: routes.settings, label: "Ajustes", icon: Settings }}
               active={pathname.startsWith(routes.settings)}
@@ -225,7 +244,7 @@ export function AppShell({ user, profile, children }: AppShellProps) {
       </nav>
 
       {/* ───── Acciones rápidas ───── */}
-      <Sheet open={quickOpen} onClose={closeQuick} title="¿Qué quieres añadir?">
+      <Sheet open={quickOpen} onClose={closeQuick} title="¿Qué quieres hacer?">
         <div className="flex flex-col gap-3 pb-2">
           <Link
             href={routes.scan}
@@ -267,6 +286,24 @@ export function AppShell({ user, profile, children }: AppShellProps) {
               </li>
             ))}
           </ul>
+
+          <nav aria-label="Herramientas" className="mt-2 flex flex-col gap-2">
+            <p className="px-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">Herramientas</p>
+            <ul className="grid grid-cols-2 gap-2">
+              {TOOLS_NAV.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={closeQuick}
+                    className="flex h-full items-center gap-2.5 rounded-card border border-line bg-surface p-3 text-[14px] font-semibold text-fg transition-[transform,border-color] duration-200 hover:border-brand-500/40 active:scale-[0.98]"
+                  >
+                    <item.icon aria-hidden className="size-5 shrink-0 text-brand-fg" />
+                    <span className="min-w-0 leading-tight">{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </Sheet>
     </div>

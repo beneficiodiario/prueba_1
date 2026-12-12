@@ -57,8 +57,9 @@
   --shadow-rgb: 15 23 42;
   --shadow-k: 1;
 
-  /* Vidrio */
-  --glass-bg: rgb(255 255 255 / 0.72);
+  /* Vidrio: con 0,72 el texto de debajo se leía a través de la cabecera y la barra inferior
+     (y sin backdrop-filter, en WebViews viejos, se leía nítido). 0,9 sigue dejando ver el color. */
+  --glass-bg: rgb(255 255 255 / 0.9);
   --glass-line: rgb(226 232 240 / 0.9);
 
   /* Movimiento */
@@ -104,7 +105,7 @@
   --shadow-rgb: 0 0 0;
   --shadow-k: 5;
 
-  --glass-bg: rgb(17 24 40 / 0.72);
+  --glass-bg: rgb(17 24 40 / 0.9);
   --glass-line: rgb(51 65 94 / 0.6);
 
   color-scheme: dark;
@@ -335,8 +336,15 @@
 @utility glass {
   background: var(--glass-bg);
   border: 1px solid var(--glass-line);
-  backdrop-filter: blur(20px) saturate(1.8);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  /* Con las declaraciones escritas a mano (con y sin -webkit-), la cadena Tailwind → Turbopack
+     solo dejaba -webkit-backdrop-filter, que Chrome y Android ignoran: el vidrio era un fondo
+     semitransparente SIN desenfoque y el texto de debajo se leía. Las utilidades de Tailwind
+     emiten las dos propiedades. */
+  @apply backdrop-blur-[20px] backdrop-saturate-[1.8];
+  /* Sin desenfoque (WebView antiguo, ahorro de batería) el vidrio pasa a ser opaco. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--surface);
+  }
 }
 
 /* Rejilla tenue de 64px, como en el hero de referencia */
