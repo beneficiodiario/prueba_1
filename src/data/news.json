@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T13:34:32.437Z",
+  "updatedAt": "2026-12-13T13:49:41.634Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
@@ -137,22 +137,22 @@
       "tags": []
     },
     {
-      "id": "putin-intervendra-en-el-g20-a-traves-de-videoconferencia-seg",
-      "category": "world",
+      "id": "la-soledad-y-la-falta-de-sueno-preocupan-a-jovenes-de-hong-k",
+      "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Putin intervendrá en el G20 a través de videoconferencia, según Trump",
-        "en": "Putin intervendrá en el G20 a través de videoconferencia, según Trump"
+        "es": "La soledad y la falta de sueño preocupan a jóvenes de Hong Kong, según una encuesta",
+        "en": "La soledad y la falta de sueño preocupan a jóvenes de Hong Kong, según una encuesta"
       },
       "summary": {
-        "es": "Se espera que los líderes del G20 comiencen a llegar este domingo a Florida, para asistir a la cumbre organizada por Donald Trump en su campo de golf.",
-        "en": "Se espera que los líderes del G20 comiencen a llegar este domingo a Florida, para asistir a la cumbre organizada por Donald Trump en su campo de golf."
+        "es": "Una encuesta de la YMCA de Hong Kong encontró que casi la mitad de los jóvenes consultados siente aislamiento social y que 76,4% duerme menos de lo necesario. Los resultados también registran noches prolongadas por elección y un uso extendido de dispositivos…",
+        "en": "Una encuesta de la YMCA de Hong Kong encontró que casi la mitad de los jóvenes consultados siente aislamiento social y que 76,4% duerme menos de lo necesario. Los resultados también registran noches prolongadas por elección y un uso extendido de dispositivos…"
       },
       "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/putin-intervendrá-en-el-g20-a-través-de-videoconferencia-según-trump/a-80211072?maca=spa-rss-sp-all-1122-rdf"
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/tecnologia/la-soledad-y-la-falta-de-sueno-preocupan-a-jovenes-de-hong-kong-segun-una-encuesta/"
       },
-      "publishedAt": "2026-12-13T06:18:00.000Z",
+      "publishedAt": "2026-12-13T13:35:26.000Z",
       "tags": []
     }
   ]
