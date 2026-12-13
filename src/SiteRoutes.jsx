@@ -5,6 +5,7 @@ import DocumentPage from './pages/DocumentPage'
 import NotFoundPage from './pages/NotFoundPage'
 import AppWaitlistPage from './pages/AppWaitlistPage'
 import NewsPage from './pages/NewsPage'
+import ExplainerPage from './pages/ExplainerPage'
 import { DOCUMENT_PAGES } from './data/routes'
 
 export default function SiteRoutes() {
@@ -17,6 +18,7 @@ export default function SiteRoutes() {
     <Route path="/en/app" element={<AppWaitlistPage lang="en" />} />
     <Route path="/noticias" element={<NewsPage lang="es" />} />
     <Route path="/en/news" element={<NewsPage lang="en" />} />
+    <Route path="/studio/explainer/:topic" element={<ExplainerPage />} />
     {DOCUMENT_PAGES.map(page => <Route key={page.path} path={page.path} element={<DocumentPage page={page} />} />)}
     <Route path="*" element={<NotFoundPage />} />
   </Routes>
