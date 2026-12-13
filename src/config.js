@@ -11,7 +11,7 @@
 // Google Analytics 4 (opcional, se suma a Vercel). Pega aquí el ID
 // "G-XXXXXXXXXX" que te da GA → Admin → Flujos de datos. Si lo dejas
 // vacío, GA no se carga. Vercel Analytics sigue funcionando igual.
-export const GA4_MEASUREMENT_ID = ''
+export const GA4_MEASUREMENT_ID = 'G-DBEE0W706C'
 
 // ── 2) ANUNCIOS (Google AdSense) ────────────────────────────────
 // Cuando AdSense te apruebe, crea "bloques de anuncios" y pega sus números
