@@ -24,21 +24,34 @@ export default function TopPartnerBar({ lang = 'es', open = true, onClose }) {
   return (
     <aside
       aria-label={t('label')}
-      className="fixed top-0 inset-x-0 z-overlay flex items-center justify-center border-b border-line bg-surface-sunken"
+      // overflow-hidden es crítico: AdSense a veces responde con un
+      // formato rectangular (p.ej. 664 × 280) en lugar del banner 728 × 90.
+      // Sin el clip, el iframe se desborda y tapa los clicks del navbar.
+      className="fixed top-0 inset-x-0 z-overlay flex items-center justify-center border-b border-line bg-surface-sunken overflow-hidden"
       style={{ height: TOP_BAR_HEIGHT }}
     >
       <span className="absolute left-3 top-1 font-body text-[8px] uppercase tracking-[0.18em] text-fg-subtle">
         {t('label')}
       </span>
 
-      <div className="relative flex items-center justify-center w-full px-12" style={{ maxWidth: 760 }}>
+      <div
+        className="relative flex items-center justify-center w-full px-12 overflow-hidden"
+        style={{ maxWidth: 760, height: TOP_BAR_HEIGHT }}
+      >
         <span className="absolute z-0 font-body text-[11px] uppercase tracking-[0.15em] text-fg-subtle pointer-events-none">
           {t('empty')}
         </span>
 
         {useAdsense ? (
-          <div className="relative z-raised w-full" style={{ maxWidth: 728 }}>
-            <PartnerUnit client={ADSENSE.client} slot={adsenseSlot} />
+          <div
+            className="relative z-raised w-full overflow-hidden"
+            style={{ maxWidth: 728, height: TOP_BAR_HEIGHT }}
+          >
+            <PartnerUnit
+              client={ADSENSE.client}
+              slot={adsenseSlot}
+              variant="topBanner"
+            />
           </div>
         ) : aadsUnit ? (
           <iframe
