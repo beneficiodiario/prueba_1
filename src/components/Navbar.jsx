@@ -10,21 +10,26 @@ const APP_CTA = {
   en: { label: 'App', title: 'New mobile app — waitlist', badge: 'New' },
 }
 
+// El orden debe coincidir con el orden visual de las secciones en la
+// página (App.jsx): Hero → LearningGuides → Novedades → HowItWorks →
+// FeaturedProjects → Portfolio → Blog → FAQ. Cualquier otro orden hace
+// que el indicador activo salte hacia atrás al hacer scroll y da
+// sensación de que el navbar "se mueve en desorden".
 const LINKS = {
   es: [
     { href: '#inicio', label: 'Inicio' },
+    { href: '#guias', label: 'Guías' },
     { href: '#como-funciona', label: 'Proceso' },
     { href: '#proyectos', label: 'Proyectos' },
-    { href: '#guias', label: 'Guías' },
     { href: '#portfolio', label: 'Portfolio' },
     { href: '#blog', label: 'Blog' },
     { href: '#faq', label: 'FAQ' },
   ],
   en: [
     { href: '#inicio', label: 'Home' },
+    { href: '#guias', label: 'Guides' },
     { href: '#como-funciona', label: 'How it works' },
     { href: '#proyectos', label: 'Projects' },
-    { href: '#guias', label: 'Guides' },
     { href: '#portfolio', label: 'Portfolio' },
     { href: '#blog', label: 'Blog' },
     { href: '#faq', label: 'FAQ' },
