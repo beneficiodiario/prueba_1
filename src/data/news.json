@@ -1,120 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T22:56:47.710Z",
+  "updatedAt": "2026-12-13T13:34:32.437Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "bitcoin-rebota-y-busca-romper-su-racha-bajista-mientras-las-",
+      "id": "bitcoin-lucha-por-evitar-la-racha-de-caidas-semanales-mas-la",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Bitcoin rebota y busca romper su racha bajista, mientras las altcoins siguen bajo presión",
-        "en": "Bitcoin rebota y busca romper su racha bajista, mientras las altcoins siguen bajo presión"
+        "es": "Bitcoin lucha por evitar la racha de caídas semanales más larga de su historia",
+        "en": "Bitcoin lucha por evitar la racha de caídas semanales más larga de su historia"
       },
       "summary": {
-        "es": "BTC, ETH, SOL y XRP registran avances este sábado tras una semana de fuertes pérdidas. La recuperación todavía no confirma un cambio de tendencia. La nota Bitcoin rebota y busca romper su racha bajista, mientras las altcoins siguen bajo presión se publicó…",
-        "en": "BTC, ETH, SOL y XRP registran avances este sábado tras una semana de fuertes pérdidas. La recuperación todavía no confirma un cambio de tendencia. La nota Bitcoin rebota y busca romper su racha bajista, mientras las altcoins siguen bajo presión se publicó…"
+        "es": "Mientras los desarrolladores buscan soluciones a la amenaza cuántica, la Reserva Federal estadounidense le complica el panorama a BTC. La nota Bitcoin lucha por evitar la racha de caídas semanales más larga de su historia se publicó primero en CriptoNoticias…",
+        "en": "Mientras los desarrolladores buscan soluciones a la amenaza cuántica, la Reserva Federal estadounidense le complica el panorama a BTC. La nota Bitcoin lucha por evitar la racha de caídas semanales más larga de su historia se publicó primero en CriptoNoticias…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/bitcoin-rebota-busca-romper-racha-bajista-mientras/"
+        "url": "https://www.criptonoticias.com/mercados/bitcoin-evitar-racha-caidas-semanales-larga-historia/"
       },
-      "publishedAt": "2026-12-12T21:21:38.000Z",
+      "publishedAt": "2026-12-13T12:31:30.000Z",
       "tags": []
     },
     {
-      "id": "usuarios-de-solana-terminan-pagando-casi-usd-10-millones-por",
+      "id": "taiwan-crece-como-china-en-los-80-gracias-a-la-ia-la-pregunt",
+      "category": "ai",
+      "importance": "high",
+      "title": {
+        "es": "Taiwán crece como China en los 80 gracias a la IA. La pregunta es cuánto durará",
+        "en": "Taiwán crece como China en los 80 gracias a la IA. La pregunta es cuánto durará"
+      },
+      "summary": {
+        "es": "El boom de la IA va por barrios, aún no tenemos muy claro quién gana con los centros de datos, pero si hay un lugar que se está viendo beneficiado por esta industria, ese es Taiwán: según su oficina de estadística (DGBAS), en 2026 crecerán hasta el 13,28 %,…",
+        "en": "El boom de la IA va por barrios, aún no tenemos muy claro quién gana con los centros de datos, pero si hay un lugar que se está viendo beneficiado por esta industria, ese es Taiwán: según su oficina de estadística (DGBAS), en 2026 crecerán hasta el 13,28 %,…"
+      },
+      "source": {
+        "name": "Xataka",
+        "url": "https://www.xataka.com/empresas-y-economia/taiwan-crece-como-china-80-gracias-a-ia-pregunta-cuanto-durara"
+      },
+      "publishedAt": "2026-12-13T12:00:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "entre-cientos-y-miles-de-millones-de-dolares-ya-sabemos-el-c",
+      "category": "ai",
+      "importance": "high",
+      "title": {
+        "es": "\"Entre cientos y miles de millones de dólares\": ya sabemos el coste estimado de Anthropic para romper el cifrado ECC",
+        "en": "\"Entre cientos y miles de millones de dólares\": ya sabemos el coste estimado de Anthropic para romper el cifrado ECC"
+      },
+      "summary": {
+        "es": "Cuando la NSA lanzó la semana pasada una inusual alerta pública y nueve gigantes tecnológicos (de Google y Apple a Microsoft, Meta o Cloudflare) pidieron en bloque migrar cuanto antes al cifrado poscuántico, muchos nos quedamos pensando que nos faltaba por…",
+        "en": "Cuando la NSA lanzó la semana pasada una inusual alerta pública y nueve gigantes tecnológicos (de Google y Apple a Microsoft, Meta o Cloudflare) pidieron en bloque migrar cuanto antes al cifrado poscuántico, muchos nos quedamos pensando que nos faltaba por…"
+      },
+      "source": {
+        "name": "Xataka",
+        "url": "https://www.xataka.com/empresas-y-economia/cientos-miles-millones-dolares-sabemos-coste-estimado-anthropic-para-romper-cifrado-ecc"
+      },
+      "publishedAt": "2026-12-10T09:52:21.000Z",
+      "tags": []
+    },
+    {
+      "id": "un-enjambre-de-agentes-de-ia-busca-fallas-en-shrincs-la-defe",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Usuarios de Solana terminan pagando casi USD 10 millones por un ataque a DeFi",
-        "en": "Usuarios de Solana terminan pagando casi USD 10 millones por un ataque a DeFi"
+        "es": "Un enjambre de agentes de IA busca fallas en SHRINCS, la defensa postcuántica de Bitcoin",
+        "en": "Un enjambre de agentes de IA busca fallas en SHRINCS, la defensa postcuántica de Bitcoin"
       },
       "summary": {
-        "es": "Un atacante obtuvo unos USD 5,19 millones al explotar una falla en el protocolo Hylo. El impacto alcanzó directamente a los depositantes. La nota Usuarios de Solana terminan pagando casi USD 10 millones por un ataque a DeFi se publicó primero en…",
-        "en": "Un atacante obtuvo unos USD 5,19 millones al explotar una falla en el protocolo Hylo. El impacto alcanzó directamente a los depositantes. La nota Usuarios de Solana terminan pagando casi USD 10 millones por un ataque a DeFi se publicó primero en…"
+        "es": "«Soy demasiado tonto para trabajar en Bitcoin, pero mi agente no lo es», comentó el inversionista Nic Carter al sumarse a la iniciativa. La nota Un enjambre de agentes de IA busca fallas en SHRINCS, la defensa postcuántica de Bitcoin se publicó primero en…",
+        "en": "«Soy demasiado tonto para trabajar en Bitcoin, pero mi agente no lo es», comentó el inversionista Nic Carter al sumarse a la iniciativa. La nota Un enjambre de agentes de IA busca fallas en SHRINCS, la defensa postcuántica de Bitcoin se publicó primero en…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/usuarios-solana-terminan-pagando-casi-usd-10-millones/"
+        "url": "https://www.criptonoticias.com/tecnologia/enjambre-agentes-ia-busca-fallas-shrincs-defensa-postcuantica/"
       },
-      "publishedAt": "2026-12-12T17:30:47.000Z",
+      "publishedAt": "2026-12-13T13:05:02.000Z",
       "tags": []
     },
     {
-      "id": "banco-central-europeo-apuesta-por-un-euro-digital-seguro-ant",
+      "id": "la-guerra-poscuantica-de-bitcoin-y-como-ganarla",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Banco Central Europeo apuesta por un euro digital seguro ante la computación cuántica",
-        "en": "Banco Central Europeo apuesta por un euro digital seguro ante la computación cuántica"
+        "es": "La Guerra Poscuántica de Bitcoin y cómo ganarla",
+        "en": "La Guerra Poscuántica de Bitcoin y cómo ganarla"
       },
       "summary": {
-        "es": "Frente al avance de la computación cuántica y la IA, el BCE busca evitar que la futura moneda europea quede obsoleta antes de nacer. La nota Banco Central Europeo apuesta por un euro digital seguro ante la computación cuántica se publicó primero en…",
-        "en": "Frente al avance de la computación cuántica y la IA, el BCE busca evitar que la futura moneda europea quede obsoleta antes de nacer. La nota Banco Central Europeo apuesta por un euro digital seguro ante la computación cuántica se publicó primero en…"
+        "es": "Se está gestando una nueva guerra en Bitcoin, la de la migración poscuántica, que ya divide a la comunidad en ocho frentes. La nota La Guerra Poscuántica de Bitcoin y cómo ganarla se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y…",
+        "en": "Se está gestando una nueva guerra en Bitcoin, la de la migración poscuántica, que ya divide a la comunidad en ocho frentes. La nota La Guerra Poscuántica de Bitcoin y cómo ganarla se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/comunidad/adopcion/banco-central-europeo-apuesta-euro-digital-seguro-ante/"
+        "url": "https://www.criptonoticias.com/editorial/guerra-poscuantica-bitcoin-como-ganarla/"
       },
-      "publishedAt": "2026-12-12T16:01:14.000Z",
+      "publishedAt": "2026-12-13T07:00:00.000Z",
       "tags": []
     },
     {
-      "id": "la-ventana-bitcoin-se-enfrenta-al-reloj-cuantico",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "La Ventana: Bitcoin se enfrenta al reloj cuántico",
-        "en": "La Ventana: Bitcoin se enfrenta al reloj cuántico"
-      },
-      "summary": {
-        "es": "La amenaza cuántica pone a Bitcoin en un dilema y obliga a la red a prepararse sin sacrificar la descentralización ni apresurar decisiones. La nota La Ventana: Bitcoin se enfrenta al reloj cuántico se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
-        "en": "La amenaza cuántica pone a Bitcoin en un dilema y obliga a la red a prepararse sin sacrificar la descentralización ni apresurar decisiones. La nota La Ventana: Bitcoin se enfrenta al reloj cuántico se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/opinion/ventana-bitcoin-se-enfrenta-reloj-cuantico/"
-      },
-      "publishedAt": "2026-12-12T16:23:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "como-afectan-unos-tipos-de-interes-mas-altos-al-inversor-min",
+      "id": "las-acciones-chinas-son-una-ganga-o-una-trampa-de-valor-ener",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Cómo afectan unos tipos de interés más altos al inversor minorista",
-        "en": "Cómo afectan unos tipos de interés más altos al inversor minorista"
+        "es": "¿Las acciones chinas son una ganga o una trampa de valor? Enero trae dos pruebas",
+        "en": "¿Las acciones chinas son una ganga o una trampa de valor? Enero trae dos pruebas"
       },
       "summary": {
-        "es": "Un escenario de tipos de interés más elevados por un tiempo más prolongado brinda una oportunidad de inversión en renta fija, con rentabilidades atractivas. Leer",
-        "en": "Un escenario de tipos de interés más elevados por un tiempo más prolongado brinda una oportunidad de inversión en renta fija, con rentabilidades atractivas. Leer"
+        "es": "Shanghái apenas se movió mientras que el S&P 500 cayó un 7,8%, reduciendo la brecha récord de acciones de China con Estados Unidos sin un rally. El post ¿Las acciones chinas son una ganga o una trampa de valor? Enero trae dos pruebas fue visto por primera…",
+        "en": "Shanghái apenas se movió mientras que el S&P 500 cayó un 7,8%, reduciendo la brecha récord de acciones de China con Estados Unidos sin un rally. El post ¿Las acciones chinas son una ganga o una trampa de valor? Enero trae dos pruebas fue visto por primera…"
       },
       "source": {
-        "name": "Expansión",
-        "url": "https://www.expansion.com/mercados/2026/12/12/afectan-tipos-interes-altos-inversor-minorista.html"
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/china-record-bursatil-permanece-estancado/"
       },
-      "publishedAt": "2026-12-12T18:16:22.000Z",
+      "publishedAt": "2026-12-13T09:38:35.000Z",
       "tags": []
     },
     {
-      "id": "valores-para-ganar-con-la-subida-de-tipos",
-      "category": "stocks",
+      "id": "fuerza-aerea-de-ucrania-derriba-80-de-105-drones-lanzados-po",
+      "category": "world",
       "importance": "high",
       "title": {
-        "es": "Valores para ganar con la subida de tipos",
-        "en": "Valores para ganar con la subida de tipos"
+        "es": "Fuerza Aérea de Ucrania derriba 80 de 105 drones lanzados por Rusia",
+        "en": "Fuerza Aérea de Ucrania derriba 80 de 105 drones lanzados por Rusia"
       },
       "summary": {
-        "es": "La política más restrictiva de la Fed y el BCE allana el camino alcista para la banca y obliga a ser más selectivos con las tecnológicas. A priri representan la cara y la cruz de los grandes sectores a los que les impacta la subida de tipos. Leer",
-        "en": "La política más restrictiva de la Fed y el BCE allana el camino alcista para la banca y obliga a ser más selectivos con las tecnológicas. A priri representan la cara y la cruz de los grandes sectores a los que les impacta la subida de tipos. Leer"
+        "es": "Las autoridades ucranianas reportaron daños en distintas localidades tras los ataques de los agresores. El presidente Zelenski pidió a la comunidad internacional no olvidar quién comenzó la guerra.",
+        "en": "Las autoridades ucranianas reportaron daños en distintas localidades tras los ataques de los agresores. El presidente Zelenski pidió a la comunidad internacional no olvidar quién comenzó la guerra."
       },
       "source": {
-        "name": "Expansión",
-        "url": "https://www.expansion.com/inversion/2026/12/12/valores-ganar-subida-tipos.html"
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/fuerza-aérea-de-ucrania-derriba-80-de-105-drones-lanzados-por-rusia/a-80212257?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-11T23:28:12.000Z",
+      "publishedAt": "2026-12-13T11:44:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "putin-intervendra-en-el-g20-a-traves-de-videoconferencia-seg",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Putin intervendrá en el G20 a través de videoconferencia, según Trump",
+        "en": "Putin intervendrá en el G20 a través de videoconferencia, según Trump"
+      },
+      "summary": {
+        "es": "Se espera que los líderes del G20 comiencen a llegar este domingo a Florida, para asistir a la cumbre organizada por Donald Trump en su campo de golf.",
+        "en": "Se espera que los líderes del G20 comiencen a llegar este domingo a Florida, para asistir a la cumbre organizada por Donald Trump en su campo de golf."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/putin-intervendrá-en-el-g20-a-través-de-videoconferencia-según-trump/a-80211072?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-13T06:18:00.000Z",
       "tags": []
     }
   ]
