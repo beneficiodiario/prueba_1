@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T13:49:41.634Z",
+  "updatedAt": "2026-12-13T22:38:48.680Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
@@ -42,6 +42,44 @@
       "tags": []
     },
     {
+      "id": "hackers-criptografos-y-negocios-quien-gana-si-se-restringe-l",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Hackers, criptógrafos y negocios: ¿quién gana si se restringe la IA?",
+        "en": "Hackers, criptógrafos y negocios: ¿quién gana si se restringe la IA?"
+      },
+      "summary": {
+        "es": "OpenAI y Anthropic restringen la IA para proteger Internet. Más de 200 criptógrafos advierten que podrían conseguir el efecto contrario. La nota Hackers, criptógrafos y negocios: ¿quién gana si se restringe la IA? se publicó primero en CriptoNoticias -…",
+        "en": "OpenAI y Anthropic restringen la IA para proteger Internet. Más de 200 criptógrafos advierten que podrían conseguir el efecto contrario. La nota Hackers, criptógrafos y negocios: ¿quién gana si se restringe la IA? se publicó primero en CriptoNoticias -…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tecnologia/hackers-criptografos-negocios-openai-anthropic-ia-restriccion-carta/"
+      },
+      "publishedAt": "2026-12-13T14:37:11.000Z",
+      "tags": []
+    },
+    {
+      "id": "inscriben-una-inteligencia-artificial-en-bitcoin-para-proteg",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Inscriben una inteligencia artificial en Bitcoin para protegerla de la censura",
+        "en": "Inscriben una inteligencia artificial en Bitcoin para protegerla de la censura"
+      },
+      "summary": {
+        "es": "El modelo de lenguaje, denominado Brok, puede ejecutarse sin depender de los servidores de una empresa de inteligencia artificial. La nota Inscriben una inteligencia artificial en Bitcoin para protegerla de la censura se publicó primero en CriptoNoticias -…",
+        "en": "El modelo de lenguaje, denominado Brok, puede ejecutarse sin depender de los servidores de una empresa de inteligencia artificial. La nota Inscriben una inteligencia artificial en Bitcoin para protegerla de la censura se publicó primero en CriptoNoticias -…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tecnologia/inscriben-inteligencia-artificial-bitcoin-protegerla-censura/"
+      },
+      "publishedAt": "2026-12-13T18:18:11.000Z",
+      "tags": []
+    },
+    {
       "id": "entre-cientos-y-miles-de-millones-de-dolares-ya-sabemos-el-c",
       "category": "ai",
       "importance": "high",
@@ -61,41 +99,22 @@
       "tags": []
     },
     {
-      "id": "un-enjambre-de-agentes-de-ia-busca-fallas-en-shrincs-la-defe",
-      "category": "crypto",
+      "id": "presidente-xi-jinping-llega-a-miami-para-participar-de-cumbr",
+      "category": "world",
       "importance": "high",
       "title": {
-        "es": "Un enjambre de agentes de IA busca fallas en SHRINCS, la defensa postcuántica de Bitcoin",
-        "en": "Un enjambre de agentes de IA busca fallas en SHRINCS, la defensa postcuántica de Bitcoin"
+        "es": "Presidente Xi Jinping llega a Miami para participar de cumbre del G20",
+        "en": "Presidente Xi Jinping llega a Miami para participar de cumbre del G20"
       },
       "summary": {
-        "es": "«Soy demasiado tonto para trabajar en Bitcoin, pero mi agente no lo es», comentó el inversionista Nic Carter al sumarse a la iniciativa. La nota Un enjambre de agentes de IA busca fallas en SHRINCS, la defensa postcuántica de Bitcoin se publicó primero en…",
-        "en": "«Soy demasiado tonto para trabajar en Bitcoin, pero mi agente no lo es», comentó el inversionista Nic Carter al sumarse a la iniciativa. La nota Un enjambre de agentes de IA busca fallas en SHRINCS, la defensa postcuántica de Bitcoin se publicó primero en…"
+        "es": "El mandatario chino tiene en su agenda, entre otras citas, una cena con Donald Trump y un discurso como parte del encuentro internacional.",
+        "en": "El mandatario chino tiene en su agenda, entre otras citas, una cena con Donald Trump y un discurso como parte del encuentro internacional."
       },
       "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/enjambre-agentes-ia-busca-fallas-shrincs-defensa-postcuantica/"
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/presidente-xi-jinping-llega-a-miami-para-participar-de-cumbre-del-g20/a-80214008?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-13T13:05:02.000Z",
-      "tags": []
-    },
-    {
-      "id": "la-guerra-poscuantica-de-bitcoin-y-como-ganarla",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "La Guerra Poscuántica de Bitcoin y cómo ganarla",
-        "en": "La Guerra Poscuántica de Bitcoin y cómo ganarla"
-      },
-      "summary": {
-        "es": "Se está gestando una nueva guerra en Bitcoin, la de la migración poscuántica, que ya divide a la comunidad en ocho frentes. La nota La Guerra Poscuántica de Bitcoin y cómo ganarla se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y…",
-        "en": "Se está gestando una nueva guerra en Bitcoin, la de la migración poscuántica, que ya divide a la comunidad en ocho frentes. La nota La Guerra Poscuántica de Bitcoin y cómo ganarla se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/editorial/guerra-poscuantica-bitcoin-como-ganarla/"
-      },
-      "publishedAt": "2026-12-13T07:00:00.000Z",
+      "publishedAt": "2026-12-13T20:04:00.000Z",
       "tags": []
     },
     {
@@ -118,41 +137,22 @@
       "tags": []
     },
     {
-      "id": "fuerza-aerea-de-ucrania-derriba-80-de-105-drones-lanzados-po",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Fuerza Aérea de Ucrania derriba 80 de 105 drones lanzados por Rusia",
-        "en": "Fuerza Aérea de Ucrania derriba 80 de 105 drones lanzados por Rusia"
-      },
-      "summary": {
-        "es": "Las autoridades ucranianas reportaron daños en distintas localidades tras los ataques de los agresores. El presidente Zelenski pidió a la comunidad internacional no olvidar quién comenzó la guerra.",
-        "en": "Las autoridades ucranianas reportaron daños en distintas localidades tras los ataques de los agresores. El presidente Zelenski pidió a la comunidad internacional no olvidar quién comenzó la guerra."
-      },
-      "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/fuerza-aérea-de-ucrania-derriba-80-de-105-drones-lanzados-por-rusia/a-80212257?maca=spa-rss-sp-all-1122-rdf"
-      },
-      "publishedAt": "2026-12-13T11:44:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "la-soledad-y-la-falta-de-sueno-preocupan-a-jovenes-de-hong-k",
+      "id": "cathie-wood-sigue-vendiendo-nvidia-mientras-la-accion-devuel",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "La soledad y la falta de sueño preocupan a jóvenes de Hong Kong, según una encuesta",
-        "en": "La soledad y la falta de sueño preocupan a jóvenes de Hong Kong, según una encuesta"
+        "es": "Cathie Wood sigue vendiendo Nvidia mientras la acción devuelve su rally del 31% impulsado por Huang",
+        "en": "Cathie Wood sigue vendiendo Nvidia mientras la acción devuelve su rally del 31% impulsado por Huang"
       },
       "summary": {
-        "es": "Una encuesta de la YMCA de Hong Kong encontró que casi la mitad de los jóvenes consultados siente aislamiento social y que 76,4% duerme menos de lo necesario. Los resultados también registran noches prolongadas por elección y un uso extendido de dispositivos…",
-        "en": "Una encuesta de la YMCA de Hong Kong encontró que casi la mitad de los jóvenes consultados siente aislamiento social y que 76,4% duerme menos de lo necesario. Los resultados también registran noches prolongadas por elección y un uso extendido de dispositivos…"
+        "es": "ARK de Cathie Wood vendió $6.9M más en Nvidia mientras la acción devolvía su rally del 31%. Su venta de noviembre superó el valor de hoy por $16M. El post Cathie Wood sigue vendiendo Nvidia mientras la acción devuelve su rally del 31% impulsado por Huang fue…",
+        "en": "ARK de Cathie Wood vendió $6.9M más en Nvidia mientras la acción devolvía su rally del 31%. Su venta de noviembre superó el valor de hoy por $16M. El post Cathie Wood sigue vendiendo Nvidia mientras la acción devuelve su rally del 31% impulsado por Huang fue…"
       },
       "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/tecnologia/la-soledad-y-la-falta-de-sueno-preocupan-a-jovenes-de-hong-kong-segun-una-encuesta/"
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/cathie-wood-ark-venta-nvidia-ida-y-vuelta/"
       },
-      "publishedAt": "2026-12-13T13:35:26.000Z",
+      "publishedAt": "2026-12-13T21:29:15.000Z",
       "tags": []
     }
   ]
