@@ -48,7 +48,7 @@ export function CollectionView({ rows }: { rows: CollectionRow[] }) {
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Valor medio" value={eur(totals.avgCents)} hint="Precio medio de venta" />
             <Stat label="Valor floor" value={eur(totals.floorCents)} hint="Lo más barato a la venta" />
-            <Stat label="Cartas" value={String(totals.count)} hint={`${totals.distinct} distintas`} />
+            <Stat label="Cartas" value={String(totals.count)} hint={`${totals.distinct} ${totals.distinct === 1 ? "distinta" : "distintas"}`} />
             <Stat
               label="Ganancia"
               value={gain === null ? "—" : formatMoney(gain, "EUR", { signed: true })}

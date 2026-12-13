@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Layers, PiggyBank, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Layers, Link2, PiggyBank, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { colorAt } from "@/components/charts";
 import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/ui";
@@ -185,7 +185,14 @@ export default async function DashboardPage() {
       icon: <Layers className="size-5" />,
       color: "var(--warning)",
       title: "Mi colección",
-      text: cardCount ? `${cardCount} ${cardCount === 1 ? "carta" : "cartas"} distintas · ver valor` : "Tus cartas de Pokémon con su precio",
+      text: cardCount ? `${cardCount} ${cardCount === 1 ? "carta distinta" : "cartas distintas"} · ver valor` : "Tus cartas de Pokémon con su precio",
+    },
+    {
+      href: routes.links,
+      icon: <Link2 className="size-5" />,
+      color: "var(--brand-fg)",
+      title: "Links de interés",
+      text: "Bancos, brókers y carteras, explicados",
     },
   ];
 
@@ -230,6 +237,28 @@ export default async function DashboardPage() {
         />
         <QuickLink href={`${routes.wallets}?nueva=1`} icon={<Wallet className="size-[18px]" />} label="Wallet" />
       </nav>
+
+      {/* Herramientas: arriba, porque en móvil no tienen pestaña propia en la barra inferior. */}
+      <section aria-labelledby="herramientas" className="flex flex-col gap-3">
+        <h2 id="herramientas" className="text-xl font-bold">
+          Herramientas
+        </h2>
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {tools.map((tool) => (
+            <li key={tool.href} className="min-w-0">
+              <Link href={tool.href} className="block h-full">
+                <Card interactive padding="md" className="flex h-full flex-col gap-3 sm:flex-row sm:items-start">
+                  <IconTile icon={tool.icon} color={tool.color} />
+                  <span className="min-w-0">
+                    <span className="block font-display text-base font-bold leading-tight text-fg">{tool.title}</span>
+                    <span className="mt-0.5 line-clamp-2 text-sm text-fg-muted">{tool.text}</span>
+                  </span>
+                </Card>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {isNewUser ? <FirstSteps /> : null}
 
@@ -415,28 +444,6 @@ export default async function DashboardPage() {
           </Card>
         ) : null}
       </div>
-
-      {/* Herramientas */}
-      <section aria-labelledby="herramientas" className="flex flex-col gap-3">
-        <h2 id="herramientas" className="text-xl font-bold">
-          Herramientas
-        </h2>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {tools.map((tool) => (
-            <li key={tool.href} className="min-w-0">
-              <Link href={tool.href} className="block h-full">
-                <Card interactive padding="md" className="flex h-full items-start gap-3">
-                  <IconTile icon={tool.icon} color={tool.color} />
-                  <span className="min-w-0">
-                    <span className="block font-display text-base font-bold text-fg">{tool.title}</span>
-                    <span className="block text-sm text-fg-muted">{tool.text}</span>
-                  </span>
-                </Card>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       {/* Links de interés: siempre al final */}
       <section aria-labelledby="links-interes" className="flex flex-col gap-3">
