@@ -21,6 +21,28 @@ export function ConsentProvider({ children }) {
       }).catch(() => {})
     }
   }, [preferences])
+
+  // Google Analytics 4 — si hay ID configurado y analytics aceptado.
+  useEffect(() => {
+    if (!preferences?.analytics) return
+    if (!import.meta.env.PROD) return
+    import('./ga4').then(({ initGa4, updateAdConsent }) => {
+      initGa4()
+      // Si además aceptó publicidad, actualiza el Consent Mode de GA.
+      updateAdConsent(Boolean(preferences.advertising))
+    }).catch(() => {})
+  }, [preferences?.analytics, preferences?.advertising])
+
+  // Cambios de ruta → pageview en GA4 (el config inicial solo cubre la
+  // primera carga; en una SPA el resto ocurre sin recarga).
+  useEffect(() => {
+    if (!preferences?.analytics) return
+    if (!import.meta.env.PROD) return
+    import('./ga4').then(({ trackPageview }) => {
+      trackPageview(pathname, document.title)
+    }).catch(() => {})
+  }, [pathname, preferences?.analytics])
+
   useEffect(() => {
     const onStorage = event => {
       if (event.key !== CONSENT_KEY && event.key !== null) return

@@ -15,42 +15,115 @@ const OUT = resolve(__dirname, '../src/data/news.json')
 
 // Fuentes priorizadas en español (el sitio es ES). Si alguna cae, el resto
 // cubre. Los feeds EN quedan como respaldo; si entran, se muestran igual.
+// Categorías:
+//   crypto · cripto y DeFi
+//   stocks · bolsa, mercados tradicionales y ETFs
+//   ai     · inteligencia artificial y tecnología
+//   world  · política y actualidad internacional
 const SOURCES = [
-  { name: 'CriptoNoticias',   url: 'https://www.criptonoticias.com/feed/',       category: 'crypto', lang: 'es' },
-  { name: 'BeInCrypto ES',    url: 'https://es.beincrypto.com/feed/',            category: 'crypto', lang: 'es' },
-  { name: 'DiarioBitcoin',    url: 'https://www.diariobitcoin.com/feed/',        category: 'crypto', lang: 'es' },
-  { name: 'Bolsamanía',       url: 'https://www.bolsamania.com/noticias-de-bolsa-feed.xml', category: 'stocks', lang: 'es' },
-  { name: 'Expansión',        url: 'https://e00-expansion.uecdn.es/rss/mercados.xml', category: 'stocks', lang: 'es' },
-  // Respaldo en inglés si las ES fallan
-  { name: 'Decrypt',          url: 'https://decrypt.co/feed',          category: 'crypto', lang: 'en' },
-  { name: 'CoinDesk',         url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', category: 'crypto', lang: 'en' },
-  { name: 'MarketWatch',      url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories', category: 'stocks', lang: 'en' },
+  // ── Cripto ────────────────────────────────────────────────────
+  { name: 'CriptoNoticias',   url: 'https://www.criptonoticias.com/feed/',                              category: 'crypto', lang: 'es' },
+  { name: 'BeInCrypto ES',    url: 'https://es.beincrypto.com/feed/',                                   category: 'crypto', lang: 'es' },
+  { name: 'DiarioBitcoin',    url: 'https://www.diariobitcoin.com/feed/',                               category: 'crypto', lang: 'es' },
+  // ── Bolsa + ETFs ──────────────────────────────────────────────
+  { name: 'Expansión',        url: 'https://e00-expansion.uecdn.es/rss/mercados.xml',                   category: 'stocks', lang: 'es' },
+  { name: 'Cinco Días',       url: 'https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada', category: 'stocks', lang: 'es' },
+  // ── IA y tecnología ───────────────────────────────────────────
+  { name: 'Genbeta',          url: 'https://feeds.weblogssl.com/genbeta',                               category: 'ai',     lang: 'es' },
+  { name: 'Hipertextual',     url: 'https://hipertextual.com/feed',                                     category: 'ai',     lang: 'es' },
+  { name: 'Xataka',           url: 'https://www.xataka.com/tag/inteligencia-artificial/rss2.xml',       category: 'ai',     lang: 'es' },
+  // ── Mundo / internacional ─────────────────────────────────────
+  { name: 'BBC Mundo',        url: 'https://feeds.bbci.co.uk/mundo/rss.xml',                            category: 'world',  lang: 'es' },
+  { name: 'El País Mundo',    url: 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada', category: 'world', lang: 'es' },
+  { name: 'DW Español',       url: 'https://rss.dw.com/rdf/rss-sp-all',                                 category: 'world',  lang: 'es' },
+  // ── Respaldo en inglés si las ES fallan ───────────────────────
+  { name: 'Decrypt',          url: 'https://decrypt.co/feed',                                           category: 'crypto', lang: 'en' },
+  { name: 'MarketWatch',      url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories',        category: 'stocks', lang: 'en' },
+  { name: 'MIT Tech Review',  url: 'https://www.technologyreview.com/feed/',                            category: 'ai',     lang: 'en' },
 ]
+
+// Filtros estrictos por categoría: los feeds "ai" y "stocks" vienen de
+// medios tech/finanzas generales, así que solo entran si el título o el
+// resumen contienen al menos una palabra clave del tema. Usamos \b para
+// evitar falsos positivos (p.ej. "ia" dentro de "psicología").
+const AI_FILTER = [
+  'ia', 'ai', 'inteligencia artificial', 'openai', 'chatgpt', 'claude',
+  'gpt', 'gpt4', 'llm', 'llms', 'gemini', 'anthropic', 'copilot',
+  'perplexity', 'nvidia', 'deepmind', 'mistral', 'sora',
+  'red neuronal', 'redes neuronales', 'deep learning', 'machine learning',
+  'aprendizaje automático', 'modelo de lenguaje', 'generative ai',
+  'ia generativa', 'agente de ia', 'ai agent', 'robot', 'robotica',
+  'robótica', 'agi', 'chip de ia',
+]
+const STOCKS_FILTER = [
+  'bolsa', 'ibex', 'ibex 35', 'nasdaq', 'dow jones', 's&p', 'sp500',
+  'acción', 'acciones', 'etf', 'etfs', 'fed', 'bce', 'reserva federal',
+  'tipos de interés', 'tasa de interés', 'inflación', 'mercados',
+  'cotización', 'wall street', 'dividendo', 'ipo', 'opa', 'inversión',
+  'inversor', 'broker', 'ebitda', 'moody', 'fitch', 'bono', 'bonos',
+  'deuda pública', 'inversores', 'resultados', 'beneficio neto',
+  'rentabilidad', 'ganancias', 'alquiler', 'inmobiliario', 'inmuebles',
+]
+const CRYPTO_FILTER = [
+  'bitcoin', 'btc', 'ethereum', 'eth', 'solana', 'sol', 'xrp', 'ripple',
+  'cripto', 'criptomoneda', 'criptomonedas', 'blockchain', 'nft', 'defi',
+  'dapp', 'wallet', 'exchange', 'binance', 'coinbase', 'okx', 'kraken',
+  'token', 'altcoin', 'stablecoin', 'web3', 'airdrop', 'halving',
+  'minería', 'validador', 'staking', 'perp dex', 'perpetual',
+  'risex', 'txflow', 'onchain.cc', 'void network', 'grvt',
+]
+
+// Escapa metacaracteres y arma un regex con \b alrededor
+function keywordRegex(words) {
+  const esc = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  return new RegExp(`\\b(${esc.join('|')})\\b`, 'i')
+}
+const AI_RE = keywordRegex(AI_FILTER)
+const STOCKS_RE = keywordRegex(STOCKS_FILTER)
+const CRYPTO_RE = keywordRegex(CRYPTO_FILTER)
+
+function matchesTopic(item, re) {
+  const text = (item.title || '') + ' ' + (item.description || '')
+  return re.test(text)
+}
 
 // Puntuación extra para palabras clave que nos importan
 const HOT_KEYWORDS = [
-  'bitcoin', 'btc', 'ethereum', 'eth', 'solana', 'sol',
-  'fed', 'inflation', 'inflación', 'inflacion', 'rates', 'tipos',
-  's&p', 'sp500', 'nasdaq', 'dow jones', 'ipo',
-  'quantum', 'cuántic', 'cuantic', 'hack', 'exploit',
-  'etf', 'listing', 'airdrop', 'halving',
+  // Cripto
+  'bitcoin', 'btc', 'ethereum', 'eth', 'solana', 'sol', 'xrp', 'ripple',
+  'etf', 'listing', 'airdrop', 'halving', 'hack', 'exploit',
   'perp dex', 'perpetual', 'risex', 'txflow', 'onchain.cc',
   'void network', 'grvt', 'delta neutral',
-  'recession', 'recesión', 'crash', 'rally', 'all-time high', 'máximo histórico',
+  // Bolsa / macro
+  'fed', 'inflation', 'inflación', 'inflacion', 'rates', 'tipos',
+  's&p', 'sp500', 'nasdaq', 'dow jones', 'ipo', 'bce',
+  'recession', 'recesión', 'crash', 'rally',
+  'all-time high', 'máximo histórico', 'récord',
+  // IA
+  'ia', 'inteligencia artificial', 'openai', 'chatgpt', 'gpt-',
+  'claude', 'anthropic', 'gemini', 'google ai', 'meta ai',
+  'llm', 'modelo', 'agi', 'copilot', 'nvidia',
+  // Mundo / política
+  'trump', 'putin', 'biden', 'xi jinping', 'guerra',
+  'ucrania', 'rusia', 'israel', 'palestina', 'gaza',
+  'china', 'eeuu', 'estados unidos', 'otan', 'onu',
+  'sánchez', 'elecciones', 'cumbre', 'quantum', 'cuántic', 'cuantic',
 ]
 
 async function fetchFeed({ name, url, category, lang }) {
   try {
     const res = await fetch(url, {
       headers: {
-        'user-agent': 'BeneficioDiario News Bot (+https://beneficiodiario.com)',
-        'accept': 'application/rss+xml, application/xml, text/xml, */*',
+        'user-agent': 'Mozilla/5.0 (compatible; BeneficioDiarioBot/1.0; +https://beneficiodiario.com)',
+        'accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*',
       },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(20000),
+      redirect: 'follow',
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const xml = await res.text()
     const items = parseFeed(xml)
+    console.log(`[fetch] ${name}: ${items.length} items`)
     return items.map(item => ({ ...item, source: { name, url: item.link }, category, lang }))
   } catch (err) {
     console.error(`[fetch] ${name}: ${err.message}`)
@@ -179,20 +252,46 @@ async function main() {
     const key = slugify(item.title).slice(0, 40)
     if (!key || seen.has(key)) continue
     seen.add(key)
-    unique.push({ ...item, score: scoreItem(item) })
+    // Filtro estricto por categoría: si el feed se declara de un tema
+    // pero la noticia no lo trata, se descarta. Para "crypto" y "stocks"
+    // además intentamos re-categorizar si la otra pega mejor.
+    if (item.category === 'crypto' && !matchesTopic(item, CRYPTO_RE)) {
+      if (matchesTopic(item, STOCKS_RE)) item.category = 'stocks'
+      else continue
+    }
+    if (item.category === 'stocks' && !matchesTopic(item, STOCKS_RE)) {
+      if (matchesTopic(item, CRYPTO_RE)) item.category = 'crypto'
+      else continue
+    }
+    if (item.category === 'ai' && !matchesTopic(item, AI_RE)) continue
+    unique.push({ ...item, _key: key, score: scoreItem(item) })
   }
 
   unique.sort((a, b) => b.score - a.score)
 
-  // Balanceo: 4 cripto + 2 bolsa (como mucho)
-  const crypto = unique.filter(x => x.category === 'crypto').slice(0, 4)
-  const stocks = unique.filter(x => x.category === 'stocks').slice(0, 2)
-  const top = [...crypto, ...stocks]
+  // Balanceo por categoría: hasta 3 cripto, 2 de bolsa/ETF, 2 de IA, 2 de
+  // mundo. Rellenamos a 8 con las mejor puntuadas de cualquier categoría.
+  // Usamos _key (slug del título) como clave única porque el id final del
+  // item todavía no se ha calculado en este punto.
+  const byCat = cat => unique.filter(x => x.category === cat)
+  const chosen = new Map()
+  const pick = item => {
+    if (!item._key) return
+    if (chosen.has(item._key)) return
+    chosen.set(item._key, item)
+  }
+  byCat('crypto').slice(0, 3).forEach(pick)
+  byCat('stocks').slice(0, 2).forEach(pick)
+  byCat('ai').slice(0, 2).forEach(pick)
+  byCat('world').slice(0, 2).forEach(pick)
+  // Si alguna categoría no trajo nada, completamos con el resto por puntuación
+  for (const item of unique) {
+    if (chosen.size >= 8) break
+    pick(item)
+  }
+  const top = Array.from(chosen.values())
     .sort((a, b) => b.score - a.score)
-    .slice(0, 6)
-
-  // Si una noticia ES comparte categoría con una EN y ambas tratan lo mismo,
-  // la ES ya ganó por el bonus de idioma arriba; no hace falta más filtrado.
+    .slice(0, 8)
 
   const items = top.map(item => {
     const title = truncate(item.title, 140)
@@ -203,7 +302,7 @@ async function main() {
     const bothLangs = { es: title, en: title }
     const bothSum   = { es: summary, en: summary }
     return {
-      id: slugify(item.title).slice(0, 60),
+      id: slugify(item.title).slice(0, 60) || `item-${item.category}-${top.indexOf(item)}`,
       category: item.category,
       importance: importance(item.score),
       title: bothLangs,

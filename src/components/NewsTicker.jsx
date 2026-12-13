@@ -14,20 +14,26 @@ const T = {
   live:      { es: 'EN DIRECTO', en: 'LIVE' },
   all:       { es: 'Todas', en: 'All' },
   ariaLabel: { es: 'Noticias destacadas del día', en: 'Top news of the day' },
-  crypto:    { es: 'Cripto', en: 'Crypto' },
-  stocks:    { es: 'Bolsa', en: 'Stocks' },
+  crypto:    { es: 'Cripto',   en: 'Crypto' },
+  stocks:    { es: 'Bolsa',    en: 'Stocks' },
+  ai:        { es: 'IA',       en: 'AI' },
+  world:     { es: 'Mundo',    en: 'World' },
   mixed:     { es: 'Mercados', en: 'Markets' },
 }
 
 function label(cat, lang) {
   if (cat === 'crypto') return T.crypto[lang]
   if (cat === 'stocks') return T.stocks[lang]
+  if (cat === 'ai')     return T.ai[lang]
+  if (cat === 'world')  return T.world[lang]
   return T.mixed[lang]
 }
 
 function badgeTone(cat) {
   if (cat === 'crypto') return 'border-warning/40 text-warning-fg bg-warning/[0.08]'
   if (cat === 'stocks') return 'border-info/40 text-info-fg bg-info/[0.08]'
+  if (cat === 'ai')     return 'border-violet-500/40 text-violet-500 bg-violet-500/[0.08]'
+  if (cat === 'world')  return 'border-rose-500/40 text-rose-500 bg-rose-500/[0.08]'
   return 'border-line text-fg-muted bg-surface-2'
 }
 

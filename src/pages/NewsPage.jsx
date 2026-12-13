@@ -25,7 +25,7 @@ const T = {
     eyebrow: 'Noticias del día',
     title: 'Lo que mueve hoy a cripto y a bolsa',
     sub: 'Resumen diario de las noticias más relevantes de criptomonedas, mercados tradicionales y los proyectos que seguimos. Actualizado automáticamente.',
-    filters: { all: 'Todas', crypto: 'Cripto', stocks: 'Bolsa' },
+    filters: { all: 'Todas', crypto: 'Cripto', stocks: 'Bolsa', ai: 'IA', world: 'Mundo' },
     read: 'Leer en',
     moreOnBlog: 'Ver análisis en el blog →',
     updated: 'Actualizado',
@@ -38,7 +38,7 @@ const T = {
     eyebrow: 'Daily news',
     title: 'What moves crypto and stocks today',
     sub: 'Daily summary of the most relevant stories from crypto, traditional markets and the projects we follow. Updated automatically.',
-    filters: { all: 'All', crypto: 'Crypto', stocks: 'Stocks' },
+    filters: { all: 'All', crypto: 'Crypto', stocks: 'Stocks', ai: 'AI', world: 'World' },
     read: 'Read on',
     moreOnBlog: 'See analysis on the blog →',
     updated: 'Updated',
@@ -197,12 +197,24 @@ export default function NewsPage({ lang = 'es' }) {
                 const title = item.title?.[lang] || item.title?.es
                 const summary = item.summary?.[lang] || item.summary?.es
                 const url = item.source?.url
-                const tone = item.category === 'crypto' ? 'warning' : item.category === 'stocks' ? 'brand' : 'neutral'
+                const tone = item.category === 'crypto'
+                  ? 'warning'
+                  : item.category === 'stocks'
+                    ? 'brand'
+                    : item.category === 'ai'
+                      ? 'neutral'
+                      : item.category === 'world'
+                        ? 'danger'
+                        : 'neutral'
                 const catLabel = item.category === 'crypto'
                   ? (lang === 'en' ? 'Crypto' : 'Cripto')
                   : item.category === 'stocks'
                     ? (lang === 'en' ? 'Stocks' : 'Bolsa')
-                    : (lang === 'en' ? 'Markets' : 'Mercados')
+                    : item.category === 'ai'
+                      ? (lang === 'en' ? 'AI' : 'IA')
+                      : item.category === 'world'
+                        ? (lang === 'en' ? 'World' : 'Mundo')
+                        : (lang === 'en' ? 'Markets' : 'Mercados')
 
                 return (
                   <motion.article key={item.id} variants={fadeUp}>
