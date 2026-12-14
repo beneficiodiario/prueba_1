@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { assertAccountForUser } from "@/features/accounts/service";
 import { getUserCategories } from "@/features/transactions/queries";
 import { DEFAULT_CATEGORIES, isDefaultCategoryId } from "@/lib/categories";
 import { tables, withUserLock } from "@/lib/db";
@@ -97,6 +98,7 @@ export async function saveScannedReceipt(userId: string, image: Uint8Array, rawF
     if (previous) return previous;
   }
   await assertExpenseCategory(userId, fields.categoryId);
+  await assertAccountForUser(userId, fields.accountId, fields.currency);
   const normalized = await normalizeReceiptImage(image);
 
   const key = storageKey(userId, receiptId, "jpg");
@@ -135,18 +137,20 @@ export async function saveScannedReceipt(userId: string, image: Uint8Array, rawF
         currency: fields.currency,
         date: fields.date,
         categoryId: fields.categoryId,
+        accountId: fields.accountId ?? null,
         merchant: fields.merchant ?? null,
         note: fields.note ?? null,
         paymentMethod: fields.paymentMethod ?? null,
         taxCents: fields.taxCents ?? null,
         receiptId,
       });
-    // Con una categoría propia, el gasto se crea bajo el mismo cerrojo que usa su borrado y se
-    // vuelve a comprobar que sigue existiendo: así nunca queda apuntando a una categoría eliminada.
-    const tx = isDefaultCategoryId(fields.categoryId)
+    // Con una categoría propia o una cuenta, el gasto se crea bajo el mismo cerrojo que usa su borrado
+    // y se vuelve a comprobar que siguen existiendo: así nunca queda apuntando a algo eliminado.
+    const tx = isDefaultCategoryId(fields.categoryId) && !fields.accountId
       ? await createExpense()
       : await withUserLock(userId, MOVEMENTS_LOCK_SCOPE, async () => {
           await assertExpenseCategory(userId, fields.categoryId);
+          await assertAccountForUser(userId, fields.accountId, fields.currency);
           return createExpense();
         });
     transactionId = tx.id;

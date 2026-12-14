@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { assertAccountForUser } from "@/features/accounts/service";
 import { createTransactionForUser } from "@/features/transactions/service";
 import { newId, tables, withUserLock } from "@/lib/db";
 import type { RecurringExpense } from "@/lib/db/schema";
@@ -24,6 +25,7 @@ const inputSchema = z
     pendingCents: z.number().int().min(0).max(MAX_CENTS).nullable().default(null),
     annualRate: z.number().min(0).max(0.5, "Interés fuera de rango.").nullable().default(null),
     categoryId: z.string().trim().min(1).max(64).optional(),
+    accountId: z.string().trim().max(64).nullable().default(null),
     note: z.string().trim().max(300).nullable().default(null),
   })
   .refine((v) => v.endDate === null || v.endDate >= v.startDate, {
@@ -40,6 +42,7 @@ export async function listRecurring(userId: string): Promise<RecurringExpense[]>
 
 export async function saveRecurring(userId: string, id: string | null, input: unknown): Promise<RecurringExpense> {
   const data = parseOrThrow(inputSchema, input);
+  await assertAccountForUser(userId, data.accountId, data.currency);
   const now = Date.now();
   const categoryId = data.categoryId ?? recurringKind(data.kind).categoryId;
   if (!id) {
@@ -69,6 +72,7 @@ export async function payRecurring(userId: string, id: string) {
     const due = nextCharge(row, todayISO());
     if (!due) throw new ApiError(400, "Este gasto ya no tiene cargos pendientes.");
 
+    const account = row.accountId ? await tables.accounts.get(userId, row.accountId) : null;
     const transaction = await createTransactionForUser(userId, {
       kind: "expense",
       amountCents: row.monthlyCents,
@@ -78,6 +82,7 @@ export async function payRecurring(userId: string, id: string) {
       merchant: row.name,
       note: `Cargo recurrente (${recurringKind(row.kind).label.toLowerCase()})`,
       paymentMethod: "direct_debit",
+      accountId: account?.id ?? null,
     });
 
     const pendingCents = row.pendingCents === null ? null : splitPayment(row.pendingCents, row.monthlyCents, row.annualRate).pendingAfterCents;

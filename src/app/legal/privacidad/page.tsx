@@ -87,6 +87,10 @@ const sections: LegalSection[] = [
           </li>
           <li>Categorías y presupuestos que crees.</li>
           <li>
+            Cuentas que crees para repartir tu dinero: nombre, tipo, moneda, saldo y traspasos entre ellas. Los apuntas
+            tú; la aplicación no se conecta a tu banco ni te pide ningún número de cuenta.
+          </li>
+          <li>
             Operaciones de inversión: activo (por ejemplo, su símbolo de cotización), cantidad, precio, comisiones y
             fecha.
           </li>

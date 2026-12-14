@@ -27,6 +27,7 @@ function revalidateFeature() {
   revalidatePath(routes.transactions);
   revalidatePath(BUDGETS_PATH);
   revalidatePath(CATEGORIES_PATH);
+  revalidatePath(routes.accounts, "layout");
 }
 
 export async function createTransactionAction(input: unknown): Promise<ActionResult<TransactionDTO>> {

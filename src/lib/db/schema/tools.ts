@@ -25,6 +25,8 @@ export interface RecurringExpense {
   annualRate: number | null;
   /** Categoría con la que se apunta el movimiento al marcar el cargo. */
   categoryId: string;
+  /** Cuenta en la que se apunta el cargo. Si se borró, el cargo se apunta sin cuenta. */
+  accountId?: string | null;
   note: string | null;
   /** Último mes ("YYYY-MM") cuyo cargo ya se apuntó como movimiento. */
   lastPaidMonth: string | null;

@@ -57,6 +57,7 @@ export const saveReceiptFieldsSchema = z.object({
     .refine(isISODate, "La fecha no es válida.")
     .refine(isPlausibleReceiptDate, "La fecha no puede ser futura ni anterior al año 2000."),
   categoryId: z.string().trim().min(1, "Elige una categoría.").max(64),
+  accountId: z.string().trim().max(64).nullish(),
   merchant: z.string().trim().max(120, "Máximo 120 caracteres.").nullish(),
   note: z.string().trim().max(500, "Máximo 500 caracteres.").nullish(),
   paymentMethod: z.enum(["card", "cash", "transfer", "bizum", "direct_debit", "other"]).nullish(),

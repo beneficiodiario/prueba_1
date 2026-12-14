@@ -1,0 +1,249 @@
+import "server-only";
+import { z } from "zod";
+import { CHART_COLORS } from "@/components/charts/palette";
+import { createFxConverter } from "@/features/transactions/queries";
+import { kv, newId, tables, withUserLock, type KVOp } from "@/lib/db";
+import type { MoneyAccount, MoneyTransfer, Transaction } from "@/lib/db/schema";
+import { isISODate, todayISO } from "@/lib/dates";
+import { SUPPORTED_CURRENCIES } from "@/lib/money";
+import { ApiError, parseOrThrow } from "@/server/api";
+import { MOVEMENTS_LOCK_SCOPE, loadTransactions } from "@/server/transactions";
+import { computeBalances, type AccountBalance } from "./calc";
+
+/**
+ * Cuentas de dinero y traspasos. Todo lo que escribe va bajo el cerrojo de movimientos, el mismo
+ * que usan los gastos que apuntan a una cuenta: así no se crea un gasto en una cuenta que se está
+ * borrando ni se ajusta un saldo con movimientos a medio guardar.
+ */
+
+export const MAX_ACCOUNTS = 30;
+export const MAX_TRANSFERS = 2_000;
+const MAX_CENTS = 1_000_000_000_00;
+/** Escrituras por petición atómica al borrar una cuenta (misma razón que al borrar una categoría). */
+const DELETE_CHUNK = 500;
+
+const CURRENCY_CODES: readonly string[] = SUPPORTED_CURRENCIES.map((c) => c.code);
+
+const idSchema = z.string().trim().min(1, "Falta el identificador.").max(64);
+const amountSchema = z
+  .number({ error: "Introduce un importe." })
+  .int("El importe no es válido.")
+  .positive("El importe debe ser mayor que cero.")
+  .max(MAX_CENTS, "El importe es demasiado grande.");
+
+const accountSchema = z.object({
+  name: z.string().trim().min(1, "Ponle un nombre.").max(40, "Máximo 40 caracteres."),
+  kind: z.enum(["bank", "savings", "cash", "card", "other"]),
+  /** Solo se tiene en cuenta al crearla. */
+  currency: z.string().refine((v) => CURRENCY_CODES.includes(v), "Moneda no válida."),
+  /** Saldo a día de hoy. Al editar, si falta, el saldo no se toca. */
+  balanceCents: z
+    .number()
+    .int("El saldo no es válido.")
+    .min(-MAX_CENTS, "El saldo es demasiado grande.")
+    .max(MAX_CENTS, "El saldo es demasiado grande.")
+    .optional(),
+  color: z.string().refine((v) => CHART_COLORS.includes(v), "Elige uno de los colores disponibles."),
+  isDefault: z.boolean().default(false),
+});
+
+const transferSchema = z
+  .object({
+    fromAccountId: idSchema,
+    toAccountId: idSchema,
+    amountCents: amountSchema,
+    /** Obligatorio solo si las cuentas tienen monedas distintas. */
+    receivedCents: amountSchema.nullish(),
+    date: z.string().refine(isISODate, "La fecha no es válida."),
+    note: z.string().trim().max(300, "Máximo 300 caracteres.").nullish(),
+  })
+  .refine((v) => v.fromAccountId !== v.toAccountId, { message: "Elige dos cuentas distintas.", path: ["toAccountId"] });
+
+/** Cuentas de la persona: la principal primero y después por orden de alta. */
+export async function listAccounts(userId: string): Promise<MoneyAccount[]> {
+  const rows = await tables.accounts.all(userId);
+  return rows.sort(
+    (a, b) => Number(b.isDefault) - Number(a.isDefault) || a.createdAt - b.createdAt || a.id.localeCompare(b.id),
+  );
+}
+
+/**
+ * Lanza 400 si la cuenta no es de la persona o si su moneda no es la del movimiento: con monedas
+ * mezcladas el saldo dejaría de ser una suma exacta. Sin cuenta no hace nada (0 órdenes).
+ */
+export async function assertAccountForUser(userId: string, accountId: string | null | undefined, currency: string): Promise<void> {
+  if (!accountId) return;
+  const account = await tables.accounts.get(userId, accountId);
+  const message = !account
+    ? "Esa cuenta no existe. Elige otra."
+    : account.currency !== currency
+      ? `La cuenta «${account.name}» está en ${account.currency}: apunta el importe en esa moneda.`
+      : null;
+  if (message) throw new ApiError(400, message, { accountId: message });
+}
+
+export type AccountWithBalance = MoneyAccount & AccountBalance;
+
+export interface AccountsOverview {
+  accounts: AccountWithBalance[];
+  transfers: MoneyTransfer[];
+  /** Suma de los saldos en la moneda base. */
+  totalCents: number;
+  /** Faltaba algún tipo de cambio: el total es aproximado. */
+  approximate: boolean;
+}
+
+/** Cuentas con su saldo de hoy y el total. Pasa `transactions` si ya los has cargado. */
+export async function getAccountsOverview(
+  userId: string,
+  baseCurrency: string,
+  transactions?: readonly Transaction[],
+): Promise<AccountsOverview> {
+  const [rows, transfers, txs] = await Promise.all([
+    listAccounts(userId),
+    tables.transfers.all(userId),
+    transactions ?? loadTransactions(userId),
+  ]);
+  const balances = computeBalances(rows, txs, transfers, todayISO());
+  const fx = createFxConverter(baseCurrency);
+  const accounts: AccountWithBalance[] = [];
+  let totalCents = 0;
+  for (const row of rows) {
+    const balance = balances.get(row.id) ?? { balanceCents: row.openingCents, upcomingCents: 0 };
+    accounts.push({ ...row, ...balance });
+    totalCents += await fx.convert(balance.balanceCents, row.currency);
+  }
+  return { accounts, transfers, totalCents, approximate: fx.approximate };
+}
+
+/** Saldo inicial con el que el saldo de hoy de la cuenta pasa a ser `targetCents` (cuadrar con el banco). */
+async function openingForBalance(userId: string, account: MoneyAccount, targetCents: number): Promise<number> {
+  const [transactions, transfers] = await Promise.all([loadTransactions(userId), tables.transfers.all(userId)]);
+  const current = computeBalances([account], transactions, transfers, todayISO()).get(account.id)?.balanceCents ?? account.openingCents;
+  return account.openingCents + targetCents - current;
+}
+
+export async function saveAccount(userId: string, id: string | null, input: unknown): Promise<MoneyAccount> {
+  const data = parseOrThrow(accountSchema, input);
+  return withUserLock(userId, MOVEMENTS_LOCK_SCOPE, async () => {
+    const accounts = await tables.accounts.all(userId);
+    const existing = id ? accounts.find((a) => a.id === id) : undefined;
+    if (id && !existing) throw new ApiError(404, "Esa cuenta ya no existe.");
+    if (!existing && accounts.length >= MAX_ACCOUNTS) throw new ApiError(400, `Puedes tener hasta ${MAX_ACCOUNTS} cuentas.`);
+
+    const others = accounts.filter((a) => a.id !== existing?.id);
+    const lower = data.name.toLocaleLowerCase("es");
+    if (others.some((a) => a.name.toLocaleLowerCase("es") === lower)) {
+      throw new ApiError(400, "Ya tienes una cuenta con ese nombre.", { name: "Ya tienes una cuenta con ese nombre." });
+    }
+
+    let openingCents = existing?.openingCents ?? data.balanceCents ?? 0;
+    if (existing && data.balanceCents !== undefined) openingCents = await openingForBalance(userId, existing, data.balanceCents);
+
+    const now = Date.now();
+    // Siempre hay una principal: la primera lo es, y solo deja de serlo al elegir otra.
+    const isDefault = data.isDefault || !others.some((a) => a.isDefault);
+    const row: MoneyAccount = {
+      id: existing?.id ?? newId(),
+      userId,
+      name: data.name,
+      kind: data.kind,
+      currency: existing?.currency ?? data.currency,
+      openingCents,
+      color: data.color,
+      isDefault,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    };
+    const demoted = isDefault ? others.filter((a) => a.isDefault).map((a) => ({ ...a, isDefault: false, updatedAt: now })) : [];
+    await tables.accounts.putMany(userId, [row, ...demoted]);
+    return row;
+  });
+}
+
+/**
+ * Elimina una cuenta. Sus movimientos se conservan sin cuenta, y los traspasos con otras cuentas
+ * también (para no descuadrarlas), sin el lado eliminado. La cuenta se borra al final: si algo
+ * falla a medias, sigue existiendo y repetir el borrado termina el trabajo.
+ */
+export async function deleteAccount(userId: string, id: unknown): Promise<{ unlinked: number }> {
+  const accountId = parseOrThrow(idSchema, id);
+  return withUserLock(
+    userId,
+    MOVEMENTS_LOCK_SCOPE,
+    async () => {
+      const [accounts, transactions, transfers] = await Promise.all([
+        listAccounts(userId),
+        loadTransactions(userId),
+        tables.transfers.all(userId),
+      ]);
+      const account = accounts.find((a) => a.id === accountId);
+      if (!account) throw new ApiError(404, "Esa cuenta ya no existe.");
+
+      const now = Date.now();
+      const linked = transactions.filter((tx) => tx.accountId === accountId);
+      const unlink = (side: string | null) => (side === accountId ? null : side);
+      const ops: KVOp[] = [
+        ...linked.map((tx) => tables.transactions.putOp(userId, { ...tx, accountId: null, updatedAt: now })),
+        ...transfers
+          .filter((t) => t.fromAccountId === accountId || t.toAccountId === accountId)
+          .map((t) => ({ ...t, fromAccountId: unlink(t.fromAccountId), toAccountId: unlink(t.toAccountId), updatedAt: now }))
+          .map((t) => (t.fromAccountId || t.toAccountId ? tables.transfers.putOp(userId, t) : tables.transfers.deleteOp(userId, t.id))),
+      ];
+      for (let i = 0; i < ops.length; i += DELETE_CHUNK) await kv.atomic(ops.slice(i, i + DELETE_CHUNK));
+
+      const heir = account.isDefault ? accounts.find((a) => a.id !== accountId) : undefined;
+      await kv.atomic([
+        ...(heir ? [tables.accounts.putOp(userId, { ...heir, isDefault: true, updatedAt: now })] : []),
+        tables.accounts.deleteOp(userId, accountId),
+      ]);
+      return { unlinked: linked.length };
+    },
+    { ttlMs: 30_000 },
+  );
+}
+
+export async function createTransfer(userId: string, input: unknown): Promise<MoneyTransfer> {
+  const data = parseOrThrow(transferSchema, input);
+  return withUserLock(userId, MOVEMENTS_LOCK_SCOPE, async () => {
+    const [from, to, count] = await Promise.all([
+      tables.accounts.get(userId, data.fromAccountId),
+      tables.accounts.get(userId, data.toAccountId),
+      tables.transfers.count(userId),
+    ]);
+    const missing = "Esa cuenta no existe. Elige otra.";
+    if (!from) throw new ApiError(400, missing, { fromAccountId: missing });
+    if (!to) throw new ApiError(400, missing, { toAccountId: missing });
+    if (count >= MAX_TRANSFERS) throw new ApiError(409, "Has llegado al máximo de traspasos. Borra los que ya no necesites para añadir más.");
+
+    const receivedCents = from.currency === to.currency ? data.amountCents : data.receivedCents;
+    if (!receivedCents) {
+      const message = `Indica cuánto llega en ${to.currency}.`;
+      throw new ApiError(400, message, { receivedCents: message });
+    }
+    const now = Date.now();
+    const row: MoneyTransfer = {
+      id: newId(),
+      userId,
+      fromAccountId: from.id,
+      toAccountId: to.id,
+      amountCents: data.amountCents,
+      currency: from.currency,
+      receivedCents,
+      receivedCurrency: to.currency,
+      date: data.date,
+      note: data.note || null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await tables.transfers.put(userId, row);
+    return row;
+  });
+}
+
+export async function deleteTransfer(userId: string, id: unknown): Promise<void> {
+  const transferId = parseOrThrow(idSchema, id);
+  await withUserLock(userId, MOVEMENTS_LOCK_SCOPE, async () => {
+    if (!(await tables.transfers.delete(userId, transferId))) throw new ApiError(404, "Ese traspaso ya no existe.");
+  });
+}

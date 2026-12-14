@@ -36,6 +36,7 @@ export const transactionInputSchema = z.object({
   paymentMethod: z.enum(["card", "cash", "transfer", "bizum", "direct_debit", "other"]).nullish(),
   taxCents: z.number().int().min(0).max(1_000_000_000_00).nullish(),
   receiptId: z.string().trim().max(64).nullish(),
+  accountId: z.string().trim().max(64).nullish(),
 });
 
 export type TransactionInput = z.input<typeof transactionInputSchema>;
@@ -92,6 +93,7 @@ export async function createTransaction(
     paymentMethod: data.paymentMethod ?? null,
     taxCents: data.taxCents ?? null,
     receiptId: emptyToNull(data.receiptId),
+    accountId: emptyToNull(data.accountId),
     createdAt: now,
     updatedAt: now,
   };
@@ -125,6 +127,7 @@ export async function updateTransaction(
   if (data.paymentMethod !== undefined) patch.paymentMethod = data.paymentMethod ?? null;
   if (data.taxCents !== undefined) patch.taxCents = data.taxCents ?? null;
   if (data.receiptId !== undefined) patch.receiptId = emptyToNull(data.receiptId);
+  if (data.accountId !== undefined) patch.accountId = emptyToNull(data.accountId);
 
   const current = await tables.transactions.get(userId, id);
   if (!current) throw new ApiError(404, "No encontramos ese movimiento.");

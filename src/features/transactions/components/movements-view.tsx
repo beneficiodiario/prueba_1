@@ -11,10 +11,12 @@ import {
   Input,
   PageHeader,
   SegmentedControl,
+  Select,
   Spinner,
   buttonClasses,
 } from "@/components/ui";
 import { CategoryIcon } from "@/components/category-icon";
+import type { AccountOption } from "@/features/accounts/calc";
 import type { Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
@@ -36,6 +38,7 @@ export type InitialSheet = { mode: "new"; kind: TransactionKind } | { mode: "edi
 export interface MovementsViewProps {
   baseCurrency: string;
   categories: Category[];
+  accounts: AccountOption[];
   today: string;
   currentMonth: string;
   period: ResolvedPeriod;
@@ -50,7 +53,7 @@ export interface MovementsViewProps {
   hasAny: boolean;
   /** Fecha del movimiento más reciente (para avisar si está fuera del periodo que se mira). */
   latestDate: string | null;
-  filters: { kind: KindFilter; categoryId: string | null; q: string };
+  filters: { kind: KindFilter; categoryId: string | null; /** Id de cuenta o "ninguna". */ accountId: string | null; q: string };
   page: number;
   pageSize: number;
   /** Última página que el servidor sirve (`?pagina=` se acota a este valor). */
@@ -70,7 +73,7 @@ function sheetFrom(initial: InitialSheet): SheetState {
 }
 
 export function MovementsView(props: MovementsViewProps) {
-  const { baseCurrency, categories, period, filters, transactions, total, page, pageSize } = props;
+  const { baseCurrency, categories, accounts, period, filters, transactions, total, page, pageSize } = props;
   const router = useRouter();
   const { update, hrefWith, isPending } = useUrlParams();
 
@@ -116,7 +119,7 @@ export function MovementsView(props: MovementsViewProps) {
         .map((x) => x.c),
     [categories, kindValue, usage],
   );
-  const hasFilters = filters.kind !== "todos" || Boolean(filters.categoryId) || Boolean(filters.q);
+  const hasFilters = filters.kind !== "todos" || Boolean(filters.categoryId) || Boolean(filters.accountId) || Boolean(filters.q);
   const selectedCategory = filters.categoryId ? categories.find((c) => c.id === filters.categoryId) ?? null : null;
 
   const setKind = (k: KindFilter) => {
@@ -127,7 +130,7 @@ export function MovementsView(props: MovementsViewProps) {
   const setCategory = (id: string | null) => update({ categoria: id });
   const clearFilters = () => {
     setQ("");
-    update({ tipo: null, categoria: null, q: null });
+    update({ tipo: null, categoria: null, cuenta: null, q: null });
   };
   const setPill = (slug: PeriodSlug) => update({ periodo: slug === "este-mes" ? null : slug, mes: null });
   const setMonth = (month: string) =>
@@ -237,6 +240,23 @@ export function MovementsView(props: MovementsViewProps) {
               </div>
             </div>
 
+            {accounts.length > 0 && (
+              <Select
+                aria-label="Filtrar por cuenta"
+                value={filters.accountId ?? ""}
+                onChange={(e) => update({ cuenta: e.target.value || null })}
+                className="h-11 rounded-pill text-sm font-medium"
+              >
+                <option value="">Todas las cuentas</option>
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+                <option value="ninguna">Sin cuenta</option>
+              </Select>
+            )}
+
             <div
               role="group"
               aria-label="Filtrar por categoría"
@@ -271,6 +291,7 @@ export function MovementsView(props: MovementsViewProps) {
               <TransactionList
                 transactions={transactions}
                 categories={categories}
+                accounts={accounts}
                 baseCurrency={baseCurrency}
                 dayTotals={props.dayTotals}
                 onSelect={openEdit}
@@ -365,6 +386,8 @@ export function MovementsView(props: MovementsViewProps) {
         transaction={sheet.transaction}
         defaultKind={sheet.kind}
         categories={categories}
+        accounts={accounts}
+        defaultAccountId={filters.accountId}
         baseCurrency={baseCurrency}
       />
     </>

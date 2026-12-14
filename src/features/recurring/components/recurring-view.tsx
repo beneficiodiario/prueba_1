@@ -21,6 +21,8 @@ import {
   Textarea,
   toast,
 } from "@/components/ui";
+import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
+import { AccountSelect } from "@/features/accounts/components/account-select";
 import type { RecurringExpense, RecurringKind } from "@/lib/db/schema";
 import { findCategory, type Category } from "@/lib/categories";
 import { daysBetween, formatDate, type ISODate } from "@/lib/dates";
@@ -41,11 +43,13 @@ import {
 export interface RecurringViewProps {
   rows: RecurringExpense[];
   categories: Category[];
+  /** Solo las que están en `currency`: los totales de esta pantalla suman sin convertir. */
+  accounts: AccountOption[];
   currency: string;
   today: ISODate;
 }
 
-export function RecurringView({ rows, categories, currency, today }: RecurringViewProps) {
+export function RecurringView({ rows, categories, accounts, currency, today }: RecurringViewProps) {
   const [editing, setEditing] = useState<{ open: boolean; row: RecurringExpense | null; key: number }>({ open: false, row: null, key: 0 });
   const open = (row: RecurringExpense | null) => setEditing((e) => ({ open: true, row, key: e.key + 1 }));
   const totals = summarize(rows, today);
@@ -119,6 +123,7 @@ export function RecurringView({ rows, categories, currency, today }: RecurringVi
         open={editing.open}
         row={editing.row}
         categories={categories.filter((c) => c.kind === "expense")}
+        accounts={accounts}
         currency={currency}
         today={today}
         onClose={() => setEditing((e) => ({ ...e, open: false }))}
@@ -223,6 +228,7 @@ function RecurringSheet({
   open,
   row,
   categories,
+  accounts,
   currency,
   today,
   onClose,
@@ -230,6 +236,7 @@ function RecurringSheet({
   open: boolean;
   row: RecurringExpense | null;
   categories: Category[];
+  accounts: AccountOption[];
   currency: string;
   today: ISODate;
   onClose: () => void;
@@ -245,6 +252,9 @@ function RecurringSheet({
   const [pendingCents, setPendingCents] = useState<number | null>(row?.pendingCents ?? null);
   const [rate, setRate] = useState(row?.annualRate != null ? String(+(row.annualRate * 100).toFixed(3)).replace(".", ",") : "");
   const [categoryId, setCategoryId] = useState(row?.categoryId ?? recurringKind(kind).categoryId);
+  const [account, setAccount] = useState<AccountOption | null>(
+    () => (row ? accounts.find((a) => a.id === row.accountId) : defaultAccount(accounts)) ?? null,
+  );
   const [note, setNote] = useState(row?.note ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, startTransition] = useTransition();
@@ -269,6 +279,7 @@ function RecurringSheet({
         pendingCents: hasBalance ? pendingCents : null,
         annualRate: hasBalance ? rateNumber : null,
         categoryId,
+        accountId: account?.id ?? null,
         note: note.trim() || null,
       });
       if (!result.ok) {
@@ -368,6 +379,11 @@ function RecurringSheet({
               ))}
             </Select>
           </Field>
+          {accounts.length > 0 && (
+            <Field label="Cuenta de cargo" error={errors.accountId}>
+              <AccountSelect accounts={accounts} value={account?.id ?? null} onChange={setAccount} />
+            </Field>
+          )}
           <Field label="Nota (opcional)">
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} />
           </Field>

@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowLeftRight, ChevronRight, Landmark, Plus } from "lucide-react";
+import { Badge, Button, Card, EmptyState, PageHeader } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { formatMoney } from "@/lib/money";
+import { routes } from "@/lib/site";
+import { accountKind } from "../calc";
+import type { AccountWithBalance } from "../service";
+import { AccountSheet } from "./account-sheet";
+import { AccountTile } from "./account-tile";
+import { TransferSheet } from "./transfer-sheet";
+
+export interface AccountsViewProps {
+  accounts: AccountWithBalance[];
+  totalCents: number;
+  approximate: boolean;
+  baseCurrency: string;
+}
+
+export function AccountsView({ accounts, totalCents, approximate, baseCurrency }: AccountsViewProps) {
+  const [sheet, setSheet] = useState<{ open: "account" | "transfer" | null; key: number }>({ open: null, key: 0 });
+  const show = (open: "account" | "transfer") => setSheet((s) => ({ open, key: s.key + 1 }));
+  const close = () => setSheet((s) => ({ ...s, open: null }));
+
+  return (
+    <>
+      <PageHeader
+        title="Cuentas"
+        subtitle="Cuánto tienes en cada sitio: banco, ahorro, efectivo o tarjeta"
+        actions={
+          accounts.length > 0 ? (
+            <>
+              {accounts.length > 1 && (
+                <Button size="sm" variant="secondary" leftIcon={<ArrowLeftRight />} onClick={() => show("transfer")}>
+                  Traspaso
+                </Button>
+              )}
+              <Button size="sm" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => show("account")}>
+                Nueva
+              </Button>
+            </>
+          ) : undefined
+        }
+      />
+
+      {accounts.length === 0 ? (
+        <EmptyState
+          icon={<Landmark />}
+          title="Sin cuentas todavía"
+          description="Crea una por cada sitio donde tengas dinero y di de cuál sale cada gasto. El saldo se actualiza solo."
+          action={
+            <Button leftIcon={<Plus strokeWidth={2.6} />} onClick={() => show("account")}>
+              Crear la primera
+            </Button>
+          }
+          className="rounded-card border border-dashed border-line-strong"
+        />
+      ) : (
+        <div className="flex flex-col gap-5">
+          <Card variant="brand" radius="blob">
+            <p className="text-[15px] font-medium text-white/95">Total en tus cuentas</p>
+            <p className="money mt-1 text-[clamp(2rem,9vw,3rem)] font-extrabold leading-tight [overflow-wrap:anywhere]">
+              {formatMoney(totalCents, baseCurrency)}
+            </p>
+            {approximate && (
+              <p className="mt-1 text-[13px] text-white/95">Falta algún tipo de cambio: el total es aproximado.</p>
+            )}
+          </Card>
+
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Tus cuentas">
+            {accounts.map((account) => (
+              <li key={account.id} className="min-w-0">
+                <Link href={`${routes.accounts}/${encodeURIComponent(account.id)}`} className="block h-full">
+                  <Card interactive padding="sm" className="flex h-full items-center gap-3">
+                    <AccountTile account={account} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate font-semibold text-fg">{account.name}</span>
+                        {account.isDefault && <Badge size="sm">Principal</Badge>}
+                      </span>
+                      <span className="block text-sm text-fg-muted">
+                        {accountKind(account.kind).label}
+                        {account.upcomingCents !== 0 &&
+                          ` · previsto ${formatMoney(account.upcomingCents, account.currency, { signed: true })}`}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        "money shrink-0 text-right text-lg font-bold",
+                        account.balanceCents < 0 ? "text-danger-fg" : "text-fg",
+                      )}
+                    >
+                      {formatMoney(account.balanceCents, account.currency)}
+                    </span>
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-subtle" />
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <AccountSheet
+        key={`account-${sheet.key}`}
+        open={sheet.open === "account"}
+        onClose={close}
+        account={null}
+        baseCurrency={baseCurrency}
+        count={accounts.length}
+      />
+      <TransferSheet key={`transfer-${sheet.key}`} open={sheet.open === "transfer"} onClose={close} accounts={accounts} />
+    </>
+  );
+}

@@ -6,6 +6,8 @@ import type {
   Budget,
   CollectionCard,
   CustomCategory,
+  MoneyAccount,
+  MoneyTransfer,
   RecurringExpense,
   SplitExpense,
   InvestmentOp,
@@ -32,6 +34,8 @@ import type {
  *   u:<userId>:rec       hash  id → gasto recurrente     (tables.recurring)
  *   u:<userId>:spl       hash  id → gasto compartido     (tables.splits)
  *   u:<userId>:crd       hash  id → carta de colección   (tables.cards)
+ *   u:<userId>:acc       hash  id → cuenta de dinero     (tables.accounts)
+ *   u:<userId>:trf       hash  id → traspaso             (tables.transfers)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
  *   u:<userId>:imgs      hash      fichero → bytes que ocupa la foto guardada (base64)
@@ -151,6 +155,8 @@ export const tables = {
   recurring: defineUserTable<RecurringExpense>("rec"),
   splits: defineUserTable<SplitExpense>("spl"),
   cards: defineUserTable<CollectionCard>("crd"),
+  accounts: defineUserTable<MoneyAccount>("acc"),
+  transfers: defineUserTable<MoneyTransfer>("trf"),
 } as const;
 
 /** Claves del usuario que no son tablas. */

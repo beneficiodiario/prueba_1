@@ -39,6 +39,8 @@ export interface Transaction {
   taxCents: number | null;
   /** Ticket del que se extrajo. */
   receiptId: string | null;
+  /** Cuenta de la que sale o en la que entra el dinero. Falta en los movimientos anteriores a las cuentas. */
+  accountId?: string | null;
   createdAt: number;
   updatedAt: number;
 }

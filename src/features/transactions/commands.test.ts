@@ -83,7 +83,7 @@ async function seedUser(rows = 2_000) {
 }
 
 describe("órdenes a Redis por pantalla", () => {
-  it("página de movimientos: 4 órdenes, tenga los movimientos que tenga", async () => {
+  it("página de movimientos: 5 órdenes, tenga los movimientos que tenga", async () => {
     const u = await seedUser();
     const counter = startCounting();
     const page = await loadMovementsPage(u, {
@@ -99,11 +99,11 @@ describe("órdenes a Redis por pantalla", () => {
     expect(page.editing?.id).toBe("t5");
     expect(page.dayTotals.length).toBeGreaterThan(0);
     expect(page.budgets).toHaveLength(1);
-    // Ajustes (get) + movimientos, categorías y presupuestos (hvals ×3).
-    expect(counter.calls.sort()).toEqual(["get", "hvals", "hvals", "hvals"]);
+    // Ajustes (get) + cuentas, movimientos, categorías y presupuestos (hvals ×4).
+    expect(counter.calls.sort()).toEqual(["get", "hvals", "hvals", "hvals", "hvals"]);
   });
 
-  it("panel de inicio: 4 órdenes para todos los bloques de movimientos", async () => {
+  it("panel de inicio: 6 órdenes para todos los bloques de movimientos", async () => {
     const u = await seedUser();
     const counter = startCounting();
     const blocks = startDashboardMovements(u);
@@ -126,7 +126,7 @@ describe("órdenes a Redis por pantalla", () => {
     expect(recent).toHaveLength(5);
     expect(totalCount).toBe(2_000);
     expect(budgets).toHaveLength(1);
-    expect(counter.calls.sort()).toEqual(["get", "hvals", "hvals", "hvals"]);
+    expect(counter.calls.sort()).toEqual(["get", "hvals", "hvals", "hvals", "hvals", "hvals"]);
   });
 
   it("presupuestos y categorías: una carga compartida", async () => {

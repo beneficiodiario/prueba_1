@@ -30,5 +30,6 @@ export const POST = handleApi(async (request: Request) => {
   revalidatePath(routes.app);
   revalidatePath(routes.scan);
   revalidatePath(routes.transactions);
+  revalidatePath(routes.accounts, "layout");
   return NextResponse.json(saved, { status: 201, headers: { "Cache-Control": "no-store" } });
 });

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { AccountOption } from "@/features/accounts/calc";
 import { findCategory, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatRelativeDay, todayISO } from "@/lib/dates";
@@ -13,6 +14,8 @@ import { TransactionRow } from "./transaction-row";
 export interface TransactionListProps {
   transactions: TransactionDTO[];
   categories: Category[];
+  /** Para mostrar de qué cuenta es cada movimiento. */
+  accounts?: readonly AccountOption[];
   baseCurrency: string;
   /** Totales por día (moneda base). Si faltan, se calculan con las filas visibles en moneda base. */
   dayTotals?: DayTotal[];
@@ -28,6 +31,7 @@ export interface TransactionListProps {
 export function TransactionList({
   transactions,
   categories,
+  accounts = [],
   baseCurrency,
   dayTotals,
   onSelect,
@@ -90,6 +94,7 @@ export function TransactionList({
                   <TransactionRow
                     transaction={tx}
                     category={findCategory(tx.categoryId, categories, tx.kind)}
+                    accountName={accounts.find((a) => a.id === tx.accountId)?.name}
                     onSelect={onSelect}
                   />
                 </motion.li>

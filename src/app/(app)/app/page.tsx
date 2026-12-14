@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Layers, Link2, PiggyBank, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Landmark, Layers, Link2, PiggyBank, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { colorAt } from "@/components/charts";
 import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/ui";
 import { CashflowBars, CategoryDonut } from "@/features/dashboard/charts";
 import { DashboardHero, type HeroCell } from "@/features/dashboard/hero";
 import { startDashboardMovements } from "@/features/dashboard/movements";
+import type { AccountsOverview } from "@/features/accounts/service";
 import { AssetLogo } from "@/features/investments/components/bits";
 import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
@@ -26,7 +27,7 @@ import type { WalletsSummary } from "@/features/wallets/types";
 import { DEFAULT_CATEGORIES, findCategory } from "@/lib/categories";
 import { formatDate, parseISODate, todayISO } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { routes, site } from "@/lib/site";
+import { COLLECTION_ENABLED, routes, site } from "@/lib/site";
 import { describeError } from "@/server/api";
 import { requireUser } from "@/server/session";
 import { getUserSettings } from "@/server/settings";
@@ -73,7 +74,7 @@ export default async function DashboardPage() {
   const today = todayISO();
   const m = movementBlocks(currency, today);
 
-  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, recurring, splits, cardCount] = await Promise.all([
+  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, recurring, splits, cardCount] = await Promise.all([
     safe(m.cashflow, {
       incomeCents: 0,
       expenseCents: 0,
@@ -90,9 +91,10 @@ export default async function DashboardPage() {
     // null = no se pudo cargar: no se confunde con "no tienes inversiones/carteras".
     safe<PortfolioSummary | null>(getPortfolioSummary(user.id, currency), null),
     safe<WalletsSummary | null>(getWalletsSummary(user.id, currency), null),
+    safe<AccountsOverview | null>(m.accounts, null),
     safe(listRecurring(user.id), []),
     safe(listSplits(user.id), []),
-    safe(tables.cards.count(user.id), 0),
+    COLLECTION_ENABLED ? safe(tables.cards.count(user.id), 0) : 0,
   ]);
 
   const portfolioFailed = portfolioOrNull === null;
@@ -102,14 +104,22 @@ export default async function DashboardPage() {
   const firstName = user.name.trim().split(/\s+/)[0] ?? "";
   const hasInvestments = portfolio.positions.length > 0;
   const hasWallets = wallets.wallets.length > 0;
-  const hasWealth = hasInvestments || hasWallets;
-  const isNewUser = totalCount === 0 && !hasWealth && !portfolioFailed && !walletsFailed;
+  const accountsFailed = accountsOrNull === null;
+  const accounts = accountsOrNull?.accounts ?? [];
+  const accountsTotalCents = accountsOrNull?.totalCents ?? 0;
+  const hasAccounts = accounts.length > 0;
+  const hasAssets = hasInvestments || hasWallets;
+  const hasWealth = hasAssets || hasAccounts;
+  const loadFailed = portfolioFailed || walletsFailed || accountsFailed;
+  const isNewUser = totalCount === 0 && !hasWealth && !loadFailed;
 
   // ── Cifra principal ─────────────────────────────────────────────────────────
   const cells: HeroCell[] = hasWealth
     ? [
-        { label: "Inversiones", cents: portfolio.valueCents, href: routes.investments },
-        { label: "Carteras", cents: wallets.totalCents, href: routes.wallets },
+        ...(hasAccounts ? [{ label: "Cuentas", cents: accountsTotalCents, href: routes.accounts }] : []),
+        // Con cuentas, inversiones y carteras solo salen si hay algo en ellas.
+        ...(hasInvestments || !hasAccounts ? [{ label: "Inversiones", cents: portfolio.valueCents, href: routes.investments }] : []),
+        ...(hasWallets || !hasAccounts ? [{ label: "Carteras", cents: wallets.totalCents, href: routes.wallets }] : []),
         { label: `Balance de ${monthName(today)}`, cents: cashflow.netCents, href: routes.transactions, signed: true },
       ]
     : [
@@ -124,14 +134,16 @@ export default async function DashboardPage() {
   }
   const pricesStale = (hasInvestments && portfolio.stale) || walletsNeedAttention;
   const heroNote =
-    portfolioFailed || walletsFailed
+    loadFailed
       ? hasWealth
-        ? "No hemos podido cargar todas tus inversiones y carteras: el total puede estar incompleto."
-        : "No hemos podido cargar tus inversiones y carteras ahora mismo."
+        ? "No hemos podido cargar todas tus cuentas, inversiones y carteras: el total puede estar incompleto."
+        : "No hemos podido cargar tus cuentas, inversiones y carteras ahora mismo."
       : hasWealth
-        ? pricesStale
-          ? "Algún precio no se ha podido actualizar; se muestra el último conocido."
-          : undefined
+        ? accountsOrNull?.approximate
+          ? "Tienes cuentas en otra moneda sin tipo de cambio disponible: el total es aproximado."
+          : pricesStale
+            ? "Algún precio no se ha podido actualizar; se muestra el último conocido."
+            : undefined
         : cashflow.count === 0
           ? "Aún no hay movimientos este mes."
           : undefined;
@@ -165,6 +177,15 @@ export default async function DashboardPage() {
   const splitTotals = summarizeSplits(splits);
   const tools: ToolTile[] = [
     {
+      href: routes.accounts,
+      icon: <Landmark className="size-5" />,
+      color: "var(--warning)",
+      title: "Cuentas",
+      text: hasAccounts
+        ? `${accounts.length} ${accounts.length === 1 ? "cuenta" : "cuentas"} · ${formatMoney(accountsTotalCents, currency, { trimZeros: true })}`
+        : "Banco, ahorro, efectivo… cada una con su saldo",
+    },
+    {
       href: routes.recurring,
       icon: <CalendarClock className="size-5" />,
       color: "var(--info)",
@@ -180,13 +201,17 @@ export default async function DashboardPage() {
       title: "Dividir gastos",
       text: splitTotals.owedCents > 0 ? `Te deben ${formatMoney(splitTotals.owedCents, currency, { trimZeros: true })}` : "Reparte una cena y marca quién ha pagado",
     },
-    {
-      href: routes.collection,
-      icon: <Layers className="size-5" />,
-      color: "var(--warning)",
-      title: "Mi colección",
-      text: cardCount ? `${cardCount} ${cardCount === 1 ? "carta distinta" : "cartas distintas"} · ver valor` : "Tus cartas de Pokémon con su precio",
-    },
+    ...(COLLECTION_ENABLED
+      ? [
+          {
+            href: routes.collection,
+            icon: <Layers className="size-5" />,
+            color: "var(--warning)",
+            title: "Mi colección",
+            text: cardCount ? `${cardCount} ${cardCount === 1 ? "carta distinta" : "cartas distintas"} · ver valor` : "Tus cartas de Pokémon con su precio",
+          },
+        ]
+      : []),
     {
       href: routes.links,
       icon: <Link2 className="size-5" />,
@@ -206,12 +231,12 @@ export default async function DashboardPage() {
       </header>
 
       <DashboardHero
-        label={hasWealth ? "Inversiones y carteras, a precio de hoy" : `Balance de ${monthName(today, true)}`}
-        valueCents={hasWealth ? portfolio.valueCents + wallets.totalCents : cashflow.netCents}
+        label={hasAccounts ? "Todo tu dinero, hoy" : hasWealth ? "Inversiones y carteras, a precio de hoy" : `Balance de ${monthName(today, true)}`}
+        valueCents={hasWealth ? portfolio.valueCents + wallets.totalCents + accountsTotalCents : cashflow.netCents}
         currency={currency}
         deltaRatio={hasInvestments ? portfolio.pnlRatio : null}
         deltaCents={hasInvestments ? portfolio.pnlCents : null}
-        deltaCaption={hasInvestments ? "desde que invertiste" : undefined}
+        deltaCaption={hasInvestments ? (hasAccounts ? "en tus inversiones" : "desde que invertiste") : undefined}
         note={heroNote}
         cells={cells}
         calm={!hasWealth && cashflow.netCents < 0}
