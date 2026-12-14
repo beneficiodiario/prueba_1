@@ -7,6 +7,7 @@ import {
   CalendarClock,
   ChevronRight,
   House,
+  Landmark,
   Layers,
   Link2,
   Plus,
@@ -26,7 +27,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { AvatarFrame } from "@/features/profile/components/avatar-frame";
 import { avatarUrl, type HeaderProfile } from "@/features/profile/types";
 import { cn } from "@/lib/cn";
-import { routes } from "@/lib/site";
+import { COLLECTION_ENABLED, routes } from "@/lib/site";
 import { ThemeToggle } from "./theme";
 
 interface NavItem {
@@ -46,9 +47,10 @@ const PRIMARY_NAV: NavItem[] = [
 
 /** Herramientas: en el lateral (escritorio) y en la hoja de "Añadir" (móvil, donde no caben en la barra). */
 const TOOLS_NAV: NavItem[] = [
+  { href: routes.accounts, label: "Cuentas", icon: Landmark },
   { href: routes.recurring, label: "Recurrentes", icon: CalendarClock },
   { href: routes.splits, label: "Dividir gastos", icon: Users },
-  { href: routes.collection, label: "Mi colección", icon: Layers },
+  ...(COLLECTION_ENABLED ? [{ href: routes.collection, label: "Mi colección", icon: Layers }] : []),
   { href: routes.links, label: "Links de interés", icon: Link2 },
 ];
 

@@ -35,7 +35,7 @@ export const GET = handleApi(async (request: Request) => {
   };
 
   if (format === "csv") {
-    const csv = buildTransactionsCsv(data.transactions, data.categories);
+    const csv = buildTransactionsCsv(data.transactions, data.categories, data.moneyAccounts);
     return new Response(csv, {
       headers: {
         ...headers,

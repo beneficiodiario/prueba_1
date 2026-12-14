@@ -1,4 +1,5 @@
 import "server-only";
+import { getAccountsOverview, type AccountsOverview } from "@/features/accounts/service";
 import type { Transaction } from "@/lib/db/schema";
 import type { Category } from "@/lib/categories";
 import { monthKey, periodRange } from "@/lib/dates";
@@ -25,6 +26,7 @@ export interface DashboardMovementBlocks {
   recent: Promise<Transaction[]>;
   totalCount: Promise<number>;
   budgets: Promise<BudgetWithProgress[]>;
+  accounts: Promise<AccountsOverview>;
 }
 
 /**
@@ -50,6 +52,7 @@ export function startDashboardMovements(userId: string): (currency: string, toda
       recent: withData((d) => listTransactions(userId, { limit: 5 }, d.transactions)),
       totalCount: withData((d) => d.transactions.length),
       budgets: withData((d) => getBudgetsWithProgress(userId, monthKey(today), currency, d)),
+      accounts: withData((d) => getAccountsOverview(userId, currency, d.transactions)),
     };
   };
 }

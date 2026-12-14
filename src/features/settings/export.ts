@@ -8,6 +8,8 @@ import type {
   CollectionCard,
   CustomCategory,
   InvestmentOp,
+  MoneyAccount,
+  MoneyTransfer,
   RecurringExpense,
   SplitExpense,
   Receipt,
@@ -67,6 +69,8 @@ export interface ExportSource {
   recurring?: RecurringExpense[];
   splits?: SplitExpense[];
   cards?: CollectionCard[];
+  moneyAccounts?: MoneyAccount[];
+  transfers?: MoneyTransfer[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
   profile?: ProfileExport | null;
 }
@@ -167,6 +171,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
       taxCents: t.taxCents,
       tax: units(t.taxCents, t.currency),
       receiptId: t.receiptId,
+      accountId: t.accountId ?? null,
       createdAt: iso(t.createdAt),
       updatedAt: iso(t.updatedAt),
     })),
@@ -257,6 +262,8 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     recurring: (source.recurring ?? []).map(exportToolRow),
     splits: (source.splits ?? []).map(exportToolRow),
     cards: (source.cards ?? []).map(exportToolRow),
+    moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),
+    transfers: (source.transfers ?? []).map(exportToolRow),
   };
 }
 
@@ -289,6 +296,7 @@ export const CSV_HEADERS = [
   "nota",
   "método de pago",
   "IVA",
+  "cuenta",
 ] as const;
 
 const FORMULA_START = /^[=+\-@\t\r]/;
@@ -324,8 +332,13 @@ const KIND_LABELS: Record<Transaction["kind"], string> = { expense: "Gasto", inc
 const PAYMENT_LABELS = new Map<string, string>(PAYMENT_METHODS.map((p) => [p.id, p.name]));
 
 /** CSV de movimientos: UTF-8 con BOM, separador `;`, coma decimal y líneas CRLF. */
-export function buildTransactionsCsv(transactions: Transaction[], customCategories: CustomCategory[]): string {
+export function buildTransactionsCsv(
+  transactions: Transaction[],
+  customCategories: CustomCategory[],
+  accounts: Pick<MoneyAccount, "id" | "name">[] = [],
+): string {
   const all = mergeCategories(customCategories);
+  const accountNames = new Map(accounts.map((a) => [a.id, a.name]));
   const lines = [CSV_HEADERS.map(csvCell).join(CSV_SEPARATOR)];
   for (const t of transactions) {
     const category = findCategory(t.categoryId, all, t.kind);
@@ -339,6 +352,7 @@ export function buildTransactionsCsv(transactions: Transaction[], customCategori
       t.note,
       t.paymentMethod ? (PAYMENT_LABELS.get(t.paymentMethod) ?? t.paymentMethod) : null,
       typeof t.taxCents === "number" ? decimalComma(t.taxCents, t.currency) : null,
+      t.accountId ? accountNames.get(t.accountId) : null,
     ];
     lines.push(row.map(csvCell).join(CSV_SEPARATOR));
   }

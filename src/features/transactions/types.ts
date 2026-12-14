@@ -13,6 +13,7 @@ export interface TransactionDTO {
   paymentMethod: PaymentMethod | null;
   taxCents: number | null;
   receiptId: string | null;
+  accountId: string | null;
 }
 
 export function toTransactionDTO(t: Transaction): TransactionDTO {
@@ -28,6 +29,7 @@ export function toTransactionDTO(t: Transaction): TransactionDTO {
     paymentMethod: t.paymentMethod,
     taxCents: t.taxCents,
     receiptId: t.receiptId,
+    accountId: t.accountId ?? null,
   };
 }
 

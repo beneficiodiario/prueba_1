@@ -77,6 +77,7 @@ export const storedData = [
   "los códigos de acceso de un solo uso, también como hash, hasta que caducan",
   "tus sesiones iniciadas",
   "gastos e ingresos, categorías y presupuestos",
+  "las cuentas de dinero que crees (nombre, tipo, moneda y saldo) y los traspasos entre ellas",
   "operaciones de inversión",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",

@@ -67,6 +67,12 @@ export const social = {
   xHandle: "@BeneficioDiario",
 } as const;
 
+/**
+ * Colección de cartas (Pokémon): oculta. Con `false` no aparece en el menú ni en el inicio y su
+ * página y su buscador responden 404; las cartas ya guardadas se conservan y se siguen exportando.
+ */
+export const COLLECTION_ENABLED: boolean = false;
+
 export const routes = {
   home: "/",
   login: "/login",
@@ -78,6 +84,7 @@ export const routes = {
   scan: "/app/escanear",
   investments: "/app/inversiones",
   wallets: "/app/carteras",
+  accounts: "/app/cuentas",
   recurring: "/app/recurrentes",
   splits: "/app/dividir",
   collection: "/app/coleccion",

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toast } from "@/components/ui";
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
+import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
 import { FALLBACK_CATEGORY } from "@/lib/categories";
 import { todayISO } from "@/lib/dates";
 import { setAiOcrConsent } from "../actions";
@@ -20,6 +21,7 @@ import { SuccessView } from "./success-view";
 
 interface ReceiptScannerProps {
   categories: CategoryOption[];
+  accounts: AccountOption[];
   aiAvailable: boolean;
   aiConsent: boolean;
 }
@@ -32,12 +34,16 @@ type Phase =
 
 const EMPTY_CERTAINTY: ReviewCertainty = { total: "none", date: "none", merchant: "none", category: "none" };
 
-function valuesFrom(parsed: ParsedReceipt, categories: CategoryOption[]): ReviewValues {
+function valuesFrom(parsed: ParsedReceipt, categories: CategoryOption[], accounts: AccountOption[]): ReviewValues {
+  const main = defaultAccount(accounts);
+  const currency = parsed.currency ?? main?.currency ?? "EUR";
   const categoryId =
     parsed.categoryId && categories.some((c) => c.id === parsed.categoryId) ? parsed.categoryId : FALLBACK_CATEGORY.expense;
   return {
     amountCents: parsed.totalCents,
-    currency: parsed.currency ?? "EUR",
+    currency,
+    // Un ticket en otra moneda no puede ir a la cuenta principal sin revisar el importe.
+    accountId: main?.currency === currency ? main.id : null,
     merchant: parsed.merchant ?? "",
     date: parsed.date ?? todayISO(),
     categoryId,
@@ -53,7 +59,7 @@ function aiCertainty(parsed: ParsedReceipt): ReviewCertainty {
   return { total: c(parsed.totalCents), date: c(parsed.date), merchant: c(parsed.merchant), category: c(parsed.categoryId) };
 }
 
-export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialConsent }: ReceiptScannerProps) {
+export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: initialConsent }: ReceiptScannerProps) {
   const router = useRouter();
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<Phase>({ kind: "capture", error: null });
@@ -132,7 +138,7 @@ export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialCons
         setPhase({ kind: "review", data: nextData });
         // Lo que la persona ya haya corregido a mano se respeta; el resto se rellena con la IA.
         setValues((prev) => {
-          const fromAi = valuesFrom(merged, categories);
+          const fromAi = valuesFrom(merged, categories, accounts);
           if (!prev) return fromAi;
           const next = { ...fromAi, note: prev.note };
           for (const key of touchedRef.current) Object.assign(next, { [key]: prev[key] });
@@ -145,7 +151,7 @@ export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialCons
         if (scanIdRef.current === scanId) setAiBusy(false);
       }
     },
-    [categories],
+    [accounts, categories],
   );
 
   const handleFile = useCallback(
@@ -181,7 +187,7 @@ export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialCons
           clientId: typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : undefined,
         };
         touchedRef.current = new Set();
-        setValues(valuesFrom(parsed, categories));
+        setValues(valuesFrom(parsed, categories, accounts));
         setPhase({ kind: "review", data });
         // Con permiso dado, la IA repasa automáticamente las lecturas dudosas.
         const doubtful = result.analysis.certainty.total !== "high" || parsed.confidence < 0.75;
@@ -196,7 +202,7 @@ export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialCons
         setPhase({ kind: "capture", error: message });
       }
     },
-    [aiAvailable, categories, consent, runAi, scrollTop, setPreview],
+    [accounts, aiAvailable, categories, consent, runAi, scrollTop, setPreview],
   );
 
   const retake = () => {
@@ -253,6 +259,7 @@ export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialCons
       currency: values.currency,
       date: values.date,
       categoryId: values.categoryId,
+      accountId: values.accountId,
       merchant: values.merchant.trim() || null,
       note: values.note.trim() || null,
       paymentMethod: values.paymentMethod,
@@ -330,6 +337,7 @@ export function ReceiptScanner({ categories, aiAvailable, aiConsent: initialCons
                 if (keys.some((k) => errors[k])) setErrors((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => !keys.includes(k))));
               }}
               categories={categories}
+              accounts={accounts}
               errors={errors}
               saving={saving}
               aiAvailable={aiAvailable}

@@ -3,6 +3,8 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, RotateCcw, Sparkles, ZoomIn } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import type { AccountOption } from "@/features/accounts/calc";
+import { AccountSelect } from "@/features/accounts/components/account-select";
 import { formatMonthLabel, isOtherMonth } from "@/features/transactions/period";
 import { AmountInput, Button, Chip, Field, FieldError, Input, Sheet, Textarea } from "@/components/ui";
 import { PAYMENT_METHODS } from "@/lib/categories";
@@ -18,6 +20,7 @@ interface ReviewFormProps {
   values: ReviewValues;
   onChange: (patch: Partial<ReviewValues>) => void;
   categories: CategoryOption[];
+  accounts: AccountOption[];
   errors: Record<string, string>;
   saving: boolean;
   aiAvailable: boolean;
@@ -52,6 +55,7 @@ export function ReviewForm({
   values,
   onChange,
   categories,
+  accounts,
   errors,
   saving,
   aiAvailable,
@@ -147,7 +151,7 @@ export function ReviewForm({
             {errors.amountCents}
           </FieldError>
         )}
-        {values.currency !== "EUR" && <p className="text-[13px] text-fg-subtle">Moneda detectada: {values.currency}</p>}
+        {values.currency !== "EUR" && <p className="text-[13px] text-fg-subtle">Moneda: {values.currency}</p>}
       </div>
 
       {aiAvailable && data.engine !== "claude" && (
@@ -161,6 +165,16 @@ export function ReviewForm({
         >
           Mejorar con IA
         </Button>
+      )}
+
+      {accounts.length > 0 && (
+        <Field label="Sale de" error={errors.accountId}>
+          <AccountSelect
+            accounts={accounts}
+            value={values.accountId}
+            onChange={(account) => onChange(account ? { accountId: account.id, currency: account.currency } : { accountId: null })}
+          />
+        </Field>
       )}
 
       <Field label={<Label2 check={unsure(certainty.merchant) && !nothingRead}>Comercio</Label2>} error={errors.merchant}>

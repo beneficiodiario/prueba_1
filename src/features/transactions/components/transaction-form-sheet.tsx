@@ -19,6 +19,8 @@ import {
   Textarea,
   toast,
 } from "@/components/ui";
+import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
+import { AccountSelect } from "@/features/accounts/components/account-select";
 import { PAYMENT_METHODS, findCategory, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { addDays, todayISO } from "@/lib/dates";
@@ -38,6 +40,10 @@ export interface TransactionFormSheetProps {
   defaultKind?: TransactionKind;
   /** Todas las categorías del usuario (`getUserCategories`). */
   categories: Category[];
+  /** Cuentas de la persona. Sin ninguna, el formulario no habla de cuentas. */
+  accounts?: readonly AccountOption[];
+  /** Cuenta inicial de un movimiento nuevo; si falta o no existe, la principal. */
+  defaultAccountId?: string | null;
   /** Moneda base del usuario: la moneda por defecto del formulario. */
   baseCurrency: string;
   /** Tras guardar (además de `router.refresh()`). */
@@ -71,6 +77,8 @@ function TransactionFormSheetInner({
   transaction,
   defaultKind = "expense",
   categories,
+  accounts = [],
+  defaultAccountId,
   baseCurrency,
   onSaved,
   onDeleted,
@@ -86,7 +94,13 @@ function TransactionFormSheetInner({
   const [date, setDate] = useState(transaction?.date ?? todayISO());
   const [merchant, setMerchant] = useState(transaction?.merchant ?? "");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(transaction?.paymentMethod ?? null);
-  const [currency, setCurrency] = useState(transaction?.currency ?? baseCurrency);
+  const [initialAccount] = useState(() =>
+    transaction
+      ? accounts.find((a) => a.id === transaction.accountId)
+      : (accounts.find((a) => a.id === defaultAccountId) ?? defaultAccount(accounts)),
+  );
+  const [accountId, setAccountId] = useState<string | null>(initialAccount?.id ?? null);
+  const [currency, setCurrency] = useState(transaction?.currency ?? initialAccount?.currency ?? baseCurrency);
   const [note, setNote] = useState(transaction?.note ?? "");
   const [taxIncluded, setTaxIncluded] = useState(transaction?.taxCents != null);
   const [taxCents, setTaxCents] = useState<number | null>(transaction?.taxCents ?? null);
@@ -146,6 +160,7 @@ function TransactionFormSheetInner({
       currency,
       date,
       categoryId,
+      accountId,
       merchant: merchant.trim() || null,
       note: note.trim() || null,
       paymentMethod: isExpense ? paymentMethod : null,
@@ -271,6 +286,21 @@ function TransactionFormSheetInner({
             )}
           </div>
 
+          {accounts.length > 0 && (
+            <Field label={isExpense ? "Sale de" : "Entra en"} error={errors.accountId}>
+              <AccountSelect
+                accounts={accounts}
+                value={accountId}
+                onChange={(account) => {
+                  setAccountId(account?.id ?? null);
+                  // El importe se apunta en la moneda de la cuenta: se ve en la cifra de arriba.
+                  if (account) setCurrency(account.currency);
+                  clearError("accountId");
+                }}
+              />
+            </Field>
+          )}
+
           {/* Categoría */}
           <div className="flex flex-col gap-2">
             <span className="text-sm font-medium text-fg" id={`${formId}-cat-label`}>
@@ -380,8 +410,8 @@ function TransactionFormSheetInner({
                   className="overflow-hidden"
                 >
                   <div className="flex flex-col gap-4 px-4 pb-4 pt-1">
-                    <Field label="Moneda" error={errors.currency}>
-                      <Select value={currency} onChange={(e) => setCurrency(e.target.value)} className="bg-surface">
+                    <Field label="Moneda" error={errors.currency} hint={accountId ? "Es la de la cuenta elegida." : undefined}>
+                      <Select value={currency} disabled={accountId !== null} onChange={(e) => setCurrency(e.target.value)} className="bg-surface">
                         {currencies.map((c) => (
                           <option key={c.code} value={c.code}>
                             {c.code} · {c.name}

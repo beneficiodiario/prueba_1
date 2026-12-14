@@ -35,6 +35,8 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     recurring,
     splits,
     cards,
+    moneyAccounts,
+    transfers,
     profile,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
@@ -52,6 +54,8 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     tables.recurring.all(userId),
     tables.splits.all(userId),
     tables.cards.all(userId),
+    tables.accounts.all(userId),
+    tables.transfers.all(userId),
     exportProfile(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
@@ -92,6 +96,8 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     recurring: recurring.sort((a, b) => a.createdAt - b.createdAt),
     splits: splits.sort((a, b) => b.date.localeCompare(a.date)),
     cards: cards.sort((a, b) => a.createdAt - b.createdAt),
+    moneyAccounts: moneyAccounts.sort((a, b) => a.createdAt - b.createdAt),
+    transfers: transfers.sort((a, b) => b.date.localeCompare(a.date)),
     profile,
   };
 }

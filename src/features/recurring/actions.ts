@@ -36,6 +36,7 @@ export async function payRecurringAction(id: string): Promise<ActionResult<{ dat
     const result = await payRecurring(user.id, id);
     revalidate();
     revalidatePath(routes.transactions);
+    revalidatePath(routes.accounts, "layout");
     return { date: result.date };
   });
 }

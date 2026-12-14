@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Lock, Plus, Shapes, Trash2 } from "lucide-react";
+import { Lock, Plus, Shapes, Trash2 } from "lucide-react";
 import { CHART_COLORS } from "@/components/charts";
 import { CategoryIcon } from "@/components/category-icon";
 import { Button, ConfirmDialog, EmptyState, Field, FieldError, Input, PageHeader, SegmentedControl, Sheet, toast } from "@/components/ui";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { routes } from "@/lib/site";
 import { createCategoryAction, deleteCategoryAction, updateCategoryAction } from "../actions";
 import { CategoryTile } from "./category-tile";
+import { ColorSwatches } from "./color-swatches";
 import { radioGroupKeyDown, radioTabIndex } from "./radio-keys";
 
 export interface CategoriesViewProps {
@@ -33,8 +34,6 @@ const ICON_LABELS: Record<string, string> = {
   scissors: "Tijeras", wrench: "Llave inglesa", smartphone: "Móvil", shirt: "Camiseta", wine: "Copa", pill: "Pastilla",
   bike: "Bicicleta", train: "Tren", building: "Edificio", "piggy-bank": "Hucha", banknote: "Billete",
 };
-
-const COLOR_LABELS = ["Cian", "Azul océano", "Esmeralda", "Ámbar", "Índigo", "Rosa", "Violeta", "Verde azulado", "Naranja", "Pizarra"];
 
 export function CategoriesView({ custom, usage }: CategoriesViewProps) {
   const [kind, setKind] = useState<CategoryKind>("expense");
@@ -300,34 +299,7 @@ function CategorySheet({
 
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium text-fg">Color</legend>
-            <div
-              role="radiogroup"
-              aria-label="Color"
-              onKeyDown={(e) => radioGroupKeyDown(e, (i) => setColor(CHART_COLORS[i]))}
-              className="flex flex-wrap gap-2.5"
-            >
-              {CHART_COLORS.map((c, i) => {
-                const selected = c.toLowerCase() === color.toLowerCase();
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    tabIndex={radioTabIndex(i, CHART_COLORS.findIndex((x) => x.toLowerCase() === color.toLowerCase()))}
-                    aria-label={COLOR_LABELS[i] ?? `Color ${i + 1}`}
-                    onClick={() => setColor(c)}
-                    className={cn(
-                      "grid size-11 place-items-center rounded-full transition-transform duration-300 ease-spring active:scale-90",
-                      selected && "scale-110 ring-2 ring-fg/80 ring-offset-2 ring-offset-surface",
-                    )}
-                    style={{ backgroundColor: c }}
-                  >
-                    {selected && <Check aria-hidden className="size-5 text-white" strokeWidth={3} />}
-                  </button>
-                );
-              })}
-            </div>
+            <ColorSwatches value={color} onChange={setColor} />
             {errors.color && <FieldError>{errors.color}</FieldError>}
           </fieldset>
 

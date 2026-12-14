@@ -82,6 +82,7 @@ export function buildLlmsFullTxt(): string {
     "### Gastos, ingresos y presupuestos",
     "",
     "- Registro manual de gastos e ingresos con importe, fecha, categoría, comercio, método de pago y notas.",
+    "- Varias cuentas (banco, ahorro, efectivo, tarjeta), cada una con su saldo, su moneda y sus traspasos. Los datos los apunta la persona: no hay conexión con el banco.",
     "- Categorías personalizables y presupuestos mensuales por categoría.",
     "- Resúmenes de en qué se va el dinero cada mes.",
     "",

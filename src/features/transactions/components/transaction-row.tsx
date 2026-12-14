@@ -11,6 +11,8 @@ export interface TransactionRowProps {
   transaction: TransactionDTO;
   /** Categoría ya resuelta (usa `findCategory(tx.categoryId, categories, tx.kind)`). */
   category: Category;
+  /** Nombre de la cuenta del movimiento, si tiene. */
+  accountName?: string;
   /** Fila pulsable como botón (solo desde componentes cliente). */
   onSelect?: (transaction: TransactionDTO) => void;
   /** Fila pulsable como enlace (válido desde Server Components), p. ej. `?editar=<id>`. */
@@ -25,12 +27,13 @@ export function paymentMethodLabel(id: string | null): string | null {
 }
 
 /** Fila de un movimiento: categoría, comercio, detalle e importe (ingresos en verde con "+"). */
-export function TransactionRow({ transaction: tx, category, onSelect, href, showDate = false, className }: TransactionRowProps) {
+export function TransactionRow({ transaction: tx, category, accountName, onSelect, href, showDate = false, className }: TransactionRowProps) {
   const income = tx.kind === "income";
   const title = tx.merchant || category.name;
   const subtitle = [
     showDate ? formatDate(tx.date, "day-month") : null,
     tx.merchant ? category.name : null,
+    accountName,
     tx.note,
     paymentMethodLabel(tx.paymentMethod),
   ]
@@ -42,6 +45,7 @@ export function TransactionRow({ transaction: tx, category, onSelect, href, show
     `${income ? "Ingreso" : "Gasto"} de ${formatMoney(tx.amountCents, tx.currency)}`,
     title,
     tx.merchant ? category.name : null,
+    accountName ? `cuenta ${accountName}` : null,
     showDate ? formatDate(tx.date, "medium") : null,
     tx.receiptId ? "con ticket" : null,
   ]

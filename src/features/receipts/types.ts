@@ -17,6 +17,7 @@ export interface ReviewValues {
   merchant: string;
   date: string;
   categoryId: string;
+  accountId: string | null;
   paymentMethod: PaymentMethod | null;
   taxCents: number | null;
   note: string;

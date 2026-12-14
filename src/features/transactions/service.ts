@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { assertAccountForUser } from "@/features/accounts/service";
 import { deleteReceiptsForTransaction } from "@/features/receipts/server/service";
 import { kv, newId, tables, withUserLock, type KVOp } from "@/lib/db";
 import type { Budget, CustomCategory, Transaction } from "@/lib/db/schema";
@@ -36,7 +37,7 @@ export const MOVEMENTS_LOCK = MOVEMENTS_LOCK_SCOPE;
 
 const idSchema = z.string().trim().min(1, "Falta el identificador.").max(64);
 
-/** Ejecuta `fn` con el cerrojo del módulo solo si hace falta (categorías propias). */
+/** Ejecuta `fn` con el cerrojo del módulo solo si hace falta (categorías propias o cuentas, que se pueden borrar). */
 function lockedIf<T>(needed: boolean, userId: string, fn: () => Promise<T>): Promise<T> {
   return needed ? withUserLock(userId, MOVEMENTS_LOCK, fn) : fn();
 }
@@ -78,9 +79,10 @@ function assertTaxWithinAmount(taxCents: number | null | undefined, amountCents:
 export async function createTransactionForUser(userId: string, input: unknown): Promise<TransactionDTO> {
   const data = parseOrThrow(transactionInputSchema, input);
   assertTaxWithinAmount(data.taxCents, data.amountCents);
-  // Una categoría propia podría estar borrándose a la vez: se valida y se crea bajo el cerrojo.
-  return lockedIf(!isDefaultCategoryId(data.categoryId), userId, async () => {
+  // Una categoría propia o una cuenta podrían estar borrándose a la vez: se valida y se crea bajo el cerrojo.
+  return lockedIf(!isDefaultCategoryId(data.categoryId) || Boolean(data.accountId), userId, async () => {
     await assertCategoryForUser(userId, data.categoryId, data.kind);
+    await assertAccountForUser(userId, data.accountId, data.currency);
     await assertReceiptForUser(userId, data.receiptId);
     return toTransactionDTO(await createTransaction(userId, data));
   });
@@ -105,16 +107,21 @@ export async function updateTransactionForUser(userId: string, id: unknown, inpu
     // Al cambiar de tipo, la categoría tiene que encajar con el nuevo tipo.
     if (data.kind !== undefined || data.categoryId !== undefined) await assertCategoryForUser(userId, categoryId, kind);
     if (data.receiptId) await assertReceiptForUser(userId, data.receiptId);
+    if (data.accountId !== undefined || patch.currency !== undefined) {
+      const accountId = data.accountId !== undefined ? data.accountId : existing.accountId;
+      await assertAccountForUser(userId, accountId, patch.currency ?? existing.currency);
+    }
     return toTransactionDTO(await updateTransaction(userId, parsed.id, patch));
   };
 
   const existing = await getTransaction(userId, parsed.id);
   if (!existing) throw new ApiError(404, "No encontramos ese movimiento.");
-  const touchesCustom =
+  const touchesDeletable =
+    Boolean(existing.accountId || data.accountId) ||
     !isDefaultCategoryId(existing.categoryId) || (data.categoryId !== undefined && !isDefaultCategoryId(data.categoryId));
-  if (!touchesCustom) return apply(existing);
-  // Con una categoría propia de por medio, se vuelve a leer bajo el cerrojo: si la categoría
-  // se ha borrado entretanto, el movimiento ya está en la genérica y no se debe deshacer eso.
+  if (!touchesDeletable) return apply(existing);
+  // Con una categoría propia o una cuenta de por medio, se vuelve a leer bajo el cerrojo: si se
+  // ha borrado entretanto, el movimiento ya está reasignado y no se debe deshacer eso.
   return withUserLock(userId, MOVEMENTS_LOCK, async () => {
     const fresh = await getTransaction(userId, parsed.id);
     if (!fresh) throw new ApiError(404, "No encontramos ese movimiento.");
@@ -139,7 +146,7 @@ const restoreSchema = transactionInputSchema.extend({ id: idSchema });
  * Vuelve a crear un movimiento borrado ("Deshacer") con su mismo id. Es idempotente:
  * si ese id ya existe para este usuario (doble toque, reintento de red) devuelve la fila
  * guardada sin duplicarla. Si una categoría personalizada se borró entretanto, usa la
- * genérica de su tipo; un ticket que ya no es del usuario se descarta.
+ * genérica de su tipo; un ticket que ya no es del usuario o una cuenta borrada se descartan.
  * Los ids viven dentro del hash del propio usuario: el de otra persona nunca se toca.
  */
 export async function restoreTransactionForUser(userId: string, input: unknown): Promise<TransactionDTO> {
@@ -151,7 +158,8 @@ export async function restoreTransactionForUser(userId: string, input: unknown):
   } catch {
     receiptId = null;
   }
-  return lockedIf(!isDefaultCategoryId(data.categoryId), userId, async () => {
+  return lockedIf(!isDefaultCategoryId(data.categoryId) || Boolean(data.accountId), userId, async () => {
+    const account = data.accountId ? await tables.accounts.get(userId, data.accountId) : null;
     let categoryId = data.categoryId;
     try {
       await assertCategoryForUser(userId, categoryId, data.kind);
@@ -169,6 +177,7 @@ export async function restoreTransactionForUser(userId: string, input: unknown):
       paymentMethod: data.paymentMethod ?? null,
       taxCents: data.taxCents ?? null,
       receiptId,
+      accountId: account?.currency === data.currency ? account.id : null,
     };
     try {
       return toTransactionDTO(await createTransaction(userId, values, { id: data.id }));
