@@ -8,7 +8,9 @@ import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/
 import { CashflowBars, CategoryDonut } from "@/features/dashboard/charts";
 import { DashboardHero, type HeroCell } from "@/features/dashboard/hero";
 import { startDashboardMovements } from "@/features/dashboard/movements";
+import { SharedAccountsList } from "@/features/accounts/components/shared-accounts-list";
 import type { AccountsOverview } from "@/features/accounts/service";
+import { listSharedAccounts } from "@/features/accounts/sharing";
 import { AssetLogo } from "@/features/investments/components/bits";
 import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
@@ -79,7 +81,7 @@ export default async function DashboardPage() {
   const today = todayISO();
   const m = movementBlocks(currency, today);
 
-  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, recurring, splits, cardCount] = await Promise.all([
+  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, cardCount] = await Promise.all([
     safe(m.cashflow, {
       incomeCents: 0,
       expenseCents: 0,
@@ -97,6 +99,7 @@ export default async function DashboardPage() {
     safe<PortfolioSummary | null>(getPortfolioSummary(user.id, currency), null),
     safe<WalletsSummary | null>(getWalletsSummary(user.id, currency), null),
     safe<AccountsOverview | null>(m.accounts, null),
+    safe(listSharedAccounts(user.id), []),
     safe(listRecurring(user.id), []),
     safe(listSplits(user.id), []),
     COLLECTION_ENABLED ? safe(tables.cards.count(user.id), 0) : 0,
@@ -273,6 +276,8 @@ export default async function DashboardPage() {
         />
         <QuickLink href={`${routes.wallets}?nueva=1`} icon={<Wallet className="size-[18px]" />} label="Wallet" />
       </nav>
+
+      <SharedAccountsList accounts={sharedAccounts} />
 
       {/* Herramientas: arriba, porque en móvil no tienen pestaña propia en la barra inferior. */}
       <section aria-labelledby="herramientas" className="flex flex-col gap-3">

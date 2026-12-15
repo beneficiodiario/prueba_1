@@ -143,13 +143,14 @@ export async function deleteTransactionForUser(userId: string, id: unknown): Pro
   return toTransactionDTO(existing);
 }
 
-const restoreSchema = transactionInputSchema.extend({ id: idSchema });
+const restoreSchema = transactionInputSchema.extend({ id: idSchema, createdBy: z.string().trim().max(64).nullish() });
 
 /**
  * Vuelve a crear un movimiento borrado ("Deshacer") con su mismo id. Es idempotente:
  * si ese id ya existe para este usuario (doble toque, reintento de red) devuelve la fila
  * guardada sin duplicarla. Si una categoría personalizada se borró entretanto, usa la
- * genérica de su tipo; un ticket que ya no es del usuario o una cuenta borrada se descartan.
+ * genérica de su tipo; un ticket que ya no es del usuario, una cuenta borrada o alguien que ya no
+ * está en ella se descartan.
  * Los ids viven dentro del hash del propio usuario: el de otra persona nunca se toca.
  */
 export async function restoreTransactionForUser(userId: string, input: unknown): Promise<TransactionDTO> {
@@ -182,8 +183,10 @@ export async function restoreTransactionForUser(userId: string, input: unknown):
       receiptId,
       accountId: account?.currency === data.currency ? account.id : null,
     };
+    const author = data.createdBy && values.accountId ? await tables.accountMembers.get(userId, data.createdBy) : null;
+    const createdBy = author?.accountId === values.accountId ? author?.id : null;
     try {
-      return toTransactionDTO(await createTransaction(userId, values, { id: data.id }));
+      return toTransactionDTO(await createTransaction(userId, values, { id: data.id, createdBy }));
     } catch (error) {
       // Ya restaurado: se devuelve tal cual. Cualquier otro 409 (p. ej. el tope) sigue siendo un error.
       if (error instanceof ApiError && error.status === 409) {

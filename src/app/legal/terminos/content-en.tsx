@@ -185,6 +185,11 @@ export const sections: LegalSection[] = [
             fraudulently.
           </li>
           <li>
+            <strong>Shared accounts.</strong> Sharing a money account gives access to its records in the application, not to
+            any money or to your bank. Send the link only to the person you want to share it with: anyone who has it can use
+            it, once. Whoever joins can change and delete the transactions in that account.
+          </li>
+          <li>
             <strong>Shop.</strong> Some frames are shown as “Coming soon”: the shop is not open yet and nothing can be
             purchased. If it ever opens, what is stated about paid features in “Description of the service” will apply.
           </li>

@@ -3,6 +3,8 @@
  * el JSON completo y el CSV de movimientos a partir de las filas del usuario.
  */
 import type {
+  AccountInvite,
+  AccountMember,
   Asset,
   Budget,
   CollectionCard,
@@ -11,6 +13,7 @@ import type {
   MoneyAccount,
   MoneyTransfer,
   RecurringExpense,
+  SharedAccountLink,
   SplitExpense,
   Receipt,
   Transaction,
@@ -72,6 +75,10 @@ export interface ExportSource {
   cards?: CollectionCard[];
   moneyAccounts?: MoneyAccount[];
   transfers?: MoneyTransfer[];
+  /** Cuentas compartidas: con quién, enlaces pendientes y cuentas ajenas a las que se ha unido. */
+  accountMembers?: AccountMember[];
+  accountInvites?: AccountInvite[];
+  sharedWithMe?: SharedAccountLink[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
   profile?: ProfileExport | null;
 }
@@ -177,6 +184,8 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
       tax: units(t.taxCents, t.currency),
       receiptId: t.receiptId,
       accountId: t.accountId ?? null,
+      /** Quién lo apuntó, si fue alguien con quien compartes la cuenta (ver `sharedAccounts.members`). */
+      createdBy: t.createdBy ?? null,
       createdAt: iso(t.createdAt),
       updatedAt: iso(t.updatedAt),
     })),
@@ -269,6 +278,12 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     cards: (source.cards ?? []).map(exportToolRow),
     moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),
     transfers: (source.transfers ?? []).map(exportToolRow),
+    // Sin ids de otras personas ni el hash del enlace. Los datos de las cuentas ajenas son de su titular.
+    sharedAccounts: {
+      members: (source.accountMembers ?? []).map((m) => ({ id: m.id, accountId: m.accountId, name: m.name, joinedAt: iso(m.createdAt) })),
+      pendingInvites: (source.accountInvites ?? []).map((i) => ({ accountId: i.accountId, createdAt: iso(i.createdAt), expiresAt: iso(i.expiresAt) })),
+      joined: (source.sharedWithMe ?? []).map((l) => ({ id: l.id, ownerName: l.ownerName, joinedAt: iso(l.createdAt) })),
+    },
   };
 }
 

@@ -74,7 +74,7 @@ export function loadTransactions(userId: string): Promise<Transaction[]> {
 export async function createTransaction(
   userId: string,
   input: TransactionInput,
-  opts: { id?: string } = {},
+  opts: { id?: string; createdBy?: string | null } = {},
 ): Promise<Transaction> {
   const data = transactionInputSchema.parse(input);
   assertTaxWithinAmount(data.amountCents, data.taxCents);
@@ -97,6 +97,7 @@ export async function createTransaction(
     taxCents: data.taxCents ?? null,
     receiptId: emptyToNull(data.receiptId),
     accountId: emptyToNull(data.accountId),
+    ...(opts.createdBy ? { createdBy: opts.createdBy } : {}),
     createdAt: now,
     updatedAt: now,
   };

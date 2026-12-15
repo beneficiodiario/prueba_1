@@ -3,33 +3,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Pencil, Plus, ReceiptText, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Pencil, Plus, Users } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
-import { CategoryIcon } from "@/components/category-icon";
-import { Badge, Button, Card, ConfirmDialog, EmptyState, IconTile, PageHeader, buttonClasses, toast } from "@/components/ui";
+import { Badge, Button, Card, ConfirmDialog, PageHeader, buttonClasses, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { routes } from "@/lib/site";
 import { deleteTransferAction } from "../actions";
 import { accountKind, type AccountOption } from "../calc";
+import type { LedgerRow } from "../ledger-rows";
 import type { AccountWithBalance } from "../service";
+import type { AccountSharing } from "../sharing";
 import { AccountSheet } from "./account-sheet";
+import { Ledger } from "./ledger";
+import { ShareSheet } from "./share-sheet";
 import { TransferSheet } from "./transfer-sheet";
-
-/** Apunte del extracto ya listo para pintar (lo prepara la página). */
-export interface LedgerRow {
-  id: string;
-  type: "transaction" | "transfer";
-  date: string;
-  title: string;
-  subtitle: string | null;
-  /** Icono y color de la categoría (solo movimientos). */
-  category: { icon: string; color: string } | null;
-  deltaCents: number;
-  balanceCents: number;
-  upcoming: boolean;
-}
 
 export interface AccountScreenProps {
   account: AccountWithBalance;
@@ -38,15 +26,17 @@ export interface AccountScreenProps {
   baseCurrency: string;
   rows: LedgerRow[];
   total: number;
+  sharing: AccountSharing;
+  canInvite: boolean;
 }
 
-export function AccountScreen({ account, accounts, baseCurrency, rows, total }: AccountScreenProps) {
+export function AccountScreen({ account, accounts, baseCurrency, rows, total, sharing, canInvite }: AccountScreenProps) {
   const { t, locale, lang } = useI18n();
   const router = useRouter();
-  const [sheet, setSheet] = useState<{ open: "account" | "transfer" | null; key: number }>({ open: null, key: 0 });
+  const [sheet, setSheet] = useState<{ open: "account" | "transfer" | "share" | null; key: number }>({ open: null, key: 0 });
   const [removing, setRemoving] = useState<LedgerRow | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const show = (open: "account" | "transfer") => setSheet((s) => ({ open, key: s.key + 1 }));
+  const show = (open: "account" | "transfer" | "share") => setSheet((s) => ({ open, key: s.key + 1 }));
   const close = () => setSheet((s) => ({ ...s, open: null }));
 
   async function removeTransfer() {
@@ -72,10 +62,18 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total }: 
           <span className="inline-flex items-center gap-2">
             {accountKind(account.kind).label[lang]} · {account.currency}
             {account.isDefault && <Badge size="sm">{t("Principal", "Main")}</Badge>}
+            {sharing.members.length > 0 && (
+              <Badge size="sm" tone="brand" icon={<Users />}>
+                {t("Compartida", "Shared")}
+              </Badge>
+            )}
           </span>
         }
         actions={
           <>
+            <Button size="sm" variant="secondary" leftIcon={<Users />} onClick={() => show("share")}>
+              {t("Compartir", "Share")}
+            </Button>
             {accounts.length > 1 && (
               <Button size="sm" variant="secondary" leftIcon={<ArrowLeftRight />} onClick={() => show("transfer")}>
                 {t("Traspaso", "Transfer")}
@@ -120,35 +118,15 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total }: 
           </div>
         </Card>
 
-        <section aria-labelledby="extracto" className="flex flex-col gap-3">
-          <h2 id="extracto" className="px-1 text-xl font-bold">
-            {t("Extracto", "Statement")}
-          </h2>
-          {rows.length === 0 ? (
-            <EmptyState
-              icon={<ReceiptText />}
-              title={t("Sin apuntes", "No entries")}
-              description={t("Los gastos, ingresos y traspasos que asocies a esta cuenta aparecerán aquí.", "Expenses, income and transfers linked to this account will show up here.")}
-              className="rounded-card border border-dashed border-line-strong"
-            />
-          ) : (
-            <ul className="divide-y divide-line/80 overflow-hidden rounded-card border border-line bg-surface shadow-e1">
-              {rows.map((row) => (
-                <li key={row.id}>
-                  <LedgerLine row={row} currency={account.currency} onRemove={() => setRemoving(row)} />
-                </li>
-              ))}
-            </ul>
-          )}
-          {total > rows.length && (
-            <p className="text-center text-xs text-fg-subtle">
-              {t(
-                `Ves los ${rows.length} apuntes más recientes de ${total}. El resto está en Movimientos.`,
-                `Showing the latest ${rows.length} entries of ${total}. The rest are in Transactions.`,
-              )}
-            </p>
-          )}
-        </section>
+        <Ledger
+          rows={rows}
+          total={total}
+          currency={account.currency}
+          emptyText={t("Los gastos, ingresos y traspasos que asocies a esta cuenta aparecerán aquí.", "Expenses, income and transfers linked to this account will show up here.")}
+          transactionHref={(id) => `${routes.transactions}?editar=${encodeURIComponent(id)}`}
+          onRemoveTransfer={setRemoving}
+          moreHint={t("El resto está en Movimientos.", "The rest are in Transactions.")}
+        />
       </div>
 
       <AccountSheet
@@ -158,6 +136,7 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total }: 
         account={account}
         baseCurrency={baseCurrency}
         count={accounts.length}
+        sharedWith={sharing.members.length}
         onDeleted={() => router.replace(routes.accounts)}
       />
       <TransferSheet
@@ -166,6 +145,14 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total }: 
         onClose={close}
         accounts={accounts}
         fromId={account.id}
+      />
+      <ShareSheet
+        key={`share-${sheet.key}`}
+        open={sheet.open === "share"}
+        onClose={close}
+        account={account}
+        sharing={sharing}
+        canInvite={canInvite}
       />
       <ConfirmDialog
         open={removing !== null}
@@ -178,57 +165,5 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total }: 
         tone="danger"
       />
     </>
-  );
-}
-
-function LedgerLine({ row, currency, onRemove }: { row: LedgerRow; currency: string; onRemove: () => void }) {
-  const { t, locale } = useI18n();
-  const content = (
-    <>
-      {row.category ? (
-        <IconTile icon={<CategoryIcon name={row.category.icon} />} color={row.category.color} />
-      ) : (
-        <IconTile icon={<ArrowLeftRight />} color="var(--info)" />
-      )}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium text-fg">{row.title}</span>
-        <span className="mt-0.5 block truncate text-sm text-fg-muted">
-          {[formatDate(row.date, "medium", locale), row.upcoming ? t("previsto", "upcoming") : null, row.subtitle].filter(Boolean).join(" · ")}
-        </span>
-      </span>
-      <span className="shrink-0 text-right">
-        <span className={cn("money block text-[15px] font-semibold", row.deltaCents > 0 ? "text-success-fg" : "text-fg")}>
-          {formatMoney(row.deltaCents, currency, { locale, signed: true })}
-        </span>
-        <span className="money block text-xs text-fg-subtle">
-          <span className="sr-only">{t("Saldo", "Balance")}: </span>
-          {formatMoney(row.balanceCents, currency, { locale })}
-        </span>
-      </span>
-    </>
-  );
-  const classes = "flex min-h-[64px] w-full items-center gap-3 px-4 py-2.5 text-left";
-  if (row.type === "transaction") {
-    return (
-      <Link
-        href={`${routes.transactions}?editar=${encodeURIComponent(row.id)}`}
-        className={cn(classes, "transition-colors duration-200 hover:bg-surface-sunken/70 focus-visible:-outline-offset-2")}
-      >
-        {content}
-      </Link>
-    );
-  }
-  return (
-    <div className={cn(classes, "pr-2")}>
-      {content}
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`${t("Eliminar traspaso", "Delete transfer")}: ${row.title}`}
-        className="grid size-11 shrink-0 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-danger/10 hover:text-danger-fg"
-      >
-        <Trash2 aria-hidden className="size-4" />
-      </button>
-    </div>
   );
 }

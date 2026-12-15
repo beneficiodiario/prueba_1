@@ -41,6 +41,11 @@ export interface Transaction {
   receiptId: string | null;
   /** Cuenta de la que sale o en la que entra el dinero. Falta en los movimientos anteriores a las cuentas. */
   accountId?: string | null;
+  /**
+   * Quién lo apuntó en una cuenta compartida: id de su `AccountMember`. Falta (o null) si fue
+   * la persona titular. No es un id de usuario: cuando esa persona sale de la cuenta, no señala a nadie.
+   */
+  createdBy?: string | null;
   createdAt: number;
   updatedAt: number;
 }

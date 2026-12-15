@@ -40,3 +40,46 @@ export interface MoneyTransfer {
   createdAt: number;
   updatedAt: number;
 }
+
+/**
+ * Cuentas compartidas. La cuenta y sus movimientos siguen viviendo en los datos de su titular;
+ * quien se une solo recibe una membresía. Manda la fila del titular (`AccountMember`): la de la
+ * persona invitada (`SharedAccountLink`) es solo el puntero que le dice dónde mirar, y por sí
+ * sola no da acceso a nada (ver `src/features/accounts/sharing.ts`).
+ */
+
+/** Persona con acceso a una cuenta. Vive en los datos del titular. */
+export interface AccountMember {
+  id: string;
+  /** Titular de la cuenta. */
+  userId: string;
+  accountId: string;
+  /** Persona invitada (id de usuario). Nunca se envía al navegador. */
+  memberId: string;
+  /** Nombre con el que se unió. */
+  name: string;
+  createdAt: number;
+}
+
+/** Enlace de invitación pendiente: como mucho uno por cuenta, de un solo uso. Vive en los datos del titular. */
+export interface AccountInvite {
+  id: string;
+  userId: string;
+  accountId: string;
+  /** SHA-256 del código del enlace. El código solo se enseña una vez, al crearlo. */
+  tokenHash: string;
+  /** Nombre del titular que ve la persona invitada. */
+  ownerName: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+/** Puntero a una cuenta ajena a la que la persona se ha unido. Mismo id que su `AccountMember`. */
+export interface SharedAccountLink {
+  id: string;
+  userId: string;
+  ownerId: string;
+  accountId: string;
+  ownerName: string;
+  createdAt: number;
+}

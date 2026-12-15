@@ -78,6 +78,13 @@ describe("dónde están los datos", () => {
     expect(source("src/features/profile/server/avatar.ts")).toContain("export const AVATAR_SIZE = 256;");
   });
 
+  it("las cuentas compartidas figuran entre lo guardado, con el plazo real del enlace", () => {
+    expect(storedData.some((d) => d.includes("cuentas que compartes"))).toBe(true);
+    expect(source("src/features/accounts/sharing.ts")).toContain("export const INVITE_DAYS = 7;");
+    expect(source("src/app/legal/privacidad/page.tsx")).toContain("caduca a los 7 días");
+    expect(source("src/app/legal/privacidad/content-en.tsx")).toContain("expires after 7 days");
+  });
+
   it("los correos los envía Brevo cuando hay clave", () => {
     expect(source("src/server/mailer.ts")).toContain('if (env.BREVO_API_KEY?.trim()) return "brevo";');
   });

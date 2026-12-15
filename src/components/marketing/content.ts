@@ -155,6 +155,6 @@ export const faq: readonly FaqItem[] = [
   {
     question: "¿Quién puede ver mis datos?",
     answer:
-      "Solo tú, con tu sesión iniciada. Cada consulta se limita a tu cuenta, y los códigos de acceso y las contraseñas (si creas una) se guardan protegidos con un hash, nunca en texto legible. No compartimos tus movimientos con nadie.",
+      "Solo tú, con tu sesión iniciada, y las personas a las que invites a una cuenta compartida, que ven esa cuenta y nada más. Los códigos de acceso y las contraseñas (si creas una) se guardan protegidos con un hash, nunca en texto legible. Nosotros no compartimos tus movimientos con nadie.",
   },
 ] as const;
