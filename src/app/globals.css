@@ -536,15 +536,33 @@
   width: 100%;
   animation: velora-letter 0.45s var(--ease-out-expo) both;
 }
+/* Firma: entra con las últimas letras, para que dé tiempo a leerla antes del fundido. */
+.velora-intro-by {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 4.6vw, 21px);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.78);
+  animation: velora-by 0.4s var(--ease-out-quart) 0.9s both;
+}
+.velora-intro-by strong {
+  font-weight: 600;
+  color: #fff;
+}
 .velora-intro-bar {
   display: block;
   height: 3px;
-  margin: 28px auto 0;
+  margin: 26px auto 0;
   width: 46%;
   border-radius: 3px;
   background: linear-gradient(90deg, #fff, #66f7e8);
   transform-origin: left;
   animation: velora-bar 1.65s var(--ease-in-out) 0.1s both;
+}
+@keyframes velora-by {
+  from { opacity: 0; transform: translateY(8px); }
 }
 @keyframes velora-out {
   to { opacity: 0; visibility: hidden; }
