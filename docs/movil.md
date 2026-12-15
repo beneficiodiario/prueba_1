@@ -75,6 +75,18 @@ Con una URL `http://` la configuración activa `cleartext` (tráfico sin cifrar)
 
 Compilación de depuración que abre `https://app.beneficiodiario.com` (identificador `com.beneficiodiario.controldiario`). Se compila fuera de OneDrive, sobre una copia de `android/` en `%LOCALAPPDATA%caudal-androiduild`, junto al JDK y el SDK. No sirve para las tiendas (está firmada con la clave de depuración).
 
+### Las invitaciones se abren en la app (Android App Links)
+
+Los enlaces `https://app.beneficiodiario.com/unirse/<código>` se abren en la app si está instalada, y en el navegador si no. Intervienen tres piezas, que tienen que coincidir (lo comprueba `src/test/android-app-links.test.ts`):
+
+- El `intent-filter` con `autoVerify` de `AndroidManifest.xml`, solo para `/unirse/`.
+- `MainActivity.java` e `InviteLink.java`, que abren el enlace en el WebView. Solo aceptan invitaciones del servidor de la app.
+- `public/.well-known/assetlinks.json`, con la huella SHA-256 del certificado que firma la APK. Hoy es la clave de depuración del equipo donde se compila la APK de prueba: una APK compilada en otro equipo no abrirá los enlaces.
+
+Android comprueba `assetlinks.json` al instalar: despliega primero la web y después instala la APK. Para ver el resultado: `adb shell pm get-app-links com.beneficiodiario.controldiario` (tiene que decir `verified`).
+
+En iOS no está configurado: las invitaciones se abren en Safari.
+
 ### Cambiar el identificador de la app
 
 El identificador es `com.beneficiodiario.controldiario`. Si quieres uno propio (p. ej. `com.tuempresa.caudal`), cámbialo **antes de la primera publicación** (después ya no se puede):
@@ -107,6 +119,7 @@ Google Play (Play Console):
 
 - [ ] Versión: `versionCode` (entero que sube en cada envío) y `versionName` en `android/app/build.gradle`.
 - [ ] Clave de firma: Android Studio → **Build → Generate Signed App Bundle** → crea un keystore (guárdalo fuera del repositorio con sus contraseñas: si lo pierdes no podrás actualizar) y activa **Play App Signing**.
+- [ ] **Enlaces de invitación**: pon en `public/.well-known/assetlinks.json` la huella SHA-256 del certificado de firma de la app (Play Console → **Integridad de la app**) y quita la de depuración.
 - [ ] Sube el `.aab` a una pista de prueba interna primero.
 - [ ] **Seguridad de los datos**: declara datos personales (correo, nombre), información financiera (movimientos, inversiones introducidas por el usuario), fotos (tickets, solo si el usuario las sube); cifrados en tránsito; el usuario puede pedir su eliminación (borrar cuenta en Ajustes). Sin publicidad. Revisa con cuidado qué cuenta como «compartir»: la foto del ticket va a Anthropic si el usuario activa la lectura con IA, y las direcciones públicas de wallets se consultan en exploradores y nodos públicos de cada red.
 - [ ] **Enlace web para eliminar la cuenta**: Google Play exige una URL donde pedir el borrado sin reinstalar la app. Puedes indicar `<APP_URL>/legal/privacidad#derechos` (explica cómo borrarla en Ajustes o por correo).

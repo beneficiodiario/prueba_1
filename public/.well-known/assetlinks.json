@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.beneficiodiario.controldiario",
+      "sha256_cert_fingerprints": [
+        "6B:98:FF:6B:ED:1C:FA:1C:3F:3E:70:4C:75:2F:F2:A4:42:99:83:DA:5A:5B:D9:55:6B:6A:F4:D7:CD:32:09:49"
+      ]
+    }
+  }
+]
