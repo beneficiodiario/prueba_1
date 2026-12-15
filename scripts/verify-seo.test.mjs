@@ -9,6 +9,7 @@ import { makeSitemap } from './seo-resources.mjs'
 import { CONSENT_KEY, CONSENT_MAX_AGE, CONSENT_VERSION, getConsent, setConsent } from '../src/lib/consent.js'
 import { sanitizeAnalyticsEvent } from '../src/lib/metrics.js'
 import { createPreviewServer } from './preview-static.mjs'
+import { AUTHORS } from '../src/data/authors.js'
 
 const outputPath = path => resolve('dist', path === '/' ? 'index.html' : `${path.slice(1)}.html`)
 const htmlByPath = new Map(INDEXABLE_ROUTES.map(page => [page.path, readFileSync(outputPath(page.path), 'utf8')]))
@@ -121,4 +122,38 @@ test('HTTP local: páginas públicas 200, URL inexistente 404 y normalización d
     assert.equal((await fetch(`${base}/privacidad/`, { redirect: 'manual' })).status, 308)
     assert.equal((await fetch(`${base}/privacidad.html`, { redirect: 'manual' })).status, 308)
   } finally { await new Promise(resolve => server.close(resolve)) }
+})
+
+test('Guías: en los dos idiomas, firmadas, con fechas y con títulos que caben en el buscador', () => {
+  const guides = INDEXABLE_ROUTES.filter(page => page.kind === 'guide')
+  assert.ok(guides.length >= 14)
+  for (const page of guides) {
+    const html = htmlByPath.get(page.path)
+    assert.ok(page.title.length <= 65, `Título largo (${page.title.length}): ${page.path}`)
+    assert.ok(page.description.length >= 110 && page.description.length <= 165, `Descripción (${page.description.length}): ${page.path}`)
+    const article = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(node => node['@type'] === 'Article')
+    assert.deepEqual(article.author.map(author => author.name), AUTHORS.map(author => author.name))
+    for (const author of AUTHORS) assert.ok(html.includes(`href="/sobre-beneficio-diario#${author.id}"`), page.path)
+    if (page.published) assert.deepEqual(Object.keys(page.alternates), ['es', 'en'])
+  }
+})
+
+test('robots.txt deja entrar a los buscadores de IA y llms.txt enlaza todas las guías', () => {
+  const robots = readFileSync('dist/robots.txt', 'utf8')
+  for (const bot of ['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot']) assert.ok(robots.includes(`User-agent: ${bot}`), bot)
+  assert.ok(!/^Disallow: \S/m.test(robots))
+  assert.ok(robots.includes('Sitemap: https://beneficiodiario.com/sitemap.xml'))
+  const short = readFileSync('dist/llms.txt', 'utf8'), full = readFileSync('dist/llms-full.txt', 'utf8')
+  for (const page of INDEXABLE_ROUTES.filter(page => page.kind === 'guide')) {
+    assert.ok(short.includes(`](${absoluteUrl(page.path)})`), page.path)
+    for (const section of page.sections) assert.ok(full.includes(`### ${section.h}`), `${page.path}: ${section.h}`)
+  }
+})
+
+test('La web no promete rentabilidad ni niega la analítica que usa', () => {
+  for (const path of ['/', '/en', '/privacidad', '/cookies']) {
+    const html = htmlByPath.get(path)
+    assert.doesNotMatch(html, /proyectos (cripto )?rentables|inversión rentable|mejores proyectos|web referente|profitable|best crypto projects|generate income intelligently/i, path)
+    assert.doesNotMatch(html, /No (cargamos|habilitamos) Google Analytics|do not load Google Analytics/i, path)
+  }
 })

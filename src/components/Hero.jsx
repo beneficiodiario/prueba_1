@@ -17,8 +17,8 @@ const T = {
     en: ['every day', 3000, 'without the noise', 2500, 'with crypto', 2500, 'with perp DEXes', 3000, 'with VOID', 2500],
   },
   sub: {
-    es: 'Descubrimos, analizamos y compartimos los mejores proyectos cripto para que generes ingresos de forma inteligente. Desde VOID Network y GRVT hasta los nuevos perp DEX TxFlow, RISEx y Onchain.cc. Sin promesas de dinero fácil.',
-    en: 'We discover, analyze and share the best crypto projects so you can generate income intelligently. From VOID Network and GRVT to the new perp DEXes TxFlow, RISEx and Onchain.cc. No easy-money promises.',
+    es: 'Guías claras sobre airdrops, perp DEX, wallets e impuestos, y los proyectos cripto que seguimos: RISEx, TxFlow y VOID Network. Con sus costes y sus riesgos, sin promesas de dinero fácil.',
+    en: 'Clear guides to airdrops, perp DEXes, wallets and taxes, plus the crypto projects we follow: RISEx, TxFlow and VOID Network. Costs and risks included, no easy-money promises.',
   },
   cta1:   { es: 'Explorar proyectos', en: 'Explore projects' },
   cta2:   { es: 'Ver en YouTube', en: 'Watch on YouTube' },

@@ -1,3 +1,5 @@
+import { AUTHORS } from './authors.js'
+
 const regulatorLinks = [
   { label: 'CNMV: portal del inversor', href: 'https://www.cnmv.es/portal/Inversor' },
   { label: 'ESMA: información para inversores', href: 'https://www.esma.europa.eu/investor-corner' },
@@ -11,12 +13,13 @@ export const INFORMATION_PAGES = [
     intro: 'Beneficio Diario es un portal gratuito, gestionado por particulares, que reúne información y guías sobre proyectos y servicios de terceros. Puedes leerlo sin crear una cuenta.',
     sections: [
       { h: 'Qué encontrarás', p: ['Guías para entender criptomonedas, posibles ingresos pasivos, airdrops, testnets, cashback y herramientas de terceros. El objetivo es distinguir qué ofrece cada opción, qué exige y qué riesgos y costes tiene. No todas las actividades generan ingresos y algunas pueden ocasionar pérdidas.'] },
-      { h: 'Quiénes publican', p: ['El proyecto editorial está impulsado por Sergio Olmo y Javier Rodríguez. La presentación del equipo está disponible en la portada. Beneficio Diario es el nombre del portal: no se presenta como una empresa de inversión ni como una entidad autorizada para gestionar dinero.'] },
+      { h: 'Quiénes publican', p: ['Sergio Olmo y Javier Rodríguez fundaron el portal y firman sus guías y artículos. Beneficio Diario es el nombre del portal: no se presenta como una empresa de inversión ni como una entidad autorizada para gestionar dinero.'] },
+      ...AUTHORS.map(author => ({ id: author.id, h: author.name, p: [`${author.role.es}.`] })),
       { h: 'Tu relación con los terceros', p: ['No abrimos cuentas, custodiamos activos, conectamos carteras ni ejecutamos operaciones. Los registros y verificaciones que exija una plataforma enlazada se realizan en su propio sitio y bajo sus condiciones. Nunca nos envíes fondos, contraseñas o frases semilla.'] },
       { h: 'Cómo se financia', p: ['El portal puede obtener ingresos mediante anuncios y enlaces de afiliación o referido. La consulta sigue siendo gratuita. La política de transparencia explica los incentivos y sus posibles conflictos de interés.'] },
       { h: 'Contacto y correcciones', p: ['El proyecto se gestiona desde Barcelona, España. Puedes escribir a info@beneficiodiario.com para consultas, errores, enlaces rotos, privacidad o colaboraciones. Lee la política editorial para conocer el alcance de los análisis y las correcciones.'] },
     ],
-    related: ['/politica-editorial', '/transparencia', '/contacto'],
+    related: ['/politica-editorial', '/transparencia', '/contacto'], updated: '2026-12-15',
   },
   {
     path: '/contacto', label: 'Contacto', kind: 'contact', title: 'Contactar con Beneficio Diario',
@@ -64,7 +67,7 @@ export const INFORMATION_PAGES = [
       { h: 'Exchanges y DeFi', p: ['Un exchange permite intercambiar activos según sus condiciones. Los protocolos DeFi utilizan contratos inteligentes para funciones como intercambio o préstamos. Una interfaz descentralizada no elimina dependencias técnicas, riesgos de administración, contratos u oráculos.', 'Antes de usar un proveedor comprueba la entidad real, los permisos para operar donde resides, las comisiones, la custodia, las condiciones de retirada y el procedimiento de reclamaciones. Evita asumir que todo producto está cubierto por una garantía.'] },
       { h: 'Stablecoins y volatilidad', p: ['Las stablecoins buscan seguir una referencia, por ejemplo una moneda fiduciaria, mediante distintos mecanismos. Pueden perder esa referencia, presentar riesgos de reservas o de emisor y tener restricciones de reembolso. No son automáticamente equivalentes a un depósito bancario.', 'La volatilidad también afecta a tokens de recompensas y activos utilizados para pagar comisiones. Un ingreso expresado en tokens puede perder valor antes de poder utilizarlo.'] },
       { h: 'Cómo utilizar este portal', p: ['Puedes leer gratuitamente guías y artículos, comparar explicaciones y consultar las fuentes. No necesitas una cuenta en Beneficio Diario. Los enlaces pueden ser de referido y las condiciones se comprueban en el sitio del proveedor.', 'Empieza por el glosario si encuentras términos como gas, APY, KYC, DYOR o slashing. El aviso de riesgos detalla las limitaciones de los ejemplos financieros.'], links: regulatorLinks },
-    ], related: ['/glosario-cripto', '/ingresos-pasivos', '/airdrops', '/transparencia'],
+    ], related: ['/wallets-cripto', '/impuestos-airdrops-espana', '/glosario-cripto', '/ingresos-pasivos', '/airdrops', '/transparencia'],
   },
   {
     path: '/airdrops', label: 'Airdrops y testnets', kind: 'guide', title: 'Airdrops y testnets: cómo funcionan y sus riesgos',
@@ -76,7 +79,7 @@ export const INFORMATION_PAGES = [
       { h: 'Costes que conviene medir', p: ['Aunque una tarea no exija depósito, puede consumir tiempo, comisiones de red, datos móviles o información personal. Otras campañas exigen volumen de trading o capital expuesto. Las comisiones y las pérdidas pueden superar la recompensa.', 'Lee si existen bloqueos, requisitos de custodia, pagos para reclamar o condiciones de referido. Ningún código de Beneficio Diario garantiza elegibilidad ni un premio.'] },
       { h: 'Protege la cartera', p: ['Comprueba el dominio y el anuncio en canales oficiales. Desconfía de mensajes que exijan tu frase semilla, pagos para desbloquear una recompensa o firmas cuyo alcance no entiendes. Los permisos de contrato pueden permitir mover activos.', 'Un enlace aparentemente gratuito puede conducir a phishing. Revisa las autorizaciones, las redes y la procedencia del sitio; no confundas una cartera separada para pruebas con una garantía de seguridad.'] },
       { h: 'Cómo leer nuestras publicaciones', p: ['Mostramos artículos con su fecha original. Los resultados históricos no convierten una campaña cerrada en una oportunidad activa. Consulta la documentación del proyecto para fechas, criterios y reclamaciones.', 'El portal es gratuito y no pide registro. Si decides probar un tercero, su cuenta, privacidad y condiciones son responsabilidad de ese servicio. Nuestros enlaces pueden incluir un referido.'], links: regulatorLinks },
-    ], related: ['/glosario-cripto', '/criptomonedas', '/aviso-de-riesgos', '/politica-editorial'],
+    ], related: ['/airdrops-falsos', '/impuestos-airdrops-espana', '/perp-dex', '/wallets-cripto', '/glosario-cripto', '/aviso-de-riesgos'],
   },
   {
     path: '/glosario-cripto', label: 'Glosario cripto', kind: 'guide', title: 'Glosario cripto: airdrop, staking, APY, DeFi y DYOR',
@@ -91,8 +94,8 @@ export const INFORMATION_PAGES = [
       { h: 'Stablecoin, exchange y KYC', p: ['Stablecoin: activo que intenta seguir una referencia y puede perderla. Exchange: servicio de intercambio de activos. KYC: comprobaciones de identidad que un proveedor puede exigir. Beneficio Diario no realiza KYC ni abre cuentas; esos requisitos corresponden al tercero.'] },
       { h: 'Cashback, referido y DYOR', p: ['Cashback: devolución de parte de una compra, con condiciones; no es rentabilidad de inversión. Referido: enlace o código que atribuye una acción y puede conceder incentivos. DYOR, do your own research: investigar fuentes, costes y riesgos antes de actuar; no es una exención de responsabilidad de quien publica.'] },
       { h: 'Trading, apalancamiento y FOMO', p: ['Trading: compraventa activa; no equivale a ingreso pasivo. Apalancamiento: exposición que amplifica resultados y pérdidas y puede causar liquidaciones. FOMO: miedo a quedarse fuera; una emoción que puede precipitar decisiones sin información suficiente.'] },
-    ], related: ['/criptomonedas', '/ingresos-pasivos', '/airdrops', '/aviso-de-riesgos'],
+      { h: 'Perpetuo, funding y liquidación', p: ['Perpetuo: contrato que sigue el precio de un activo sin fecha de vencimiento. Funding: pago periódico entre posiciones long y short que mantiene ese contrato cerca del precio al contado. Liquidación: cierre forzoso de una posición cuando el margen ya no cubre las pérdidas.'], links: [{ label: 'Guía: funding rate y precio de liquidación', href: '/funding-rate-liquidacion' }, { label: 'Guía: qué es un perp DEX', href: '/perp-dex' }] },
+      { h: 'Aprobación, permit y revocar', p: ['Aprobación: permiso para que un contrato mueva un token tuyo hasta un límite. Permit: el mismo permiso concedido con una firma, sin pagar gas. Revocar: anular ese permiso con una transacción.'], links: [{ label: 'Guía: cómo detectar un airdrop falso y revocar permisos', href: '/airdrops-falsos' }] },
+    ], related: ['/perp-dex', '/funding-rate-liquidacion', '/criptomonedas', '/ingresos-pasivos', '/airdrops', '/aviso-de-riesgos'], updated: '2026-12-15',
   },
-].map(page => ({ ...page, updated: '2026-10-26' }))
-
-export const GUIDE_PAGES = INFORMATION_PAGES.filter(page => page.kind === 'guide')
+].map(page => ({ updated: '2026-10-26', ...page }))

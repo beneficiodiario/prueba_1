@@ -47,8 +47,8 @@ export const projects = [
     tagColor: '#00b4d8',
     emoji: '⚡',
     desc: {
-      es: 'GRVT (Gravity) es una plataforma de trading descentralizado que va más allá del concepto tradicional de exchange*. Están construyendo lo que llaman un brokerage on-chain*: un entorno donde tu capital no está parado, sino generando rendimiento mientras operas.\n\nEl airdrop* ya se ha cerrado y repartido: nuestra asignación fue de 452,76 GRVT, unos 106 $ al cambio del reparto. No se libera de golpe, va por tramos (vesting*): el primero llegó el 30 de julio de 2026 y el siguiente está previsto para el 30 de noviembre. La plataforma sigue operativa para hacer trading.',
-      en: 'GRVT (Gravity) is a decentralized trading platform that goes beyond the traditional exchange* concept. They are building what they call a brokerage on-chain*: an environment where your capital is not idle, but generating yield while you trade.\n\nThe airdrop* is now closed and distributed: our allocation was 452.76 GRVT, around $106 at distribution rates. It is not released all at once but in tranches (vesting*): the first landed on 30 July 2026 and the next is scheduled for 30 November. The platform remains live for trading.',
+      es: 'GRVT (Gravity) es una plataforma de trading descentralizado que va más allá del concepto tradicional de exchange*. Están construyendo lo que llaman un brokerage on-chain*: un entorno donde tu capital no está parado, sino generando rendimiento mientras operas.\n\nEl airdrop* ya se ha cerrado y repartido: nuestra asignación fue de 452,76 GRVT, unos 106 $ al cambio del reparto. No se libera de golpe, va por tramos (vesting*): el primero llegó el 30 de julio de 2026 y el siguiente estaba previsto para el 30 de noviembre. La plataforma sigue operativa para hacer trading.',
+      en: 'GRVT (Gravity) is a decentralized trading platform that goes beyond the traditional exchange* concept. They are building what they call a brokerage on-chain*: an environment where your capital is not idle, but generating yield while you trade.\n\nThe airdrop* is now closed and distributed: our allocation was 452.76 GRVT, around $106 at distribution rates. It is not released all at once but in tranches (vesting*): the first landed on 30 July 2026 and the next was scheduled for 30 November. The platform remains live for trading.',
     },
     features: {
       es: [
@@ -182,8 +182,8 @@ export const projects = [
       ],
     },
     stats: {
-      es: { roi: '8-15%', risk: 'Medio', time: 'Diario', min: '€500' },
-      en: { roi: '8-15%', risk: 'Medium', time: 'Daily', min: '€500' },
+      es: { roi: 'Variable', risk: 'Medio', time: 'Diario', min: '€500' },
+      en: { roi: 'Variable', risk: 'Medium', time: 'Daily', min: '€500' },
     },
     gradient: 'linear-gradient(135deg, #0077b6, #00b4d8)',
     image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&h=340&fit=crop',
@@ -221,8 +221,8 @@ export const projects = [
       ],
     },
     stats: {
-      es: { roi: '10-25%', risk: 'Alto', time: 'Semanal', min: '€200' },
-      en: { roi: '10-25%', risk: 'High', time: 'Weekly', min: '€200' },
+      es: { roi: 'Variable', risk: 'Alto', time: 'Semanal', min: '€200' },
+      en: { roi: 'Variable', risk: 'High', time: 'Weekly', min: '€200' },
     },
     gradient: 'linear-gradient(135deg, #4f46e5, #8b5cf6)',
     image: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&h=340&fit=crop',
@@ -247,30 +247,26 @@ export const projects = [
   {
     id: 'txflow', title: 'TxFlow', tag: 'PERP DEX · LAYER 1', tagColor: '#0ea5e9', emoji: '🌊', isNew: true,
     desc: {
-      es: 'TxFlow es una infraestructura blockchain de capa 1 con mercados on-chain de spot, perpetuos y predicciones. Su exchange utiliza un libro de órdenes on-chain. El referido anuncia un 5% de descuento en comisiones para los primeros 25 millones de dólares de volumen, sujeto a condiciones. No hay un airdrop ni un token confirmado públicamente. Existen campañas puntuales de créditos de comisiones y fuentes externas mencionan posible contabilización retroactiva de actividad, pero no debe tratarse como una promesa oficial. Revisa campañas activas y evita asumir riesgo solo por especular con recompensas.',
-      en: 'TxFlow is a Layer 1 blockchain with on-chain spot, perpetual and prediction markets and an on-chain order book. The referral advertises a 5% trading-fee discount on the first $25 million in volume, subject to terms. No airdrop or token has been publicly confirmed. Occasional fee-credit campaigns exist and external sources mention possible retroactive activity tracking, but this is not an official token promise. Check active campaigns and do not take risks solely to speculate on rewards.'
+      es: 'TxFlow es una infraestructura blockchain de capa 1 con mercados on-chain de spot, perpetuos y predicciones. Su exchange utiliza un libro de órdenes on-chain. El referido anuncia un 5% de descuento en comisiones para los primeros 25 millones de dólares de volumen, sujeto a condiciones. Su programa de puntos Season 1 empezó el 12 de octubre de 2026 y está previsto que termine como tarde en el primer trimestre de 2027. No hay un token ni un airdrop confirmados: los puntos no garantizan una recompensa. Revisa las reglas oficiales y no asumas riesgo solo para acumularlos.',
+      en: 'TxFlow is a Layer 1 blockchain with on-chain spot, perpetual and prediction markets and an on-chain order book. The referral advertises a 5% trading-fee discount on the first $25 million in volume, subject to terms. Its Season 1 points programme started on 12 October 2026 and is expected to end no later than Q1 2027. No token or airdrop has been confirmed: points do not guarantee a reward. Check the official rules and do not take risks just to collect them.'
     },
     features: {
-      es: ['Mercados on-chain de perpetuos, spot y predicciones sobre TxFlow L1', 'Referido: descuento anunciado del 5% en comisiones para los primeros $25M de volumen', 'Puede haber campañas temporales de créditos de comisiones', 'Airdrop y token no confirmados oficialmente', 'Dificultad media-alta: plataforma nueva y trading especializado', 'Tiempo inicial estimado: 10-20 minutos; luego depende de la actividad'],
-      en: ['On-chain perpetual, spot and prediction markets on TxFlow L1', 'Referral advertises 5% fee discount on the first $25M in volume', 'Temporary fee-credit campaigns may be available', 'No officially confirmed airdrop or token', 'Medium-high difficulty: new platform and specialised trading', 'Estimated setup: 10-20 minutes; ongoing time depends on activity']
+      es: ['Mercados on-chain de perpetuos, spot y predicciones sobre TxFlow L1', 'Referido: descuento anunciado del 5% en comisiones para los primeros $25M de volumen', 'Season 1 de puntos activa desde el 12 de octubre de 2026', 'Airdrop y token no confirmados oficialmente', 'Dificultad media-alta: plataforma nueva y trading especializado', 'Tiempo inicial estimado: 10-20 minutos; luego depende de la actividad'],
+      en: ['On-chain perpetual, spot and prediction markets on TxFlow L1', 'Referral advertises 5% fee discount on the first $25M in volume', 'Season 1 points programme live since 12 October 2026', 'No officially confirmed airdrop or token', 'Medium-high difficulty: new platform and specialised trading', 'Estimated setup: 10-20 minutes; ongoing time depends on activity']
     },
     stats: { es: { roi: 'Variable', risk: 'Variable', time: 'Sem/Día', min: '$50' }, en: { roi: 'Variable', risk: 'Variable', time: 'Wk/Day', min: '$50' } },
     gradient: 'linear-gradient(135deg, #0f172a, #0ea5e9)', image: '/txflow-cover.webp',
     link: 'https://app.txflow.com/r/M12HAK2TB6', refCode: 'M12HAK2TB6', videoUrl: null, featured: true, featuredRow: 1,
   },
   {
-    id: 'onchain', title: 'Onchain.cc', tag: 'PERP DEX · PREDICTIONS', tagColor: '#22c55e', emoji: '🏟️', isNew: true,
+    id: 'onchain', title: 'Onchain.cc', tag: 'PERP DEX · PREDICTIONS', tagColor: '#22c55e', emoji: '🏟️', archived: true,
     desc: {
-      es: 'Onchain.cc es una terminal de trading autocustodiada con perpetuos, spot, memecoins, mercados de predicción y swaps. Su programa Colosseum Season 2 está activo y anuncia un fondo de recompensas de 300.000 USD, sesiones semanales, misiones, cajas de botín y puntos de clasificación. Lo que reciba cada usuario depende de las reglas y resultados de la campaña; no es una cantidad garantizada ni implica necesariamente un airdrop de token. Las operaciones elegibles suman puntos y el rango desbloquea cashback de parte de las comisiones en USDC. Comprueba las comisiones antes de operar.',
-      en: 'Onchain.cc is a self-custodial trading terminal with perpetuals, spot, memecoins, prediction markets and swaps. Its Colosseum Season 2 is live and advertises a $300,000 rewards pool, weekly sessions, quests, loot boxes and rank points. Individual rewards depend on campaign rules and results; they are not guaranteed and do not necessarily mean a token airdrop. Eligible trades earn points and rank unlocks cashback on part of fees in USDC. Check fees before trading.'
-    },
-    features: {
-      es: ['Colosseum Season 2 activo: fondo anunciado de 300.000 USD en recompensas', 'Perpetuos, spot, predicciones, swaps y mercados de memecoins', 'Puntos, misiones, sesiones semanales y cajas de botín', 'Cashback anunciado del 25% al 50% de las comisiones según rango', 'Dificultad media: conectar wallet y revisar mercado y costes', 'Recompensas de campaña activas; airdrop de token no garantizado'],
-      en: ['Colosseum Season 2 is live: advertised $300,000 rewards pool', 'Perpetuals, spot, predictions, swaps and memecoin markets', 'Points, quests, weekly sessions and loot boxes', 'Advertised 25%-50% fee cashback depending on rank', 'Medium difficulty: connect a wallet and check market costs', 'Campaign rewards are live; token airdrop is not guaranteed']
+      es: 'Onchain.cc es una terminal de trading autocustodiada con perpetuos, spot, memecoins, mercados de predicción y swaps. Seguimos su programa de recompensas Colosseum Season 2, pero ya no está entre los proyectos que revisamos. Si te interesa, comprueba en su web qué campañas siguen abiertas.',
+      en: 'Onchain.cc is a self-custodial trading terminal with perpetuals, spot, memecoins, prediction markets and swaps. We followed its Colosseum Season 2 rewards programme, but it is no longer one of the projects we review. If you are interested, check its website to see which campaigns are still open.'
     },
     stats: { es: { roi: 'Variable', risk: 'Variable', time: 'Diaria', min: '$50' }, en: { roi: 'Variable', risk: 'Variable', time: 'Daily', min: '$50' } },
     gradient: 'linear-gradient(135deg, #064e3b, #22c55e)', image: '/onchain-cover.webp',
-    link: 'https://app.onchain.cc/?referral=75308D2B', refCode: '75308D2B', videoUrl: null, featured: true, featuredRow: 1,
+    link: 'https://app.onchain.cc/?referral=75308D2B', refCode: '75308D2B', videoUrl: null, featured: false,
   },
 ]
 
@@ -288,6 +284,7 @@ export const blogPosts = [
   {
     id: 6,
     slug: 'estrategia-delta-neutral-txflow-risex',
+    seoTitle: { es: 'Estrategia delta neutral en TxFlow y RISEx: guía y riesgos', en: 'Delta neutral strategy on TxFlow and RISEx: guide and risks' },
     title: { es: 'Estrategia delta neutral: cómo farmear puntos en TxFlow y RISEx sin exposición al mercado', en: 'Delta neutral strategy: how to farm points on TxFlow and RISEx without market exposure' },
     excerpt: { es: 'Dos perp DEX nuevos con programas de puntos activos. Combínalos con posiciones opuestas y acumula actividad en los dos sin depender de si el mercado sube o baja.', en: 'Two new perp DEXes with active points programs. Combine them with opposite positions and accumulate activity on both without depending on whether the market goes up or down.' },
     date: '12 Nov 2026',
@@ -766,13 +763,13 @@ This is not a promise that the market will repeat. It's an exercise in perspecti
 
 // ── Hero Stats ──
 export const heroStats = [
-  { value: 5, suffix: '', label: { es: 'Proyectos destacados', en: 'Featured projects' } },
+  { value: 3, suffix: '', label: { es: 'Proyectos activos', en: 'Active projects' } },
   { value: 2850, prefix: '€', suffix: '', label: { es: 'Beneficio aprox. proyectos actuales', en: 'Approx. earnings current projects' } },
 ]
 
 // ── Marquee ──
 export const marqueeItems = [
-  'VOID NETWORK', 'GRVT', 'TXFLOW', 'RISEX', 'ONCHAIN.CC', 'PERP DEX', 'DELTA NEUTRAL', 'AIRDROPS', 'FARMING DE PUNTOS', 'TRADING', 'BITCOIN', 'ETHEREUM', 'SOLANA',
+  'VOID NETWORK', 'GRVT', 'TXFLOW', 'RISEX', 'VELORA', 'PERP DEX', 'DELTA NEUTRAL', 'AIRDROPS', 'FARMING DE PUNTOS', 'TRADING', 'BITCOIN', 'ETHEREUM', 'SOLANA',
   'DeFi', 'STAKING', 'LAYER 1', 'LAYER 2', 'RISE L2', 'BNB', 'XRP', 'FOREX', 'IA CRIPTO', 'RWA',
 ]
 

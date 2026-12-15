@@ -1,4 +1,5 @@
 export const LEGAL_UPDATED = '2026-10-26'
+const ANALYTICS_UPDATED = '2026-12-15'
 export const CONTACT = { name: 'Beneficio Diario', location: 'Barcelona, España', email: 'info@beneficiodiario.com' }
 
 export const LEGAL_PAGES = [
@@ -30,7 +31,7 @@ export const LEGAL_PAGES = [
   },
   {
     path: '/privacidad', label: 'Privacidad', title: 'Política de privacidad',
-    description: 'Datos técnicos, contacto, Vercel Web Analytics, publicidad y derechos de privacidad en Beneficio Diario. Sin cuentas de usuario ni registro obligatorio.',
+    description: 'Datos técnicos, contacto, analítica de Vercel y Google, publicidad y derechos de privacidad en Beneficio Diario. Sin cuentas de usuario ni registro obligatorio.',
     sections: [
       { h: 'Gestión y contacto', p: [
         'El portal Beneficio Diario se gestiona por particulares desde Barcelona, España. Para cuestiones sobre tus datos escribe a info@beneficiodiario.com. La información disponible sobre la gestión del sitio se recoge en el aviso legal.',
@@ -42,15 +43,19 @@ export const LEGAL_PAGES = [
       { h: 'Datos, finalidades y bases jurídicas', p: [
         'Alojamiento y seguridad: el proveedor puede tratar IP, fechas, solicitudes y datos técnicos para entregar la web y prevenir abusos. La base es el interés legítimo en prestar y proteger el servicio, con las garantías y ponderación correspondientes.',
         'Contacto: tratamos tu correo y el mensaje para atender la consulta. La base es el interés legítimo en responder o las medidas precontractuales solicitadas, según el caso. No envíes datos sensibles o documentación innecesaria.',
-        'Analítica: Vercel Web Analytics se carga solo si consientes la categoría de analítica. La base aplicada en este portal es tu consentimiento, aunque la herramienta no use cookies de terceros. No habilitamos Google Analytics.',
+        'Analítica: Vercel Web Analytics y Google Analytics 4 se cargan solo si consientes la categoría de analítica. La base aplicada en este portal es tu consentimiento.',
         'Publicidad: las integraciones opcionales se bloquean hasta que consientes esa categoría. El consentimiento puede retirarse en cualquier momento y rechazarlo no impide leer la web.',
       ] },
       { h: 'Vercel Web Analytics', p: [
         'Permite obtener estadísticas agregadas sobre páginas visitadas, fuentes de tráfico y características generales del dispositivo o región. Según su documentación, no usa cookies de terceros y utiliza un identificador derivado de la solicitud que se descarta tras 24 horas. Este plazo no equivale a la conservación de todas las estadísticas.',
         'Eliminamos consultas y fragmentos de las URL enviadas a la analítica. No enviamos nombres, correos o contenido de formularios como eventos. La recogida requiere que el servicio esté activado en Vercel y que hayas aceptado la analítica.',
       ], links: [{ label: 'Privacidad de Vercel Web Analytics', href: 'https://vercel.com/docs/analytics/privacy-policy' }, { label: 'Acuerdo de tratamiento de Vercel', href: 'https://vercel.com/legal/dpa' }] },
+      { h: 'Google Analytics 4', p: [
+        'Si aceptas la analítica, cargamos Google Analytics 4, un servicio de Google que mide las visitas a las páginas. Guarda en tu navegador las cookies _ga y _ga_<identificador>, y Google recibe la dirección de la página visitada y datos técnicos del navegador y del dispositivo. Sin tu consentimiento no se descarga su código.',
+        'La medición publicitaria de Google queda desactivada salvo que aceptes también la categoría de publicidad.',
+      ], links: [{ label: 'Cómo protege los datos Google Analytics', href: 'https://support.google.com/analytics/answer/6004245?hl=es' }] },
       { h: 'Proveedores y newsletter externa', p: [
-        'Vercel Inc. puede prestar alojamiento y analítica. La configuración publicitaria puede utilizar Google AdSense o A-ADS con consentimiento y cuando haya espacios activos. Google Fonts sirve fuentes tipográficas y recibe la solicitud técnica de descarga, que incluye la IP.',
+        'Vercel Inc. puede prestar alojamiento y analítica. Google presta Google Analytics 4 cuando aceptas la analítica. La configuración publicitaria puede utilizar Google AdSense o A-ADS con consentimiento y cuando haya espacios activos. Google Fonts sirve fuentes tipográficas y recibe la solicitud técnica de descarga, que incluye la IP.',
         'La newsletter es opcional y se tramita en una página externa de Beehiiv. Aquí no introduces un correo ni lo enviamos en parámetros de URL. Revisa el formulario externo, su información de privacidad, quién lo gestiona y cómo darte de baja antes de suscribirte.',
         'No vendemos bases de datos de usuarios ni disponemos de cuentas propias. Las comunicaciones a autoridades se realizan cuando exista una obligación o requerimiento legal aplicable.',
       ], links: [{ label: 'Privacidad de Google', href: 'https://policies.google.com/privacy' }, { label: 'Privacidad de A-ADS', href: 'https://a-ads.com/privacy' }, { label: 'Privacidad de Beehiiv', href: 'https://www.beehiiv.com/privacy' }, { label: 'Google Fonts y privacidad', href: 'https://developers.google.com/fonts/faq/privacy' }] },
@@ -79,10 +84,11 @@ export const LEGAL_PAGES = [
         'bd_cookie_consent: almacenamiento local que guarda categorías, versión de política y fecha de decisión durante seis meses para respetar tu elección. No es un identificador publicitario.',
         'bd_dark: almacenamiento local que recuerda el tema visual. No se comparte con anunciantes y puedes borrarlo en el navegador. No hay cookies para mantener una sesión de usuario, porque no hay cuentas propias.',
       ] },
-      { h: 'Analítica opcional de Vercel', p: [
-        'Vercel Web Analytics no usa cookies de terceros según su documentación. Trata información de las solicitudes y un hash de visita de duración limitada para estadísticas. En este portal lo bloqueamos igualmente hasta que aceptes la analítica. No cargamos Google Analytics.',
-        'Eliminamos consultas y fragmentos de las URL antes de enviar eventos. La duración del identificador de visita no equivale al plazo de conservación de los informes agregados.',
-      ], links: [{ label: 'Tecnologías de Vercel Web Analytics', href: 'https://vercel.com/docs/analytics/privacy-policy' }] },
+      { h: 'Analítica opcional', p: [
+        'Google Analytics 4 se carga solo si aceptas la analítica. Guarda dos cookies, _ga y _ga_<identificador>, que distinguen visitas y sesiones y que por defecto duran hasta dos años.',
+        'Vercel Web Analytics no usa cookies de terceros según su documentación. Trata información de las solicitudes y un hash de visita de duración limitada para estadísticas. En este portal lo bloqueamos igualmente hasta que aceptes la analítica.',
+        'Eliminamos consultas y fragmentos de las URL antes de enviar eventos a Vercel. La duración del identificador de visita no equivale al plazo de conservación de los informes agregados.',
+      ], links: [{ label: 'Cookies de Google Analytics', href: 'https://developers.google.com/analytics/devguides/collection/ga4/cookies-user-id?hl=es' }, { label: 'Tecnologías de Vercel Web Analytics', href: 'https://vercel.com/docs/analytics/privacy-policy' }] },
       { h: 'Publicidad de terceros', p: [
         'Google AdSense y A-ADS solo se cargan con permiso publicitario y espacios configurados. Sus scripts o marcos pueden procesar IP, datos técnicos y sus propios identificadores. El proveedor y la duración de cada tecnología dependen de la campaña servida: consulta sus políticas.',
         'Esta herramienta de preferencias no sustituye una CMP certificada cuando la red publicitaria la exige. Antes de activar espacios de AdSense en territorios donde Google exige una CMP certificada debe configurarse esa CMP.',
@@ -170,6 +176,6 @@ export const LEGAL_PAGES = [
       ] },
     ],
   },
-].map(page => ({ ...page, kind: 'legal', updated: LEGAL_UPDATED }))
+].map(page => ({ ...page, kind: 'legal', updated: ['/privacidad', '/cookies'].includes(page.path) ? ANALYTICS_UPDATED : LEGAL_UPDATED }))
 
 export const LEGAL_LINKS = LEGAL_PAGES.map(({ path, label }) => ({ path, label }))

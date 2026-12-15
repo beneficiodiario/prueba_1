@@ -1,4 +1,5 @@
 import { SITE } from '../data/seo.js'
+import { AUTHORS, AUTHORS_PATH } from '../data/authors.js'
 
 export const absoluteUrl = (path = '/') => new URL(path, `${SITE.url}/`).href
 export const articleDate = post => {
@@ -9,12 +10,17 @@ export const articleDate = post => {
   return `${year}-${months[month]}-${day.padStart(2, '0')}`
 }
 
+const people = lang => AUTHORS.map(({ id, name, role }) => ({
+  '@type': 'Person', '@id': `${SITE.url}${AUTHORS_PATH}#${id}`, name, jobTitle: role[lang],
+  url: `${SITE.url}${AUTHORS_PATH}#${id}`,
+}))
+
 const publisher = {
   '@type': 'Organization', '@id': `${SITE.url}/#publisher`, name: SITE.name,
   alternateName: SITE.alternateName, url: SITE.url,
   description: 'Proyecto editorial y portal gratuito gestionado por particulares. No es una entidad financiera.',
   logo: { '@type': 'ImageObject', url: absoluteUrl(SITE.logo) },
-  email: SITE.email,
+  email: SITE.email, founder: people('es'),
   sameAs: [SITE.twitter, SITE.youtube].filter(Boolean),
 }
 const breadcrumb = (name, url, lang = 'es') => ({
@@ -43,13 +49,21 @@ export const articleJsonLd = ({ title, description, image, date, url, lang }) =>
   '@context': 'https://schema.org', '@graph': [publisher, {
     '@type': 'Article', headline: title, description, image: absoluteUrl(image || SITE.logo),
     datePublished: date, inLanguage: lang, isAccessibleForFree: true,
-    author: { '@type': 'Organization', name: SITE.name, url: absoluteUrl('/politica-editorial') },
+    author: people(lang),
     publisher: { '@id': publisher['@id'] }, mainEntityOfPage: absoluteUrl(url),
   }, breadcrumb(title, url, lang)],
 })
 
+/** Las guías se firman: van como artículo con autores y fechas. El resto, como página. */
+const guideNode = page => ({
+  '@type': 'Article', headline: page.title, description: page.description, image: absoluteUrl(SITE.logo),
+  ...(page.published ? { datePublished: page.published } : {}), dateModified: page.updated,
+  inLanguage: page.lang || 'es', isAccessibleForFree: true, author: people(page.lang || 'es'),
+  publisher: { '@id': publisher['@id'] }, mainEntityOfPage: absoluteUrl(page.path),
+})
+
 export const documentJsonLd = page => ({
-  '@context': 'https://schema.org', '@graph': [publisher, {
+  '@context': 'https://schema.org', '@graph': [publisher, page.kind === 'guide' ? guideNode(page) : {
     '@type': page.kind === 'about' ? 'AboutPage' : page.kind === 'contact' ? 'ContactPage' : 'WebPage',
     name: page.title, description: page.description, url: absoluteUrl(page.path), inLanguage: page.lang || 'es',
     dateModified: page.updated, isAccessibleForFree: true, isPartOf: { '@id': `${SITE.url}/#website` },

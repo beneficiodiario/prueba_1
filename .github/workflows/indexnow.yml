@@ -1,0 +1,37 @@
+name: IndexNow
+
+# Vercel avisa a GitHub de cada despliegue con un "commit status", no con un deployment.
+# El evento status solo lanza el workflow de la rama por defecto, así que este cubre las dos
+# webs: main publica beneficiodiario.com y App publica app.beneficiodiario.com.
+on:
+  status:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Web de la que avisar
+        type: choice
+        options: [https://beneficiodiario.com, https://app.beneficiodiario.com]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.state == 'success' && (
+        (endsWith(github.event.context, ' beneficiodiario') && contains(github.event.branches.*.name, 'main')) ||
+        (endsWith(github.event.context, ' beneficiodiario-app') && contains(github.event.branches.*.name, 'App'))
+      ))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Avisar a los buscadores
+        env:
+          SITE: ${{ inputs.site || (endsWith(github.event.context, '-app') && 'https://app.beneficiodiario.com' || 'https://beneficiodiario.com') }}
+          ALL: ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}
+        run: node scripts/indexnow.mjs "$SITE" $ALL

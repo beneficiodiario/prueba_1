@@ -12,8 +12,8 @@ import { fadeUp, stagger, viewport, duration, ease, revealInitial } from '../lib
 const ROWS = [1, 2, 3].map((n) => projects.filter((p) => p.featured && p.featuredRow === n))
 
 const BTN_LABEL = {
-  es: { void: 'Unirse a VOID Network', grvt: 'Explorar GRVT', risex: 'Entrar en RISEx', txflow: 'Entrar en TxFlow', onchain: 'Entrar en Onchain.cc' },
-  en: { void: 'Join VOID Network', grvt: 'Explore GRVT', risex: 'Join RISEx', txflow: 'Join TxFlow', onchain: 'Explore Onchain.cc' },
+  es: { void: 'Unirse a VOID Network', grvt: 'Explorar GRVT', risex: 'Entrar en RISEx', txflow: 'Entrar en TxFlow' },
+  en: { void: 'Join VOID Network', grvt: 'Explore GRVT', risex: 'Join RISEx', txflow: 'Join TxFlow' },
 }
 
 const T = {
@@ -221,7 +221,7 @@ export default function FeaturedProjects({ lang }) {
         subtitle={T.sub[lang]}
       />
 
-      <Row items={ROWS[0]} lang={lang} cols={3} />
+      <Row items={ROWS[0]} lang={lang} />
       <Divider label={T.more[lang]} className="my-9" />
       <Row items={ROWS[1]} lang={lang} />
     </Section>

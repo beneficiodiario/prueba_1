@@ -143,7 +143,7 @@ function PublishedArticle({ post, lang }) {
         >
           {post.title[lang] || post.title.es}
         </motion.h1>
-        <p className="font-body text-xs text-fg-muted mb-5">{lang === 'en' ? 'By Beneficio Diario editorial team. Published in its original historical context.' : 'Por el equipo editorial de Beneficio Diario. Publicado en su contexto histórico original.'} <Link to="/politica-editorial" className="text-brand-fg underline">{lang === 'en' ? 'Editorial policy (ES)' : 'Política editorial'}</Link></p>
+        <p className="font-body text-xs text-fg-muted mb-5">{lang === 'en' ? 'By Sergio Olmo and Javier Rodríguez. Published in its original historical context.' : 'Por Sergio Olmo y Javier Rodríguez. Publicado en su contexto histórico original.'} <Link to="/politica-editorial" className="text-brand-fg underline">{lang === 'en' ? 'Editorial policy (ES)' : 'Política editorial'}</Link></p>
         <aside className="font-body text-sm text-fg-muted border border-line rounded-xl p-4 mb-7">{lang === 'en' ? 'May contain referral links. Campaigns and terms can change: check official information. No returns are guaranteed.' : 'Puede contener enlaces de referido. Las campañas y condiciones pueden cambiar: consulta la información oficial. No hay rentabilidad garantizada.'} <Link to="/transparencia" className="text-brand-fg underline">{lang === 'en' ? 'Transparency (ES)' : 'Transparencia'}</Link></aside>
 
         <motion.figure variants={fadeUp} className="rounded-card overflow-hidden border border-line mb-8 bg-surface-2">

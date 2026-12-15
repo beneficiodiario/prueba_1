@@ -1,16 +1,19 @@
 import { SITE, PAGES, faqs } from './seo.js'
 import { LEGAL_PAGES } from './legalPages.js'
 import { INFORMATION_PAGES } from './informationPages.js'
+import { BILINGUAL_GUIDE_PAGES } from './guides/index.js'
 import { blogPosts } from './content.js'
 import { articleDate, articleJsonLd, documentJsonLd, homeJsonLd, newsJsonLd } from '../lib/structuredData.js'
 import news from './news.json' with { type: 'json' }
 
-export const DOCUMENT_PAGES = [...INFORMATION_PAGES, ...LEGAL_PAGES]
-export const documentTitle = title => title.includes(SITE.name) ? title : `${title} · ${SITE.name}`
+export const DOCUMENT_PAGES = [...INFORMATION_PAGES, ...BILINGUAL_GUIDE_PAGES, ...LEGAL_PAGES]
+/** Guías que se enseñan en cada idioma: en inglés solo están traducidas las nuevas. */
+export const guidesFor = lang => DOCUMENT_PAGES.filter(page => page.kind === 'guide' && (page.lang || 'es') === lang)
+export const documentTitle = title => title.includes(SITE.name) || title.length > 45 ? title : `${title} · ${SITE.name}`
 export const articleTitle = title => title.length > 45 ? title : `${title} · ${SITE.name}`
 export const articlePath = (post, lang) => `${lang === 'en' ? '/en' : ''}/blog/${post.slug}`
 export const articleMeta = (post, lang) => ({
-  title: articleTitle(post.title[lang]), description: post.excerpt[lang],
+  title: articleTitle(post.seoTitle?.[lang] || post.title[lang]), description: post.excerpt[lang],
   path: articlePath(post, lang), image: post.extraImage || post.image, type: 'article', lang,
   alternates: { es: articlePath(post, 'es'), en: articlePath(post, 'en') },
   jsonLd: articleJsonLd({ title: post.title[lang], description: post.excerpt[lang],
@@ -50,7 +53,7 @@ export const INDEXABLE_ROUTES = [
     ...articleMeta(post, lang), lastmod: post.modifiedAt || articleDate(post),
   }))),
   ...DOCUMENT_PAGES.map(page => ({ ...page, title: documentTitle(page.title),
-    lang: 'es', lastmod: page.updated, jsonLd: documentJsonLd(page) })),
+    lang: page.lang || 'es', lastmod: page.updated, image: SITE.logo, type: page.kind === 'guide' ? 'article' : 'website', jsonLd: documentJsonLd(page) })),
 ]
 
 export const NOT_FOUND_META = {

@@ -5,7 +5,7 @@ export const SITE = {
   name: 'Beneficio Diario',
   alternateName: 'BeneficioDiario',
   url: 'https://beneficiodiario.com',
-  description: 'Los mejores proyectos cripto para generar ingresos: perp DEX (RISEx, TxFlow, Onchain.cc), VOID Network y GRVT. Guías de airdrops, trading descentralizado, estrategia delta neutral e inversión inteligente. La web referente en español.',
+  description: 'Guías gratuitas sobre airdrops, perp DEX, wallets e impuestos cripto en España, con fuentes y riesgos claros. Y Velora, la app para controlar tus gastos.',
   logo: '/logo-bd.png',
   twitter: 'https://twitter.com/BeneficioDiario',
   youtube: 'https://www.youtube.com/@beneficiodiario_com',
@@ -17,13 +17,13 @@ export const SITE = {
 export const PAGES = {
   home: {
     es: {
-      title: 'BeneficioDiario · Airdrops cripto, perp DEX e inversión rentable en España',
-      description: 'Los mejores proyectos cripto para generar ingresos: perp DEX (RISEx, TxFlow, Onchain.cc), VOID Network y GRVT. Guías de airdrops, trading descentralizado, estrategia delta neutral e inversión inteligente. Web referente en español.',
+      title: 'Airdrops cripto, perp DEX y control de gastos · BeneficioDiario',
+      description: 'Guías gratuitas sobre airdrops, perp DEX, wallets e impuestos cripto en España, con fuentes y riesgos claros. Y Velora, la app para controlar tus gastos.',
       path: '/',
     },
     en: {
-      title: 'BeneficioDiario · Crypto airdrops, perp DEXes & profitable investment in Spain',
-      description: 'The best crypto projects to generate income: perp DEXes (RISEx, TxFlow, Onchain.cc), VOID Network and GRVT. Airdrop farming, decentralized trading, delta neutral strategy and smart investment. The leading Spanish-first crypto site.',
+      title: 'Crypto airdrops, perp DEX guides and Velora · BeneficioDiario',
+      description: 'Free guides to crypto airdrops, perp DEXes, wallets and taxes in Spain, with sources and clear risks. Plus Velora, our expense tracking app (in Spanish).',
       path: '/en',
     },
   },
@@ -108,8 +108,8 @@ export const faqs = [
       "en": "What does analytics collect?"
     },
     "a": {
-      "es": "Con tu consentimiento, Vercel Web Analytics permite obtener estadísticas de navegación. No cargamos Google Analytics. Puedes rechazar o configurar por separado analítica y publicidad y cambiar la elección desde el pie de página.",
-      "en": "With your consent, Vercel Web Analytics provides browsing statistics. We do not load Google Analytics. You can reject or configure analytics and advertising separately and change your choice in the footer."
+      "es": "Con tu consentimiento usamos Vercel Web Analytics y Google Analytics 4 para obtener estadísticas de navegación. Google Analytics guarda cookies en tu navegador; si no aceptas la analítica, no se carga ninguno de los dos. Puedes cambiar la elección desde el pie de página.",
+      "en": "With your consent we use Vercel Web Analytics and Google Analytics 4 to get browsing statistics. Google Analytics stores cookies in your browser; if you do not accept analytics, neither is loaded. You can change your choice in the footer."
     }
   },
   {

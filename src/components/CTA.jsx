@@ -8,8 +8,8 @@ import { fadeUp, scaleIn, stagger, viewport, revealInitial } from '../lib/motion
 const T = {
   title: { es: 'Únete a la comunidad', en: 'Join the community' },
   sub: {
-    es: 'Compartimos proyectos rentables, análisis de mercado y oportunidades cada semana. Sin promesas mágicas: solo información honesta.',
-    en: 'We share profitable projects, market analysis and opportunities every week. No magic promises — just honest information.',
+    es: 'Compartimos guías, novedades de los proyectos que seguimos y análisis de mercado. Sin promesas: con sus costes y sus riesgos.',
+    en: 'We share guides, updates on the projects we follow and market analysis. No promises: costs and risks included.',
   },
   youtube: { es: 'Suscribirse en YouTube', en: 'Subscribe on YouTube' },
 }

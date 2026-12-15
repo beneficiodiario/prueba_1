@@ -9,14 +9,15 @@ import { fadeUp, stagger, viewport, revealInitial } from '../lib/motion'
 const OTHERS = projects.filter((p) => !p.featured)
 
 const T = {
-  eyebrow: { es: 'Más oportunidades', en: 'More opportunities' },
-  title:   { es: 'Otros proyectos en seguimiento', en: 'More projects on our radar' },
+  eyebrow: { es: 'También en el portal', en: 'Also on the portal' },
+  title:   { es: 'Otros proyectos', en: 'Other projects' },
   sub: {
-    es: 'Proyectos que seguimos de cerca y que todavía están tomando forma.',
-    en: 'Projects we follow closely that are still taking shape.',
+    es: 'Secciones que estamos preparando y proyectos que ya no seguimos.',
+    en: 'Sections we are preparing and projects we no longer follow.',
   },
   view:  { es: 'Ver proyecto', en: 'View project' },
   soon:  { es: 'Próximamente', en: 'Coming soon' },
+  past:  { es: 'Histórico', en: 'Archive' },
   risk:  { es: 'Riesgo', en: 'Risk' },
   min:   { es: 'Mín.', en: 'Min.' },
 }
@@ -51,6 +52,8 @@ function ProjectCard({ p, lang }) {
               <Badge tone="onImage" icon={FiLock}>{T.soon[lang]}</Badge>
             </span>
           )}
+
+          {p.archived && <span className="absolute top-4 right-4"><Badge tone="onImage">{T.past[lang]}</Badge></span>}
 
           <div className="absolute inset-x-0 bottom-0 p-5">
             <span className="font-body text-[10px] font-bold text-white/75 tracking-[0.14em] uppercase">
