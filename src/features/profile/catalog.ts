@@ -8,6 +8,8 @@
  *  - La tienda de pago aún no cobra: sus marcos se enseñan como "Próximamente".
  */
 
+import { translator, type Lang } from "@/lib/i18n";
+
 export type MetricId =
   | "movimientos"
   | "tickets"
@@ -23,7 +25,9 @@ export type Metrics = Record<MetricId, number>;
 export interface Milestone {
   id: string;
   title: string;
+  titleEn: string;
   description: string;
+  descriptionEn: string;
   metric: MetricId;
   goal: number;
   /** Marco que se consigue. */
@@ -70,56 +74,159 @@ export interface Frame {
   name: string;
   group: FrameGroup;
   unlock: FrameUnlock;
+  /** Va al final: `scripts/lib/kv-admin.mjs` lee `id`, `name` y `group` seguidos. */
+  nameEn: string;
 }
 
 export const FRAMES: readonly Frame[] = [
-  { id: "ninguno", name: "Sin marco", group: "gratis", unlock: { type: "free" } },
-  { id: "cian", name: "Aro BeneficioDiario", group: "gratis", unlock: { type: "free" } },
-  { id: "oceano", name: "Océano", group: "gratis", unlock: { type: "free" } },
-  { id: "punteado", name: "Punteado", group: "gratis", unlock: { type: "free" } },
-  { id: "primer-paso", name: "Primer paso", group: "hito", unlock: { type: "milestone", milestoneId: "primer-movimiento" } },
-  { id: "cazatickets", name: "Cazatickets", group: "hito", unlock: { type: "milestone", milestoneId: "diez-tickets" } },
-  { id: "constante", name: "Constancia", group: "hito", unlock: { type: "milestone", milestoneId: "treinta-dias" } },
-  { id: "veterano", name: "Veterano", group: "hito", unlock: { type: "milestone", milestoneId: "seis-meses" } },
-  { id: "inversor", name: "Inversor", group: "hito", unlock: { type: "milestone", milestoneId: "primera-inversion" } },
-  { id: "guardian", name: "Guardián", group: "hito", unlock: { type: "milestone", milestoneId: "primera-wallet" } },
-  { id: "planificador", name: "Planificador", group: "hito", unlock: { type: "milestone", milestoneId: "primer-presupuesto" } },
-  { id: "embajador", name: "Embajador", group: "hito", unlock: { type: "milestone", milestoneId: "referido-1" } },
-  { id: "lider", name: "Líder", group: "hito", unlock: { type: "milestone", milestoneId: "referidos-5" } },
-  { id: "leyenda", name: "Leyenda", group: "hito", unlock: { type: "milestone", milestoneId: "referidos-15" } },
-  { id: "navidad", name: "Navidad", group: "evento", unlock: { type: "season", from: "12-01", to: "01-06" } },
-  { id: "halloween", name: "Halloween", group: "evento", unlock: { type: "season", from: "10-20", to: "11-02" } },
-  { id: "san-valentin", name: "San Valentín", group: "evento", unlock: { type: "season", from: "02-07", to: "02-16" } },
-  { id: "verano", name: "Verano", group: "evento", unlock: { type: "season", from: "06-21", to: "08-31" } },
-  { id: "regalo", name: "Regalo", group: "regalo", unlock: { type: "gift" } },
-  { id: "fundador", name: "Fundador", group: "regalo", unlock: { type: "gift" } },
-  { id: "oro", name: "Oro", group: "tienda", unlock: { type: "shop" } },
-  { id: "neon", name: "Neón", group: "tienda", unlock: { type: "shop" } },
-  { id: "holograma", name: "Holograma", group: "tienda", unlock: { type: "shop" } },
+  { id: "ninguno", name: "Sin marco", group: "gratis", unlock: { type: "free" }, nameEn: "No frame" },
+  { id: "cian", name: "Aro BeneficioDiario", group: "gratis", unlock: { type: "free" }, nameEn: "BeneficioDiario ring" },
+  { id: "oceano", name: "Océano", group: "gratis", unlock: { type: "free" }, nameEn: "Ocean" },
+  { id: "punteado", name: "Punteado", group: "gratis", unlock: { type: "free" }, nameEn: "Dotted" },
+  { id: "primer-paso", name: "Primer paso", group: "hito", unlock: { type: "milestone", milestoneId: "primer-movimiento" }, nameEn: "First step" },
+  { id: "cazatickets", name: "Cazatickets", group: "hito", unlock: { type: "milestone", milestoneId: "diez-tickets" }, nameEn: "Receipt hunter" },
+  { id: "constante", name: "Constancia", group: "hito", unlock: { type: "milestone", milestoneId: "treinta-dias" }, nameEn: "Consistency" },
+  { id: "veterano", name: "Veterano", group: "hito", unlock: { type: "milestone", milestoneId: "seis-meses" }, nameEn: "Veteran" },
+  { id: "inversor", name: "Inversor", group: "hito", unlock: { type: "milestone", milestoneId: "primera-inversion" }, nameEn: "Investor" },
+  { id: "guardian", name: "Guardián", group: "hito", unlock: { type: "milestone", milestoneId: "primera-wallet" }, nameEn: "Guardian" },
+  { id: "planificador", name: "Planificador", group: "hito", unlock: { type: "milestone", milestoneId: "primer-presupuesto" }, nameEn: "Planner" },
+  { id: "embajador", name: "Embajador", group: "hito", unlock: { type: "milestone", milestoneId: "referido-1" }, nameEn: "Ambassador" },
+  { id: "lider", name: "Líder", group: "hito", unlock: { type: "milestone", milestoneId: "referidos-5" }, nameEn: "Leader" },
+  { id: "leyenda", name: "Leyenda", group: "hito", unlock: { type: "milestone", milestoneId: "referidos-15" }, nameEn: "Legend" },
+  { id: "navidad", name: "Navidad", group: "evento", unlock: { type: "season", from: "12-01", to: "01-06" }, nameEn: "Christmas" },
+  { id: "halloween", name: "Halloween", group: "evento", unlock: { type: "season", from: "10-20", to: "11-02" }, nameEn: "Halloween" },
+  { id: "san-valentin", name: "San Valentín", group: "evento", unlock: { type: "season", from: "02-07", to: "02-16" }, nameEn: "Valentine’s Day" },
+  { id: "verano", name: "Verano", group: "evento", unlock: { type: "season", from: "06-21", to: "08-31" }, nameEn: "Summer" },
+  { id: "regalo", name: "Regalo", group: "regalo", unlock: { type: "gift" }, nameEn: "Gift" },
+  { id: "fundador", name: "Fundador", group: "regalo", unlock: { type: "gift" }, nameEn: "Founder" },
+  { id: "oro", name: "Oro", group: "tienda", unlock: { type: "shop" }, nameEn: "Gold" },
+  { id: "neon", name: "Neón", group: "tienda", unlock: { type: "shop" }, nameEn: "Neon" },
+  { id: "holograma", name: "Holograma", group: "tienda", unlock: { type: "shop" }, nameEn: "Hologram" },
 ];
 
-export const FRAME_GROUPS: readonly { id: FrameGroup; title: string; hint: string }[] = [
-  { id: "gratis", title: "Gratis", hint: "Disponibles desde el primer día." },
-  { id: "hito", title: "Por hitos", hint: "Se consiguen usando la app e invitando." },
-  { id: "evento", title: "Eventos", hint: "Solo se pueden conseguir en sus fechas; luego son tuyos." },
-  { id: "regalo", title: "Regalos", hint: "Los entrega BeneficioDiario." },
-  { id: "tienda", title: "Tienda", hint: "Exclusivos de pago. Próximamente." },
+export const FRAME_GROUPS: readonly { id: FrameGroup; title: string; hint: string; titleEn: string; hintEn: string }[] = [
+  { id: "gratis", title: "Gratis", hint: "Disponibles desde el primer día.", titleEn: "Free", hintEn: "Available from day one." },
+  { id: "hito", title: "Por hitos", hint: "Se consiguen usando la app e invitando.", titleEn: "Milestones", hintEn: "Earn them by using the app and inviting people." },
+  { id: "evento", title: "Eventos", hint: "Solo se pueden conseguir en sus fechas; luego son tuyos.", titleEn: "Events", hintEn: "Only available on certain dates; after that, they’re yours." },
+  { id: "regalo", title: "Regalos", hint: "Los entrega BeneficioDiario.", titleEn: "Gifts", hintEn: "Given out by BeneficioDiario." },
+  { id: "tienda", title: "Tienda", hint: "Exclusivos de pago. Próximamente.", titleEn: "Shop", hintEn: "Paid exclusives. Coming soon." },
 ];
 
 export const MILESTONES: readonly Milestone[] = [
-  { id: "primer-movimiento", title: "Primer paso", description: "Apunta tu primer movimiento.", metric: "movimientos", goal: 1, frameId: "primer-paso" },
-  { id: "diez-tickets", title: "Cazatickets", description: "Guarda 10 tickets escaneados.", metric: "tickets", goal: 10, frameId: "cazatickets" },
-  { id: "treinta-dias", title: "Constancia", description: "Apunta movimientos en 30 días distintos.", metric: "dias", goal: 30, frameId: "constante" },
-  { id: "seis-meses", title: "Veterano", description: "Ten movimientos en 6 meses distintos.", metric: "meses", goal: 6, frameId: "veterano" },
-  { id: "primera-inversion", title: "Inversor", description: "Añade tu primera inversión.", metric: "inversiones", goal: 1, frameId: "inversor" },
-  { id: "primera-wallet", title: "Guardián", description: "Conecta una wallet en solo lectura.", metric: "wallets", goal: 1, frameId: "guardian" },
-  { id: "primer-presupuesto", title: "Planificador", description: "Crea tu primer presupuesto.", metric: "presupuestos", goal: 1, frameId: "planificador" },
-  { id: "referido-1", title: "Embajador", description: "Una persona invitada por ti empieza a usar la app.", metric: "referidos", goal: 1, frameId: "embajador" },
-  { id: "referidos-5", title: "Líder", description: "5 personas invitadas por ti.", metric: "referidos", goal: 5, frameId: "lider" },
-  { id: "referidos-15", title: "Leyenda", description: "15 personas invitadas por ti.", metric: "referidos", goal: 15, frameId: "leyenda" },
+  {
+    id: "primer-movimiento",
+    title: "Primer paso",
+    titleEn: "First step",
+    description: "Apunta tu primer movimiento.",
+    descriptionEn: "Add your first transaction.",
+    metric: "movimientos",
+    goal: 1,
+    frameId: "primer-paso",
+  },
+  {
+    id: "diez-tickets",
+    title: "Cazatickets",
+    titleEn: "Receipt hunter",
+    description: "Guarda 10 tickets escaneados.",
+    descriptionEn: "Save 10 scanned receipts.",
+    metric: "tickets",
+    goal: 10,
+    frameId: "cazatickets",
+  },
+  {
+    id: "treinta-dias",
+    title: "Constancia",
+    titleEn: "Consistency",
+    description: "Apunta movimientos en 30 días distintos.",
+    descriptionEn: "Add transactions on 30 different days.",
+    metric: "dias",
+    goal: 30,
+    frameId: "constante",
+  },
+  {
+    id: "seis-meses",
+    title: "Veterano",
+    titleEn: "Veteran",
+    description: "Ten movimientos en 6 meses distintos.",
+    descriptionEn: "Have transactions in 6 different months.",
+    metric: "meses",
+    goal: 6,
+    frameId: "veterano",
+  },
+  {
+    id: "primera-inversion",
+    title: "Inversor",
+    titleEn: "Investor",
+    description: "Añade tu primera inversión.",
+    descriptionEn: "Add your first investment.",
+    metric: "inversiones",
+    goal: 1,
+    frameId: "inversor",
+  },
+  {
+    id: "primera-wallet",
+    title: "Guardián",
+    titleEn: "Guardian",
+    description: "Conecta una wallet en solo lectura.",
+    descriptionEn: "Connect a read-only wallet.",
+    metric: "wallets",
+    goal: 1,
+    frameId: "guardian",
+  },
+  {
+    id: "primer-presupuesto",
+    title: "Planificador",
+    titleEn: "Planner",
+    description: "Crea tu primer presupuesto.",
+    descriptionEn: "Create your first budget.",
+    metric: "presupuestos",
+    goal: 1,
+    frameId: "planificador",
+  },
+  {
+    id: "referido-1",
+    title: "Embajador",
+    titleEn: "Ambassador",
+    description: "Una persona invitada por ti empieza a usar la app.",
+    descriptionEn: "Someone you invited starts using the app.",
+    metric: "referidos",
+    goal: 1,
+    frameId: "embajador",
+  },
+  {
+    id: "referidos-5",
+    title: "Líder",
+    titleEn: "Leader",
+    description: "5 personas invitadas por ti.",
+    descriptionEn: "5 people invited by you.",
+    metric: "referidos",
+    goal: 5,
+    frameId: "lider",
+  },
+  {
+    id: "referidos-15",
+    title: "Leyenda",
+    titleEn: "Legend",
+    description: "15 personas invitadas por ti.",
+    descriptionEn: "15 people invited by you.",
+    metric: "referidos",
+    goal: 15,
+    frameId: "leyenda",
+  },
 ];
 
 export const DEFAULT_FRAME: FrameId = "cian";
+
+/** Nombre del marco en el idioma pedido. */
+export function frameName(frame: Frame, lang: Lang = "es"): string {
+  return translator(lang)(frame.name, frame.nameEn);
+}
+
+/** Título y descripción de un hito en el idioma pedido. */
+export function milestoneText(milestone: Milestone, lang: Lang = "es"): { title: string; description: string } {
+  const t = translator(lang);
+  return { title: t(milestone.title, milestone.titleEn), description: t(milestone.description, milestone.descriptionEn) };
+}
 
 export function findFrame(id: string): Frame | undefined {
   return FRAMES.find((f) => f.id === id);

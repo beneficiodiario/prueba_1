@@ -3,13 +3,15 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CircleCheck, ClipboardPaste, KeyRound, Layers, ShieldAlert, ShieldCheck } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, Chip, Field, Input, Select, Sheet } from "@/components/ui";
+import { translator, type Lang } from "@/lib/i18n";
 import { formatMoney, formatUnits } from "@/lib/money";
 import { detectSecret } from "@/server/chains/secrets";
 import { CHAINS, EVM_CHAIN_IDS, detectChains, getChainMeta, validateForChain } from "@/server/chains/validate";
 import { ChainLogo } from "./chain-logo";
 import { ClientApiError, walletsApi } from "./client-api";
-import { SOURCES, getSource } from "./sources";
+import { getSource, sources } from "./sources";
 import { ALL_EVM, type AddWalletResponse, type WalletSource } from "./types";
 
 export interface AddWalletSheetProps {
@@ -20,11 +22,12 @@ export interface AddWalletSheetProps {
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
-function chainLabel(id: string): string {
-  return id === ALL_EVM ? "Todas las redes EVM" : (getChainMeta(id)?.name ?? id);
+function chainLabel(id: string, lang: Lang): string {
+  return id === ALL_EVM ? translator(lang)("Todas las redes EVM", "All EVM networks") : (getChainMeta(id)?.name ?? id);
 }
 
 export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) {
+  const { t, lang, locale } = useI18n();
   const reduced = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<WalletSource>("ledger");
@@ -44,14 +47,14 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
     if (open) reset();
   }
 
-  const help = getSource(source);
+  const help = getSource(source, lang);
   const trimmed = address.trim();
   const detected = useMemo(() => detectChains(trimmed), [trimmed]);
   const isEvm = detected.length > 0 && detected.every((id) => EVM_CHAIN_IDS.includes(id));
   const options = detected.length === 0 ? CHAINS.map((c) => c.id) : isEvm ? [ALL_EVM, ...detected] : detected;
   const fallbackChain = isEvm ? ALL_EVM : detected[0] ?? help.defaultChain;
   const chain = pickedChain && options.includes(pickedChain) ? pickedChain : fallbackChain;
-  const validation = trimmed ? validateForChain(chain === ALL_EVM ? "ethereum" : chain, trimmed) : null;
+  const validation = trimmed ? validateForChain(chain === ALL_EVM ? "ethereum" : chain, trimmed, lang) : null;
   const isXpub = validation?.ok === true && validation.kind === "xpub";
   const showInvalid = validation !== null && !validation.ok && (touched || trimmed.length >= 26);
 
@@ -75,7 +78,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
 
   /** Guardarraíl: si parece un secreto, se borra al instante y nunca sale del dispositivo. */
   function changeAddress(value: string) {
-    const secret = detectSecret(value);
+    const secret = detectSecret(value, lang);
     if (secret) {
       setAddress("");
       setSecretWarning(secret.message);
@@ -96,7 +99,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
   }
 
   function changeLabel(value: string) {
-    const secret = detectSecret(value);
+    const secret = detectSecret(value, lang);
     if (secret) {
       setLabel("");
       setLabelWarning(secret.message);
@@ -130,16 +133,17 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
     setSubmitting(true);
     setError(null);
     try {
-      const response = await walletsApi.add({ chain, address: validation.normalized, label: label.trim() || undefined, source });
+      const response = await walletsApi(lang).add({ chain, address: validation.normalized, label: label.trim() || undefined, source });
       setResult(response);
       onAdded(response);
     } catch (err) {
-      setError(err instanceof ClientApiError ? (err.fieldErrors?.address ?? err.message) : "Algo ha fallado. Inténtalo de nuevo.");
+      setError(err instanceof ClientApiError ? (err.fieldErrors?.address ?? err.message) : t("Algo ha fallado. Inténtalo de nuevo.", "Something went wrong. Please try again."));
     } finally {
       setSubmitting(false);
     }
   }
 
+  const chainList = (ids: string[]) => ids.map((id) => chainLabel(id, lang)).join(", ");
   const added = result ? result.overview.wallets.filter((w) => result.added.includes(w.id)) : [];
 
   return (
@@ -147,16 +151,16 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
       open={open}
       onClose={close}
       size="lg"
-      title={result ? "Wallet conectada" : "Conectar wallet"}
-      description={result ? "Ya puedes seguir su saldo en Velora." : "Solo lectura: pega una dirección pública o una xpub."}
+      title={result ? t("Wallet conectada", "Wallet connected") : t("Conectar wallet", "Connect wallet")}
+      description={result ? t("Ya puedes seguir su saldo en Velora.", "You can now track its balance in Velora.") : t("Solo lectura: pega una dirección pública o una xpub.", "Read-only: paste a public address or an xpub.")}
       footer={
         result ? (
           <Button fullWidth onClick={close} data-autofocus="">
-            Listo
+            {t("Listo", "Done")}
           </Button>
         ) : (
           <Button type="submit" form="add-wallet-form" fullWidth loading={submitting} leftIcon={<ShieldCheck />} disabled={!validation?.ok}>
-            Conectar en modo lectura
+            {t("Conectar en modo lectura", "Connect as read-only")}
           </Button>
         )
       }
@@ -181,24 +185,31 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
                       ? w.lastError
                       : w.balances
                           .slice(0, 3)
-                          .map((b) => `${formatUnits(b.amount)} ${b.symbol}`)
+                          .map((b) => `${formatUnits(b.amount, locale)} ${b.symbol}`)
                           .join(" · ") || `0 ${w.nativeSymbol}`}
                   </p>
                 </div>
                 <span className="money text-lg font-bold text-fg">
-                  {w.valueCents !== null ? formatMoney(w.valueCents, result.overview.currency) : "—"}
+                  {w.valueCents !== null ? formatMoney(w.valueCents, result.overview.currency, { locale }) : "—"}
                 </span>
               </div>
             ))}
             {result.skipped.length > 0 && (
-              <p className="text-sm text-fg-muted">Sin saldo en {result.skipped.map(chainLabel).join(", ")}: no las hemos añadido.</p>
+              <p className="text-sm text-fg-muted">
+                {t(`Sin saldo en ${chainList(result.skipped)}: no las hemos añadido.`, `No balance on ${chainList(result.skipped)}, so we haven’t added them.`)}
+              </p>
             )}
             {result.failed.length > 0 && (
-              <p className="text-sm text-warning-fg">No pudimos consultar {result.failed.map(chainLabel).join(", ")}. Prueba a añadirlas más tarde.</p>
+              <p className="text-sm text-warning-fg">
+                {t(
+                  `No pudimos consultar ${chainList(result.failed)}. Prueba a añadirlas más tarde.`,
+                  `We couldn’t check ${chainList(result.failed)}. Try adding them later.`,
+                )}
+              </p>
             )}
             <p className="flex items-center gap-2 text-sm text-fg-subtle">
               <CircleCheck aria-hidden className="size-4 text-success-fg" />
-              Solo guardamos datos públicos. Puedes quitarla cuando quieras.
+              {t("Solo guardamos datos públicos. Puedes quitarla cuando quieras.", "We only store public data. You can remove it whenever you like.")}
             </p>
           </motion.div>
         ) : (
@@ -213,9 +224,9 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
           >
             {/* min-w-0: un <fieldset> tiene min-width: min-content por defecto y la fila de chips (nowrap) lo ensancharía. */}
             <fieldset className="flex min-w-0 flex-col gap-2.5">
-              <legend className="mb-2.5 text-sm font-medium text-fg">¿Desde qué app?</legend>
+              <legend className="mb-2.5 text-sm font-medium text-fg">{t("¿Desde qué app?", "Which app is it from?")}</legend>
               <div className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1 no-scrollbar">
-                {SOURCES.map((s) => (
+                {sources(lang).map((s) => (
                   <Chip
                     key={s.value}
                     selected={source === s.value}
@@ -249,7 +260,10 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
                   ))}
                   <p className="flex items-start gap-2 text-[13px] text-fg-subtle">
                     <KeyRound aria-hidden className="mt-0.5 size-4 shrink-0" />
-                    Nunca te pediremos las 12 o 24 palabras de recuperación ni claves privadas.
+                    {t(
+                      "Nunca te pediremos las 12 o 24 palabras de recuperación ni claves privadas.",
+                      "We’ll never ask for your 12 or 24 recovery words or your private keys.",
+                    )}
                   </p>
                 </motion.div>
               </AnimatePresence>
@@ -257,13 +271,13 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
 
             <div className="flex flex-col gap-2">
               <Field
-                label="Dirección pública o xpub"
+                label={t("Dirección pública o xpub", "Public address or xpub")}
                 error={showInvalid && !secretWarning && validation && !validation.ok ? validation.reason : error && !secretWarning ? error : undefined}
                 hint={
                   isXpub
-                    ? "Clave pública extendida: leeremos todas las direcciones de esa cuenta."
+                    ? t("Clave pública extendida: leeremos todas las direcciones de esa cuenta.", "Extended public key: we’ll read every address in that account.")
                     : detected.length > 0
-                      ? `Detectada: ${isEvm ? "dirección EVM (Ethereum, Base, Polygon…)" : detected.map(chainLabel).join(", ")}`
+                      ? `${t("Detectada", "Detected")}: ${isEvm ? t("dirección EVM (Ethereum, Base, Polygon…)", "EVM address (Ethereum, Base, Polygon…)") : chainList(detected)}`
                       : undefined
                 }
               >
@@ -272,7 +286,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
                   value={address}
                   onChange={(e) => changeAddress(e.target.value)}
                   onBlur={() => setTouched(true)}
-                  placeholder={help.defaultChain === "ethereum" ? "0x…" : help.defaultChain === "solana" ? "Dirección de Solana" : "bc1q…, xpub…, 0x…"}
+                  placeholder={help.defaultChain === "ethereum" ? "0x…" : help.defaultChain === "solana" ? t("Dirección de Solana", "Solana address") : "bc1q…, xpub…, 0x…"}
                   className="font-mono text-[15px]"
                   autoCapitalize="none"
                   autoCorrect="off"
@@ -284,7 +298,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
                 />
               </Field>
               <Button type="button" variant="ghost" size="sm" leftIcon={<ClipboardPaste />} onClick={pasteFromClipboard} className="w-fit">
-                Pegar
+                {t("Pegar", "Paste")}
               </Button>
 
               <AnimatePresence initial={false}>
@@ -300,9 +314,14 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
                   >
                     <ShieldAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-danger-fg" />
                     <div className="min-w-0 break-words [overflow-wrap:anywhere]">
-                      <p className="font-display font-bold text-danger-fg">Hemos borrado lo que pegaste</p>
+                      <p className="font-display font-bold text-danger-fg">{t("Hemos borrado lo que pegaste", "We’ve cleared what you pasted")}</p>
                       <p className="mt-1 text-sm text-fg">{secretWarning}</p>
-                      <p className="mt-1.5 text-[13px] text-fg-muted">No se ha enviado ni guardado nada. Si alguien te la ha pedido, es una estafa.</p>
+                      <p className="mt-1.5 text-[13px] text-fg-muted">
+                        {t(
+                          "No se ha enviado ni guardado nada. Si alguien te la ha pedido, es una estafa.",
+                          "Nothing has been sent or saved. If someone asked you for it, it’s a scam.",
+                        )}
+                      </p>
                     </div>
                   </motion.div>
                 )}
@@ -311,7 +330,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
 
             <div className="flex flex-col gap-2.5">
               <span id="network-label" className="text-sm font-medium text-fg">
-                Red
+                {t("Red", "Network")}
               </span>
               {detected.length > 0 ? (
                 <div role="group" aria-labelledby="network-label" className="flex flex-wrap gap-2">
@@ -322,7 +341,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
                       onClick={() => setPickedChain(id)}
                       icon={id === ALL_EVM ? <Layers /> : <ChainLogo chain={id} size={16} className="shadow-none ring-0" />}
                     >
-                      {chainLabel(id)}
+                      {chainLabel(id, lang)}
                     </Chip>
                   ))}
                 </div>
@@ -336,15 +355,20 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
                 </Select>
               )}
               {chain === ALL_EVM && (
-                <p className="text-sm text-fg-subtle">Revisaremos Ethereum, Arbitrum, OP, Base, Polygon y BNB Chain y añadiremos las que tengan saldo.</p>
+                <p className="text-sm text-fg-subtle">
+                  {t(
+                    "Revisaremos Ethereum, Arbitrum, OP, Base, Polygon y BNB Chain y añadiremos las que tengan saldo.",
+                    "We’ll check Ethereum, Arbitrum, OP, Base, Polygon and BNB Chain and add the ones with a balance.",
+                  )}
+                </p>
               )}
             </div>
 
-            <Field label="Nombre (opcional)" error={labelWarning ?? undefined}>
+            <Field label={t("Nombre (opcional)", "Name (optional)")} error={labelWarning ?? undefined}>
               <Input
                 value={label}
                 onChange={(e) => changeLabel(e.target.value)}
-                placeholder={`${help.value === "other" ? "" : `${help.label} · `}${chainLabel(chain === ALL_EVM ? "ethereum" : chain)}`}
+                placeholder={`${help.value === "other" ? "" : `${help.label} · `}${chainLabel(chain === ALL_EVM ? "ethereum" : chain, lang)}`}
                 maxLength={40}
               />
             </Field>
@@ -352,8 +376,11 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
             <div className="flex items-start gap-3 rounded-card border border-line p-4">
               <ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-success-fg" />
               <p className="text-sm text-fg-muted">
-                <span className="font-semibold text-fg">Modo solo lectura.</span> Con una dirección pública se puede ver el saldo, pero
-                nunca mover fondos.
+                <span className="font-semibold text-fg">{t("Modo solo lectura.", "Read-only mode.")}</span>{" "}
+                {t(
+                  "Con una dirección pública se puede ver el saldo, pero nunca mover fondos.",
+                  "A public address lets us see the balance, but never move funds.",
+                )}
               </p>
             </div>
           </motion.form>

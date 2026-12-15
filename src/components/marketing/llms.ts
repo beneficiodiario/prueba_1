@@ -19,7 +19,7 @@ const abs = (path: string) => (path === routes.home ? `${site.url}/` : `${site.u
 function legalLinksMd(): string[] {
   return [
     `- [Política de privacidad](${abs(routes.legal.privacy)}): qué datos se tratan, bases jurídicas, proveedores, plazos y derechos (RGPD y LOPDGDD).`,
-    `- [Política de cookies](${abs(routes.legal.cookies)}): solo cookies técnicas necesarias; sin analítica ni publicidad.`,
+    `- [Política de cookies](${abs(routes.legal.cookies)}): solo dos cookies propias, la de la sesión y la del idioma; sin analítica ni publicidad.`,
     `- [Términos y condiciones](${abs(routes.legal.terms)}): condiciones de uso; no es asesoramiento financiero; wallets en solo lectura.`,
     `- [Aviso legal](${abs(routes.legal.notice)}): quién ofrece el servicio, cómo contactar y condiciones del sitio web (LSSI-CE).`,
   ];
@@ -29,7 +29,7 @@ export function buildLlmsTxt(): string {
   return [
     `# ${site.name}`,
     "",
-    `> ${site.description} Es gratuita, no muestra anuncios, no usa rastreadores de terceros y está en español (España).`,
+    `> ${site.description} Es gratuita, no muestra anuncios, no usa rastreadores de terceros y está en español e inglés.`,
     "",
     `${site.name} es una aplicación web de finanzas personales pensada para el móvil (iPhone y Android, instalable en la pantalla de inicio) y también para ordenador. La publica [${legal.ownerName}](${legal.ownerUrl}), ${legal.ownerDescription}. No es un banco ni un bróker: no custodia dinero, no ejecuta órdenes y no da asesoramiento financiero.`,
     "",
@@ -72,7 +72,7 @@ export function buildLlmsFullTxt(): string {
     `> ${site.description}`,
     "",
     `Sitio web: ${site.url}`,
-    `Idioma: español (España)`,
+    `Idiomas: español (España) e inglés`,
     `Publicada por: ${legal.ownerName} (${legal.ownerUrl}), ${legal.ownerDescription}`,
     `Contacto: ${legal.email}`,
     "",
@@ -144,7 +144,7 @@ export function buildLlmsFullTxt(): string {
     "",
     `Plazos: los datos se conservan mientras exista la cuenta y se borran al eliminarla; los códigos de acceso caducan a los ${retention.accessCodeMinutes} minutos y las sesiones a los ${retention.sessionDays} días sin uso; las cachés de precios caducan solas. Los proveedores de infraestructura conservan sus propios registros técnicos según sus políticas.`,
     "",
-    `Cookies: solo técnicas necesarias (${cookieInventory
+    `Cookies: solo propias, la que mantiene la sesión y la que recuerda el idioma (${cookieInventory
       .filter((c) => c.type.startsWith("Cookie"))
       .map((c) => c.name)
       .join(", ")}). Sin analítica ni publicidad.`,

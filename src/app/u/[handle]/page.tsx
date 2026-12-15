@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { Award, CalendarDays, Flag } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
 import { PublicShell } from "@/components/marketing/public-shell";
-import { findFrame } from "@/features/profile/catalog";
+import { findFrame, frameName } from "@/features/profile/catalog";
 import { AvatarFrame } from "@/features/profile/components/avatar-frame";
 import { loadPublicProfile } from "@/features/profile/public-data";
 import { publicAvatarUrl } from "@/features/profile/types";
 import { formatYearMonth, registerWithRef, reportMailto } from "@/features/profile/ui-logic";
 import { legal, routes, site, social } from "@/lib/site";
+import { getI18n } from "@/server/i18n";
 
 // Sin caché de página (si la persona hace privado su perfil, deja de verse en menos de un minuto:
 // los datos pasan por una caché en memoria de 45 s, ver `getPublicProfile`). Límite por IP en `src/proxy.ts`.
@@ -20,12 +21,16 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t } = await getI18n();
   const { handle } = await params;
   const profile = await loadPublicProfile(handle);
   const robots = { index: false, follow: false } as const;
-  if (!profile) return { title: "Perfil no encontrado", robots };
+  if (!profile) return { title: t("Perfil no encontrado", "Profile not found"), robots };
   const title = `${profile.displayName} (@${profile.handle})`;
-  const description = `Perfil de ${profile.displayName} en ${site.name}, la app de BeneficioDiario para controlar gastos, tickets e inversiones.`;
+  const description = t(
+    `Perfil de ${profile.displayName} en ${site.name}, la app de BeneficioDiario para controlar gastos, tickets e inversiones.`,
+    `${profile.displayName}’s profile on ${site.name}, the BeneficioDiario app for keeping track of expenses, receipts and investments.`,
+  );
   const path = `/u/${profile.handle}`;
   // La imagen la ponen `opengraph-image` y `twitter-image` de esta carpeta.
   return {
@@ -33,12 +38,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     robots,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, type: "profile", siteName: site.name, locale: "es_ES" },
+    openGraph: { title, description, url: path, type: "profile", siteName: site.name, locale: t("es_ES", "en_GB") },
     twitter: { card: "summary_large_image", site: social.xHandle, title, description },
   };
 }
 
 export default async function PublicProfilePage({ params }: Props) {
+  const { t, lang } = await getI18n();
   const { handle } = await params;
   const profile = await loadPublicProfile(handle);
   if (!profile) notFound();
@@ -63,7 +69,14 @@ export default async function PublicProfilePage({ params }: Props) {
             size={160}
             name={profile.displayName}
             src={photo}
-            label={frame && profile.frameId !== "ninguno" ? `Foto de ${profile.displayName} con el marco ${frame.name}` : `Foto de ${profile.displayName}`}
+            label={
+              frame && profile.frameId !== "ninguno"
+                ? t(
+                    `Foto de ${profile.displayName} con el marco ${frame.name}`,
+                    `${profile.displayName}’s photo with the ${frameName(frame, lang)} frame`,
+                  )
+                : t(`Foto de ${profile.displayName}`, `${profile.displayName}’s photo`)
+            }
           />
           <h1 className="mt-5 break-words font-display text-[32px] font-extrabold leading-tight tracking-[-0.035em] text-fg sm:text-4xl">
             {profile.displayName}
@@ -71,13 +84,16 @@ export default async function PublicProfilePage({ params }: Props) {
           <p className="mt-1 font-medium text-brand-fg">@{profile.handle}</p>
           <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-fg-muted">
             <CalendarDays aria-hidden className="size-4" />
-            En {site.name} desde {formatYearMonth(profile.memberSince)}
+            {t(
+              `En ${site.name} desde ${formatYearMonth(profile.memberSince)}`,
+              `On ${site.name} since ${formatYearMonth(profile.memberSince, lang)}`,
+            )}
           </p>
 
           {profile.badges.length > 0 && (
             <section aria-labelledby="logros" className="mt-8 w-full">
               <h2 id="logros" className="font-display text-lg font-bold text-fg">
-                Logros
+                {t("Logros", "Achievements")}
               </h2>
               <ul className="mt-3 grid gap-2 text-left sm:grid-cols-2">
                 {profile.badges.map((b) => (
@@ -97,25 +113,30 @@ export default async function PublicProfilePage({ params }: Props) {
 
           <div className="mt-10 w-full rounded-blob border border-line bg-surface p-6 shadow-e2">
             <p className="font-display text-xl font-bold tracking-tight text-fg">
-              Controla tus gastos e inversiones con {site.name}
+              {t("Controla tus gastos e inversiones con", "Keep track of your expenses and investments with")} {site.name}
             </p>
-            <p className="mt-1.5 text-[15px] text-fg-muted">Gratis y sin publicidad. Escanea tickets y sigue tus inversiones en un solo sitio.</p>
+            <p className="mt-1.5 text-[15px] text-fg-muted">
+              {t(
+                "Gratis y sin publicidad. Escanea tickets y sigue tus inversiones en un solo sitio.",
+                "Free and ad-free. Scan receipts and follow your investments in one place.",
+              )}
+            </p>
             <div className="mt-5 flex flex-col gap-2 min-[420px]:flex-row min-[420px]:justify-center">
               <Link href={registerWithRef(profile.referralCode)} className={buttonClasses({ size: "lg" })}>
-                Crear mi cuenta
+                {t("Crear mi cuenta", "Create my account")}
               </Link>
               <Link href={routes.home} className={buttonClasses({ size: "lg", variant: "secondary" })}>
-                Qué es {site.name}
+                {t("Qué es", "What is")} {site.name}
               </Link>
             </div>
           </div>
 
           <a
-            href={reportMailto(legal.email, profile.handle, site.url)}
+            href={reportMailto(legal.email, profile.handle, site.url, lang)}
             className="mt-8 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3 text-sm text-fg-subtle underline-offset-4 hover:text-fg hover:underline"
           >
             <Flag aria-hidden className="size-4" />
-            Denunciar este perfil
+            {t("Denunciar este perfil", "Report this profile")}
           </a>
         </article>
       </div>

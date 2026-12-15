@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
-import { DEFAULT_CURRENCY, DEFAULT_LOCALE, currencySymbol } from "@/lib/money";
+import { DEFAULT_CURRENCY, currencySymbol } from "@/lib/money";
 import { amountTextToCents, centsToEditable as toEditable, sanitizeAmountText } from "./amount-format";
 import { controlClasses } from "./field";
 
@@ -17,9 +18,9 @@ export interface AmountInputProps
   name?: string;
 }
 
-function symbolGoesFirst(currency: string): boolean {
+function symbolGoesFirst(currency: string, locale: string): boolean {
   try {
-    const parts = new Intl.NumberFormat(DEFAULT_LOCALE, { style: "currency", currency }).formatToParts(1);
+    const parts = new Intl.NumberFormat(locale, { style: "currency", currency }).formatToParts(1);
     return parts.findIndex((p) => p.type === "currency") < parts.findIndex((p) => p.type === "integer");
   } catch {
     return false;
@@ -41,18 +42,19 @@ export function AmountInput({
   onBlur,
   ...props
 }: AmountInputProps) {
+  const { lang, locale } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState(() => toEditable(valueCents, currency));
+  const [text, setText] = useState(() => toEditable(valueCents, currency, lang));
   const [syncedCents, setSyncedCents] = useState(valueCents);
 
   // Si el valor cambia desde fuera (reset, OCR de ticket…), se refleja en el texto.
   if (valueCents !== syncedCents) {
     setSyncedCents(valueCents);
-    if (amountTextToCents(text, currency) !== valueCents) setText(toEditable(valueCents, currency));
+    if (amountTextToCents(text, currency) !== valueCents) setText(toEditable(valueCents, currency, lang));
   }
 
-  const symbol = currencySymbol(currency);
-  const first = symbolGoesFirst(currency);
+  const symbol = currencySymbol(currency, locale);
+  const first = symbolGoesFirst(currency, locale);
   const hero = size === "hero";
 
   const input = (
@@ -72,7 +74,7 @@ export function AmountInput({
         onChangeCents(cents);
       }}
       onBlur={(e) => {
-        setText(toEditable(amountTextToCents(text, currency), currency));
+        setText(toEditable(amountTextToCents(text, currency), currency, lang));
         onBlur?.(e);
       }}
       className={cn(

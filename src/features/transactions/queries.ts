@@ -1,9 +1,10 @@
 import "server-only";
 import { tables } from "@/lib/db";
 import type { Budget, CustomCategory, Transaction } from "@/lib/db/schema";
-import { findCategory, mergeCategories, type Category, type CategoryKind } from "@/lib/categories";
+import { categoryName, findCategory, mergeCategories, type Category, type CategoryKind } from "@/lib/categories";
 import { addDays, daysBetween, monthKey, todayISO } from "@/lib/dates";
 import { fromCents, toCents } from "@/lib/money";
+import { currentLang, currentLocale } from "@/server/i18n";
 import { getFxRate } from "@/server/market";
 import { filterTransactions, loadTransactions } from "@/server/transactions";
 import { monthRange, shiftMonth } from "./period";
@@ -424,9 +425,10 @@ export async function computeBudgetsWithProgress(
     });
   }
   const approximate = fx.approximate;
+  const nameOf = (b: { category: Category }) => categoryName(b.category, currentLang());
   return out
     .map((b) => ({ ...b, approximate }))
-    .sort((a, b) => b.ratio - a.ratio || a.category.name.localeCompare(b.category.name, "es"));
+    .sort((a, b) => b.ratio - a.ratio || nameOf(a).localeCompare(nameOf(b), currentLocale()));
 }
 
 export async function getBudgetsWithProgress(

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { DEFAULT_CURRENCY, formatMoney, formatPercent } from "@/lib/money";
 
@@ -19,8 +20,9 @@ export interface MoneyProps {
   className?: string;
 }
 
-/** Importe formateado en es-ES con cifras tabulares de Outfit. */
+/** Importe formateado en el idioma activo con cifras tabulares de Outfit. */
 export function Money({ cents, currency = DEFAULT_CURRENCY, signed = false, colored = false, compact = false, className }: MoneyProps) {
+  const { locale } = useI18n();
   return (
     <span
       className={cn(
@@ -30,7 +32,7 @@ export function Money({ cents, currency = DEFAULT_CURRENCY, signed = false, colo
         className,
       )}
     >
-      {formatMoney(cents, currency, { signed, compact })}
+      {formatMoney(cents, currency, { signed, compact, locale })}
     </span>
   );
 }
@@ -82,6 +84,7 @@ export interface DeltaProps {
 
 /** Píldora de variación porcentual con flecha. */
 export function Delta({ ratio, size = "md", invert = false, className }: DeltaProps) {
+  const { locale } = useI18n();
   const valid = ratio !== null && Number.isFinite(ratio);
   const dir = !valid || ratio === 0 ? 0 : ratio > 0 ? 1 : -1;
   const good = invert ? dir < 0 : dir > 0;
@@ -96,7 +99,7 @@ export function Delta({ ratio, size = "md", invert = false, className }: DeltaPr
       )}
     >
       {dir !== 0 && <Arrow aria-hidden strokeWidth={2.5} />}
-      {valid ? formatPercent(ratio, { digits: 1 }) : "—"}
+      {valid ? formatPercent(ratio, { digits: 1, locale }) : "—"}
     </span>
   );
 }

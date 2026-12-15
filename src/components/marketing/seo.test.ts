@@ -5,7 +5,8 @@ import { serializeJsonLd } from "@/components/legal/json-ld";
 import { cookieInventory, walletNetworks } from "@/components/legal/legal-data";
 import { legal, PRODUCTION_URL, routes, site, social } from "@/lib/site";
 import { faq } from "./content";
-import { guides } from "./guides";
+import { guideLinks } from "./guide-links";
+import { guides, guidesFor } from "./guides";
 import { SAMPLE_ASSETS, formatUnits, simulateHolding } from "./invest-sample";
 import { buildLlmsFullTxt, buildLlmsTxt } from "./llms";
 import { AI_CRAWLERS } from "./seo";
@@ -77,11 +78,20 @@ describe("páginas de funciones", () => {
   it("hay una por ruta, con título y descripción que caben en el buscador", () => {
     expect(guides.map((g) => g.path)).toEqual(Object.values(routes.guides));
     expect(new Set(guides.map((g) => g.title)).size).toBe(guides.length);
-    for (const g of guides) {
+    for (const g of [...guides, ...guidesFor("en")]) {
       expect(g.title.length, g.title).toBeLessThanOrEqual(65);
       expect(g.description.length, g.path).toBeGreaterThanOrEqual(110);
       expect(g.description.length, g.path).toBeLessThanOrEqual(165);
       expect(g.updated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it("en inglés tienen la misma estructura, y el pie usa las mismas etiquetas", () => {
+    const shape = (lang: "es" | "en") =>
+      guidesFor(lang).map((g) => [g.path, g.updated, g.faq.length, g.sections.map((s) => [s.paragraphs?.length, s.steps?.length, s.list?.length])]);
+    expect(shape("en")).toEqual(shape("es"));
+    for (const lang of ["es", "en"] as const) {
+      expect(guideLinks.map((l) => [l.href, l.label[lang]])).toEqual(guidesFor(lang).map((g) => [g.path, g.label]));
     }
   });
 
@@ -209,7 +219,7 @@ describe("dominio de producción", () => {
       import("@/app/legal/cookies/page"),
       import("@/app/legal/terminos/page"),
     ]);
-    const canonicals = pages.map((p) => p.metadata.alternates?.canonical);
+    const canonicals = (await Promise.all(pages.map((p) => p.generateMetadata()))).map((m) => m.alternates?.canonical);
     expect(canonicals).toEqual([routes.home, routes.legal.notice, routes.legal.privacy, routes.legal.cookies, routes.legal.terms]);
   });
 });

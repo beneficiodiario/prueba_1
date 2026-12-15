@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Plus, Repeat, Trash2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { CategoryIcon } from "@/components/category-icon";
 import {
   AmountInput,
@@ -24,7 +25,7 @@ import {
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
 import type { RecurringExpense, RecurringKind } from "@/lib/db/schema";
-import { findCategory, type Category } from "@/lib/categories";
+import { categoryName, findCategory, type Category } from "@/lib/categories";
 import { daysBetween, formatDate, type ISODate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { deleteRecurringAction, payRecurringAction, saveRecurringAction } from "../actions";
@@ -50,6 +51,7 @@ export interface RecurringViewProps {
 }
 
 export function RecurringView({ rows, categories, accounts, currency, today }: RecurringViewProps) {
+  const { t, locale } = useI18n();
   const [editing, setEditing] = useState<{ open: boolean; row: RecurringExpense | null; key: number }>({ open: false, row: null, key: 0 });
   const open = (row: RecurringExpense | null) => setEditing((e) => ({ open: true, row, key: e.key + 1 }));
   const totals = summarize(rows, today);
@@ -59,12 +61,12 @@ export function RecurringView({ rows, categories, accounts, currency, today }: R
   return (
     <>
       <PageHeader
-        title="Gastos recurrentes"
-        subtitle="Hipotecas, préstamos, seguros y suscripciones: lo que se carga cada mes"
+        title={t("Gastos recurrentes", "Recurring payments")}
+        subtitle={t("Hipotecas, préstamos, seguros y suscripciones: lo que se carga cada mes", "Mortgages, loans, insurance and subscriptions: what goes out every month")}
         actions={
           rows.length > 0 ? (
             <Button size="sm" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => open(null)}>
-              Nuevo
+              {t("Nuevo", "New")}
             </Button>
           ) : undefined
         }
@@ -73,11 +75,11 @@ export function RecurringView({ rows, categories, accounts, currency, today }: R
       {rows.length === 0 ? (
         <EmptyState
           icon={<Repeat />}
-          title="Sin gastos recurrentes"
-          description="Apunta tu hipoteca, el seguro del coche o Netflix una vez y verás cuánto se va cada mes, cuánto te queda por pagar y cuándo es el próximo cargo."
+          title={t("Sin gastos recurrentes", "No recurring payments")}
+          description={t("Apunta tu hipoteca, el seguro del coche o Netflix una vez y verás cuánto se va cada mes, cuánto te queda por pagar y cuándo es el próximo cargo.", "Add your mortgage, car insurance or Netflix once and see how much goes out each month, how much you have left to pay and when the next payment is due.")}
           action={
             <Button leftIcon={<Plus strokeWidth={2.6} />} onClick={() => open(null)}>
-              Añadir el primero
+              {t("Añadir el primero", "Add your first")}
             </Button>
           }
           className="rounded-card border border-dashed border-line-strong"
@@ -85,17 +87,17 @@ export function RecurringView({ rows, categories, accounts, currency, today }: R
       ) : (
         <div className="flex flex-col gap-5">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="Al mes" value={formatMoney(totals.monthlyCents, currency)} />
-            <Stat label="Al año" value={formatMoney(totals.yearlyCents, currency)} />
+            <Stat label={t("Al mes", "Per month")} value={formatMoney(totals.monthlyCents, currency, { locale })} />
+            <Stat label={t("Al año", "Per year")} value={formatMoney(totals.yearlyCents, currency, { locale })} />
             <Stat
-              label="Pendiente este mes"
-              value={formatMoney(totals.pendingThisMonthCents, currency)}
-              hint={totals.pendingThisMonthCount ? `${totals.pendingThisMonthCount} por apuntar` : "Todo al día"}
+              label={t("Pendiente este mes", "Due this month")}
+              value={formatMoney(totals.pendingThisMonthCents, currency, { locale })}
+              hint={totals.pendingThisMonthCount ? `${totals.pendingThisMonthCount} ${t("por apuntar", "to record")}` : t("Todo al día", "All up to date")}
             />
-            <Stat label="Deuda pendiente" value={totals.debtCents > 0 ? formatMoney(totals.debtCents, currency) : "—"} />
+            <Stat label={t("Deuda pendiente", "Outstanding debt")} value={totals.debtCents > 0 ? formatMoney(totals.debtCents, currency, { locale }) : "—"} />
           </dl>
 
-          <ul className="flex flex-col gap-3" aria-label="Gastos recurrentes activos">
+          <ul className="flex flex-col gap-3" aria-label={t("Gastos recurrentes activos", "Active recurring payments")}>
             {active.map((row) => (
               <li key={row.id}>
                 <RecurringRow row={row} category={findCategory(row.categoryId, categories, "expense")} today={today} onEdit={() => open(row)} />
@@ -105,7 +107,7 @@ export function RecurringView({ rows, categories, accounts, currency, today }: R
 
           {finished.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="px-1 text-sm font-semibold text-fg-muted">Terminados</h2>
+              <h2 className="px-1 text-sm font-semibold text-fg-muted">{t("Terminados", "Finished")}</h2>
               <ul className="flex flex-col gap-3 opacity-75">
                 {finished.map((row) => (
                   <li key={row.id}>
@@ -143,6 +145,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 }
 
 function RecurringRow({ row, category, today, onEdit }: { row: RecurringExpense; category: Category; today: ISODate; onEdit: () => void }) {
+  const { t, locale, lang } = useI18n();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const next = nextCharge(row, today);
@@ -163,7 +166,7 @@ function RecurringRow({ row, category, today, onEdit }: { row: RecurringExpense;
         toast.error(result.error);
         return;
       }
-      toast.success("Cargo apuntado en Movimientos", { description: `${row.name} · ${formatDate(result.data.date, "medium")}` });
+      toast.success(t("Cargo apuntado en Movimientos", "Payment added to Transactions"), { description: `${row.name} · ${formatDate(result.data.date, "medium", locale)}` });
       router.refresh();
     });
   }
@@ -179,42 +182,45 @@ function RecurringRow({ row, category, today, onEdit }: { row: RecurringExpense;
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="truncate text-base font-semibold text-fg">{row.name}</span>
-            <Badge size="sm">{kind.label}</Badge>
+            <Badge size="sm">{kind.label[lang]}</Badge>
           </span>
           <span className="mt-0.5 block text-sm text-fg-muted">
             {next ? (
               <>
-                Próximo cargo: <span className={dueSoon ? "font-semibold text-warning-fg" : undefined}>{formatDate(next, "medium")}</span>
+                {t("Próximo cargo", "Next payment")}: <span className={dueSoon ? "font-semibold text-warning-fg" : undefined}>{formatDate(next, "medium", locale)}</span>
               </>
             ) : (
-              "Sin cargos pendientes"
+              t("Sin cargos pendientes", "No payments due")
             )}
-            {left !== null && Number.isFinite(left) && left > 0 ? ` · quedan ${left} ${left === 1 ? "cuota" : "cuotas"}` : ""}
+            {left !== null && Number.isFinite(left) && left > 0
+              ? t(` · quedan ${left} ${left === 1 ? "cuota" : "cuotas"}`, ` · ${left} ${left === 1 ? "payment" : "payments"} left`)
+              : ""}
           </span>
         </span>
         <span className="flex shrink-0 flex-col items-end">
-          <span className="money text-lg font-bold text-fg">{formatMoney(row.monthlyCents, row.currency)}</span>
-          <span className="text-xs text-fg-subtle">al mes</span>
+          <span className="money text-lg font-bold text-fg">{formatMoney(row.monthlyCents, row.currency, { locale })}</span>
+          <span className="text-xs text-fg-subtle">{t("al mes", "a month")}</span>
         </span>
       </button>
 
       {(progress !== null || total !== null || next) && (
         <div className="flex flex-col gap-3 border-t border-line px-4 pb-4 pt-3 sm:px-5">
-          {progress !== null && <ProgressBar value={progress} size="sm" ariaLabel={`Pagado de ${row.name}`} />}
+          {progress !== null && <ProgressBar value={progress} size="sm" ariaLabel={t(`Pagado de ${row.name}`, `${row.name}: paid so far`)} />}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-fg-muted">
-              {row.pendingCents !== null ? "Saldo pendiente: " : total !== null ? "Queda por pagar: " : ""}
-              {total !== null && <span className="money font-semibold text-fg">{formatMoney(total, row.currency)}</span>}
+              {row.pendingCents !== null ? t("Saldo pendiente: ", "Outstanding balance: ") : total !== null ? t("Queda por pagar: ", "Left to pay: ") : ""}
+              {total !== null && <span className="money font-semibold text-fg">{formatMoney(total, row.currency, { locale })}</span>}
               {nextSplit && (
                 <span className="block text-xs text-fg-subtle">
-                  Próxima cuota: {formatMoney(nextSplit.principalCents, row.currency)} de capital y{" "}
-                  {formatMoney(nextSplit.interestCents, row.currency)} de intereses
+                  {t("Próxima cuota", "Next payment")}: {formatMoney(nextSplit.principalCents, row.currency, { locale })}{" "}
+                  {t("de capital y", "principal and")} {formatMoney(nextSplit.interestCents, row.currency, { locale })}{" "}
+                  {t("de intereses", "interest")}
                 </span>
               )}
             </p>
             {next && (
               <Button size="sm" variant="soft" leftIcon={<Check />} loading={pending} onClick={pay}>
-                Apuntar cargo
+                {t("Apuntar cargo", "Record payment")}
               </Button>
             )}
           </div>
@@ -241,6 +247,7 @@ function RecurringSheet({
   today: ISODate;
   onClose: () => void;
 }) {
+  const { t, lang } = useI18n();
   const router = useRouter();
   const formId = useId();
   const [kind, setKind] = useState<RecurringKind>(row?.kind ?? "mortgage");
@@ -250,7 +257,7 @@ function RecurringSheet({
   const [startDate, setStartDate] = useState(row?.startDate ?? today);
   const [endDate, setEndDate] = useState(row?.endDate ?? "");
   const [pendingCents, setPendingCents] = useState<number | null>(row?.pendingCents ?? null);
-  const [rate, setRate] = useState(row?.annualRate != null ? String(+(row.annualRate * 100).toFixed(3)).replace(".", ",") : "");
+  const [rate, setRate] = useState(row?.annualRate != null ? String(+(row.annualRate * 100).toFixed(3)).replace(".", t(",", ".")) : "");
   const [categoryId, setCategoryId] = useState(row?.categoryId ?? recurringKind(kind).categoryId);
   const [account, setAccount] = useState<AccountOption | null>(
     () => (row ? accounts.find((a) => a.id === row.accountId) : defaultAccount(accounts)) ?? null,
@@ -264,7 +271,7 @@ function RecurringSheet({
   function submit() {
     const rateNumber = rate.trim() ? Number(rate.replace(",", ".")) / 100 : null;
     if (rateNumber !== null && !Number.isFinite(rateNumber)) {
-      setErrors({ annualRate: "Escribe el interés como número, p. ej. 2,5" });
+      setErrors({ annualRate: t("Escribe el interés como número, p. ej. 2,5", "Enter the interest rate as a number, e.g. 2.5") });
       return;
     }
     startTransition(async () => {
@@ -287,7 +294,7 @@ function RecurringSheet({
         toast.error(result.error);
         return;
       }
-      toast.success(row ? "Gasto recurrente actualizado" : "Gasto recurrente añadido");
+      toast.success(row ? t("Gasto recurrente actualizado", "Recurring payment updated") : t("Gasto recurrente añadido", "Recurring payment added"));
       onClose();
       router.refresh();
     });
@@ -302,7 +309,7 @@ function RecurringSheet({
     }
     setConfirm(false);
     onClose();
-    toast.success("Gasto recurrente eliminado");
+    toast.success(t("Gasto recurrente eliminado", "Recurring payment deleted"));
     router.refresh();
   }
 
@@ -311,10 +318,10 @@ function RecurringSheet({
       <Sheet
         open={open}
         onClose={saving ? () => {} : onClose}
-        title={row ? "Editar gasto recurrente" : "Nuevo gasto recurrente"}
+        title={row ? t("Editar gasto recurrente", "Edit recurring payment") : t("Nuevo gasto recurrente", "New recurring payment")}
         footer={
           <Button type="submit" form={formId} size="lg" fullWidth loading={saving}>
-            Guardar
+            {t("Guardar", "Save")}
           </Button>
         }
       >
@@ -327,7 +334,7 @@ function RecurringSheet({
           }}
           className="flex flex-col gap-5"
         >
-          <Field label="Tipo">
+          <Field label={t("Tipo", "Type")}>
             <Select
               value={kind}
               onChange={(e) => {
@@ -338,53 +345,53 @@ function RecurringSheet({
             >
               {RECURRING_KINDS.map((k) => (
                 <option key={k.id} value={k.id}>
-                  {k.label}
+                  {k.label[lang]}
                 </option>
               ))}
             </Select>
           </Field>
-          <Field label="Nombre" error={errors.name}>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Hipoteca del piso, seguro del coche…" maxLength={80} />
+          <Field label={t("Nombre", "Name")} error={errors.name}>
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Hipoteca del piso, seguro del coche…", "Home mortgage, car insurance…")} maxLength={80} />
           </Field>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Field label="Cuota mensual" error={errors.monthlyCents}>
+            <Field label={t("Cuota mensual", "Monthly payment")} error={errors.monthlyCents}>
               <AmountInput currency={currency} valueCents={monthlyCents} onChangeCents={setMonthlyCents} />
             </Field>
-            <Field label="Día de cargo" hint="Si el mes es más corto, el último día." error={errors.chargeDay}>
+            <Field label={t("Día de cargo", "Payment day")} hint={t("Si el mes es más corto, el último día.", "In shorter months, the last day.")} error={errors.chargeDay}>
               <Input type="number" inputMode="numeric" min={1} max={31} value={chargeDay} onChange={(e) => setChargeDay(e.target.value)} />
             </Field>
-            <Field label="Desde" error={errors.startDate}>
+            <Field label={t("Desde", "From")} error={errors.startDate}>
               <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
             </Field>
-            <Field label="Hasta (opcional)" hint="Fecha del último cargo o de expiración." error={errors.endDate}>
+            <Field label={t("Hasta (opcional)", "Until (optional)")} hint={t("Fecha del último cargo o de expiración.", "Date of the last payment or expiry.")} error={errors.endDate}>
               <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
             </Field>
           </div>
           {hasBalance && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <Field label="Saldo pendiente" hint="Capital que te queda por devolver." error={errors.pendingCents}>
+              <Field label={t("Saldo pendiente", "Outstanding balance")} hint={t("Capital que te queda por devolver.", "Principal you still have to repay.")} error={errors.pendingCents}>
                 <AmountInput currency={currency} valueCents={pendingCents} onChangeCents={setPendingCents} />
               </Field>
-              <Field label="Interés anual (%)" hint="TIN. Separa intereses y capital." error={errors.annualRate}>
-                <Input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="2,5" />
+              <Field label={t("Interés anual (%)", "Annual interest (%)")} hint={t("TIN. Separa intereses y capital.", "Nominal rate. Splits interest and principal.")} error={errors.annualRate}>
+                <Input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={t("2,5", "2.5")} />
               </Field>
             </div>
           )}
-          <Field label="Categoría del gasto" hint="Con la que se apunta en Movimientos al marcar el cargo.">
+          <Field label={t("Categoría del gasto", "Expense category")} hint={t("Con la que se apunta en Movimientos al marcar el cargo.", "Used in Transactions when you record the payment.")}>
             <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {categoryName(c, lang)}
                 </option>
               ))}
             </Select>
           </Field>
           {accounts.length > 0 && (
-            <Field label="Cuenta de cargo" error={errors.accountId}>
+            <Field label={t("Cuenta de cargo", "Paid from")} error={errors.accountId}>
               <AccountSelect accounts={accounts} value={account?.id ?? null} onChange={setAccount} />
             </Field>
           )}
-          <Field label="Nota (opcional)">
+          <Field label={t("Nota (opcional)", "Note (optional)")}>
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} />
           </Field>
           {row && (
@@ -395,7 +402,7 @@ function RecurringSheet({
               onClick={() => setConfirm(true)}
               className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
             >
-              Eliminar
+              {t("Eliminar", "Delete")}
             </Button>
           )}
         </form>
@@ -404,9 +411,9 @@ function RecurringSheet({
         open={confirm}
         onClose={() => setConfirm(false)}
         onConfirm={remove}
-        title="¿Eliminar este gasto recurrente?"
-        description="Los cargos que ya apuntaste se quedan en Movimientos."
-        confirmLabel="Eliminar"
+        title={t("¿Eliminar este gasto recurrente?", "Delete this recurring payment?")}
+        description={t("Los cargos que ya apuntaste se quedan en Movimientos.", "Payments you've already recorded stay in Transactions.")}
+        confirmLabel={t("Eliminar", "Delete")}
         tone="danger"
       />
     </>

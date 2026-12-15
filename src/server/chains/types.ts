@@ -22,6 +22,9 @@ export interface TokenBalance {
   usdPrice?: number | null;
 }
 
+/** Nombre que se GUARDA para un token de Solana sin catalogar; se traduce al mostrarlo. */
+export const UNLISTED_SPL_NAME = "Token SPL sin catalogar";
+
 export type ChainFamily = "utxo" | "evm" | "solana" | "xrp" | "tron";
 
 export interface ChainAdapter {
@@ -32,7 +35,7 @@ export interface ChainAdapter {
   fetchBalances(address: string): Promise<TokenBalance[]>;
 }
 
-/** Error de lectura con mensaje en español apto para mostrar al usuario. */
+/** Error de lectura con mensaje apto para mostrar al usuario (ya en su idioma: `tr`). */
 export class ChainReadError extends Error {
   constructor(message: string) {
     super(message);

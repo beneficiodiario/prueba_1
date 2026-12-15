@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import { ProgressBar } from "@/components/ui";
+import type { Lang } from "@/lib/i18n";
 import type { ScanStage } from "../ocr-engine";
 
-const STAGE_TEXT: Record<ScanStage | "ai", string> = {
-  prepare: "Preparando imagen",
-  load: "Preparando el lector (la primera vez puede tardar)",
-  read: "Leyendo el ticket",
-  reread: "Repasando con más detalle",
-  interpret: "Interpretando",
-  ai: "Mejorando la lectura con IA",
+const STAGE_TEXT: Record<ScanStage | "ai", Record<Lang, string>> = {
+  prepare: { es: "Preparando imagen", en: "Preparing the image" },
+  load: { es: "Preparando el lector (la primera vez puede tardar)", en: "Getting the reader ready (this can take a while the first time)" },
+  read: { es: "Leyendo el ticket", en: "Reading the receipt" },
+  reread: { es: "Repasando con más detalle", en: "Taking a closer look" },
+  interpret: { es: "Interpretando", en: "Making sense of it" },
+  ai: { es: "Mejorando la lectura con IA", en: "Improving the reading with AI" },
 };
 
 interface ScanProgressProps {
@@ -22,6 +24,7 @@ interface ScanProgressProps {
 
 /** La foto con una línea de escaneo animada, el porcentaje y la fase actual. */
 export function ScanProgress({ previewUrl, stage, percent }: ScanProgressProps) {
+  const { t, lang } = useI18n();
   const reduced = useReducedMotion();
   const frameRef = useRef<HTMLDivElement>(null);
   const [travel, setTravel] = useState(320);
@@ -39,7 +42,7 @@ export function ScanProgress({ previewUrl, stage, percent }: ScanProgressProps) 
   const rounded = Math.round(Math.max(0, Math.min(100, percent)));
 
   return (
-    <section aria-label="Leyendo el ticket" className="flex flex-col items-center gap-5">
+    <section aria-label={t("Leyendo el ticket", "Reading the receipt")} className="flex flex-col items-center gap-5">
       <motion.div
         ref={frameRef}
         initial={reduced ? false : { scale: 0.96, opacity: 0 }}
@@ -49,7 +52,7 @@ export function ScanProgress({ previewUrl, stage, percent }: ScanProgressProps) 
       >
         {previewUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- URL blob: local, sin optimizar.
-          <img src={previewUrl} alt="Foto del ticket" className="size-full object-contain" />
+          <img src={previewUrl} alt={t("Foto del ticket", "Receipt photo")} className="size-full object-contain" />
         )}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-brand-500/5 via-transparent to-brand-500/10" />
         {!reduced && (
@@ -63,10 +66,10 @@ export function ScanProgress({ previewUrl, stage, percent }: ScanProgressProps) 
 
       <div className="w-full max-w-sm" aria-live="polite" aria-atomic="true">
         <div className="mb-2 flex items-baseline justify-between gap-3">
-          <p className="text-[15px] font-medium text-fg">{STAGE_TEXT[stage]}…</p>
-          <p className="money text-lg font-bold tabular text-brand-fg">{rounded} %</p>
+          <p className="text-[15px] font-medium text-fg">{STAGE_TEXT[stage][lang]}…</p>
+          <p className="money text-lg font-bold tabular text-brand-fg">{t(`${rounded} %`, `${rounded}%`)}</p>
         </div>
-        <ProgressBar value={rounded / 100} ariaLabel="Progreso de la lectura" />
+        <ProgressBar value={rounded / 100} ariaLabel={t("Progreso de la lectura", "Reading progress")} />
       </div>
     </section>
   );

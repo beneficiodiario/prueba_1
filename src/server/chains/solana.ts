@@ -1,8 +1,9 @@
 import "server-only";
+import { currentLang } from "@/server/i18n";
 import { jsonRpc, withFallback } from "./http";
 import { NATIVE_COINGECKO, SOLANA_TOKENS } from "./tokens";
 import { validateSolanaAddress } from "./validate";
-import { ChainReadError, type ChainAdapter, type TokenBalance } from "./types";
+import { ChainReadError, UNLISTED_SPL_NAME, type ChainAdapter, type TokenBalance } from "./types";
 
 /** getBalance funciona en ambos; getTokenAccountsByOwner solo en el RPC público oficial (verificado 2026-12-02). */
 const BALANCE_RPCS = ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"];
@@ -44,7 +45,7 @@ export function splToBalances(byMint: Map<string, { amount: number; decimals: nu
     const k = known.get(mint);
     out.push({
       symbol: k?.symbol ?? `${mint.slice(0, 4)}…${mint.slice(-4)}`,
-      name: k?.name ?? "Token SPL sin catalogar",
+      name: k?.name ?? UNLISTED_SPL_NAME,
       amount,
       coingeckoId: k?.coingeckoId ?? null,
       contract: mint,
@@ -62,7 +63,7 @@ export const solanaAdapter: ChainAdapter = {
   nativeSymbol: "SOL",
   validate: validateSolanaAddress,
   async fetchBalances(address) {
-    const v = validateSolanaAddress(address);
+    const v = validateSolanaAddress(address, currentLang());
     if (!v.ok) throw new ChainReadError(v.reason);
     const owner = v.normalized;
     const sol = await withFallback(

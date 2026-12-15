@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { breadcrumbJsonLd } from "@/components/marketing/structured-data";
+import { LOCALES, translator, type Lang } from "@/lib/i18n";
 import { legal, routes } from "@/lib/site";
 import { JsonLd } from "./json-ld";
-import { legalLinks } from "./site-footer";
+import { legalLinks } from "./legal-links";
 
 export interface LegalSection {
   id: string;
@@ -13,10 +14,10 @@ export interface LegalSection {
 }
 
 /** "2026-12-02" → "2 de diciembre de 2026". */
-export function formatLegalDate(iso: string): string {
+export function formatLegalDate(iso: string, lang: Lang = "es"): string {
   const date = new Date(`${iso}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  return new Intl.DateTimeFormat(LOCALES[lang], { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
 /** Correo de contacto, el único canal para escribir a quien está detrás del servicio. */
@@ -82,6 +83,7 @@ export function Table({ caption, head, rows }: { caption: string; head: readonly
 }
 
 export interface LegalDocumentProps {
+  lang: Lang;
   title: string;
   /** Ruta del documento, para las migas de pan. */
   path: string;
@@ -90,20 +92,21 @@ export interface LegalDocumentProps {
 }
 
 /** Documento legal con índice lateral, fecha de actualización y migas de pan estructuradas. */
-export function LegalDocument({ title, path, intro, sections }: LegalDocumentProps) {
+export function LegalDocument({ lang, title, path, intro, sections }: LegalDocumentProps) {
+  const t = translator(lang);
   return (
     <article className="mx-auto w-full max-w-6xl px-4 pt-8 pb-20 sm:px-6 sm:pt-12 lg:px-8">
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: "Inicio", path: routes.home },
+          { name: t("Inicio", "Home"), path: routes.home },
           { name: title, path },
         ])}
       />
-      <nav aria-label="Migas de pan" className="text-sm text-fg-subtle">
+      <nav aria-label={t("Migas de pan", "Breadcrumb")} className="text-sm text-fg-subtle">
         <ol className="flex items-center gap-1">
           <li>
             <Link href={routes.home} className="hover:text-fg">
-              Inicio
+              {t("Inicio", "Home")}
             </Link>
           </li>
           <li aria-hidden>
@@ -118,15 +121,22 @@ export function LegalDocument({ title, path, intro, sections }: LegalDocumentPro
       <header className="mt-5 max-w-3xl">
         <h1 className="font-display text-4xl leading-[1.05] font-extrabold tracking-[-0.04em] text-fg sm:text-5xl">{title}</h1>
         <p className="mt-3 text-sm text-fg-subtle">
-          Última actualización: <time dateTime={legal.lastUpdated}>{formatLegalDate(legal.lastUpdated)}</time>
+          {t("Última actualización:", "Last updated:")}{" "}
+          <time dateTime={legal.lastUpdated}>{formatLegalDate(legal.lastUpdated, lang)}</time>
         </p>
+        {lang === "en" && (
+          <p role="note" className="mt-4 rounded-card border border-line bg-surface-2 p-4 text-sm leading-relaxed text-fg-muted">
+            This is a courtesy translation. The original document is in Spanish and, if there is any discrepancy, the
+            Spanish version prevails. You can read it by switching the language to ES at the top of the page.
+          </p>
+        )}
         <div className="mt-6 text-lg leading-relaxed text-fg-muted">{intro}</div>
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <nav aria-label="Índice del documento" className="rounded-card border border-line bg-surface-2 p-4 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
-            <p className="font-display text-sm font-bold text-fg">En esta página</p>
+          <nav aria-label={t("Índice del documento", "Table of contents")} className="rounded-card border border-line bg-surface-2 p-4 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+            <p className="font-display text-sm font-bold text-fg">{t("En esta página", "On this page")}</p>
             <ol className="mt-2 flex flex-col">
               {sections.map((s, i) => (
                 <li key={s.id}>
@@ -155,8 +165,8 @@ export function LegalDocument({ title, path, intro, sections }: LegalDocumentPro
             </section>
           ))}
 
-          <nav aria-label="Otros documentos legales" className="mt-12 rounded-card border border-line bg-surface-2 p-5">
-            <p className="font-display text-sm font-bold text-fg">Otros documentos</p>
+          <nav aria-label={t("Otros documentos legales", "Other legal documents")} className="mt-12 rounded-card border border-line bg-surface-2 p-5">
+            <p className="font-display text-sm font-bold text-fg">{t("Otros documentos", "Other documents")}</p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {legalLinks
                 .filter((l) => l.href !== path)
@@ -166,7 +176,7 @@ export function LegalDocument({ title, path, intro, sections }: LegalDocumentPro
                       href={l.href}
                       className="inline-flex min-h-11 items-center rounded-pill border border-line bg-surface px-4 text-sm font-medium text-fg transition-colors hover:border-line-strong"
                     >
-                      {l.label}
+                      {l.label[lang]}
                     </Link>
                   </li>
                 ))}

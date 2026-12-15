@@ -8,10 +8,12 @@ import {
   CATEGORY_ICON_KEYS,
   DEFAULT_CATEGORIES,
   FALLBACK_CATEGORY,
+  categoryName,
   isDefaultCategoryId,
   type CategoryKind,
 } from "@/lib/categories";
 import { ApiError, parseOrThrow } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { getUserSettings } from "@/server/settings";
 import {
   createTransaction,
@@ -35,7 +37,7 @@ import { toTransactionDTO, type TransactionDTO } from "./types";
 /** Ámbito del cerrojo por usuario de este módulo. */
 export const MOVEMENTS_LOCK = MOVEMENTS_LOCK_SCOPE;
 
-const idSchema = z.string().trim().min(1, "Falta el identificador.").max(64);
+const idSchema = z.string().trim().min(1, { error: () => tr("Falta el identificador.", "The identifier is missing.") }).max(64);
 
 /** Ejecuta `fn` con el cerrojo del módulo solo si hace falta (categorías propias o cuentas, que se pueden borrar). */
 function lockedIf<T>(needed: boolean, userId: string, fn: () => Promise<T>): Promise<T> {
@@ -49,21 +51,22 @@ export async function assertCategoryForUser(userId: string, categoryId: string, 
   const fail = (msg: string): never => {
     throw new ApiError(400, msg, { categoryId: msg });
   };
-  const wrongKind = kind === "expense" ? "Elige una categoría de gasto." : "Elige una categoría de ingreso.";
+  const wrongKind = kind === "expense" ? tr("Elige una categoría de gasto.", "Choose an expense category.") : tr("Elige una categoría de ingreso.", "Choose an income category.");
   const preset = DEFAULT_CATEGORIES.find((c) => c.id === categoryId);
   if (preset) {
     if (preset.kind !== kind) fail(wrongKind);
     return;
   }
   const custom = await tables.categories.get(userId, categoryId);
-  if (!custom) fail("Esa categoría no existe. Elige otra.");
+  if (!custom) fail(tr("Esa categoría no existe. Elige otra.", "That category doesn't exist. Choose another one."));
   else if (custom.kind !== kind) fail(wrongKind);
 }
 
 async function assertReceiptForUser(userId: string, receiptId: string | null | undefined): Promise<void> {
   if (!receiptId) return;
   if (!(await tables.receipts.get(userId, receiptId))) {
-    throw new ApiError(400, "No encontramos ese ticket.", { receiptId: "No encontramos ese ticket." });
+    const msg = tr("No encontramos ese ticket.", "We couldn't find that receipt.");
+    throw new ApiError(400, msg, { receiptId: msg });
   }
 }
 
@@ -71,7 +74,7 @@ async function assertReceiptForUser(userId: string, receiptId: string | null | u
 
 function assertTaxWithinAmount(taxCents: number | null | undefined, amountCents: number): void {
   if (taxCents != null && taxCents > amountCents) {
-    const msg = "El IVA no puede ser mayor que el importe.";
+    const msg = tr("El IVA no puede ser mayor que el importe.", "VAT can't be more than the amount.");
     throw new ApiError(400, msg, { taxCents: msg });
   }
 }
@@ -115,7 +118,7 @@ export async function updateTransactionForUser(userId: string, id: unknown, inpu
   };
 
   const existing = await getTransaction(userId, parsed.id);
-  if (!existing) throw new ApiError(404, "No encontramos ese movimiento.");
+  if (!existing) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
   const touchesDeletable =
     Boolean(existing.accountId || data.accountId) ||
     !isDefaultCategoryId(existing.categoryId) || (data.categoryId !== undefined && !isDefaultCategoryId(data.categoryId));
@@ -124,7 +127,7 @@ export async function updateTransactionForUser(userId: string, id: unknown, inpu
   // ha borrado entretanto, el movimiento ya está reasignado y no se debe deshacer eso.
   return withUserLock(userId, MOVEMENTS_LOCK, async () => {
     const fresh = await getTransaction(userId, parsed.id);
-    if (!fresh) throw new ApiError(404, "No encontramos ese movimiento.");
+    if (!fresh) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
     return apply(fresh);
   });
 }
@@ -133,7 +136,7 @@ export async function updateTransactionForUser(userId: string, id: unknown, inpu
 export async function deleteTransactionForUser(userId: string, id: unknown): Promise<TransactionDTO> {
   const txId = parseOrThrow(idSchema, id);
   const existing = await getTransaction(userId, txId);
-  if (!existing) throw new ApiError(404, "No encontramos ese movimiento.");
+  if (!existing) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
   await deleteTransaction(userId, txId);
   // El ticket fotografiado va con su gasto: al borrarlo se elimina también la foto guardada.
   await deleteReceiptsForTransaction(userId, txId);
@@ -199,22 +202,22 @@ export const MAX_CUSTOM_CATEGORIES = 100;
 const hexColor = z
   .string()
   .trim()
-  .regex(/^#[0-9a-fA-F]{6}$/, "Elige un color.")
+  .regex(/^#[0-9a-fA-F]{6}$/, { error: () => tr("Elige un color.", "Choose a colour.") })
   .transform((v) => v.toLowerCase())
-  .refine((v) => CHART_COLORS.some((c) => c.toLowerCase() === v), "Elige uno de los colores disponibles.");
+  .refine((v) => CHART_COLORS.some((c) => c.toLowerCase() === v), { error: () => tr("Elige uno de los colores disponibles.", "Choose one of the available colours.") });
 
 const categoryFields = {
   name: z
-    .string({ error: "Ponle un nombre." })
+    .string({ error: () => tr("Ponle un nombre.", "Give it a name.") })
     .trim()
-    .min(1, "Ponle un nombre.")
-    .max(40, "Máximo 40 caracteres."),
-  icon: z.enum(CATEGORY_ICON_KEYS, { error: "Elige un icono." }),
+    .min(1, { error: () => tr("Ponle un nombre.", "Give it a name.") })
+    .max(40, { error: () => tr("Máximo 40 caracteres.", "40 characters maximum.") }),
+  icon: z.enum(CATEGORY_ICON_KEYS, { error: () => tr("Elige un icono.", "Choose an icon.") }),
   color: hexColor,
 };
 
 export const categoryInputSchema = z.object({
-  kind: z.enum(["expense", "income"], { error: "Elige si es de gasto o de ingreso." }),
+  kind: z.enum(["expense", "income"], { error: () => tr("Elige si es de gasto o de ingreso.", "Choose whether it's for expenses or income.") }),
   ...categoryFields,
 });
 
@@ -224,7 +227,7 @@ export const categoryUpdateSchema = z.object({
   ...categoryFields,
 });
 
-/** Lanza 400 si ya hay una categoría (predefinida o propia) del mismo tipo con ese nombre. */
+/** Lanza 400 si ya hay una categoría (predefinida, en cualquier idioma, o propia) del mismo tipo con ese nombre. */
 function assertUniqueCategoryName(
   custom: readonly CustomCategory[],
   kind: CategoryKind,
@@ -233,9 +236,11 @@ function assertUniqueCategoryName(
 ): void {
   const lower = name.toLocaleLowerCase("es");
   const clash =
-    DEFAULT_CATEGORIES.some((c) => c.kind === kind && c.name.toLocaleLowerCase("es") === lower) ||
+    DEFAULT_CATEGORIES.some((c) => c.kind === kind && [c.name, categoryName(c, "en")].some((n) => n.toLocaleLowerCase("es") === lower)) ||
     custom.some((c) => c.kind === kind && c.id !== exceptId && c.name.toLocaleLowerCase("es") === lower);
-  if (clash) throw new ApiError(400, "Ya tienes una categoría con ese nombre.", { name: "Ya tienes una categoría con ese nombre." });
+  if (!clash) return;
+  const msg = tr("Ya tienes una categoría con ese nombre.", "You already have a category with that name.");
+  throw new ApiError(400, msg, { name: msg });
 }
 
 export async function createCategoryForUser(userId: string, input: unknown): Promise<CustomCategory> {
@@ -243,7 +248,7 @@ export async function createCategoryForUser(userId: string, input: unknown): Pro
   return withUserLock(userId, MOVEMENTS_LOCK, async () => {
     const custom = await tables.categories.all(userId);
     if (custom.length >= MAX_CUSTOM_CATEGORIES) {
-      throw new ApiError(400, `Puedes tener hasta ${MAX_CUSTOM_CATEGORIES} categorías propias.`);
+      throw new ApiError(400, tr(`Puedes tener hasta ${MAX_CUSTOM_CATEGORIES} categorías propias.`, `You can have up to ${MAX_CUSTOM_CATEGORIES} custom categories.`));
     }
     assertUniqueCategoryName(custom, data.kind, data.name);
     const row: CustomCategory = { id: newId(), userId, ...data, createdAt: Date.now() };
@@ -257,8 +262,9 @@ export async function updateCategoryForUser(userId: string, input: unknown): Pro
   return withUserLock(userId, MOVEMENTS_LOCK, async () => {
     const custom = await tables.categories.all(userId);
     const existing = custom.find((c) => c.id === data.id);
-    if (!existing) throw new ApiError(404, "No encontramos esa categoría.");
-    assertUniqueCategoryName(custom, existing.kind, data.name, existing.id);
+    if (!existing) throw new ApiError(404, tr("No encontramos esa categoría.", "We couldn't find that category."));
+    // Sin cambio de nombre no se comprueba: pudo crearse antes de que los nombres en inglés contaran.
+    if (data.name !== existing.name) assertUniqueCategoryName(custom, existing.kind, data.name, existing.id);
     const row: CustomCategory = { ...existing, name: data.name, icon: data.icon, color: data.color };
     await tables.categories.put(userId, row);
     return row;
@@ -291,7 +297,7 @@ export async function deleteCategoryForUser(userId: string, id: unknown): Promis
         tables.transactions.all(userId),
         tables.budgets.all(userId),
       ]);
-      if (!existing) throw new ApiError(404, "No encontramos esa categoría.");
+      if (!existing) throw new ApiError(404, tr("No encontramos esa categoría.", "We couldn't find that category."));
       const fallbackId = FALLBACK_CATEGORY[existing.kind];
       const now = Date.now();
       const moves: KVOp[] = transactions
@@ -317,12 +323,12 @@ export async function deleteCategoryForUser(userId: string, id: unknown): Promis
 // ───────────────────────── Presupuestos ─────────────────────────
 
 export const budgetInputSchema = z.object({
-  categoryId: z.string({ error: "Elige una categoría." }).trim().min(1, "Elige una categoría.").max(64),
+  categoryId: z.string({ error: () => tr("Elige una categoría.", "Choose a category.") }).trim().min(1, { error: () => tr("Elige una categoría.", "Choose a category.") }).max(64),
   monthlyLimitCents: z
-    .number({ error: "Introduce un límite." })
-    .int("El límite no es válido.")
-    .positive("El límite debe ser mayor que cero.")
-    .max(1_000_000_000_00, "El límite es demasiado grande."),
+    .number({ error: () => tr("Introduce un límite.", "Enter a limit.") })
+    .int({ error: () => tr("El límite no es válido.", "That limit isn't valid.") })
+    .positive({ error: () => tr("El límite debe ser mayor que cero.", "The limit must be greater than zero.") })
+    .max(1_000_000_000_00, { error: () => tr("El límite es demasiado grande.", "That limit is too large.") }),
 });
 
 /** Crea o actualiza el presupuesto mensual de una categoría de gasto (uno por categoría). */
@@ -354,5 +360,5 @@ export async function saveBudgetForUser(userId: string, input: unknown): Promise
 
 export async function deleteBudgetForUser(userId: string, id: unknown): Promise<void> {
   const budgetId = parseOrThrow(idSchema, id);
-  if (!(await tables.budgets.delete(userId, budgetId))) throw new ApiError(404, "No encontramos ese presupuesto.");
+  if (!(await tables.budgets.delete(userId, budgetId))) throw new ApiError(404, tr("No encontramos ese presupuesto.", "We couldn't find that budget."));
 }

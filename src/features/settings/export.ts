@@ -18,7 +18,8 @@ import type {
   Wallet,
   WalletBalance,
 } from "@/lib/db/schema";
-import { findCategory, mergeCategories, PAYMENT_METHODS } from "@/lib/categories";
+import { categoryName, findCategory, mergeCategories, paymentMethodName } from "@/lib/categories";
+import { translator, type Lang } from "@/lib/i18n";
 import { fromCents, minorUnitDigits } from "@/lib/money";
 import type { ProfileExport } from "@/features/profile/server/lifecycle";
 
@@ -80,6 +81,7 @@ export interface ExportOptions {
   /** URL pública sin barra final, para los enlaces a las fotos de tickets. */
   baseUrl: string;
   appName: string;
+  lang?: Lang;
 }
 
 /** Cualquier marca temporal (ms, Date o texto) → ISO 8601 en UTC; null si falta o no es válida. */
@@ -109,9 +111,12 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     format: `${opts.appName.toLowerCase()}-export`,
     version: EXPORT_FORMAT_VERSION,
     generatedAt: opts.generatedAt.toISOString(),
-    about:
+    about: translator(opts.lang ?? "es")(
       `Copia de todos los datos que ${opts.appName} guarda sobre ti. Los importes aparecen en céntimos (amountCents) ` +
-      "y en unidades (amount). Las fechas de movimientos son fechas civiles AAAA-MM-DD; el resto, ISO 8601 en UTC.",
+        "y en unidades (amount). Las fechas de movimientos son fechas civiles AAAA-MM-DD; el resto, ISO 8601 en UTC.",
+      `A copy of all the data ${opts.appName} stores about you. Amounts appear in cents (amountCents) ` +
+        "and in units (amount). Transaction dates are calendar dates (YYYY-MM-DD); all others are ISO 8601 in UTC.",
+    ),
     account: {
       id: source.account.id,
       name: source.account.name,
@@ -286,6 +291,19 @@ export const CSV_SEPARATOR = ";";
 export const CSV_BOM = String.fromCharCode(0xfeff);
 const CSV_EOL = "\r\n";
 
+const CSV_HEADERS_EN = [
+  "date",
+  "type",
+  "amount",
+  "currency",
+  "category",
+  "merchant",
+  "note",
+  "payment method",
+  "VAT",
+  "account",
+] as const;
+
 export const CSV_HEADERS = [
   "fecha",
   "tipo",
@@ -310,10 +328,10 @@ export function neutralizeFormula(value: string): string {
 }
 
 /** Escapa una celda para CSV con `;`: entrecomilla si contiene separador, comillas o saltos de línea. */
-export function csvCell(value: string | number | null | undefined): string {
+export function csvCell(value: string | number | null | undefined, separator: string = CSV_SEPARATOR): string {
   if (value === null || value === undefined) return "";
   const text = neutralizeFormula(String(value));
-  return /[";\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  return (/["\r\n]/.test(text) || text.includes(separator)) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 /** Céntimos → "1234,56" (coma decimal, sin separador de miles, para que Excel en español lo lea como número). */
@@ -328,33 +346,43 @@ export function decimalComma(cents: number, currency: string): string {
   return `${negative ? "-" : ""}${whole},${fraction}`;
 }
 
-const KIND_LABELS: Record<Transaction["kind"], string> = { expense: "Gasto", income: "Ingreso" };
-const PAYMENT_LABELS = new Map<string, string>(PAYMENT_METHODS.map((p) => [p.id, p.name]));
+const KIND_LABELS: Record<Lang, Record<Transaction["kind"], string>> = {
+  es: { expense: "Gasto", income: "Ingreso" },
+  en: { expense: "Expense", income: "Income" },
+};
 
-/** CSV de movimientos: UTF-8 con BOM, separador `;`, coma decimal y líneas CRLF. */
+/**
+ * CSV de movimientos: UTF-8 con BOM y líneas CRLF. Los separadores son los que espera la hoja de
+ * cálculo de cada idioma: `;` y coma decimal en español; `,` y punto decimal en inglés.
+ */
 export function buildTransactionsCsv(
   transactions: Transaction[],
   customCategories: CustomCategory[],
   accounts: Pick<MoneyAccount, "id" | "name">[] = [],
+  lang: Lang = "es",
 ): string {
+  const separator = lang === "en" ? "," : CSV_SEPARATOR;
+  const cell = (value: string | number | null | undefined) => csvCell(value, separator);
+  const decimal = (cents: number, currency: string) =>
+    lang === "en" ? decimalComma(cents, currency).replace(",", ".") : decimalComma(cents, currency);
   const all = mergeCategories(customCategories);
   const accountNames = new Map(accounts.map((a) => [a.id, a.name]));
-  const lines = [CSV_HEADERS.map(csvCell).join(CSV_SEPARATOR)];
+  const lines = [(lang === "en" ? CSV_HEADERS_EN : CSV_HEADERS).map(cell).join(separator)];
   for (const t of transactions) {
     const category = findCategory(t.categoryId, all, t.kind);
     const row = [
       t.date,
-      KIND_LABELS[t.kind] ?? t.kind,
-      decimalComma(t.amountCents, t.currency),
+      KIND_LABELS[lang][t.kind] ?? t.kind,
+      decimal(t.amountCents, t.currency),
       t.currency,
-      category.name,
+      categoryName(category, lang),
       t.merchant,
       t.note,
-      t.paymentMethod ? (PAYMENT_LABELS.get(t.paymentMethod) ?? t.paymentMethod) : null,
-      typeof t.taxCents === "number" ? decimalComma(t.taxCents, t.currency) : null,
+      t.paymentMethod ? (paymentMethodName(t.paymentMethod, lang) ?? t.paymentMethod) : null,
+      typeof t.taxCents === "number" ? decimal(t.taxCents, t.currency) : null,
       t.accountId ? accountNames.get(t.accountId) : null,
     ];
-    lines.push(row.map(csvCell).join(CSV_SEPARATOR));
+    lines.push(row.map(cell).join(separator));
   }
   return CSV_BOM + lines.join(CSV_EOL) + CSV_EOL;
 }

@@ -1,13 +1,14 @@
 import type { MoneyAccount, MoneyAccountKind, MoneyTransfer, Transaction } from "@/lib/db/schema";
+import type { Lang } from "@/lib/i18n";
 
 /** Cálculos puros de las cuentas (sin servidor: se usan en páginas y tests). */
 
-export const ACCOUNT_KINDS: { id: MoneyAccountKind; label: string; placeholder: string }[] = [
-  { id: "bank", label: "Banco", placeholder: "Cuenta nómina" },
-  { id: "savings", label: "Ahorro", placeholder: "Colchón" },
-  { id: "cash", label: "Efectivo", placeholder: "Monedero" },
-  { id: "card", label: "Tarjeta", placeholder: "Visa de crédito" },
-  { id: "other", label: "Otra", placeholder: "Bote común" },
+export const ACCOUNT_KINDS: { id: MoneyAccountKind; label: Record<Lang, string>; placeholder: Record<Lang, string> }[] = [
+  { id: "bank", label: { es: "Banco", en: "Bank" }, placeholder: { es: "Cuenta nómina", en: "Current account" } },
+  { id: "savings", label: { es: "Ahorro", en: "Savings" }, placeholder: { es: "Colchón", en: "Rainy day fund" } },
+  { id: "cash", label: { es: "Efectivo", en: "Cash" }, placeholder: { es: "Monedero", en: "Cash in hand" } },
+  { id: "card", label: { es: "Tarjeta", en: "Card" }, placeholder: { es: "Visa de crédito", en: "Visa credit card" } },
+  { id: "other", label: { es: "Otra", en: "Other" }, placeholder: { es: "Bote común", en: "Shared pot" } },
 ];
 
 export function accountKind(id: MoneyAccountKind) {

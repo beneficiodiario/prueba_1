@@ -4,7 +4,7 @@ import useSWR, { type SWRConfiguration } from "swr";
 import type { AssetSearchResult } from "@/server/market/types";
 import type { ChartRange, Portfolio, PricePreview, SeriesResponse } from "../types";
 
-/** Error de API con el mensaje en español que devuelve el servidor. */
+/** Error de API con el mensaje (ya en su idioma) que devuelve el servidor; vacío si no trae ninguno. */
 export class FetchError extends Error {
   constructor(
     message: string,
@@ -25,7 +25,7 @@ export async function fetchJson<T>(url: string): Promise<T> {
   }
   if (!res.ok) {
     const b = (body ?? {}) as { error?: string; fieldErrors?: Record<string, string> };
-    throw new FetchError(b.error ?? "No hemos podido cargar los datos.", res.status, b.fieldErrors);
+    throw new FetchError(b.error ?? "", res.status, b.fieldErrors);
   }
   return body as T;
 }

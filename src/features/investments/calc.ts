@@ -11,6 +11,7 @@
  */
 
 import { todayISO } from "@/lib/dates";
+import { LOCALES, translator, type Lang } from "@/lib/i18n";
 import { fromCents, toCents } from "@/lib/money";
 import { addDaysISO, diffDaysISO, lastOnOrBefore } from "@/server/market/util";
 import type { PricePoint, SplitEvent } from "@/server/market/types";
@@ -122,13 +123,17 @@ export interface UnitsFromAmountInput {
  * Compra: units = (importe − comisión) × fx / precio.
  * Venta:  units = (importe recibido + comisión) × fx / precio.
  */
-export function unitsFromAmount({ side, amountCents, feeCents = 0, currency, unitPrice, fxRate }: UnitsFromAmountInput): number {
-  assertPositive(amountCents, "amountCents", "El importe debe ser mayor que cero.");
-  assertPositive(unitPrice, "unitPrice", "El precio unitario debe ser mayor que cero.");
-  assertPositive(fxRate, "fxRate", "Falta el tipo de cambio de esa fecha.");
-  if (!Number.isFinite(feeCents) || feeCents < 0) throw new InvestmentCalcError("La comisión no puede ser negativa.", "feeCents");
+export function unitsFromAmount(
+  { side, amountCents, feeCents = 0, currency, unitPrice, fxRate }: UnitsFromAmountInput,
+  lang: Lang = "es",
+): number {
+  const t = translator(lang);
+  assertPositive(amountCents, "amountCents", t("El importe debe ser mayor que cero.", "The amount must be greater than zero."));
+  assertPositive(unitPrice, "unitPrice", t("El precio unitario debe ser mayor que cero.", "The price per unit must be greater than zero."));
+  assertPositive(fxRate, "fxRate", t("Falta el tipo de cambio de esa fecha.", "The exchange rate for that date is missing."));
+  if (!Number.isFinite(feeCents) || feeCents < 0) throw new InvestmentCalcError(t("La comisión no puede ser negativa.", "The fee can’t be negative."), "feeCents");
   if (side === "buy" && feeCents >= amountCents) {
-    throw new InvestmentCalcError("La comisión no puede ser igual o mayor que el importe invertido.", "feeCents");
+    throw new InvestmentCalcError(t("La comisión no puede ser igual o mayor que el importe invertido.", "The fee can’t be equal to or greater than the amount invested."), "feeCents");
   }
   const net = side === "buy" ? amountCents - feeCents : amountCents + feeCents;
   return roundUnits((fromCents(net, currency) * fxRate) / unitPrice);
@@ -144,14 +149,18 @@ export interface AmountFromUnitsInput {
 }
 
 /** Importe (céntimos de `currency`) que corresponde a unas unidades: compra = bruto + comisión; venta = bruto − comisión. */
-export function amountFromUnits({ side, units, feeCents = 0, currency, unitPrice, fxRate }: AmountFromUnitsInput): number {
-  assertPositive(units, "units", "Las unidades deben ser mayores que cero.");
-  assertPositive(unitPrice, "unitPrice", "El precio unitario debe ser mayor que cero.");
-  assertPositive(fxRate, "fxRate", "Falta el tipo de cambio de esa fecha.");
-  if (!Number.isFinite(feeCents) || feeCents < 0) throw new InvestmentCalcError("La comisión no puede ser negativa.", "feeCents");
+export function amountFromUnits(
+  { side, units, feeCents = 0, currency, unitPrice, fxRate }: AmountFromUnitsInput,
+  lang: Lang = "es",
+): number {
+  const t = translator(lang);
+  assertPositive(units, "units", t("Las unidades deben ser mayores que cero.", "Units must be greater than zero."));
+  assertPositive(unitPrice, "unitPrice", t("El precio unitario debe ser mayor que cero.", "The price per unit must be greater than zero."));
+  assertPositive(fxRate, "fxRate", t("Falta el tipo de cambio de esa fecha.", "The exchange rate for that date is missing."));
+  if (!Number.isFinite(feeCents) || feeCents < 0) throw new InvestmentCalcError(t("La comisión no puede ser negativa.", "The fee can’t be negative."), "feeCents");
   const gross = toCents((units * unitPrice) / fxRate, currency);
   const amount = side === "buy" ? gross + feeCents : gross - feeCents;
-  if (amount <= 0) throw new InvestmentCalcError("La comisión es mayor que el importe de la venta.", "feeCents");
+  if (amount <= 0) throw new InvestmentCalcError(t("La comisión es mayor que el importe de la venta.", "The fee is greater than the sale amount."), "feeCents");
   return amount;
 }
 
@@ -188,8 +197,13 @@ export function emptyPosition(): PositionState {
 }
 
 /** Aplica una operación al estado (inmutable). Lanza si se venden más unidades de las que hay. */
-export function applyOp(state: PositionState, op: Pick<CalcOp, "side" | "date" | "units" | "unitPrice" | "baseAmountCents">): PositionState {
-  if (!Number.isFinite(op.units) || op.units <= 0) throw new InvestmentCalcError("Las unidades deben ser mayores que cero.", "units");
+export function applyOp(
+  state: PositionState,
+  op: Pick<CalcOp, "side" | "date" | "units" | "unitPrice" | "baseAmountCents">,
+  lang: Lang = "es",
+): PositionState {
+  const t = translator(lang);
+  if (!Number.isFinite(op.units) || op.units <= 0) throw new InvestmentCalcError(t("Las unidades deben ser mayores que cero.", "Units must be greater than zero."), "units");
   const next = { ...state, firstDate: state.firstDate ?? op.date };
   if (op.side === "buy") {
     next.units = state.units + op.units;
@@ -200,7 +214,10 @@ export function applyOp(state: PositionState, op: Pick<CalcOp, "side" | "date" |
   }
   if (!(state.units > 0) || op.units > state.units + unitsTolerance(state.units)) {
     throw new InvestmentCalcError(
-      `No puedes vender ${formatPlain(op.units)} unidades el ${op.date}: en esa fecha solo tenías ${formatPlain(state.units)}.`,
+      t(
+        `No puedes vender ${formatPlain(op.units)} unidades el ${op.date}: en esa fecha solo tenías ${formatPlain(state.units)}.`,
+        `You can’t sell ${formatPlain(op.units, lang)} units on ${op.date}: you only had ${formatPlain(state.units, lang)} on that date.`,
+      ),
       "units",
     );
   }
@@ -216,13 +233,13 @@ export function applyOp(state: PositionState, op: Pick<CalcOp, "side" | "date" |
   return next;
 }
 
-function formatPlain(n: number): string {
-  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 8 }).format(n);
+function formatPlain(n: number, lang: Lang = "es"): string {
+  return new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 8 }).format(n);
 }
 
 /** Reproduce todas las operaciones de un activo (en orden cronológico). */
-export function replayOps(ops: CalcOp[]): PositionState {
-  return sortOps(ops).reduce(applyOp, emptyPosition());
+export function replayOps(ops: CalcOp[], lang: Lang = "es"): PositionState {
+  return sortOps(ops).reduce((state, op) => applyOp(state, op, lang), emptyPosition());
 }
 
 /** Precio medio de compra (quote) de las unidades en cartera. */

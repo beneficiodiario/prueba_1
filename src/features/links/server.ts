@@ -4,6 +4,7 @@ import { z } from "zod";
 import { kv } from "@/lib/db";
 import { routes, site } from "@/lib/site";
 import { ApiError, describeError, parseOrThrow } from "@/server/api";
+import { currentLang, tr } from "@/server/i18n";
 import type { SessionUser } from "@/server/session";
 import {
   PROTECTION_CENTS,
@@ -87,8 +88,8 @@ export async function getSlotView(userId: string, now = Date.now()): Promise<Slo
 
 const takeSchema = z.object({
   kind: z.literal("take"),
-  title: z.string().trim().min(3, "El título es muy corto.").max(60, "Máximo 60 caracteres."),
-  description: z.string().trim().max(160, "Máximo 160 caracteres.").default(""),
+  title: z.string().trim().min(3, { error: () => tr("El título es muy corto.", "The title is too short.") }).max(60, { error: () => tr("Máximo 60 caracteres.", "No more than 60 characters.") }),
+  description: z.string().trim().max(160, { error: () => tr("Máximo 160 caracteres.", "No more than 160 characters.") }).default(""),
   url: z.string().trim().max(300),
   expectedCents: z.number().int().positive(),
 });
@@ -107,7 +108,10 @@ async function withSlotLock<T>(fn: () => Promise<T>): Promise<T> {
     }
     await new Promise((r) => setTimeout(r, 100 * (attempt + 1)));
   }
-  throw new ApiError(409, "Hay otra compra en curso. Inténtalo en unos segundos.");
+  throw new ApiError(409, tr(
+    "Hay otra compra en curso. Inténtalo en unos segundos.",
+    "Another purchase is in progress. Try again in a few seconds.",
+  ));
 }
 
 /**
@@ -117,17 +121,17 @@ async function withSlotLock<T>(fn: () => Promise<T>): Promise<T> {
 export async function startPurchase(user: SessionUser, input: unknown): Promise<{ checkoutUrl: string | null }> {
   const data = parseOrThrow(purchaseSchema, input);
   const mode = paymentMode();
-  if (mode === "off") throw new ApiError(503, "Los pagos aún no están activados.");
+  if (mode === "off") throw new ApiError(503, tr("Los pagos aún no están activados.", "Payments aren’t enabled yet."));
 
   const slot = await readSlot();
-  const check = checkPurchase(slot, data.kind, user.id, Date.now());
-  if (!check.ok) throw new ApiError(409, check.reason ?? "Ahora mismo no se puede.");
-  if (check.amountCents !== data.expectedCents) throw new ApiError(409, "El precio acaba de cambiar: alguien ha pujado. Revisa el nuevo precio.");
+  const check = checkPurchase(slot, data.kind, user.id, Date.now(), currentLang());
+  if (!check.ok) throw new ApiError(409, check.reason ?? tr("Ahora mismo no se puede.", "That isn’t possible right now."));
+  if (check.amountCents !== data.expectedCents) throw new ApiError(409, tr("El precio acaba de cambiar: alguien ha pujado. Revisa el nuevo precio.", "The price has just changed: someone else paid. Check the new price."));
 
   const purchase: PendingPurchase = { id: randomUUID(), kind: data.kind, userId: user.id, amountCents: check.amountCents, createdAt: Date.now() };
   if (data.kind === "take") {
     const url = normalizeLinkUrl(data.url);
-    if (!url) throw new ApiError(400, "Revisa el enlace.", { url: "Tiene que ser una dirección https:// completa." });
+    if (!url) throw new ApiError(400, tr("Revisa el enlace.", "Check the link."), { url: tr("Tiene que ser una dirección https:// completa.", "It has to be a full https:// address.") });
     Object.assign(purchase, { title: data.title, description: data.description, url });
   }
 
@@ -141,8 +145,14 @@ export async function startPurchase(user: SessionUser, input: unknown): Promise<
   const session = await createCheckout({
     purchaseId: purchase.id,
     amountCents: purchase.amountCents,
-    productName: data.kind === "take" ? "Link destacado en Velora" : "Protección de link (30 días)",
-    description: data.kind === "take" ? "Tu link en «Links de interés» hasta que alguien pague más o hasta el 31 de diciembre." : "Nadie podrá quitar tu link durante 30 días (como mucho hasta el 31 de diciembre).",
+    productName: data.kind === "take" ? tr("Link destacado en Velora", "Featured link on Velora") : tr("Protección de link (30 días)", "Link protection (30 days)"),
+    description: data.kind === "take" ? tr(
+      "Tu link en «Links de interés» hasta que alguien pague más o hasta el 31 de diciembre.",
+      "Your link in “Useful links” until someone pays more or until 31 December.",
+    ) : tr(
+      "Nadie podrá quitar tu link durante 30 días (como mucho hasta el 31 de diciembre).",
+      "No one can replace your link for 30 days (31 December at the latest).",
+    ),
     successUrl: `${back}?pago=ok`,
     cancelUrl: `${back}?pago=cancelado`,
     email: user.email,
@@ -155,7 +165,7 @@ async function completePurchase(purchase: PendingPurchase, payment: { paidCents:
   if (!(await kv.set(doneKey(purchase.id), 1, { nx: true, ex: 30 * 24 * 60 * 60 }))) return "duplicate";
   try {
     await withSlotLock(async () => {
-      const next = applyPurchase(await readSlot(), { ...purchase, amountCents: payment.paidCents }, Date.now());
+      const next = applyPurchase(await readSlot(), { ...purchase, amountCents: payment.paidCents }, Date.now(), currentLang());
       await kv.set(SLOT_KEY, next, { ex: Math.ceil((seasonEnd(next.season) - Date.now()) / 1000) + 7 * 24 * 60 * 60 });
     });
     return "applied";
@@ -202,7 +212,7 @@ export function isLinksAdmin(email: string): boolean {
 }
 
 export async function removeSlotHolder(user: SessionUser): Promise<void> {
-  if (!isLinksAdmin(user.email)) throw new ApiError(403, "No tienes permiso para retirar enlaces.");
+  if (!isLinksAdmin(user.email)) throw new ApiError(403, tr("No tienes permiso para retirar enlaces.", "You don’t have permission to remove links."));
   await withSlotLock(async () => {
     const slot = await readSlot();
     // Sin titular, el hueco vuelve a costar 1 €.

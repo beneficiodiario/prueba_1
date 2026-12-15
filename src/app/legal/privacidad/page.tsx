@@ -20,16 +20,11 @@ import {
 } from "@/components/legal/legal-document";
 import { legal, routes, site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
+import { getI18n } from "@/server/i18n";
+import * as en from "./content-en";
 
 const title = "Política de privacidad";
 const description = `Qué datos trata ${site.name}, para qué, con qué base jurídica, dónde se guardan, con quién se comparten, cuánto tiempo se conservan y cómo ejercer tus derechos (RGPD y LOPDGDD).`;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: routes.legal.privacy },
-  ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.legal.privacy, type: "article" }),
-};
 
 const settingsPath = "Ajustes → Tus datos";
 const providersOutsideEea = infrastructureProviders.filter((p) => p.outsideEea);
@@ -144,7 +139,8 @@ const sections: LegalSection[] = [
         <UL>
           <li>
             Moneda principal, idioma, si has completado la introducción y si has dado tu consentimiento a la lectura de
-            tickets con IA.
+            tickets con IA. El idioma se guarda además en una cookie de tu dispositivo, para enseñarte la web en ese
+            idioma también antes de entrar.
           </li>
           <li>
             En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies y si
@@ -583,18 +579,35 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function PrivacidadPage() {
-  return (
-    <LegalDocument
-      title={title}
-      path={routes.legal.privacy}
-      intro={
-        <p>
-          En {site.name} tus datos financieros son solo tuyos. Aquí explicamos, sin letra pequeña, qué tratamos, por qué,
-          dónde se guarda, con quién se comparte y cómo puedes descargarlo o borrarlo todo cuando quieras.
-        </p>
-      }
-      sections={sections}
-    />
-  );
+const intro = (
+  <p>
+    En {site.name} tus datos financieros son solo tuyos. Aquí explicamos, sin letra pequeña, qué tratamos, por qué,
+    dónde se guarda, con quién se comparte y cómo puedes descargarlo o borrarlo todo cuando quieras.
+  </p>
+);
+
+/** Cada idioma es un documento completo; el inglés, traducción de cortesía, está en `content-en.tsx`. */
+const es = { title, description, intro, sections };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getI18n();
+  const doc = t(es, en);
+  return {
+    title: doc.title,
+    description: doc.description,
+    alternates: { canonical: routes.legal.privacy },
+    ...socialMeta({
+      title: `${doc.title} · ${site.name}`,
+      description: doc.description,
+      path: routes.legal.privacy,
+      type: "article",
+      lang,
+    }),
+  };
+}
+
+export default async function PrivacidadPage() {
+  const { t, lang } = await getI18n();
+  const doc = t(es, en);
+  return <LegalDocument lang={lang} title={doc.title} path={routes.legal.privacy} intro={doc.intro} sections={doc.sections} />;
 }

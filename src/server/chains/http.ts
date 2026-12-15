@@ -1,4 +1,5 @@
 import "server-only";
+import { tr } from "@/server/i18n";
 import { ChainReadError } from "./types";
 
 /**
@@ -82,18 +83,25 @@ export async function fetchJson<T = unknown>(url: string, opts: RequestOptions =
   }
 }
 
-/** Mensaje en español para un fallo de red/proveedor. */
+/** Mensaje (en el idioma de la petición) para un fallo de red/proveedor. */
 export function describeFailure(error: unknown, sourceName: string): string {
   if (error instanceof ChainReadError) return error.message;
   if (error instanceof HttpError) {
-    if (error.status === 429) return `${sourceName} está limitando las consultas. Vuelve a intentarlo en unos minutos.`;
-    if (error.status >= 500) return `${sourceName} no responde ahora mismo. Inténtalo más tarde.`;
-    return `${sourceName} ha rechazado la consulta (${error.status}).`;
+    if (error.status === 429) {
+      return tr(
+        `${sourceName} está limitando las consultas. Vuelve a intentarlo en unos minutos.`,
+        `${sourceName} is limiting requests. Try again in a few minutes.`,
+      );
+    }
+    if (error.status >= 500) {
+      return tr(`${sourceName} no responde ahora mismo. Inténtalo más tarde.`, `${sourceName} isn’t responding right now. Try again later.`);
+    }
+    return tr(`${sourceName} ha rechazado la consulta (${error.status}).`, `${sourceName} rejected the request (${error.status}).`);
   }
   if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-    return `${sourceName} ha tardado demasiado en responder. Inténtalo más tarde.`;
+    return tr(`${sourceName} ha tardado demasiado en responder. Inténtalo más tarde.`, `${sourceName} took too long to respond. Try again later.`);
   }
-  return `No hemos podido leer los datos de ${sourceName}. Inténtalo más tarde.`;
+  return tr(`No hemos podido leer los datos de ${sourceName}. Inténtalo más tarde.`, `We couldn’t read the data from ${sourceName}. Try again later.`);
 }
 
 /** Endpoints que han fallado hace poco: se dejan para el final durante un rato (cortacircuitos). */
@@ -146,7 +154,7 @@ export async function withFallback<T>(sources: FallbackSource<T>[]): Promise<T> 
       }
     }
   }
-  throw new ChainReadError(describeFailure(firstError, firstName || "El proveedor"));
+  throw new ChainReadError(describeFailure(firstError, firstName || tr("El proveedor", "The provider")));
 }
 
 export function sleep(ms: number): Promise<void> {

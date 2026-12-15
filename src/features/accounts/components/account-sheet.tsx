@@ -3,11 +3,12 @@
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { CHART_COLORS } from "@/components/charts";
 import { AmountInput, Button, ConfirmDialog, Field, Input, SegmentedControl, Select, Sheet, Switch, toast } from "@/components/ui";
 import { ColorSwatches } from "@/features/transactions/components/color-swatches";
 import type { MoneyAccount, MoneyAccountKind } from "@/lib/db/schema";
-import { SUPPORTED_CURRENCIES } from "@/lib/money";
+import { SUPPORTED_CURRENCIES, currencyName } from "@/lib/money";
 import { deleteAccountAction, saveAccountAction } from "../actions";
 import { ACCOUNT_KINDS, accountKind, type AccountBalance } from "../calc";
 
@@ -25,6 +26,7 @@ export interface AccountSheetProps {
 
 /** Hoja para crear o editar una cuenta. Móntala con una `key` nueva en cada apertura. */
 export function AccountSheet({ open, onClose, account, baseCurrency, count, onDeleted }: AccountSheetProps) {
+  const { t, lang } = useI18n();
   const router = useRouter();
   const formId = useId();
   const [name, setName] = useState(account?.name ?? "");
@@ -58,7 +60,7 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
         toast.error(result.error);
         return;
       }
-      toast.success(account ? "Cuenta actualizada" : "Cuenta creada", { description: result.data.name });
+      toast.success(account ? t("Cuenta actualizada", "Account updated") : t("Cuenta creada", "Account created"), { description: result.data.name });
       onClose();
       router.refresh();
     });
@@ -76,8 +78,14 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
     setConfirm(false);
     onClose();
     const n = result.data.unlinked;
-    toast.success("Cuenta eliminada", {
-      description: n > 0 ? `${n} ${n === 1 ? "movimiento queda" : "movimientos quedan"} sin cuenta` : undefined,
+    toast.success(t("Cuenta eliminada", "Account deleted"), {
+      description:
+        n > 0
+          ? t(
+              `${n} ${n === 1 ? "movimiento queda" : "movimientos quedan"} sin cuenta`,
+              `${n} ${n === 1 ? "transaction now has" : "transactions now have"} no account`,
+            )
+          : undefined,
     });
     if (onDeleted) onDeleted();
     else router.refresh();
@@ -88,10 +96,10 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
       <Sheet
         open={open}
         onClose={saving ? () => {} : onClose}
-        title={account ? "Editar cuenta" : "Nueva cuenta"}
+        title={account ? t("Editar cuenta", "Edit account") : t("Nueva cuenta", "New account")}
         footer={
           <Button type="submit" form={formId} size="lg" fullWidth loading={saving}>
-            {account ? "Guardar cambios" : "Crear cuenta"}
+            {account ? t("Guardar cambios", "Save changes") : t("Crear cuenta", "Create account")}
           </Button>
         }
       >
@@ -104,18 +112,18 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
           }}
           className="flex flex-col gap-5"
         >
-          <Field label="Nombre" error={errors.name}>
+          <Field label={t("Nombre", "Name")} error={errors.name}>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={40}
               autoComplete="off"
-              placeholder={`Ej.: ${accountKind(kind).placeholder}`}
+              placeholder={`${t("Ej.:", "E.g.")} ${accountKind(kind).placeholder[lang]}`}
               data-autofocus={account ? undefined : ""}
             />
           </Field>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Field label="Tipo">
+            <Field label={t("Tipo", "Type")}>
               <Select
                 value={kind}
                 onChange={(e) => {
@@ -127,16 +135,16 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
               >
                 {ACCOUNT_KINDS.map((k) => (
                   <option key={k.id} value={k.id}>
-                    {k.label}
+                    {k.label[lang]}
                   </option>
                 ))}
               </Select>
             </Field>
-            <Field label="Moneda" error={errors.currency} hint={account ? "No se puede cambiar." : undefined}>
+            <Field label={t("Moneda", "Currency")} error={errors.currency} hint={account ? t("No se puede cambiar.", "This can't be changed.") : undefined}>
               <Select value={currency} disabled={Boolean(account)} onChange={(e) => setCurrency(e.target.value)}>
                 {SUPPORTED_CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.code} · {c.name}
+                    {c.code} · {currencyName(c.code, lang)}
                   </option>
                 ))}
               </Select>
@@ -145,21 +153,21 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
 
           <div className="flex flex-col gap-3">
             <SegmentedControl
-              ariaLabel="Signo del saldo"
+              ariaLabel={t("Signo del saldo", "Balance sign")}
               fullWidth
               value={sign}
               onChange={setSign}
               options={[
-                { value: "have", label: "Tengo" },
-                { value: "owe", label: "Debo" },
+                { value: "have", label: t("Tengo", "I have") },
+                { value: "owe", label: t("Debo", "I owe") },
               ]}
             />
             <Field
-              label="Saldo actual"
+              label={t("Saldo actual", "Current balance")}
               hint={
                 account
-                  ? "Si no cuadra con tu banco, escribe aquí el saldo real."
-                  : "Lo que hay hoy en la cuenta. A partir de ahora, cada movimiento lo sube o lo baja."
+                  ? t("Si no cuadra con tu banco, escribe aquí el saldo real.", "If it doesn't match your bank, enter the real balance here.")
+                  : t("Lo que hay hoy en la cuenta. A partir de ahora, cada movimiento lo sube o lo baja.", "What's in the account today. From now on, each transaction moves it up or down.")
               }
               error={errors.balanceCents}
             >
@@ -168,14 +176,14 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
           </div>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-fg">Color</legend>
+            <legend className="mb-2 text-sm font-medium text-fg">{t("Color", "Colour")}</legend>
             <ColorSwatches value={color} onChange={setColor} />
           </fieldset>
 
           <div className="flex items-center justify-between gap-3">
             <label htmlFor={`${formId}-default`} className="text-sm font-medium text-fg">
-              Cuenta principal
-              <span className="block font-normal text-fg-subtle">La que viene elegida al apuntar un gasto.</span>
+              {t("Cuenta principal", "Main account")}
+              <span className="block font-normal text-fg-subtle">{t("La que viene elegida al apuntar un gasto.", "The one already selected when you add an expense.")}</span>
             </label>
             <Switch id={`${formId}-default`} checked={isDefault} onCheckedChange={setIsDefault} disabled={lockedDefault} />
           </div>
@@ -188,7 +196,7 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
               onClick={() => setConfirm(true)}
               className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
             >
-              Eliminar cuenta
+              {t("Eliminar cuenta", "Delete account")}
             </Button>
           )}
         </form>
@@ -198,9 +206,9 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
         onClose={() => setConfirm(false)}
         onConfirm={remove}
         loading={deleting}
-        title="¿Eliminar esta cuenta?"
-        description="Sus movimientos no se borran: se quedan en Movimientos, sin cuenta. No se puede deshacer."
-        confirmLabel="Eliminar"
+        title={t("¿Eliminar esta cuenta?", "Delete this account?")}
+        description={t("Sus movimientos no se borran: se quedan en Movimientos, sin cuenta. No se puede deshacer.", "Its transactions aren't deleted: they stay in Transactions, with no account. This can't be undone.")}
+        confirmLabel={t("Eliminar", "Delete")}
         tone="danger"
       />
     </>

@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import { ArrowDownLeft, ArrowUpRight, Ellipsis, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import {
   AmountInput,
   AnimatedNumber,
@@ -26,7 +27,7 @@ import { formatDate } from "@/lib/dates";
 import { formatMoney, formatPrice, formatUnits } from "@/lib/money";
 import { routes } from "@/lib/site";
 import { deleteOperationAction, updateManualPriceAction } from "../actions";
-import { KIND_LABELS, type OperationView, type Portfolio, type PositionView } from "../types";
+import { kindLabel, type OperationView, type Portfolio, type PositionView } from "../types";
 import type { AssetKind, OpSide, PriceProvider } from "@/lib/db/schema/investments";
 import { AssetLogo, LiveIndicator, MarketDisclaimer } from "./bits";
 import { fetchJson, PORTFOLIO_REFRESH_MS, SUMMARY_URL } from "./data";
@@ -52,6 +53,7 @@ export interface AssetScreenProps {
 type SheetState = { kind: "op"; side: OpSide; editing?: OperationView } | { kind: "manual" } | null;
 
 export function AssetScreen({ asset, position: initialPosition, operations, baseCurrency }: AssetScreenProps) {
+  const { t, lang, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
   const manual = asset.provider === "manual";
@@ -97,29 +99,29 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
     }
     setToDelete(null);
     if (res.data.assetDeleted) {
-      toast.success("Inversión eliminada");
+      toast.success(t("Inversión eliminada", "Investment deleted"));
       router.push(routes.investments);
       return;
     }
-    toast.success("Operación eliminada");
+    toast.success(t("Operación eliminada", "Transaction deleted"));
     await refresh();
   }
 
   const sheetTitle =
     sheet?.kind === "manual"
-      ? "Actualizar valor"
+      ? t("Actualizar valor", "Update value")
       : sheet?.kind === "op"
         ? sheet.editing
-          ? "Editar operación"
+          ? t("Editar operación", "Edit transaction")
           : sheet.side === "sell"
-            ? "Registrar venta"
-            : "Añadir aportación"
+            ? t("Registrar venta", "Record sale")
+            : t("Añadir aportación", "Add contribution")
         : "";
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
       <PageHeader
-        back={{ href: routes.investments, label: "Inversiones" }}
+        back={{ href: routes.investments, label: t("Inversiones", "Investments") }}
         title={
           <span className="flex items-center gap-3">
             <AssetLogo logoUrl={asset.logoUrl} kind={asset.kind} size="lg" />
@@ -131,7 +133,7 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
         subtitle={
           <span className="flex flex-wrap items-center gap-x-2">
             {!manual && asset.symbol && <span className="font-mono text-sm">{asset.symbol}</span>}
-            <span>{KIND_LABELS[asset.kind]}</span>
+            <span>{kindLabel(asset.kind, lang)}</span>
           </span>
         }
         className="pb-1"
@@ -142,10 +144,10 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
         <div className="relative flex flex-col gap-4 p-5 sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-sm font-medium text-fg-muted">{manual ? "Valor actual" : "Tu posición vale"}</p>
+              <p className="text-sm font-medium text-fg-muted">{manual ? t("Valor actual", "Current value") : t("Tu posición vale", "Your holding is worth")}</p>
               <AnimatedNumber
                 value={pos.valueCents}
-                format={(n) => formatMoney(Math.round(n), baseCurrency)}
+                format={(n) => formatMoney(Math.round(n), baseCurrency, { locale })}
                 className="mt-1 block text-[40px] font-extrabold leading-none tracking-[-0.04em] text-fg sm:text-[52px]"
               />
               <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -155,8 +157,8 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
             </div>
             {!manual && (
               <div className="text-right">
-                <p className="text-sm text-fg-muted">Precio</p>
-                <p className="money text-xl font-bold text-fg">{pos.price !== null ? formatPrice(pos.price, pos.quoteCurrency) : "—"}</p>
+                <p className="text-sm text-fg-muted">{t("Precio", "Price")}</p>
+                <p className="money text-xl font-bold text-fg">{pos.price !== null ? formatPrice(pos.price, pos.quoteCurrency, locale) : "—"}</p>
                 <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-fg-muted">
                   <Delta ratio={pos.change24h} size="sm" /> 24 h
                 </span>
@@ -168,13 +170,13 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
           {!manual && (
             <SegmentedControl
               options={[
-                { value: "value", label: "Tu valor" },
-                { value: "price", label: "Precio" },
+                { value: "value", label: t("Tu valor", "Your value") },
+                { value: "price", label: t("Precio", "Price") },
               ]}
               value={chartMode}
               onChange={setChartMode}
               size="sm"
-              ariaLabel="Qué mostrar en el gráfico"
+              ariaLabel={t("Qué mostrar en el gráfico", "What to show in the chart")}
               className="self-start"
             />
           )}
@@ -194,38 +196,38 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
         {manual ? (
           <>
             <Button onClick={() => setSheet({ kind: "manual" })} leftIcon={<RefreshCw />}>
-              Actualizar valor
+              {t("Actualizar valor", "Update value")}
             </Button>
             <Button variant="secondary" onClick={() => setSheet({ kind: "op", side: "buy" })} leftIcon={<Plus />}>
-              Añadir aportación
+              {t("Añadir aportación", "Add contribution")}
             </Button>
           </>
         ) : (
           <>
             <Button onClick={() => setSheet({ kind: "op", side: "buy" })} leftIcon={<Plus />}>
-              Añadir aportación
+              {t("Añadir aportación", "Add contribution")}
             </Button>
             <Button variant="secondary" onClick={() => setSheet({ kind: "op", side: "sell" })} leftIcon={<ArrowUpRight />} disabled={pos.units <= 0}>
-              Registrar venta
+              {t("Registrar venta", "Record sale")}
             </Button>
           </>
         )}
       </div>
 
-      <Card as="section" aria-label="Tu posición" padding="sm">
+      <Card as="section" aria-label={t("Tu posición", "Your holding")} padding="sm">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-1 sm:grid-cols-3">
-          {!manual && <Stat label="Unidades" value={`${formatUnits(pos.units)}${asset.symbol ? ` ${asset.symbol}` : ""}`} />}
-          {!manual && <Stat label="Precio medio" value={pos.avgPrice !== null ? formatPrice(pos.avgPrice, asset.quoteCurrency) : "—"} />}
-          <Stat label="Invertido" value={formatMoney(pos.investedCents, baseCurrency)} />
-          <Stat label="Valor" value={formatMoney(pos.valueCents, baseCurrency)} />
+          {!manual && <Stat label={t("Unidades", "Units")} value={`${formatUnits(pos.units, locale)}${asset.symbol ? ` ${asset.symbol}` : ""}`} />}
+          {!manual && <Stat label={t("Precio medio", "Average price")} value={pos.avgPrice !== null ? formatPrice(pos.avgPrice, asset.quoteCurrency, locale) : "—"} />}
+          <Stat label={t("Invertido", "Invested")} value={formatMoney(pos.investedCents, baseCurrency, { locale })} />
+          <Stat label={t("Valor", "Value")} value={formatMoney(pos.valueCents, baseCurrency, { locale })} />
           <Stat
-            label="Ganancia / pérdida"
-            value={formatMoney(pos.pnlCents, baseCurrency, { signed: true })}
+            label={t("Ganancia / pérdida", "Profit / loss")}
+            value={formatMoney(pos.pnlCents, baseCurrency, { signed: true, locale })}
             tone={pos.pnlCents > 0 ? "up" : pos.pnlCents < 0 ? "down" : undefined}
           />
           <Stat
-            label="Realizado en ventas"
-            value={formatMoney(pos.realizedCents, baseCurrency, { signed: true })}
+            label={t("Realizado en ventas", "Realised from sales")}
+            value={formatMoney(pos.realizedCents, baseCurrency, { signed: true, locale })}
             tone={pos.realizedCents > 0 ? "up" : pos.realizedCents < 0 ? "down" : undefined}
           />
         </dl>
@@ -233,7 +235,7 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
 
       <section aria-labelledby="ops-title" className="flex flex-col gap-3">
         <h2 id="ops-title" className="px-1 font-display text-xl font-bold tracking-tight text-fg">
-          Operaciones
+          {t("Operaciones", "Transactions")}
         </h2>
         <ul className="divide-y divide-line/80 overflow-hidden rounded-card border border-line bg-surface shadow-e1">
           {operations.map((op) => (
@@ -246,26 +248,34 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-medium text-fg">
-                  {op.side === "buy" ? "Compra" : "Venta"} · {formatDate(op.date)}
+                  {op.side === "buy" ? t("Compra", "Purchase") : t("Venta", "Sale")} · {formatDate(op.date, "medium", locale)}
                 </p>
                 <p className="truncate text-sm text-fg-muted">
-                  {manual ? (op.note ?? "Aportación") : `${formatUnits(op.units)} ${asset.symbol} a ${formatPrice(op.unitPrice, asset.quoteCurrency)}`}
-                  {op.feeCents > 0 ? ` · comisión ${formatMoney(op.feeCents, op.currency)}` : ""}
+                  {manual
+                    ? (op.note ?? t("Aportación", "Contribution"))
+                    : `${formatUnits(op.units, locale)} ${asset.symbol} ${t("a", "at")} ${formatPrice(op.unitPrice, asset.quoteCurrency, locale)}`}
+                  {op.feeCents > 0 ? ` · ${t("comisión", "fee")} ${formatMoney(op.feeCents, op.currency, { locale })}` : ""}
                 </p>
               </div>
               <span className="money shrink-0 text-[15px] font-semibold text-fg">
-                {formatMoney(op.side === "sell" ? op.amountCents : -op.amountCents, op.currency, { signed: true })}
+                {formatMoney(op.side === "sell" ? op.amountCents : -op.amountCents, op.currency, { signed: true, locale })}
               </span>
               <Menu
-                label="Opciones de la operación"
-                trigger={(t) => (
-                  <IconButton {...t} aria-label={`Opciones de la operación del ${formatDate(op.date)}`}>
+                label={t("Opciones de la operación", "Transaction options")}
+                trigger={(p) => (
+                  <IconButton
+                    {...p}
+                    aria-label={t(
+                      `Opciones de la operación del ${formatDate(op.date, "medium", locale)}`,
+                      `Options for the transaction on ${formatDate(op.date, "medium", locale)}`,
+                    )}
+                  >
                     <Ellipsis />
                   </IconButton>
                 )}
                 items={[
-                  { label: "Editar", icon: <Pencil />, onSelect: () => setSheet({ kind: "op", side: op.side, editing: op }) },
-                  { label: "Borrar", icon: <Trash2 />, tone: "danger", onSelect: () => setToDelete(op) },
+                  { label: t("Editar", "Edit"), icon: <Pencil />, onSelect: () => setSheet({ kind: "op", side: op.side, editing: op }) },
+                  { label: t("Borrar", "Delete"), icon: <Trash2 />, tone: "danger", onSelect: () => setToDelete(op) },
                 ]}
               />
             </li>
@@ -279,16 +289,16 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
         open={sheet !== null}
         onClose={() => !submitting && setSheet(null)}
         title={sheetTitle}
-        description={sheet?.kind === "manual" ? "Escribe cuánto vale hoy en total." : asset.name}
+        description={sheet?.kind === "manual" ? t("Escribe cuánto vale hoy en total.", "Enter its total value today.") : asset.name}
         footer={
           <Button type="submit" form={formId} fullWidth loading={submitting}>
             {sheet?.kind === "manual"
-              ? "Guardar valor"
+              ? t("Guardar valor", "Save value")
               : sheet?.kind === "op" && sheet.editing
-                ? "Guardar cambios"
+                ? t("Guardar cambios", "Save changes")
                 : sheet?.kind === "op" && sheet.side === "sell"
-                  ? "Registrar venta"
-                  : "Guardar aportación"}
+                  ? t("Registrar venta", "Record sale")
+                  : t("Guardar aportación", "Save contribution")}
           </Button>
         }
       >
@@ -320,13 +330,13 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
         onClose={() => setToDelete(null)}
         onConfirm={() => void confirmDelete()}
         loading={deleting}
-        title="¿Borrar esta operación?"
+        title={t("¿Borrar esta operación?", "Delete this transaction?")}
         description={
           operations.length === 1
-            ? "Es la única operación: se borrará también la inversión."
-            : "Se recalcularán tus unidades y tu rentabilidad."
+            ? t("Es la única operación: se borrará también la inversión.", "It’s the only transaction, so the investment will be deleted too.")
+            : t("Se recalcularán tus unidades y tu rentabilidad.", "Your units and return will be recalculated.")
         }
-        confirmLabel="Borrar operación"
+        confirmLabel={t("Borrar operación", "Delete transaction")}
       />
     </div>
   );
@@ -356,12 +366,13 @@ function ManualValueForm({
   onSubmittingChange: (v: boolean) => void;
   onDone: () => void;
 }) {
+  const { t } = useI18n();
   const [value, setValue] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (value === null) {
-      setError("Indica el valor actual.");
+      setError(t("Indica el valor actual.", "Enter the current value."));
       return;
     }
     onSubmittingChange(true);
@@ -372,12 +383,12 @@ function ManualValueForm({
       toast.error(res.error);
       return;
     }
-    toast.success("Valor actualizado");
+    toast.success(t("Valor actualizado", "Value updated"));
     onDone();
   }
   return (
     <form id={formId} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <Field label="Valor actual total" error={error ?? undefined}>
+      <Field label={t("Valor actual total", "Total current value")} error={error ?? undefined}>
         <AmountInput currency={currency} valueCents={value} onChangeCents={setValue} data-autofocus="" />
       </Field>
     </form>

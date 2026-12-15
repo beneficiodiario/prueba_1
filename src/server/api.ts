@@ -2,8 +2,9 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
 import type { ActionResult } from "@/lib/result";
+import { tr, withRequestLang } from "./i18n";
 
-/** Error con código HTTP y mensaje apto para mostrar al usuario (en español). */
+/** Error con código HTTP y mensaje apto para mostrar al usuario (ya en su idioma: `tr`). */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -28,7 +29,7 @@ export function zodFieldErrors(error: ZodError): Record<string, string> {
 export function parseOrThrow<T>(schema: ZodType<T>, data: unknown): T {
   const result = schema.safeParse(data);
   if (!result.success) {
-    throw new ApiError(400, "Revisa los datos introducidos.", zodFieldErrors(result.error));
+    throw new ApiError(400, tr("Revisa los datos introducidos.", "Check the details you entered."), zodFieldErrors(result.error));
   }
   return result.data;
 }
@@ -43,8 +44,8 @@ export async function readJsonBody(
   opts: { maxBytes?: number; optional?: boolean } = {},
 ): Promise<unknown> {
   const maxBytes = opts.maxBytes ?? 16 * 1024;
-  const tooLarge = () => new ApiError(413, "La petición es demasiado grande.");
-  const invalid = () => new ApiError(400, "Revisa los datos introducidos.");
+  const tooLarge = () => new ApiError(413, tr("La petición es demasiado grande.", "The request is too large."));
+  const invalid = () => new ApiError(400, tr("Revisa los datos introducidos.", "Check the details you entered."));
 
   const declared = Number(request.headers.get("content-length") ?? "");
   if (Number.isFinite(declared) && declared > maxBytes) throw tooLarge();
@@ -179,10 +180,10 @@ const NO_STORE = { "Cache-Control": "no-store" } as const;
 export function handleApi<Ctx = unknown>(
   fn: (request: Request, ctx: Ctx) => Promise<unknown>,
 ): (request: Request, ctx: Ctx) => Promise<Response> {
-  return async (request, ctx) => {
+  return (request, ctx) => withRequestLang(async () => {
     if (!isSameOriginRequest(request)) {
       return NextResponse.json(
-        { error: "Por seguridad hemos bloqueado la petición. Recarga la página e inténtalo de nuevo." },
+        { error: tr("Por seguridad hemos bloqueado la petición. Recarga la página e inténtalo de nuevo.", "We blocked this request for security reasons. Reload the page and try again.") },
         { status: 403, headers: NO_STORE },
       );
     }
@@ -199,14 +200,14 @@ export function handleApi<Ctx = unknown>(
       }
       if (error instanceof ZodError) {
         return NextResponse.json(
-          { error: "Revisa los datos introducidos.", fieldErrors: zodFieldErrors(error) },
+          { error: tr("Revisa los datos introducidos.", "Check the details you entered."), fieldErrors: zodFieldErrors(error) },
           { status: 400, headers: NO_STORE },
         );
       }
       console.error("[api]", request.method, new URL(request.url).pathname, describeError(error));
-      return NextResponse.json({ error: "Algo ha fallado. Inténtalo de nuevo." }, { status: 500, headers: NO_STORE });
+      return NextResponse.json({ error: tr("Algo ha fallado. Inténtalo de nuevo.", "Something went wrong. Please try again.") }, { status: 500, headers: NO_STORE });
     }
-  };
+  });
 }
 
 /**
@@ -217,6 +218,10 @@ export function handleApi<Ctx = unknown>(
  *   }
  */
 export async function runAction<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
+  return withRequestLang(() => settle(fn));
+}
+
+async function settle<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
   try {
     return { ok: true, data: await fn() };
   } catch (error) {
@@ -226,10 +231,10 @@ export async function runAction<T>(fn: () => Promise<T>): Promise<ActionResult<T
       return { ok: false, error: error.message, fieldErrors: error.fieldErrors };
     }
     if (error instanceof ZodError) {
-      return { ok: false, error: "Revisa los datos introducidos.", fieldErrors: zodFieldErrors(error) };
+      return { ok: false, error: tr("Revisa los datos introducidos.", "Check the details you entered."), fieldErrors: zodFieldErrors(error) };
     }
     console.error("[action]", describeError(error));
-    return { ok: false, error: "Algo ha fallado. Inténtalo de nuevo." };
+    return { ok: false, error: tr("Algo ha fallado. Inténtalo de nuevo.", "Something went wrong. Please try again.") };
   }
 }
 

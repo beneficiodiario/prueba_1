@@ -26,6 +26,8 @@ var CACHE_LIMITS = {
   ocr: 24,
 };
 
+// La página se descarga al instalar el SW: si la cambias, cambia también este fichero para que
+// los dispositivos la renueven. Última revisión: 2026-12-15 (español e inglés).
 var OFFLINE_URL = "/offline.html";
 
 /**

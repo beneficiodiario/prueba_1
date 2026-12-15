@@ -3,20 +3,22 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Search } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, SegmentedControl, Select, Sheet, Skeleton, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
-import { SUPPORTED_CURRENCIES } from "@/lib/money";
+import type { Translate } from "@/lib/i18n";
+import { SUPPORTED_CURRENCIES, currencyName } from "@/lib/money";
 import type { AssetSearchResult } from "@/server/market/types";
 import { addManualAssetAction } from "../actions";
 import { AssetLogo } from "./bits";
 import { useAssetSearch, type SearchGroup } from "./data";
 import { OperationForm, type FormAsset } from "./operation-form";
 
-const GROUPS: { value: SearchGroup; label: string }[] = [
-  { value: "crypto", label: "Cripto" },
-  { value: "stock", label: "Acciones" },
-  { value: "funds", label: "ETF y fondos" },
-  { value: "other", label: "Otro" },
+const groupOptions = (t: Translate): { value: SearchGroup; label: string }[] => [
+  { value: "crypto", label: t("Cripto", "Crypto") },
+  { value: "stock", label: t("Acciones", "Stocks") },
+  { value: "funds", label: t("ETF y fondos", "ETFs & funds") },
+  { value: "other", label: t("Otro", "Other") },
 ];
 
 const PLACEHOLDER: Record<Exclude<SearchGroup, "other">, string> = {
@@ -46,6 +48,7 @@ export function AddInvestmentSheet({
   baseCurrency: string;
   onSaved: (assetId: string) => void;
 }) {
+  const { t } = useI18n();
   const formId = useId();
   const reduced = useReducedMotion();
   const [group, setGroup] = useState<SearchGroup>("crypto");
@@ -71,13 +74,13 @@ export function AddInvestmentSheet({
     ? { search: selected, provider: selected.provider, providerId: selected.providerId, symbol: selected.symbol, name: selected.name, kind: selected.kind }
     : null;
 
-  const title = step === "details" ? (selected?.name ?? "") : step === "manual" ? "Otro activo" : "Añadir inversión";
+  const title = step === "details" ? (selected?.name ?? "") : step === "manual" ? t("Otro activo", "Other asset") : t("Añadir inversión", "Add investment");
   const description =
     step === "details"
-      ? "Dinos cuánto y cuándo: calculamos las unidades con el precio de ese día."
+      ? t("Dinos cuánto y cuándo: calculamos las unidades con el precio de ese día.", "Tell us how much and when: we work out the units from that day’s price.")
       : step === "manual"
-        ? "Para lo que no cotiza: un piso, un fondo privado, un depósito…"
-        : "Busca lo que compraste.";
+        ? t("Para lo que no cotiza: un piso, un fondo privado, un depósito…", "For anything that isn’t traded: a flat, a private fund, a deposit…")
+        : t("Busca lo que compraste.", "Search for what you bought.");
 
   // Al pasar de paso, el botón pulsado (resultado o "Cambiar") desaparece y el foco caería
   // en <body>: se lleva al campo principal del paso nuevo.
@@ -98,11 +101,11 @@ export function AddInvestmentSheet({
       <div className="flex gap-2">
         {step === "details" && (
           <Button variant="secondary" onClick={() => setSelected(null)} leftIcon={<ArrowLeft />} disabled={submitting} className="shrink-0">
-            Cambiar
+            {t("Cambiar", "Change")}
           </Button>
         )}
         <Button type="submit" form={formId} fullWidth loading={submitting}>
-          {step === "manual" ? "Guardar activo" : "Guardar inversión"}
+          {step === "manual" ? t("Guardar activo", "Save asset") : t("Guardar inversión", "Save investment")}
         </Button>
       </div>
     );
@@ -140,7 +143,7 @@ export function AddInvestmentSheet({
         ) : (
           <motion.div key="search" ref={stepRef} {...slide} onAnimationComplete={focusStep} className="flex flex-col gap-4">
             <div className="-mx-1 overflow-x-auto px-1 no-scrollbar">
-              <SegmentedControl options={GROUPS} value={group} onChange={setGroup} size="sm" ariaLabel="Tipo de activo" className="min-w-full" fullWidth />
+              <SegmentedControl options={groupOptions(t)} value={group} onChange={setGroup} size="sm" ariaLabel={t("Tipo de activo", "Asset type")} className="min-w-full" fullWidth />
             </div>
             {step === "manual" ? (
               <ManualAssetForm formId={formId} baseCurrency={baseCurrency} onSubmittingChange={setSubmitting} onSaved={onSaved} />
@@ -152,17 +155,24 @@ export function AddInvestmentSheet({
                   placeholder={PLACEHOLDER[group as Exclude<SearchGroup, "other">]}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  aria-label="Buscar activo"
+                  aria-label={t("Buscar activo", "Search for an asset")}
                   autoComplete="off"
                   enterKeyHint="search"
                   data-autofocus=""
                 />
                 <SearchResults
-                  heading={debounced ? null : "Populares"}
+                  heading={debounced ? null : t("Populares", "Popular")}
                   loading={search.isLoading || (debounced !== "" && search.isValidating && !search.data)}
-                  error={search.error ? "No hemos podido buscar ahora. Inténtalo en unos segundos." : null}
+                  error={search.error ? t("No hemos podido buscar ahora. Inténtalo en unos segundos.", "We couldn’t search right now. Try again in a few seconds.") : null}
                   results={search.data ?? []}
-                  empty={debounced ? `No encontramos “${debounced}”. Prueba con el ticker (p. ej. VWCE o BTC).` : "Escribe para buscar."}
+                  empty={
+                    debounced
+                      ? t(
+                          `No encontramos “${debounced}”. Prueba con el ticker (p. ej. VWCE o BTC).`,
+                          `We couldn’t find “${debounced}”. Try the ticker (e.g. VWCE or BTC).`,
+                        )
+                      : t("Escribe para buscar.", "Type to search.")
+                  }
                   onPick={setSelected}
                 />
               </>
@@ -189,9 +199,10 @@ function SearchResults({
   empty: string;
   onPick: (r: AssetSearchResult) => void;
 }) {
+  const { t } = useI18n();
   if (loading && results.length === 0) {
     return (
-      <div className="flex flex-col gap-2" aria-busy="true" aria-label="Buscando">
+      <div className="flex flex-col gap-2" aria-busy="true" aria-label={t("Buscando", "Searching")}>
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-center gap-3 px-1 py-2">
             <Skeleton className="size-11 rounded-full" />
@@ -215,7 +226,7 @@ function SearchResults({
             <button
               type="button"
               onClick={() => onPick(r)}
-              aria-label={`${r.name}, ${r.symbol}${r.exchange ? `, ${r.exchange}` : ""}${r.currency ? `, en ${r.currency}` : ""}`}
+              aria-label={`${r.name}, ${r.symbol}${r.exchange ? `, ${r.exchange}` : ""}${r.currency ? t(`, en ${r.currency}`, `, in ${r.currency}`) : ""}`}
               className="flex min-h-[60px] w-full items-center gap-3 rounded-[18px] px-2 py-2 text-left transition-[background-color,transform] duration-200 ease-out-quart hover:bg-surface-sunken active:scale-[0.985]"
             >
               <AssetLogo logoUrl={r.logoUrl} kind={r.kind} />
@@ -246,6 +257,7 @@ function ManualAssetForm({
   onSubmittingChange: (v: boolean) => void;
   onSaved: (assetId: string) => void;
 }) {
+  const { t, lang } = useI18n();
   const today = todayISO();
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState(baseCurrency);
@@ -257,9 +269,9 @@ function ManualAssetForm({
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const next: Record<string, string> = {};
-    if (!name.trim()) next.name = "Ponle un nombre, por ejemplo «Piso Valencia».";
-    if (!invested) next.investedCents = "Indica cuánto invertiste.";
-    if (current === null) next.currentValueCents = "Indica cuánto vale hoy (aunque sea aproximado).";
+    if (!name.trim()) next.name = t("Ponle un nombre, por ejemplo «Piso Valencia».", "Give it a name, for example “Valencia flat”.");
+    if (!invested) next.investedCents = t("Indica cuánto invertiste.", "Enter how much you invested.");
+    if (current === null) next.currentValueCents = t("Indica cuánto vale hoy (aunque sea aproximado).", "Enter what it’s worth today (a rough figure is fine).");
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     onSubmittingChange(true);
@@ -270,32 +282,34 @@ function ManualAssetForm({
       toast.error(res.error);
       return;
     }
-    toast.success("Activo guardado", { description: `${name.trim()} ya está en tu cartera.` });
+    toast.success(t("Activo guardado", "Asset saved"), {
+      description: t(`${name.trim()} ya está en tu cartera.`, `${name.trim()} is now in your portfolio.`),
+    });
     onSaved(res.data.assetId);
   }
 
   return (
     <form id={formId} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <Field label="Nombre" error={errors.name}>
-        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Piso Valencia, fondo de pensiones…" data-autofocus="" />
+      <Field label={t("Nombre", "Name")} error={errors.name}>
+        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("Piso Valencia, fondo de pensiones…", "Valencia flat, pension fund…")} data-autofocus="" />
       </Field>
-      <Field label="Cuánto invertiste" error={errors.investedCents}>
+      <Field label={t("Cuánto invertiste", "How much you invested")} error={errors.investedCents}>
         <AmountInput currency={currency} valueCents={invested} onChangeCents={setInvested} />
       </Field>
-      <Field label="Cuánto vale hoy" error={errors.currentValueCents} hint="Puedes actualizarlo cuando quieras.">
+      <Field label={t("Cuánto vale hoy", "What it’s worth today")} error={errors.currentValueCents} hint={t("Puedes actualizarlo cuando quieras.", "You can update it whenever you like.")}>
         <AmountInput currency={currency} valueCents={current} onChangeCents={setCurrent} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Moneda">
+        <Field label={t("Moneda", "Currency")}>
           <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {SUPPORTED_CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.code} · {c.name}
+                {c.code} · {currencyName(c.code, lang)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Fecha" error={errors.date}>
+        <Field label={t("Fecha", "Date")} error={errors.date}>
           <Input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
         </Field>
       </div>

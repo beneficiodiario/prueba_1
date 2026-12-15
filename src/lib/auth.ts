@@ -8,6 +8,7 @@ import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
 import { z } from "zod";
 import { resolveDriver, resolvePrefix, upstashCredentials } from "@/lib/kv";
+import { LOCALES, langFromHeaders } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import {
   MailLimitError,
@@ -21,6 +22,7 @@ import {
   type SendFailure,
 } from "@/server/mailer";
 import { purgeUserData, sweepUserData } from "@/server/purge";
+import { updateUserSettings } from "@/server/settings";
 import { createKvRateLimitStorage, kvAuthAdapter, kvSecondaryStorage } from "./auth-kv-adapter";
 import { AUTH_COOKIE_PREFIX } from "./auth-shared";
 
@@ -209,8 +211,8 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
-    sendResetPassword: async ({ user, url }) => {
-      await sendMail(resetPasswordMail(user.email, user.name || "", url));
+    sendResetPassword: async ({ user, url }, request) => {
+      await sendMail(resetPasswordMail(user.email, user.name || "", url, langFromHeaders(request?.headers)));
     },
   },
   socialProviders: {
@@ -222,6 +224,21 @@ export const auth = betterAuth({
     // verificado (las cuentas de correo + contraseña no lo están): así nadie se apropia de una
     // cuenta registrando antes el correo de otra persona. X solo se vincula con su correo confirmado.
     accountLinking: { enabled: true, trustedProviders: ["google"], requireLocalEmailVerified: true },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // La cuenta nace con el idioma elegido al registrarse (el español es el valor por defecto:
+        // no hace falta guardarlo). Si falla, la cuenta se crea igual.
+        after: async (user, ctx) => {
+          const lang = langFromHeaders(ctx?.request?.headers ?? ctx?.headers);
+          if (lang === "es") return;
+          await updateUserSettings(user.id, { locale: LOCALES[lang] }).catch((error) => {
+            console.error("[registro] No se pudo guardar el idioma:", error instanceof Error ? error.name : "error");
+          });
+        },
+      },
+    },
   },
   session: {
     expiresIn: 60 * 60 * 24 * 30,
@@ -291,7 +308,7 @@ export const auth = betterAuth({
       storeOTP: "hashed",
       async sendVerificationOTP({ email, otp, type }, ctx) {
         try {
-          const { delivered } = await sendMail(accessCodeMail(email, otp, type));
+          const { delivered } = await sendMail(accessCodeMail(email, otp, type, langFromHeaders(ctx?.request?.headers ?? ctx?.headers)));
           // Sin correo real ni buzón de demostración, el código no llega a nadie.
           if (!delivered && !isDemoOutboxEnabled() && ctx?.request) requestMailFailures.set(ctx.request, {});
         } catch (error) {

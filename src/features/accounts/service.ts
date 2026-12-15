@@ -7,6 +7,7 @@ import type { MoneyAccount, MoneyTransfer, Transaction } from "@/lib/db/schema";
 import { isISODate, todayISO } from "@/lib/dates";
 import { SUPPORTED_CURRENCIES } from "@/lib/money";
 import { ApiError, parseOrThrow } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { MOVEMENTS_LOCK_SCOPE, loadTransactions } from "@/server/transactions";
 import { computeBalances, type AccountBalance } from "./calc";
 
@@ -24,26 +25,26 @@ const DELETE_CHUNK = 500;
 
 const CURRENCY_CODES: readonly string[] = SUPPORTED_CURRENCIES.map((c) => c.code);
 
-const idSchema = z.string().trim().min(1, "Falta el identificador.").max(64);
+const idSchema = z.string().trim().min(1, { error: () => tr("Falta el identificador.", "The identifier is missing.") }).max(64);
 const amountSchema = z
-  .number({ error: "Introduce un importe." })
-  .int("El importe no es válido.")
-  .positive("El importe debe ser mayor que cero.")
-  .max(MAX_CENTS, "El importe es demasiado grande.");
+  .number({ error: () => tr("Introduce un importe.", "Enter an amount.") })
+  .int({ error: () => tr("El importe no es válido.", "That amount isn't valid.") })
+  .positive({ error: () => tr("El importe debe ser mayor que cero.", "The amount must be greater than zero.") })
+  .max(MAX_CENTS, { error: () => tr("El importe es demasiado grande.", "That amount is too large.") });
 
 const accountSchema = z.object({
-  name: z.string().trim().min(1, "Ponle un nombre.").max(40, "Máximo 40 caracteres."),
+  name: z.string().trim().min(1, { error: () => tr("Ponle un nombre.", "Give it a name.") }).max(40, { error: () => tr("Máximo 40 caracteres.", "40 characters maximum.") }),
   kind: z.enum(["bank", "savings", "cash", "card", "other"]),
   /** Solo se tiene en cuenta al crearla. */
-  currency: z.string().refine((v) => CURRENCY_CODES.includes(v), "Moneda no válida."),
+  currency: z.string().refine((v) => CURRENCY_CODES.includes(v), { error: () => tr("Moneda no válida.", "That currency isn't valid.") }),
   /** Saldo a día de hoy. Al editar, si falta, el saldo no se toca. */
   balanceCents: z
     .number()
-    .int("El saldo no es válido.")
-    .min(-MAX_CENTS, "El saldo es demasiado grande.")
-    .max(MAX_CENTS, "El saldo es demasiado grande.")
+    .int({ error: () => tr("El saldo no es válido.", "That balance isn't valid.") })
+    .min(-MAX_CENTS, { error: () => tr("El saldo es demasiado grande.", "That balance is too large.") })
+    .max(MAX_CENTS, { error: () => tr("El saldo es demasiado grande.", "That balance is too large.") })
     .optional(),
-  color: z.string().refine((v) => CHART_COLORS.includes(v), "Elige uno de los colores disponibles."),
+  color: z.string().refine((v) => CHART_COLORS.includes(v), { error: () => tr("Elige uno de los colores disponibles.", "Choose one of the available colours.") }),
   isDefault: z.boolean().default(false),
 });
 
@@ -54,10 +55,10 @@ const transferSchema = z
     amountCents: amountSchema,
     /** Obligatorio solo si las cuentas tienen monedas distintas. */
     receivedCents: amountSchema.nullish(),
-    date: z.string().refine(isISODate, "La fecha no es válida."),
-    note: z.string().trim().max(300, "Máximo 300 caracteres.").nullish(),
+    date: z.string().refine(isISODate, { error: () => tr("La fecha no es válida.", "That date isn't valid.") }),
+    note: z.string().trim().max(300, { error: () => tr("Máximo 300 caracteres.", "300 characters maximum.") }).nullish(),
   })
-  .refine((v) => v.fromAccountId !== v.toAccountId, { message: "Elige dos cuentas distintas.", path: ["toAccountId"] });
+  .refine((v) => v.fromAccountId !== v.toAccountId, { error: () => tr("Elige dos cuentas distintas.", "Choose two different accounts."), path: ["toAccountId"] });
 
 /** Cuentas de la persona: la principal primero y después por orden de alta. */
 export async function listAccounts(userId: string): Promise<MoneyAccount[]> {
@@ -75,9 +76,12 @@ export async function assertAccountForUser(userId: string, accountId: string | n
   if (!accountId) return;
   const account = await tables.accounts.get(userId, accountId);
   const message = !account
-    ? "Esa cuenta no existe. Elige otra."
+    ? tr("Esa cuenta no existe. Elige otra.", "That account doesn't exist. Choose another one.")
     : account.currency !== currency
-      ? `La cuenta «${account.name}» está en ${account.currency}: apunta el importe en esa moneda.`
+      ? tr(
+          `La cuenta «${account.name}» está en ${account.currency}: apunta el importe en esa moneda.`,
+          `The “${account.name}” account is in ${account.currency}, so enter the amount in that currency.`,
+        )
       : null;
   if (message) throw new ApiError(400, message, { accountId: message });
 }
@@ -128,13 +132,14 @@ export async function saveAccount(userId: string, id: string | null, input: unkn
   return withUserLock(userId, MOVEMENTS_LOCK_SCOPE, async () => {
     const accounts = await tables.accounts.all(userId);
     const existing = id ? accounts.find((a) => a.id === id) : undefined;
-    if (id && !existing) throw new ApiError(404, "Esa cuenta ya no existe.");
-    if (!existing && accounts.length >= MAX_ACCOUNTS) throw new ApiError(400, `Puedes tener hasta ${MAX_ACCOUNTS} cuentas.`);
+    if (id && !existing) throw new ApiError(404, tr("Esa cuenta ya no existe.", "That account no longer exists."));
+    if (!existing && accounts.length >= MAX_ACCOUNTS) throw new ApiError(400, tr(`Puedes tener hasta ${MAX_ACCOUNTS} cuentas.`, `You can have up to ${MAX_ACCOUNTS} accounts.`));
 
     const others = accounts.filter((a) => a.id !== existing?.id);
     const lower = data.name.toLocaleLowerCase("es");
     if (others.some((a) => a.name.toLocaleLowerCase("es") === lower)) {
-      throw new ApiError(400, "Ya tienes una cuenta con ese nombre.", { name: "Ya tienes una cuenta con ese nombre." });
+      const message = tr("Ya tienes una cuenta con ese nombre.", "You already have an account with that name.");
+      throw new ApiError(400, message, { name: message });
     }
 
     let openingCents = existing?.openingCents ?? data.balanceCents ?? 0;
@@ -178,7 +183,7 @@ export async function deleteAccount(userId: string, id: unknown): Promise<{ unli
         tables.transfers.all(userId),
       ]);
       const account = accounts.find((a) => a.id === accountId);
-      if (!account) throw new ApiError(404, "Esa cuenta ya no existe.");
+      if (!account) throw new ApiError(404, tr("Esa cuenta ya no existe.", "That account no longer exists."));
 
       const now = Date.now();
       const linked = transactions.filter((tx) => tx.accountId === accountId);
@@ -211,14 +216,14 @@ export async function createTransfer(userId: string, input: unknown): Promise<Mo
       tables.accounts.get(userId, data.toAccountId),
       tables.transfers.count(userId),
     ]);
-    const missing = "Esa cuenta no existe. Elige otra.";
+    const missing = tr("Esa cuenta no existe. Elige otra.", "That account doesn't exist. Choose another one.");
     if (!from) throw new ApiError(400, missing, { fromAccountId: missing });
     if (!to) throw new ApiError(400, missing, { toAccountId: missing });
-    if (count >= MAX_TRANSFERS) throw new ApiError(409, "Has llegado al máximo de traspasos. Borra los que ya no necesites para añadir más.");
+    if (count >= MAX_TRANSFERS) throw new ApiError(409, tr("Has llegado al máximo de traspasos. Borra los que ya no necesites para añadir más.", "You've reached the maximum number of transfers. Delete any you no longer need to add more."));
 
     const receivedCents = from.currency === to.currency ? data.amountCents : data.receivedCents;
     if (!receivedCents) {
-      const message = `Indica cuánto llega en ${to.currency}.`;
+      const message = tr(`Indica cuánto llega en ${to.currency}.`, `Enter how much arrives in ${to.currency}.`);
       throw new ApiError(400, message, { receivedCents: message });
     }
     const now = Date.now();
@@ -244,6 +249,6 @@ export async function createTransfer(userId: string, input: unknown): Promise<Mo
 export async function deleteTransfer(userId: string, id: unknown): Promise<void> {
   const transferId = parseOrThrow(idSchema, id);
   await withUserLock(userId, MOVEMENTS_LOCK_SCOPE, async () => {
-    if (!(await tables.transfers.delete(userId, transferId))) throw new ApiError(404, "Ese traspaso ya no existe.");
+    if (!(await tables.transfers.delete(userId, transferId))) throw new ApiError(404, tr("Ese traspaso ya no existe.", "That transfer no longer exists."));
   });
 }

@@ -2,24 +2,25 @@
 
 import { useId, useState, useTransition } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { LanguageControl } from "@/components/i18n/language-switch";
+import { useI18n } from "@/components/i18n/provider";
 import { ListGroup, SegmentedControl, Select, toast } from "@/components/ui";
 import { useTheme, type ThemePreference } from "@/components/shell/theme";
-import { SUPPORTED_CURRENCIES } from "@/lib/money";
+import { SUPPORTED_CURRENCIES, currencyName } from "@/lib/money";
 import { updateBaseCurrencyAction } from "./actions";
 
-const THEME_OPTIONS = [
-  { value: "light" as const, label: "Claro", icon: <Sun aria-hidden /> },
-  { value: "dark" as const, label: "Oscuro", icon: <Moon aria-hidden /> },
-  { value: "system" as const, label: "Sistema", icon: <Monitor aria-hidden /> },
-];
-
 export function PreferencesSection({ baseCurrency }: { baseCurrency: string }) {
+  const { t, lang } = useI18n();
   const { preference, setTheme } = useTheme();
   const [currency, setCurrency] = useState(baseCurrency);
   const [pending, startTransition] = useTransition();
   const currencyId = useId();
   const currencyHintId = useId();
-  const themeLabelId = useId();
+  const themeOptions = [
+    { value: "light" as const, label: t("Claro", "Light"), icon: <Sun aria-hidden /> },
+    { value: "dark" as const, label: t("Oscuro", "Dark"), icon: <Moon aria-hidden /> },
+    { value: "system" as const, label: t("Sistema", "System"), icon: <Monitor aria-hidden /> },
+  ];
 
   function changeCurrency(next: string) {
     const previous = currency;
@@ -27,8 +28,7 @@ export function PreferencesSection({ baseCurrency }: { baseCurrency: string }) {
     startTransition(async () => {
       const result = await updateBaseCurrencyAction({ baseCurrency: next });
       if (result.ok) {
-        const name = SUPPORTED_CURRENCIES.find((c) => c.code === result.data.baseCurrency)?.name ?? next;
-        toast.success(`Moneda principal: ${name}`);
+        toast.success(`${t("Moneda principal", "Main currency")}: ${currencyName(result.data.baseCurrency, lang)}`);
       } else {
         setCurrency(previous);
         toast.error(result.error);
@@ -39,16 +39,28 @@ export function PreferencesSection({ baseCurrency }: { baseCurrency: string }) {
   return (
     <section aria-labelledby="ajustes-preferencias" className="flex flex-col gap-3">
       <h2 id="ajustes-preferencias" className="px-1 text-sm font-semibold text-fg-muted">
-        Preferencias
+        {t("Preferencias", "Preferences")}
       </h2>
       <ListGroup>
+        <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[15px] font-medium text-fg">{t("Idioma", "Language")}</p>
+            <p className="mt-0.5 text-sm text-fg-muted">
+              {t("También el de los correos que te enviamos.", "Also used for the emails we send you.")}
+            </p>
+          </div>
+          <LanguageControl fullWidth className="sm:w-auto" />
+        </div>
         <div className="flex flex-col gap-3 px-4 py-4">
           <div>
             <label htmlFor={currencyId} className="text-[15px] font-medium text-fg">
-              Moneda principal
+              {t("Moneda principal", "Main currency")}
             </label>
             <p id={currencyHintId} className="mt-0.5 text-sm text-fg-muted">
-              Los totales, el patrimonio y los gráficos se muestran en esta moneda. Cada movimiento conserva la suya.
+              {t(
+                "Los totales, el patrimonio y los gráficos se muestran en esta moneda. Cada movimiento conserva la suya.",
+                "Totals, net worth and charts are shown in this currency. Each transaction keeps its own.",
+              )}
             </p>
           </div>
           <Select
@@ -61,21 +73,19 @@ export function PreferencesSection({ baseCurrency }: { baseCurrency: string }) {
           >
             {SUPPORTED_CURRENCIES.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.name} ({c.code})
+                {currencyName(c.code, lang)} ({c.code})
               </option>
             ))}
           </Select>
         </div>
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p id={themeLabelId} className="text-[15px] font-medium text-fg">
-              Tema
-            </p>
-            <p className="mt-0.5 text-sm text-fg-muted">Se guarda en este dispositivo.</p>
+            <p className="text-[15px] font-medium text-fg">{t("Tema", "Theme")}</p>
+            <p className="mt-0.5 text-sm text-fg-muted">{t("Se guarda en este dispositivo.", "Saved on this device.")}</p>
           </div>
           <SegmentedControl<ThemePreference>
-            ariaLabel="Tema de la aplicación"
-            options={THEME_OPTIONS}
+            ariaLabel={t("Tema de la aplicación", "App theme")}
+            options={themeOptions}
             value={preference}
             onChange={setTheme}
             fullWidth

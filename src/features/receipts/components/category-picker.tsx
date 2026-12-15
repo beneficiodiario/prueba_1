@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import type { CategoryOption } from "../types";
 
@@ -17,6 +18,7 @@ const COLLAPSED = 8;
 
 /** Rejilla de categorías con icono (radio group accesible). */
 export function CategoryPicker({ categories, value, onChange, labelledBy }: CategoryPickerProps) {
+  const { t } = useI18n();
   const selectedIndex = categories.findIndex((c) => c.id === value);
   const [expanded, setExpanded] = useState(selectedIndex >= COLLAPSED);
   const visible = expanded ? categories : categories.slice(0, COLLAPSED);
@@ -59,7 +61,7 @@ export function CategoryPicker({ categories, value, onChange, labelledBy }: Cate
           aria-expanded={expanded}
           className="mt-2 inline-flex h-11 items-center gap-1 rounded-pill px-3 text-sm font-medium text-brand-fg hover:bg-brand-500/10"
         >
-          {expanded ? "Ver menos" : "Ver todas las categorías"}
+          {expanded ? t("Ver menos", "Show less") : t("Ver todas las categorías", "Show all categories")}
           <ChevronDown aria-hidden className={cn("size-4 transition-transform", expanded && "rotate-180")} />
         </button>
       )}

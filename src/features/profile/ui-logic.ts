@@ -2,7 +2,8 @@
  * Lógica pura de la interfaz del perfil (sin React ni DOM): validaciones en vivo, textos que
  * dependen de datos y enlaces. Se prueba en `ui-logic.test.ts`.
  */
-import { MILESTONES, type Frame, type FrameState } from "./catalog";
+import { translator, type Lang } from "@/lib/i18n";
+import { MILESTONES, milestoneText, type Frame, type FrameState } from "./catalog";
 import {
   HANDLE_RE,
   MAX_DISPLAY_NAME,
@@ -24,27 +25,32 @@ export function normalizeHandleInput(raw: string): string {
 }
 
 /** Error de formato de una dirección ya normalizada; null si es válida o está vacía. */
-export function handleError(value: string): string | null {
+export function handleError(value: string, lang: Lang = "es"): string | null {
+  const t = translator(lang);
   if (value === "") return null;
   if (/[^a-z0-9._-]/.test(value)) {
-    return "Usa solo letras sin tilde (a-z), números, punto, guion o guion bajo. Sin espacios.";
+    return t(
+      "Usa solo letras sin tilde (a-z), números, punto, guion o guion bajo. Sin espacios.",
+      "Use only unaccented letters (a-z), numbers, full stops, hyphens or underscores. No spaces.",
+    );
   }
-  if (value.length < HANDLE_MIN) return `Mínimo ${HANDLE_MIN} caracteres.`;
-  if (value.length > HANDLE_MAX) return `Máximo ${HANDLE_MAX} caracteres.`;
+  if (value.length < HANDLE_MIN) return t(`Mínimo ${HANDLE_MIN} caracteres.`, `At least ${HANDLE_MIN} characters.`);
+  if (value.length > HANDLE_MAX) return t(`Máximo ${HANDLE_MAX} caracteres.`, `No more than ${HANDLE_MAX} characters.`);
   if (!/^[a-z0-9]/.test(value) || !/[a-z0-9]$/.test(value)) {
-    return "Tiene que empezar y terminar por una letra o un número.";
+    return t("Tiene que empezar y terminar por una letra o un número.", "It has to start and end with a letter or a number.");
   }
-  if (!HANDLE_RE.test(value)) return "Esa dirección no tiene un formato válido.";
-  if (isReservedHandle(value)) return "Esa dirección está reservada. Prueba con otra.";
+  if (!HANDLE_RE.test(value)) return t("Esa dirección no tiene un formato válido.", "That address isn’t in a valid format.");
+  if (isReservedHandle(value)) return t("Esa dirección está reservada. Prueba con otra.", "That address is reserved. Try another one.");
   return null;
 }
 
 /* ───────────── Nombre público ───────────── */
 
-export function displayNameError(raw: string): string | null {
+export function displayNameError(raw: string, lang: Lang = "es"): string | null {
+  const t = translator(lang);
   const value = raw.trim();
-  if (!value) return "Escribe el nombre que verán los demás.";
-  if (value.length > MAX_DISPLAY_NAME) return `Máximo ${MAX_DISPLAY_NAME} caracteres.`;
+  if (!value) return t("Escribe el nombre que verán los demás.", "Enter the name other people will see.");
+  if (value.length > MAX_DISPLAY_NAME) return t(`Máximo ${MAX_DISPLAY_NAME} caracteres.`, `No more than ${MAX_DISPLAY_NAME} characters.`);
   return null;
 }
 
@@ -95,11 +101,12 @@ export function squareCrop(width: number, height: number, max: number = UPLOAD_S
 }
 
 /** Comprobación previa al recorte: devuelve el error para mostrar o null. */
-export function photoFileError(file: { type: string; size: number }): string | null {
-  if (file.type && !file.type.startsWith("image/")) return "Ese archivo no es una imagen. Elige una foto JPG, PNG o WebP.";
+export function photoFileError(file: { type: string; size: number }, lang: Lang = "es"): string | null {
+  const t = translator(lang);
+  if (file.type && !file.type.startsWith("image/")) return t("Ese archivo no es una imagen. Elige una foto JPG, PNG o WebP.", "That file isn’t an image. Choose a JPG, PNG or WebP photo.");
   // Antes de reducirla en el navegador se admiten fotos grandes de móvil.
-  if (file.size > 25 * 1024 * 1024) return "La foto es demasiado grande (más de 25 MB). Prueba con otra.";
-  if (file.size === 0) return "El archivo está vacío.";
+  if (file.size > 25 * 1024 * 1024) return t("La foto es demasiado grande (más de 25 MB). Prueba con otra.", "The photo is too large (over 25 MB). Try another one.");
+  if (file.size === 0) return t("El archivo está vacío.", "The file is empty.");
   return null;
 }
 
@@ -120,62 +127,95 @@ const MONTHS = [
   "diciembre",
 ] as const;
 
-/** "12-01" → "1 de diciembre". */
-export function formatMonthDay(md: string): string {
+const MONTHS_EN = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+/** "12-01" → "1 de diciembre" ("1 December" en inglés). */
+export function formatMonthDay(md: string, lang: Lang = "es"): string {
   const [m, d] = md.split("-").map(Number);
-  const month = MONTHS[(m ?? 1) - 1] ?? "";
-  return `${d} de ${month}`;
+  const month = (lang === "en" ? MONTHS_EN : MONTHS)[(m ?? 1) - 1] ?? "";
+  return lang === "en" ? `${d} ${month}` : `${d} de ${month}`;
 }
 
-/** "2026-12" → "diciembre de 2026". Si no se entiende, devuelve el texto tal cual. */
-export function formatYearMonth(ym: string): string {
+/** "2026-12" → "diciembre de 2026" ("December 2026" en inglés). Si no se entiende, devuelve el texto tal cual. */
+export function formatYearMonth(ym: string, lang: Lang = "es"): string {
   const match = /^(\d{4})-(\d{2})/.exec(ym);
   if (!match) return ym;
-  const month = MONTHS[Number(match[2]) - 1];
-  return month ? `${month} de ${match[1]}` : ym;
+  const month = (lang === "en" ? MONTHS_EN : MONTHS)[Number(match[2]) - 1];
+  if (!month) return ym;
+  return lang === "en" ? `${month} ${match[1]}` : `${month} de ${match[1]}`;
 }
 
 /* ───────────── Marcos ───────────── */
 
-export function frameStatusLabel(state: FrameState, inUse: boolean): string {
-  if (inUse) return "En uso";
+export function frameStatusLabel(state: FrameState, inUse: boolean, lang: Lang = "es"): string {
+  const t = translator(lang);
+  if (inUse) return t("En uso", "In use");
   switch (state) {
     case "disponible":
-      return "Disponible";
+      return t("Disponible", "Available");
     case "reclamable":
-      return "¡Consíguelo ya!";
+      return t("¡Consíguelo ya!", "Get it now!");
     case "proximamente":
-      return "Próximamente";
+      return t("Próximamente", "Coming soon");
     default:
-      return "Bloqueado";
+      return t("Bloqueado", "Locked");
   }
 }
 
 /** Cómo se consigue un marco, en una frase. */
-export function frameHowTo(frame: Frame, state: FrameState, progress: readonly MilestoneProgress[] = []): string {
+export function frameHowTo(
+  frame: Frame,
+  state: FrameState,
+  progress: readonly MilestoneProgress[] = [],
+  lang: Lang = "es",
+): string {
+  const t = translator(lang);
   const unlock = frame.unlock;
   switch (unlock.type) {
     case "free":
-      return "Gratis para todo el mundo.";
+      return t("Gratis para todo el mundo.", "Free for everyone.");
     case "milestone": {
-      const m = progress.find((p) => p.id === unlock.milestoneId) ?? MILESTONES.find((p) => p.id === unlock.milestoneId);
-      if (!m) return "Se consigue al completar un hito.";
-      if (state === "disponible") return `Conseguido con el hito «${m.title}».`;
-      const current = "current" in m ? m.current : 0;
-      return `${m.description} Llevas ${current} de ${m.goal}.`;
+      const m = MILESTONES.find((p) => p.id === unlock.milestoneId);
+      if (!m) return t("Se consigue al completar un hito.", "Earned by completing a milestone.");
+      const text = milestoneText(m, lang);
+      if (state === "disponible") return t(`Conseguido con el hito «${text.title}».`, `Earned with the “${text.title}” milestone.`);
+      const current = progress.find((p) => p.id === m.id)?.current ?? 0;
+      return t(`${text.description} Llevas ${current} de ${m.goal}.`, `${text.description} You’re at ${current} of ${m.goal}.`);
     }
     case "season": {
-      const until = formatMonthDay(unlock.to);
-      if (state === "disponible") return `Lo conseguiste en un evento. Es tuyo para siempre.`;
-      if (state === "reclamable") return `Evento abierto: consíguelo antes del ${until} y será tuyo para siempre.`;
-      return `Solo se puede conseguir del ${formatMonthDay(unlock.from)} al ${until}. Después es tuyo para siempre.`;
+      const until = formatMonthDay(unlock.to, lang);
+      if (state === "disponible") return t("Lo conseguiste en un evento. Es tuyo para siempre.", "You got it during an event. It’s yours for good.");
+      if (state === "reclamable") return t(`Evento abierto: consíguelo antes del ${until} y será tuyo para siempre.`, `Event open: get it by ${until} and it’s yours for good.`);
+      return t(
+        `Solo se puede conseguir del ${formatMonthDay(unlock.from)} al ${until}. Después es tuyo para siempre.`,
+        `Only available from ${formatMonthDay(unlock.from, lang)} to ${until}. After that, it’s yours for good.`,
+      );
     }
     case "gift":
       return state === "disponible"
-        ? "Un regalo de BeneficioDiario."
-        : "Lo regala BeneficioDiario en ocasiones especiales. No se puede pedir.";
+        ? t("Un regalo de BeneficioDiario.", "A gift from BeneficioDiario.")
+        : t(
+          "Lo regala BeneficioDiario en ocasiones especiales. No se puede pedir.",
+          "BeneficioDiario gives it out on special occasions. It can’t be requested.",
+        );
     case "shop":
-      return "Exclusivo de la tienda, que aún no está abierta. Próximamente.";
+      return t(
+        "Exclusivo de la tienda, que aún no está abierta. Próximamente.",
+        "Exclusive to the shop, which isn’t open yet. Coming soon.",
+      );
   }
 }
 
@@ -199,10 +239,11 @@ export function withReferral(href: string, code: string | null): string {
   return `${href}${href.includes("?") ? "&" : "?"}${REFERRAL_PARAM}=${encodeURIComponent(code)}`;
 }
 
-export function invitedLabel(count: number): string {
-  if (count <= 0) return "Aún no hay nadie que haya empezado a usar la app con tu invitación.";
-  if (count === 1) return "1 persona invitada por ti ya usa Velora.";
-  return `${count} personas invitadas por ti ya usan Velora.`;
+export function invitedLabel(count: number, lang: Lang = "es"): string {
+  const t = translator(lang);
+  if (count <= 0) return t("Aún no hay nadie que haya empezado a usar la app con tu invitación.", "No one has started using the app with your invite yet.");
+  if (count === 1) return t("1 persona invitada por ti ya usa Velora.", "1 person you invited is already using Velora.");
+  return t(`${count} personas invitadas por ti ya usan Velora.`, `${count} people you invited are already using Velora.`);
 }
 
 /**
@@ -233,8 +274,12 @@ export async function applyReferralBestEffort(
 }
 
 /** Enlace "Denunciar este perfil" al correo de contacto. */
-export function reportMailto(email: string, handle: string, origin: string): string {
-  const subject = `Denuncia del perfil @${handle}`;
-  const body = `Quiero denunciar este perfil público: ${profileUrl(origin, handle)}\n\nMotivo:\n`;
+export function reportMailto(email: string, handle: string, origin: string, lang: Lang = "es"): string {
+  const t = translator(lang);
+  const subject = t(`Denuncia del perfil @${handle}`, `Report of profile @${handle}`);
+  const body = t(
+    `Quiero denunciar este perfil público: ${profileUrl(origin, handle)}\n\nMotivo:\n`,
+    `I want to report this public profile: ${profileUrl(origin, handle)}\n\nReason:\n`,
+  );
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

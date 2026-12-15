@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { currentLang, tr } from "@/server/i18n";
 import { buildExportJson, buildTransactionsCsv, exportFilename } from "@/features/settings/export";
 import { collectUserData } from "@/features/settings/export-data";
 import { todayISO } from "@/lib/dates";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const querySchema = z.object({
-  format: z.enum(["json", "csv"], { error: "Formato no válido: usa json o csv." }).default("json"),
+  format: z.enum(["json", "csv"], { error: () => tr("Formato no válido: usa json o csv.", "Invalid format: use json or csv.") }).default("json"),
 });
 
 /**
@@ -35,7 +36,7 @@ export const GET = handleApi(async (request: Request) => {
   };
 
   if (format === "csv") {
-    const csv = buildTransactionsCsv(data.transactions, data.categories, data.moneyAccounts);
+    const csv = buildTransactionsCsv(data.transactions, data.categories, data.moneyAccounts, currentLang());
     return new Response(csv, {
       headers: {
         ...headers,
@@ -45,7 +46,7 @@ export const GET = handleApi(async (request: Request) => {
     });
   }
 
-  const json = buildExportJson(data, { generatedAt: new Date(), baseUrl: site.url, appName: site.name });
+  const json = buildExportJson(data, { generatedAt: new Date(), baseUrl: site.url, appName: site.name, lang: currentLang() });
   return new Response(JSON.stringify(json, null, 2), {
     headers: {
       ...headers,

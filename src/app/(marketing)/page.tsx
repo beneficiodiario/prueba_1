@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/legal/json-ld";
-import { faq } from "@/components/marketing/content";
+import { landingContent } from "@/components/marketing/content-i18n";
 import { Hero } from "@/components/marketing/hero";
 import { Faq, Features, FinalCta, HowItWorks, PrivacySection } from "@/components/marketing/sections";
 import {
@@ -11,31 +11,44 @@ import {
 } from "@/components/marketing/structured-data";
 import { site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
+import { getI18n } from "@/server/i18n";
 
-const title = `${site.name} · Control de gastos e inversiones con escáner de tickets`;
-const description =
-  "Apunta gastos escaneando el ticket, sigue el valor de tus criptomonedas, acciones y ETF y consulta tus wallets en solo lectura. Gratis, sin anuncios y sin rastreadores.";
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getI18n();
+  const title = t(
+    `${site.name} · Control de gastos e inversiones con escáner de tickets`,
+    `${site.name} · Expense and investment tracker with receipt scanner`,
+  );
+  const description = t(
+    "Apunta gastos escaneando el ticket, sigue el valor de tus criptomonedas, acciones y ETF y consulta tus wallets en solo lectura. Gratis, sin anuncios y sin rastreadores.",
+    "Log expenses by scanning the receipt, follow the value of your crypto, shares and ETFs, and check your wallets in read-only mode. Free, with no ads and no trackers.",
+  );
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    ...socialMeta({ title, description, path: "/", lang }),
+  };
+}
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: "/" },
-  ...socialMeta({ title, description, path: "/" }),
-};
-
-/** Página estática: no lee cookies ni sesión en el servidor. */
-export const dynamic = "force-static";
-
-export default function HomePage() {
+export default async function HomePage() {
+  const { lang } = await getI18n();
   return (
     <>
-      <JsonLd data={[websiteJsonLd(), organizationJsonLd(), softwareApplicationJsonLd(), faqJsonLd(faq)]} />
-      <Hero />
-      <Features />
-      <HowItWorks />
-      <PrivacySection />
-      <Faq />
-      <FinalCta />
+      <JsonLd
+        data={[
+          websiteJsonLd(lang),
+          organizationJsonLd(lang),
+          softwareApplicationJsonLd(lang),
+          faqJsonLd(landingContent(lang).faq),
+        ]}
+      />
+      <Hero lang={lang} />
+      <Features lang={lang} />
+      <HowItWorks lang={lang} />
+      <PrivacySection lang={lang} />
+      <Faq lang={lang} />
+      <FinalCta lang={lang} />
     </>
   );
 }

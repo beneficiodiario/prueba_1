@@ -5,13 +5,19 @@ import { RecurringView } from "@/features/recurring/components/recurring-view";
 import { listRecurring } from "@/features/recurring/service";
 import { getUserCategories } from "@/features/transactions/queries";
 import { todayISO } from "@/lib/dates";
+import { getI18n } from "@/server/i18n";
 import { requireUser } from "@/server/session";
 import { getUserSettings } from "@/server/settings";
 
-export const metadata: Metadata = { title: "Gastos recurrentes" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("Gastos recurrentes", "Recurring payments") };
+}
 
 export default async function RecurringPage() {
   const user = await requireUser();
+  // Antes de los servicios: ordenan por nombre según el idioma activo.
+  await getI18n();
   const [rows, categories, accounts, settings] = await Promise.all([
     listRecurring(user.id),
     getUserCategories(user.id),

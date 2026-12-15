@@ -6,7 +6,9 @@ import { buttonClasses } from "@/components/ui";
 import { PublicShell } from "@/components/marketing/public-shell";
 import { loadInvite } from "@/features/profile/public-data";
 import { registerWithRef, withReferral } from "@/features/profile/ui-logic";
+import type { Translate } from "@/lib/i18n";
 import { routes, site, social } from "@/lib/site";
+import { getI18n } from "@/server/i18n";
 
 // El nombre de quien invita puede cambiar o desaparecer: sin caché de página (los datos, 45 s en
 // memoria, ver `findReferrer`). Límite por IP en `src/proxy.ts`.
@@ -17,32 +19,57 @@ interface Props {
 }
 
 const POINTS = [
-  { icon: ScanLine, text: "Apunta gastos en segundos y escanea tus tickets con la cámara." },
-  { icon: TrendingUp, text: "Sigue tus inversiones en cripto, acciones y ETF a precio de hoy." },
-  { icon: Wallet, text: "Consulta tus wallets en solo lectura, sin dar nunca tus claves." },
+  {
+    icon: ScanLine,
+    text: {
+      es: "Apunta gastos en segundos y escanea tus tickets con la cámara.",
+      en: "Log expenses in seconds and scan your receipts with your camera.",
+    },
+  },
+  {
+    icon: TrendingUp,
+    text: {
+      es: "Sigue tus inversiones en cripto, acciones y ETF a precio de hoy.",
+      en: "Follow your crypto, share and ETF investments at today’s price.",
+    },
+  },
+  {
+    icon: Wallet,
+    text: {
+      es: "Consulta tus wallets en solo lectura, sin dar nunca tus claves.",
+      en: "Check your wallets in read-only mode, without ever sharing your keys.",
+    },
+  },
 ] as const;
 
-function inviteTitle(referrer: string | null): string {
-  return referrer ? `${referrer} te invita a ${site.name}` : `Te invitan a ${site.name}`;
+function inviteTitle(referrer: string | null, t: Translate): string {
+  return referrer
+    ? t(`${referrer} te invita a ${site.name}`, `${referrer} invites you to ${site.name}`)
+    : t(`Te invitan a ${site.name}`, `You’re invited to ${site.name}`);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t } = await getI18n();
   const { code } = await params;
   const { referrer } = await loadInvite(code);
-  const title = inviteTitle(referrer);
-  const description = `${site.name}, la app de BeneficioDiario para controlar gastos, tickets e inversiones. Gratis y sin publicidad.`;
+  const title = inviteTitle(referrer, t);
+  const description = t(
+    `${site.name}, la app de BeneficioDiario para controlar gastos, tickets e inversiones. Gratis y sin publicidad.`,
+    `${site.name}, the BeneficioDiario app for keeping track of expenses, receipts and investments. Free and ad-free.`,
+  );
   // La imagen la ponen `opengraph-image` y `twitter-image` de esta carpeta.
   return {
     title: { absolute: title },
     description,
     robots: { index: false, follow: false },
     alternates: { canonical: null },
-    openGraph: { title, description, type: "website", siteName: site.name, locale: "es_ES" },
+    openGraph: { title, description, type: "website", siteName: site.name, locale: t("es_ES", "en_GB") },
     twitter: { card: "summary_large_image", site: social.xHandle, title, description },
   };
 }
 
 export default async function InvitePage({ params }: Props) {
+  const { t, lang } = await getI18n();
   const { code: raw } = await params;
   const { code, referrer } = await loadInvite(raw);
   const register = code ? registerWithRef(code) : routes.register;
@@ -58,37 +85,41 @@ export default async function InvitePage({ params }: Props) {
           <h1 className="mt-6 break-words font-display text-[34px] font-extrabold leading-[1.08] tracking-[-0.04em] text-fg sm:text-5xl">
             {referrer ? (
               <>
-                <span className="text-brand-fg">{referrer}</span> te invita a {site.name}
+                <span className="text-brand-fg">{referrer}</span> {t("te invita a", "invites you to")} {site.name}
               </>
             ) : (
-              <>Te invitan a {site.name}</>
+              inviteTitle(null, t)
             )}
           </h1>
-          <p className="mt-3 text-lg text-fg-muted">Tu dinero, en un solo flujo. Gratis y sin publicidad.</p>
+          <p className="mt-3 text-lg text-fg-muted">
+            {t("Tu dinero, en un solo flujo. Gratis y sin publicidad.", "Your money, in one flow. Free and ad-free.")}
+          </p>
 
           <ul className="mt-8 flex w-full flex-col gap-2.5 text-left">
             {POINTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-e1">
+              <li key={text.es} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3.5 shadow-e1">
                 <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-brand-500/12 text-brand-fg">
                   <Icon aria-hidden className="size-5" />
                 </span>
-                <span className="text-[15px] text-fg">{text}</span>
+                <span className="text-[15px] text-fg">{text[lang]}</span>
               </li>
             ))}
           </ul>
 
           <div className="mt-8 flex w-full flex-col gap-2">
             <Link href={register} className={buttonClasses({ size: "lg", fullWidth: true })}>
-              Crear mi cuenta gratis
+              {t("Crear mi cuenta gratis", "Create my free account")}
             </Link>
             <Link href={withReferral(routes.login, code)} className={buttonClasses({ size: "lg", variant: "ghost", fullWidth: true })}>
-              Ya tengo cuenta
+              {t("Ya tengo cuenta", "I already have an account")}
             </Link>
           </div>
           {code && (
             <p className="mt-4 text-sm text-fg-subtle">
-              Si creas tu cuenta desde aquí y apuntas tu primer movimiento, {referrer ?? "quien te invita"} sumará una
-              invitación para conseguir marcos. Solo verá cuántas personas se han unido, nunca quiénes.
+              {t(
+                `Si creas tu cuenta desde aquí y apuntas tu primer movimiento, ${referrer ?? "quien te invita"} sumará una invitación para conseguir marcos. Solo verá cuántas personas se han unido, nunca quiénes.`,
+                `If you create your account from here and log your first transaction, ${referrer ?? "the person who invited you"} will get one more invitation towards unlocking frames. They will only see how many people have joined, never who.`,
+              )}
             </p>
           )}
         </section>

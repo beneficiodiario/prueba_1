@@ -1,3 +1,5 @@
+import type { Lang } from "./i18n";
+
 /**
  * Configuración central de la marca, el dominio y los datos del titular.
  * Cambia aquí el nombre de la aplicación y se actualiza en toda la web
@@ -53,8 +55,25 @@ export const legal = {
   ownerUrl: "https://beneficiodiario.com",
   email: "beneficiodiarioficial@gmail.com",
   /** Fecha de última revisión de los textos legales (ISO). */
-  lastUpdated: "2026-12-03",
+  lastUpdated: "2026-12-15",
 } as const;
+
+/** Lema y descripción en el idioma pedido (`site` guarda los españoles). */
+export function siteText(lang: Lang): { tagline: string; description: string } {
+  if (lang === "es") return { tagline: site.tagline, description: site.description };
+  return {
+    tagline: "Your expenses and investments, in one flow",
+    description:
+      "Velora is the BeneficioDiario app for keeping track of expenses, income and investments: scan receipts with your camera, see what your crypto, shares and ETFs are worth, and check your wallet balances in read-only mode.",
+  };
+}
+
+/** Cómo se describe al titular, en el idioma pedido. */
+export function ownerDescriptionFor(lang: Lang): string {
+  return lang === "es"
+    ? legal.ownerDescription
+    : "an online portal with no legal personality of its own, which does not represent any company, entity or organisation";
+}
 
 /** Canales de BeneficioDiario (los mismos del pie de beneficiodiario.com). */
 export const social = {

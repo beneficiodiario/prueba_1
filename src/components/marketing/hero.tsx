@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
+import { translator, type Lang } from "@/lib/i18n";
 import { routes } from "@/lib/site";
-import { heroCopy, sectionIds } from "./content";
+import { sectionIds } from "./content";
+import { landingContent } from "./content-i18n";
 import { PhoneDemo } from "./phone-demo";
 
-const TRUST = ["Gratis", "Sin anuncios ni rastreadores", "Wallets en solo lectura"] as const;
+const TRUST = {
+  es: ["Gratis", "Sin anuncios ni rastreadores", "Wallets en solo lectura"],
+  en: ["Free", "No ads, no trackers", "Read-only wallets"],
+} as const;
 
 /** Fondo de la referencia: rejilla de 64 px con máscara radial y orbes de marca difuminados. */
 export function Backdrop({ className = "" }: { className?: string }) {
@@ -18,7 +23,9 @@ export function Backdrop({ className = "" }: { className?: string }) {
   );
 }
 
-export function Hero() {
+export function Hero({ lang }: { lang: Lang }) {
+  const t = translator(lang);
+  const { heroCopy } = landingContent(lang);
   const title = heroCopy.title;
   const cut = title.lastIndexOf(" ");
   return (
@@ -37,19 +44,19 @@ export function Hero() {
           </p>
           <div className="animate-rise mt-8 flex flex-col gap-3 [animation-delay:240ms] min-[440px]:flex-row">
             <Link href={routes.register} className={buttonClasses({ size: "lg" })}>
-              Crear cuenta gratis
+              {t("Crear cuenta gratis", "Create a free account")}
             </Link>
             <a href={`#${sectionIds.how}`} className={buttonClasses({ size: "lg", variant: "secondary" })}>
-              Ver cómo funciona
+              {t("Ver cómo funciona", "See how it works")}
             </a>
           </div>
           <ul className="animate-rise mt-7 flex flex-wrap gap-x-5 gap-y-2 [animation-delay:360ms]">
-            {TRUST.map((t) => (
-              <li key={t} className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted">
+            {TRUST[lang].map((point) => (
+              <li key={point} className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted">
                 <span className="inline-flex size-5 items-center justify-center rounded-full bg-success/14 text-success-fg">
                   <Check aria-hidden className="size-3" strokeWidth={3} />
                 </span>
-                {t}
+                {point}
               </li>
             ))}
           </ul>

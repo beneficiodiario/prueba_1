@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { Bitcoin, Briefcase, Home, LineChart, Plus, ReceiptText, ShieldCheck, ShoppingCart, Wallet } from "lucide-react";
 import { AreaChart, DonutChart } from "@/components/charts";
+import { useI18n } from "@/components/i18n/provider";
 import { AnimatedNumber, Delta, IconTile } from "@/components/ui";
 import { formatMoney } from "@/lib/money";
 import { site } from "@/lib/site";
@@ -24,15 +25,18 @@ const HISTORY = [
   { label: "oct", value: 11_960 },
   { label: "nov", value: 12_480 },
 ];
+const MONTHS_EN = ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+const HISTORY_EN = HISTORY.map((h, i) => ({ ...h, label: MONTHS_EN[i] ?? h.label }));
 const SPENDING = [
   { id: "casa", label: "Casa", value: 620, color: "#0077B6" },
   { id: "super", label: "Súper", value: 310, color: "#00B4D8" },
   { id: "ocio", label: "Ocio", value: 140, color: "#F59E0B" },
   { id: "otros", label: "Otros", value: 95, color: "#8B5CF6" },
 ];
+const SPENDING_LABELS_EN = ["Home", "Groceries", "Leisure", "Other"];
+const SPENDING_EN = SPENDING.map((s, i) => ({ ...s, label: SPENDING_LABELS_EN[i] ?? s.label }));
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
-const euros = (n: number) => formatMoney(Math.round(n * 100), "EUR", { trimZeros: true });
 
 const screen: Variants = {
   hidden: {},
@@ -45,12 +49,16 @@ const item: Variants = {
 
 /** Móvil estilizado con un mini panel construido con los componentes reales de la app. */
 export function PhoneDemo() {
+  const { t, locale } = useI18n();
   const reduced = useReducedMotion();
+  const euros = (n: number) => formatMoney(Math.round(n * 100), "EUR", { locale, trimZeros: true });
+  const netWorth = formatMoney(NET_WORTH_CENTS, "EUR", { locale });
+  const spending = t(SPENDING, SPENDING_EN);
   const [worth, setWorth] = useState(0);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setWorth(NET_WORTH_CENTS), reduced ? 0 : 650);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setWorth(NET_WORTH_CENTS), reduced ? 0 : 650);
+    return () => window.clearTimeout(timer);
   }, [reduced]);
 
   return (
@@ -66,8 +74,8 @@ export function PhoneDemo() {
         <div className="glass animate-float flex items-center gap-3 rounded-card py-2.5 pr-4 pl-2.5 shadow-e4">
           <IconTile icon={ReceiptText} size="sm" color="var(--brand-500)" />
           <div>
-            <p className="text-xs text-fg-muted">Ticket leído</p>
-            <p className="money text-[15px] font-bold text-fg">Mercadona · 42,18 €</p>
+            <p className="text-xs text-fg-muted">{t("Ticket leído", "Receipt read")}</p>
+            <p className="money text-[15px] font-bold text-fg">{t("Mercadona · 42,18 €", "Mercadona · €42.18")}</p>
           </div>
         </div>
       </motion.div>
@@ -82,7 +90,7 @@ export function PhoneDemo() {
           <IconTile icon={ShieldCheck} size="sm" color="#10B981" />
           <div>
             <p className="text-xs text-fg-muted">Ledger</p>
-            <p className="text-[15px] font-semibold text-fg">Solo lectura</p>
+            <p className="text-[15px] font-semibold text-fg">{t("Solo lectura", "Read-only")}</p>
           </div>
         </div>
       </motion.div>
@@ -96,11 +104,14 @@ export function PhoneDemo() {
         <span
           className="absolute -top-3 left-1/2 z-30 -translate-x-1/2 rounded-pill bg-brand-gradient px-3 py-1 text-xs font-semibold whitespace-nowrap text-white shadow-glow"
         >
-          Datos de ejemplo
+          {t("Datos de ejemplo", "Sample data")}
         </span>
         <div
           role="img"
-          aria-label={`Vista de ${site.name} con datos de ejemplo: patrimonio de ${formatMoney(NET_WORTH_CENTS)}, subida del 4,2 % este mes, gráfico de evolución, gastos del mes por categoría y últimos movimientos.`}
+          aria-label={t(
+            `Vista de ${site.name} con datos de ejemplo: patrimonio de ${netWorth}, subida del 4,2 % este mes, gráfico de evolución, gastos del mes por categoría y últimos movimientos.`,
+            `${site.name} screen with sample data: net worth of ${netWorth}, up 4.2% this month, performance chart, this month’s expenses by category and latest transactions.`,
+          )}
           className="relative h-[600px] overflow-hidden rounded-[41px] bg-bg"
         >
           {/* Isla del móvil */}
@@ -116,41 +127,41 @@ export function PhoneDemo() {
             className="relative flex h-full flex-col gap-3 px-4 pt-12"
           >
             <motion.div variants={item} className="flex items-center justify-between">
-              <p className="text-[13px] font-medium text-fg-muted">Patrimonio total</p>
+              <p className="text-[13px] font-medium text-fg-muted">{t("Patrimonio total", "Total net worth")}</p>
               <span className="inline-flex items-center gap-1.5 text-[11px] text-fg-subtle">
-                <span className="live-dot scale-75" /> En directo
+                <span className="live-dot scale-75" /> {t("En directo", "Live")}
               </span>
             </motion.div>
             <motion.div variants={item} className="-mt-2 flex items-end gap-2">
               <AnimatedNumber
                 value={worth}
                 duration={1.6}
-                format={(n) => formatMoney(Math.round(n))}
+                format={(n) => formatMoney(Math.round(n), "EUR", { locale })}
                 className="text-[34px] leading-none font-extrabold text-fg"
               />
             </motion.div>
             <motion.div variants={item} className="-mt-1 flex items-center gap-2 text-xs text-fg-muted">
-              <Delta ratio={0.042} size="sm" /> este mes
+              <Delta ratio={0.042} size="sm" /> {t("este mes", "this month")}
             </motion.div>
 
             <motion.div variants={item} className="-mx-2">
               <AreaChart
-                data={HISTORY}
+                data={t(HISTORY, HISTORY_EN)}
                 height={104}
                 showAxis={false}
                 showGrid={false}
                 formatValue={euros}
-                ariaLabel="Evolución de ejemplo del patrimonio"
+                ariaLabel={t("Evolución de ejemplo del patrimonio", "Sample net worth over time")}
               />
             </motion.div>
 
             <motion.div variants={item} className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-e1">
-              <DonutChart segments={SPENDING} size={78} thickness={10} ariaLabel="Gastos de ejemplo por categoría" />
+              <DonutChart segments={spending} size={78} thickness={10} ariaLabel={t("Gastos de ejemplo por categoría", "Sample expenses by category")} />
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] text-fg-muted">Gastos de noviembre</p>
-                <p className="money text-lg font-bold text-fg">1.165 €</p>
+                <p className="text-[12px] text-fg-muted">{t("Gastos de noviembre", "November expenses")}</p>
+                <p className="money text-lg font-bold text-fg">{t("1.165 €", "€1,165")}</p>
                 <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5">
-                  {SPENDING.map((s) => (
+                  {spending.map((s) => (
                     <li key={s.id} className="flex items-center gap-1.5 text-[11px] text-fg-muted">
                       <span className="size-2 shrink-0 rounded-full" style={{ background: s.color }} />
                       {s.label}
@@ -165,23 +176,23 @@ export function PhoneDemo() {
                 <IconTile icon={ShoppingCart} size="sm" color="#00B4D8" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-medium text-fg">Mercadona</p>
-                  <p className="text-[11px] text-fg-subtle">Supermercado · hoy</p>
+                  <p className="text-[11px] text-fg-subtle">{t("Supermercado · hoy", "Groceries · today")}</p>
                 </div>
-                <span className="money text-[13px] font-semibold text-fg">−42,18 €</span>
+                <span className="money text-[13px] font-semibold text-fg">{t("−42,18 €", "−€42.18")}</span>
               </li>
               <li className="flex items-center gap-2.5 px-3 py-2">
                 <IconTile icon={Briefcase} size="sm" color="#10B981" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-fg">Nómina</p>
-                  <p className="text-[11px] text-fg-subtle">Ingreso · 28 nov</p>
+                  <p className="truncate text-[13px] font-medium text-fg">{t("Nómina", "Salary")}</p>
+                  <p className="text-[11px] text-fg-subtle">{t("Ingreso · 28 nov", "Income · 28 Nov")}</p>
                 </div>
-                <span className="money text-[13px] font-semibold text-success-fg">+1.850,00 €</span>
+                <span className="money text-[13px] font-semibold text-success-fg">{t("+1.850,00 €", "+€1,850.00")}</span>
               </li>
               <li className="flex items-center gap-2.5 px-3 py-2">
                 <IconTile icon={Bitcoin} size="sm" color="#F59E0B" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-medium text-fg">Bitcoin</p>
-                  <p className="font-mono text-[11px] text-fg-subtle">0,0125 BTC</p>
+                  <p className="font-mono text-[11px] text-fg-subtle">{t("0,0125 BTC", "0.0125 BTC")}</p>
                 </div>
                 <Delta ratio={0.031} size="sm" />
               </li>

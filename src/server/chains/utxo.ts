@@ -1,4 +1,6 @@
 import "server-only";
+import type { Lang } from "@/lib/i18n";
+import { currentLang, tr } from "@/server/i18n";
 import { createXpubDeriver, scanWithGapLimit, type AddressStats, type DerivedScript } from "./derive";
 import { fetchJson, sleep, withFallback } from "./http";
 import { NATIVE_COINGECKO } from "./tokens";
@@ -110,7 +112,7 @@ export function addressStats(chain: string, address: string): Promise<AddressSta
     case "dogecoin":
       return withFallback([blockcypherSource("doge", address), blockchairSource("dogecoin", address)]);
     default:
-      throw new ChainReadError("Red no soportada.");
+      throw new ChainReadError(tr("Red no soportada.", "Unsupported network."));
   }
 }
 
@@ -131,6 +133,8 @@ export const XPUB_SCAN_BUDGET_MS = 45_000;
 
 export const XPUB_TIMEOUT_MESSAGE =
   "Esta cuenta tiene tantas direcciones que no hemos podido leerla entera a tiempo. Mostramos el último saldo completo; inténtalo de nuevo más tarde.";
+const XPUB_TIMEOUT_MESSAGE_EN =
+  "This account has so many addresses that we couldn’t read it all in time. We’re showing the last complete balance; try again later.";
 
 /**
  * Suma el saldo (en satoshis) de una cuenta HD. Para una xpub "genérica" (Ledger
@@ -142,7 +146,9 @@ export async function scanXpubBalance(xpub: string, deps: XpubScanDeps): Promise
   const { deadline } = deps;
   // Un saldo parcial nunca se devuelve como completo: si se acaba el tiempo, error (y se conserva el último saldo bueno).
   const stats = (address: string) => {
-    if (deadline !== undefined && Date.now() > deadline) return Promise.reject(new ChainReadError(XPUB_TIMEOUT_MESSAGE));
+    if (deadline !== undefined && Date.now() > deadline) {
+      return Promise.reject(new ChainReadError(tr(XPUB_TIMEOUT_MESSAGE, XPUB_TIMEOUT_MESSAGE_EN)));
+    }
     return deps.stats(address);
   };
   let scripts = deriver.candidateScripts;
@@ -189,7 +195,7 @@ export const bitcoinAdapter: ChainAdapter = {
   nativeSymbol: "BTC",
   validate: validateBitcoin,
   async fetchBalances(address) {
-    const v = validateBitcoin(address);
+    const v = validateBitcoin(address, currentLang());
     if (!v.ok) throw new ChainReadError(v.reason);
     if (v.kind === "xpub") {
       const { sats } = await scanXpubBalance(v.normalized, {
@@ -204,14 +210,14 @@ export const bitcoinAdapter: ChainAdapter = {
 };
 
 function simpleUtxoAdapter(id: "litecoin" | "dogecoin", name: string, symbol: string): ChainAdapter {
-  const validate = (input: string) => validateUtxoAddress(id, input);
+  const validate = (input: string, lang?: Lang) => validateUtxoAddress(id, input, lang);
   return {
     id,
     name,
     nativeSymbol: symbol,
     validate,
     async fetchBalances(address) {
-      const v = validate(address);
+      const v = validate(address, currentLang());
       if (!v.ok) throw new ChainReadError(v.reason);
       const stats = await addressStats(id, v.normalized);
       return [native(id, symbol, name, stats.balance)];

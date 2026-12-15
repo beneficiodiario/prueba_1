@@ -2,10 +2,23 @@
  * Recorta en cuadrado y reduce una foto EN EL NAVEGADOR antes de subirla (menos datos móviles y
  * subidas más rápidas). El servidor la vuelve a validar y recodificar: esto es solo una ayuda.
  */
+import { translator, type Lang } from "@/lib/i18n";
 import { MAX_AVATAR_UPLOAD_BYTES } from "../types";
 import { squareCrop } from "../ui-logic";
 
-export class PhotoError extends Error {}
+/** Error para mostrar a la persona: lleva el texto en los dos idiomas. */
+export class PhotoError extends Error {
+  constructor(
+    es: string,
+    private readonly en: string,
+  ) {
+    super(es);
+  }
+
+  text(lang: Lang): string {
+    return translator(lang)(this.message, this.en);
+  }
+}
 
 async function decode(file: File): Promise<{ source: CanvasImageSource; width: number; height: number; close: () => void }> {
   if (typeof createImageBitmap === "function") {
@@ -26,7 +39,10 @@ async function decode(file: File): Promise<{ source: CanvasImageSource; width: n
     return { source: img, width: img.naturalWidth, height: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
   } catch {
     URL.revokeObjectURL(url);
-    throw new PhotoError("No hemos podido abrir esa imagen. Prueba con una foto JPG, PNG o WebP.");
+    throw new PhotoError(
+      "No hemos podido abrir esa imagen. Prueba con una foto JPG, PNG o WebP.",
+      "We couldn’t open that image. Try a JPG, PNG or WebP photo.",
+    );
   }
 }
 
@@ -59,7 +75,7 @@ export async function prepareAvatarUpload(file: File): Promise<Blob> {
     if (blob.size > MAX_AVATAR_UPLOAD_BYTES) {
       const jpeg = await toBlob(canvas, "image/jpeg", 0.85);
       if (jpeg && jpeg.size <= MAX_AVATAR_UPLOAD_BYTES) return jpeg;
-      throw new PhotoError("La foto sigue siendo demasiado grande. Prueba con otra.");
+      throw new PhotoError("La foto sigue siendo demasiado grande. Prueba con otra.", "The photo is still too large. Try another one.");
     }
     return blob;
   } finally {

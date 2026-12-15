@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FilterX, PiggyBank, Plus, ReceiptText, ScanLine, Search, Wallet, X } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import {
   Button,
   Chip,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui";
 import { CategoryIcon } from "@/components/category-icon";
 import type { AccountOption } from "@/features/accounts/calc";
-import type { Category } from "@/lib/categories";
+import { categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import type { TransactionKind } from "@/lib/db/schema";
@@ -74,6 +75,7 @@ function sheetFrom(initial: InitialSheet): SheetState {
 
 export function MovementsView(props: MovementsViewProps) {
   const { baseCurrency, categories, accounts, period, filters, transactions, total, page, pageSize } = props;
+  const { t, locale, lang } = useI18n();
   const router = useRouter();
   const { update, hrefWith, isPending } = useUrlParams();
 
@@ -103,8 +105,8 @@ export function MovementsView(props: MovementsViewProps) {
   const [q, setQ] = useState(filters.q);
   useEffect(() => {
     if (q.trim() === filters.q) return;
-    const t = window.setTimeout(() => update({ q: q.trim() || null }), 350);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => update({ q: q.trim() || null }), 350);
+    return () => window.clearTimeout(timer);
   }, [q, filters.q, update]);
 
   // ── Filtros ──
@@ -148,19 +150,19 @@ export function MovementsView(props: MovementsViewProps) {
   return (
     <>
       <PageHeader
-        title="Movimientos"
+        title={t("Movimientos", "Transactions")}
         actions={
           <>
             <Link
               href={BUDGETS_PATH}
-              aria-label="Presupuestos"
+              aria-label={t("Presupuestos", "Budgets")}
               className={cn(buttonClasses({ variant: "secondary", size: "sm" }), "px-3 sm:px-4")}
             >
               <PiggyBank aria-hidden className="size-4" />
-              <span className="hidden sm:inline">Presupuestos</span>
+              <span className="hidden sm:inline">{t("Presupuestos", "Budgets")}</span>
             </Link>
             <Button size="sm" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
-              Añadir
+              {t("Añadir", "Add")}
             </Button>
           </>
         }
@@ -187,27 +189,27 @@ export function MovementsView(props: MovementsViewProps) {
         {/* Lista */}
         <section aria-labelledby="mov-list-title" className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <h2 id="mov-list-title" className="sr-only">
-            Lista de movimientos
+            {t("Lista de movimientos", "Transaction list")}
           </h2>
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <SegmentedControl<KindFilter>
-                ariaLabel="Tipo de movimiento"
+                ariaLabel={t("Tipo de movimiento", "Transaction type")}
                 size="md"
                 fullWidth
                 className="sm:w-auto sm:min-w-72"
                 value={filters.kind}
                 onChange={setKind}
                 options={[
-                  { value: "todos", label: "Todos" },
-                  { value: "gastos", label: "Gastos" },
-                  { value: "ingresos", label: "Ingresos" },
+                  { value: "todos", label: t("Todos", "All") },
+                  { value: "gastos", label: t("Gastos", "Expenses") },
+                  { value: "ingresos", label: t("Ingresos", "Income") },
                 ]}
               />
               <div className="relative min-w-0 flex-1">
                 <label htmlFor="mov-search" className="sr-only">
-                  Buscar por comercio o nota
+                  {t("Buscar por comercio o nota", "Search by merchant or note")}
                 </label>
                 <Input
                   id="mov-search"
@@ -216,7 +218,7 @@ export function MovementsView(props: MovementsViewProps) {
                   enterKeyHint="search"
                   autoComplete="off"
                   leftIcon={<Search />}
-                  placeholder="Buscar comercio o nota"
+                  placeholder={t("Buscar comercio o nota", "Search merchant or note")}
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   onKeyDown={(e) => {
@@ -227,7 +229,7 @@ export function MovementsView(props: MovementsViewProps) {
                 {q && (
                   <button
                     type="button"
-                    aria-label="Borrar búsqueda"
+                    aria-label={t("Borrar búsqueda", "Clear search")}
                     onClick={() => {
                       setQ("");
                       update({ q: null });
@@ -242,28 +244,28 @@ export function MovementsView(props: MovementsViewProps) {
 
             {accounts.length > 0 && (
               <Select
-                aria-label="Filtrar por cuenta"
+                aria-label={t("Filtrar por cuenta", "Filter by account")}
                 value={filters.accountId ?? ""}
                 onChange={(e) => update({ cuenta: e.target.value || null })}
                 className="h-11 rounded-pill text-sm font-medium"
               >
-                <option value="">Todas las cuentas</option>
+                <option value="">{t("Todas las cuentas", "All accounts")}</option>
                 {accounts.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>
                 ))}
-                <option value="ninguna">Sin cuenta</option>
+                <option value="ninguna">{t("Sin cuenta", "No account")}</option>
               </Select>
             )}
 
             <div
               role="group"
-              aria-label="Filtrar por categoría"
+              aria-label={t("Filtrar por categoría", "Filter by category")}
               className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-24px),transparent)] lg:[mask-image:none]"
             >
               <Chip selected={!filters.categoryId} onClick={() => setCategory(null)}>
-                Todas
+                {t("Todas", "All")}
               </Chip>
               {chipCategories.map((c) => (
                 <Chip
@@ -272,7 +274,7 @@ export function MovementsView(props: MovementsViewProps) {
                   onClick={() => setCategory(filters.categoryId === c.id ? null : c.id)}
                   icon={<CategoryIcon name={c.icon} style={{ color: c.color }} />}
                 >
-                  {c.name}
+                  {categoryName(c, lang)}
                 </Chip>
               ))}
             </div>
@@ -280,10 +282,10 @@ export function MovementsView(props: MovementsViewProps) {
 
           <div className="flex min-h-6 items-center justify-between px-1 text-sm text-fg-muted" aria-live="polite">
             <span>
-              {total === 0 ? "" : `${total} ${total === 1 ? "movimiento" : "movimientos"}`}
-              {selectedCategory ? ` en ${selectedCategory.name}` : ""}
+              {total === 0 ? "" : `${total} ${total === 1 ? t("movimiento", "transaction") : t("movimientos", "transactions")}`}
+              {selectedCategory ? ` ${t("en", "in")} ${categoryName(selectedCategory, lang)}` : ""}
             </span>
-            {isPending && <Spinner size="sm" label="Actualizando" />}
+            {isPending && <Spinner size="sm" label={t("Actualizando", "Updating")} />}
           </div>
 
           <div className={cn("transition-opacity duration-200", isPending && "opacity-60")}>
@@ -300,16 +302,16 @@ export function MovementsView(props: MovementsViewProps) {
             ) : !props.hasAny ? (
               <EmptyState
                 icon={<Wallet />}
-                title="Aún no tienes movimientos"
-                description="Apunta tu primer gasto en segundos o escanea un ticket y lo rellenamos por ti."
+                title={t("Aún no tienes movimientos", "No transactions yet")}
+                description={t("Apunta tu primer gasto en segundos o escanea un ticket y lo rellenamos por ti.", "Add your first expense in seconds, or scan a receipt and we'll fill it in for you.")}
                 action={
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Button leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
-                      Añadir gasto
+                      {t("Añadir gasto", "Add expense")}
                     </Button>
                     <Link href={routes.scan} className={buttonClasses({ variant: "secondary" })}>
                       <ScanLine aria-hidden className="size-[18px]" />
-                      Escanear ticket
+                      {t("Escanear ticket", "Scan receipt")}
                     </Link>
                   </div>
                 }
@@ -318,11 +320,14 @@ export function MovementsView(props: MovementsViewProps) {
             ) : hasFilters ? (
               <EmptyState
                 icon={<FilterX />}
-                title="Nada con estos filtros"
-                description={`No hay movimientos que coincidan en ${period.label.toLocaleLowerCase("es")}.`}
+                title={t("Nada con estos filtros", "Nothing matches these filters")}
+                description={t(
+                  `No hay movimientos que coincidan en ${period.label.toLocaleLowerCase("es")}.`,
+                  `No matching transactions in this period (${period.label}).`,
+                )}
                 action={
                   <Button variant="secondary" onClick={clearFilters}>
-                    Quitar filtros
+                    {t("Quitar filtros", "Clear filters")}
                   </Button>
                 }
                 className="rounded-card border border-dashed border-line-strong"
@@ -330,24 +335,27 @@ export function MovementsView(props: MovementsViewProps) {
             ) : (
               <EmptyState
                 icon={<ReceiptText />}
-                title="Sin movimientos en este periodo"
+                title={t("Sin movimientos en este periodo", "No transactions in this period")}
                 description={
                   elsewhere
-                    ? `Tu movimiento más reciente es del ${formatDate(elsewhere)}.`
-                    : "Cambia de periodo o apunta lo que hayas gastado."
+                    ? t(
+                        `Tu movimiento más reciente es del ${formatDate(elsewhere, "medium", locale)}.`,
+                        `Your latest transaction is from ${formatDate(elsewhere, "medium", locale)}.`,
+                      )
+                    : t("Cambia de periodo o apunta lo que hayas gastado.", "Switch period or add what you've spent.")
                 }
                 action={
                   <div className="flex flex-col gap-2 sm:flex-row">
                     {elsewhere && (
                       <Button variant="secondary" onClick={() => setMonth(elsewhere.slice(0, 7))}>
-                        Ver {formatMonthLabel(elsewhere.slice(0, 7))}
+                        {t("Ver", "View")} {formatMonthLabel(elsewhere.slice(0, 7), locale)}
                       </Button>
                     )}
                     <Button leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
-                      Añadir gasto
+                      {t("Añadir gasto", "Add expense")}
                     </Button>
                     <Button variant="secondary" onClick={() => setPill("todo")}>
-                      Ver todo
+                      {t("Ver todo", "View all")}
                     </Button>
                   </div>
                 }
@@ -364,19 +372,22 @@ export function MovementsView(props: MovementsViewProps) {
                 onClick={() => update({ pagina: String(page + 1) })}
                 className="min-w-44"
               >
-                Cargar más
+                {t("Cargar más", "Load more")}
               </Button>
               <p className="text-xs text-fg-subtle">
-                Ves {shown} de {total}
+                {t(`Ves ${shown} de ${total}`, `Showing ${shown} of ${total}`)}
               </p>
             </div>
           )}
           {capped && (
             <p className="text-center text-xs text-fg-subtle">
-              Ves los {shown} más recientes de {total}. Elige un periodo más corto o filtra para ver el resto.
+              {t(
+                `Ves los ${shown} más recientes de ${total}. Elige un periodo más corto o filtra para ver el resto.`,
+                `Showing the latest ${shown} of ${total}. Choose a shorter period or add a filter to see the rest.`,
+              )}
             </p>
           )}
-          {!canLoadMore && !capped && shown > pageSize && <p className="text-center text-xs text-fg-subtle">Ya lo ves todo</p>}
+          {!canLoadMore && !capped && shown > pageSize && <p className="text-center text-xs text-fg-subtle">{t("Ya lo ves todo", "That's everything")}</p>}
         </section>
       </div>
 

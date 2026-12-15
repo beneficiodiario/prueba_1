@@ -1,4 +1,5 @@
 import "server-only";
+import { currentLang } from "@/server/i18n";
 import { unitsToNumber } from "./encoding";
 import { fetchJson, jsonRpc, jsonRpcBatch, withFallback } from "./http";
 import { EVM_TOKENS, NATIVE_COINGECKO, type CuratedToken } from "./tokens";
@@ -243,7 +244,7 @@ export function createEvmAdapter(cfg: EvmChainConfig): ChainAdapter {
     nativeSymbol: cfg.nativeSymbol,
     validate: validateEvmAddress,
     async fetchBalances(address) {
-      const v = validateEvmAddress(address);
+      const v = validateEvmAddress(address, currentLang());
       if (!v.ok) throw new ChainReadError(v.reason);
       const [wei, tokens, rate] = await Promise.all([
         nativeBalanceWei(cfg, v.normalized),

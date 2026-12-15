@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent, ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { arcPath } from "./utils";
 
@@ -28,7 +29,7 @@ export interface DonutChartProps {
   className?: string;
 }
 
-const defaultFormat = (n: number) => new Intl.NumberFormat("es-ES").format(n);
+const defaultFormat = (locale: string) => (n: number) => new Intl.NumberFormat(locale).format(n);
 const GAP_PX = 5;
 const GROW = 6;
 
@@ -40,10 +41,13 @@ export function DonutChart({
   centerLabel,
   onSelect,
   selectedId = null,
-  formatValue = defaultFormat,
-  ariaLabel = "Distribución por categoría",
+  formatValue: formatValueProp,
+  ariaLabel: ariaLabelProp,
   className,
 }: DonutChartProps) {
+  const { t, locale } = useI18n();
+  const formatValue = formatValueProp ?? defaultFormat(locale);
+  const ariaLabel = ariaLabelProp ?? t("Distribución por categoría", "Breakdown by category");
   const reduced = useReducedMotion();
   const c = size / 2;
   const r = c - thickness / 2 - GROW / 2;

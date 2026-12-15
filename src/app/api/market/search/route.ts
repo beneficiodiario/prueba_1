@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { handleApi, parseOrThrow } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { searchAssets, type AssetSearchResult } from "@/server/market";
 import { getPopularAssets } from "@/server/market/popular";
 import { assertRateLimit } from "@/server/rate-limit";
 import { requireApiUser } from "@/server/session";
 
 const querySchema = z.object({
-  q: z.string().trim().max(64, { error: "Búsqueda demasiado larga." }).default(""),
+  q: z.string().trim().max(64, { error: () => tr("Búsqueda demasiado larga.", "That search is too long.") }).default(""),
   /** "funds" agrupa ETF y fondos (pestaña "ETF y fondos"). */
   kind: z.enum(["crypto", "stock", "etf", "fund", "commodity", "funds", "all"]).default("all"),
 });

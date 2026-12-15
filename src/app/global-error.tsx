@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { DEFAULT_LANG, LANG_COOKIE, isLang, langFromAcceptLanguage, translator, type Lang } from "@/lib/i18n";
 import { routes, site } from "@/lib/site";
 
 /**
@@ -22,16 +24,26 @@ button:focus-visible,a.btn:focus-visible{outline:2px solid #00b4d8;outline-offse
 small{display:block;margin-top:18px;color:var(--muted);font-size:12px}
 `;
 
+const subscribeNever = () => () => undefined;
+
+/** Aquí no hay contexto de idioma (falta el layout raíz): se mira la cookie y, si no, el navegador. */
+function readLang(): Lang {
+  const chosen = new RegExp(`(?:^|;\\s*)${LANG_COOKIE}=([a-z]+)`).exec(document.cookie)?.[1];
+  return isLang(chosen) ? chosen : langFromAcceptLanguage(navigator.language);
+}
+
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  const lang = useSyncExternalStore(subscribeNever, readLang, () => DEFAULT_LANG);
+  const t = translator(lang);
   const digest =
     typeof error === "object" && error !== null && "digest" in error && typeof error.digest === "string"
       ? error.digest
       : null;
 
   return (
-    <html lang="es">
+    <html lang={lang}>
       <head>
-        <title>{`Algo ha fallado · ${site.name}`}</title>
+        <title>{`${t("Algo ha fallado", "Something went wrong")} · ${site.name}`}</title>
         <meta name="robots" content="noindex" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style dangerouslySetInnerHTML={{ __html: css }} />
@@ -40,20 +52,23 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
         <main>
           {/* eslint-disable-next-line @next/next/no-img-element -- sin layout ni optimizador: fichero estático propio */}
           <img src="/brand/velora-icon.svg" width="64" height="64" alt="" />
-          <h1>Algo ha fallado</h1>
+          <h1>{t("Algo ha fallado", "Something went wrong")}</h1>
           <p>
-            {site.name} no ha podido cargar esta página. Tus datos están a salvo: no se ha perdido nada. Vuelve a intentarlo
-            en unos segundos.
+            {site.name}{" "}
+            {t(
+              "no ha podido cargar esta página. Tus datos están a salvo: no se ha perdido nada. Vuelve a intentarlo en unos segundos.",
+              "couldn't load this page. Your data is safe: nothing has been lost. Try again in a few seconds.",
+            )}
           </p>
           <div className="actions">
             <button type="button" onClick={() => retry()}>
-              Reintentar
+              {t("Reintentar", "Try again")}
             </button>
             <a className="btn" href={routes.home}>
-              Ir al inicio
+              {t("Ir al inicio", "Go to home")}
             </a>
           </div>
-          {digest && <small>Código de error: {digest}</small>}
+          {digest && <small>{t("Código de error:", "Error code:")} {digest}</small>}
         </main>
       </body>
     </html>

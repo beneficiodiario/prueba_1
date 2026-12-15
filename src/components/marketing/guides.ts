@@ -1,10 +1,13 @@
 import { walletNetworks } from "@/components/legal/legal-data";
+import type { Lang } from "@/lib/i18n";
 import { routes, site } from "@/lib/site";
 import type { FaqItem } from "./content";
+import { guidesEn } from "./guides-en";
 
 /**
  * Páginas públicas que explican cada función. De aquí salen las páginas, el sitemap, el pie y los
  * llms.txt. Solo se afirma lo que la app hace hoy: si cambia una función o un límite, cámbialo aquí
+ * también en `guides-en.ts`,
  * y actualiza `updated`.
  */
 
@@ -277,4 +280,6 @@ export const guides: readonly Guide[] = [
   },
 ];
 
-export const findGuide = (slug: string): Guide | undefined => guides.find((guide) => guide.path === `/${slug}`);
+export const guidesFor = (lang: Lang): readonly Guide[] => (lang === "en" ? guidesEn : guides);
+
+export const findGuide = (slug: string, lang: Lang = "es"): Guide | undefined => guidesFor(lang).find((guide) => guide.path === `/${slug}`);

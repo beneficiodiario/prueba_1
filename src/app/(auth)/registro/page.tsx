@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { LanguageControl } from "@/components/i18n/language-switch";
+import { getI18n } from "@/server/i18n";
 import { AuthHeading } from "@/features/auth/auth-heading";
 import { oauthErrorMessage } from "@/features/auth/errors";
 import { RegisterForm } from "@/features/auth/register-form";
@@ -9,12 +11,19 @@ import { REFERRAL_PARAM } from "@/features/profile/types";
 import { parseReferralParam } from "@/features/profile/ui-logic";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Crear cuenta",
-  description: `Crea tu cuenta de ${site.name} y empieza a controlar tus gastos e inversiones.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: t("Crear cuenta", "Create account"),
+    description: t(
+      `Crea tu cuenta de ${site.name} y empieza a controlar tus gastos e inversiones.`,
+      `Create your ${site.name} account and start keeping track of your expenses and investments.`,
+    ),
+  };
+}
 
 export default async function RegisterPage({ searchParams }: { searchParams: SearchParams }) {
+  const { t, lang } = await getI18n();
   const params = await searchParams;
   const next = safeNextPath(firstParam(params.next));
   await redirectIfSignedIn(next);
@@ -22,15 +31,20 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
 
   return (
     <>
-      <AuthHeading title="Crea tu cuenta">
+      {/* Lo primero del registro es elegir idioma. La etiqueta va en los dos: la entiende cualquiera. */}
+      <div className="mb-6 flex flex-col gap-2">
+        <p className="text-sm font-medium text-fg-muted">Elige tu idioma · Choose your language</p>
+        <LanguageControl fullWidth />
+      </div>
+      <AuthHeading title={t("Crea tu cuenta", "Create your account")}>
         {methods.code
-          ? "Te enviamos un código a tu correo y listo. La contraseña es opcional."
-          : "Empieza a ordenar tus gastos e inversiones en un minuto."}
+          ? t("Te enviamos un código a tu correo y listo. La contraseña es opcional.", "We email you a code and that's it. A password is optional.")
+          : t("Empieza a ordenar tus gastos e inversiones en un minuto.", "Start organising your expenses and investments in a minute.")}
       </AuthHeading>
       <RegisterForm
         methods={methods}
         next={next}
-        oauthError={oauthErrorMessage(firstParam(params.error))}
+        oauthError={oauthErrorMessage(firstParam(params.error), lang)}
         referral={parseReferralParam(params[REFERRAL_PARAM])}
       />
     </>

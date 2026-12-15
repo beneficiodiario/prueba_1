@@ -1,5 +1,7 @@
 /** Descripción legible de un dispositivo a partir de su User-Agent (sin librerías externas). */
 
+import { translator, type Lang } from "@/lib/i18n";
+
 export type DeviceKind = "mobile" | "tablet" | "desktop" | "unknown";
 
 export interface DeviceInfo {
@@ -33,11 +35,12 @@ function detectOs(ua: string): { os: string | null; kind: DeviceKind } {
   return { os: null, kind: "unknown" };
 }
 
-export function parseUserAgent(ua: string | null | undefined): DeviceInfo {
+export function parseUserAgent(ua: string | null | undefined, lang: Lang = "es"): DeviceInfo {
+  const t = translator(lang);
   const value = (ua ?? "").trim();
-  if (!value) return { browser: null, os: null, kind: "unknown", label: "Dispositivo desconocido" };
+  if (!value) return { browser: null, os: null, kind: "unknown", label: t("Dispositivo desconocido", "Unknown device") };
   const browser = detectBrowser(value);
   const { os, kind } = detectOs(value);
-  const label = browser && os ? `${browser} en ${os}` : browser ?? os ?? "Dispositivo desconocido";
+  const label = browser && os ? t(`${browser} en ${os}`, `${browser} on ${os}`) : browser ?? os ?? t("Dispositivo desconocido", "Unknown device");
   return { browser, os, kind, label };
 }

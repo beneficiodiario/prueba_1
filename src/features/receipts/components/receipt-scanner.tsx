@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import { toast } from "@/components/ui";
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
@@ -60,6 +61,7 @@ function aiCertainty(parsed: ParsedReceipt): ReviewCertainty {
 }
 
 export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: initialConsent }: ReceiptScannerProps) {
+  const { t, lang } = useI18n();
   const router = useRouter();
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<Phase>({ kind: "capture", error: null });
@@ -108,7 +110,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         if (scanIdRef.current !== scanId) return;
         const parsed = res.ok ? body?.parsed : null;
         if (!parsed || parsed.totalCents === null) {
-          if (!silent) toast.info("La IA no ha podido leer mejor este ticket. Mantenemos la lectura del dispositivo.");
+          if (!silent) toast.info(t("La IA no ha podido leer mejor este ticket. Mantenemos la lectura del dispositivo.", "AI couldn’t read this receipt any better. We’ve kept your device’s reading."));
           return;
         }
         // Se combinan: lo que la IA no encuentre se queda como lo leyó el dispositivo.
@@ -144,14 +146,14 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
           for (const key of touchedRef.current) Object.assign(next, { [key]: prev[key] });
           return next;
         });
-        if (!silent) toast.success("Lectura mejorada con IA");
+        if (!silent) toast.success(t("Lectura mejorada con IA", "Reading improved with AI"));
       } catch {
-        if (!silent && scanIdRef.current === scanId) toast.info("La IA no está disponible ahora. Mantenemos la lectura del dispositivo.");
+        if (!silent && scanIdRef.current === scanId) toast.info(t("La IA no está disponible ahora. Mantenemos la lectura del dispositivo.", "AI isn’t available right now. We’ve kept your device’s reading."));
       } finally {
         if (scanIdRef.current === scanId) setAiBusy(false);
       }
     },
-    [accounts, categories],
+    [accounts, categories, t],
   );
 
   const handleFile = useCallback(
@@ -197,12 +199,15 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         setPreview(null);
         const message =
           error instanceof ReceiptImageError
-            ? error.message
-            : "No hemos podido leer la foto en este dispositivo. Inténtalo de nuevo o prueba con otra foto.";
+            ? error.text(lang)
+            : t(
+              "No hemos podido leer la foto en este dispositivo. Inténtalo de nuevo o prueba con otra foto.",
+              "We couldn’t read the photo on this device. Try again or use another photo.",
+            );
         setPhase({ kind: "capture", error: message });
       }
     },
-    [accounts, aiAvailable, categories, consent, runAi, scrollTop, setPreview],
+    [accounts, aiAvailable, categories, consent, lang, runAi, scrollTop, setPreview, t],
   );
 
   const retake = () => {
@@ -240,10 +245,10 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
   const save = async () => {
     if (phase.kind !== "review" || !values || savingRef.current) return;
     const local: Record<string, string> = {};
-    if (!values.amountCents || values.amountCents <= 0) local.amountCents = "Escribe el importe del ticket.";
-    if (!values.date) local.date = "Elige la fecha del gasto.";
+    if (!values.amountCents || values.amountCents <= 0) local.amountCents = t("Escribe el importe del ticket.", "Enter the receipt amount.");
+    if (!values.date) local.date = t("Elige la fecha del gasto.", "Choose the date of the expense.");
     if (values.taxCents !== null && values.amountCents !== null && values.taxCents >= values.amountCents) {
-      local.taxCents = "El IVA debe ser menor que el total.";
+      local.taxCents = t("El IVA debe ser menor que el total.", "VAT must be less than the total.");
     }
     if (Object.keys(local).length > 0) {
       setErrors(local);
@@ -279,7 +284,10 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         | null;
       if (!res.ok || !body || body.error !== undefined) {
         const err = body && body.error !== undefined ? body : null;
-        setErrors({ ...(err?.fieldErrors ?? {}), _: err?.error ?? "No hemos podido guardar el gasto. Inténtalo de nuevo." });
+        setErrors({ ...(err?.fieldErrors ?? {}), _: err?.error ?? t(
+          "No hemos podido guardar el gasto. Inténtalo de nuevo.",
+          "We couldn’t save the expense. Try again.",
+        ) });
         return;
       }
       scanIdRef.current++;
@@ -296,7 +304,10 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
       scrollTop();
       router.refresh();
     } catch {
-      setErrors({ _: "Sin conexión. Comprueba tu red e inténtalo de nuevo: no perderás lo que has escrito." });
+      setErrors({ _: t(
+        "Sin conexión. Comprueba tu red e inténtalo de nuevo: no perderás lo que has escrito.",
+        "You’re offline. Check your connection and try again: you won’t lose what you’ve entered.",
+      ) });
     } finally {
       savingRef.current = false;
       setSaving(false);

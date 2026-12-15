@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CircleCheck, Unlink } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, IconTile, buttonClasses } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 import { routes } from "@/lib/site";
@@ -25,12 +26,13 @@ export interface ResetFormProps {
 
 export function ResetForm({ token, linkError }: ResetFormProps) {
   const reduced = useReducedMotion();
+  const { t, lang } = useI18n();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(
-    linkError ?? (token ? null : "Este enlace está incompleto. Ábrelo de nuevo desde el correo o pide uno nuevo."),
+    linkError ?? (token ? null : t("Este enlace está incompleto. Ábrelo de nuevo desde el correo o pide uno nuevo.", "This link is incomplete. Open it again from the email or request a new one.")),
   );
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
@@ -39,8 +41,8 @@ export function ResetForm({ token, linkError }: ResetFormProps) {
     e.preventDefault();
     if (submitting || !token) return;
     const found: Partial<Record<Fields, string>> = {
-      password: validateNewPassword(password),
-      confirm: !confirm ? "Repite la contraseña." : confirm !== password ? "Las contraseñas no coinciden." : undefined,
+      password: validateNewPassword(password, lang),
+      confirm: !confirm ? t("Repite la contraseña.", "Repeat the password.") : confirm !== password ? t("Las contraseñas no coinciden.", "The passwords don't match.") : undefined,
     };
     setErrors(found);
     setFormError(null);
@@ -52,7 +54,7 @@ export function ResetForm({ token, linkError }: ResetFormProps) {
     const { error } = await callAuth(() => authClient.resetPassword({ newPassword: password, token }));
     setSubmitting(false);
     if (error) {
-      const info = authErrorMessage(error, "reset");
+      const info = authErrorMessage(error, "reset", lang);
       if (info.field === "token") setTokenError(info.message);
       else if (info.field === "newPassword") {
         setErrors({ password: info.message });
@@ -74,13 +76,13 @@ export function ResetForm({ token, linkError }: ResetFormProps) {
       <motion.div {...enter} className="flex flex-col gap-5" role="status" aria-live="polite">
         <IconTile icon={CircleCheck} size="lg" color="var(--success)" />
         <div className="flex flex-col gap-2">
-          <h2 className="font-display text-xl font-bold tracking-tight text-fg">Contraseña cambiada</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight text-fg">{t("Contraseña cambiada", "Password changed")}</h2>
           <p className="text-[15px] leading-relaxed text-fg-muted">
-            Ya puedes entrar con tu nueva contraseña. Por seguridad hemos cerrado la sesión en tus otros dispositivos.
+            {t("Ya puedes entrar con tu nueva contraseña. Por seguridad hemos cerrado la sesión en tus otros dispositivos.", "You can now sign in with your new password. For security, we've signed you out on your other devices.")}
           </p>
         </div>
         <Link href={routes.login} className={buttonClasses({ size: "lg", fullWidth: true })}>
-          Entrar
+          {t("Entrar", "Sign in")}
         </Link>
       </motion.div>
     );
@@ -91,14 +93,14 @@ export function ResetForm({ token, linkError }: ResetFormProps) {
       <motion.div {...enter} className="flex flex-col gap-5" role="alert">
         <IconTile icon={Unlink} size="lg" color="var(--warning)" />
         <div className="flex flex-col gap-2">
-          <h2 className="font-display text-xl font-bold tracking-tight text-fg">El enlace no sirve</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight text-fg">{t("El enlace no sirve", "This link doesn't work")}</h2>
           <p className="text-[15px] leading-relaxed text-fg-muted">{tokenError}</p>
         </div>
         <Link href={routes.forgot} className={buttonClasses({ size: "lg", fullWidth: true })}>
-          Pedir un enlace nuevo
+          {t("Pedir un enlace nuevo", "Request a new link")}
         </Link>
         <Link href={routes.login} className="text-center text-sm font-medium text-brand-fg hover:underline">
-          Volver a entrar
+          {t("Volver a entrar", "Back to sign in")}
         </Link>
       </motion.div>
     );
@@ -108,7 +110,7 @@ export function ResetForm({ token, linkError }: ResetFormProps) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <FormAlert>{formError}</FormAlert>
       <div className="flex flex-col gap-2.5">
-        <Field label="Nueva contraseña" error={errors.password} id={`${ID}-password`}>
+        <Field label={t("Nueva contraseña", "New password")} error={errors.password} id={`${ID}-password`}>
           <PasswordInput
             name="new-password"
             autoComplete="new-password"
@@ -122,7 +124,7 @@ export function ResetForm({ token, linkError }: ResetFormProps) {
         </Field>
         <StrengthMeter id={`${ID}-strength`} password={password} />
       </div>
-      <Field label="Repite la contraseña" error={errors.confirm} id={`${ID}-confirm`}>
+      <Field label={t("Repite la contraseña", "Repeat the password")} error={errors.confirm} id={`${ID}-confirm`}>
         <PasswordInput
           name="confirm-password"
           autoComplete="new-password"
@@ -132,7 +134,7 @@ export function ResetForm({ token, linkError }: ResetFormProps) {
         />
       </Field>
       <Button type="submit" size="lg" fullWidth loading={submitting}>
-        Guardar contraseña
+        {t("Guardar contraseña", "Save password")}
       </Button>
     </form>
   );

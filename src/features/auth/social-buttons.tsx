@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useI18n } from "@/components/i18n/provider";
 import { isNativeShell } from "@/components/pwa";
 import { Spinner } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
@@ -11,9 +12,9 @@ import type { SocialProviders } from "./types";
 
 type Provider = "google" | "x";
 
-const META: Record<Provider, { label: string; logo: ReactNode; authId: "google" | "twitter" }> = {
-  google: { label: "Continuar con Google", logo: <GoogleLogo />, authId: "google" },
-  x: { label: "Continuar con X", logo: <XLogo />, authId: "twitter" },
+const META: Record<Provider, { name: string; logo: ReactNode; authId: "google" | "twitter" }> = {
+  google: { name: "Google", logo: <GoogleLogo />, authId: "google" },
+  x: { name: "X", logo: <XLogo />, authId: "twitter" },
 };
 
 const subscribeNever = () => () => undefined;
@@ -44,6 +45,7 @@ export function SocialButtons({
   divider,
 }: SocialButtonsProps) {
   const [pending, setPending] = useState<Provider | null>(null);
+  const { t, lang } = useI18n();
 
   async function start(provider: Provider) {
     if (onBeforeStart && !onBeforeStart()) return;
@@ -52,7 +54,7 @@ export function SocialButtons({
       authClient.signIn.social({ provider: META[provider].authId, callbackURL, errorCallbackURL }),
     );
     if (error) {
-      onError(authErrorMessage(error, "signIn").message);
+      onError(authErrorMessage(error, "signIn", lang).message);
       setPending(null);
     }
     // Si no hay error, el navegador ya está saliendo hacia el proveedor: se mantiene el spinner.
@@ -84,7 +86,7 @@ export function SocialButtons({
               )}
             >
               <span className="grid size-5 place-items-center">{pending === provider ? <Spinner size="sm" /> : meta.logo}</span>
-              {meta.label}
+              {t("Continuar con", "Continue with")} {meta.name}
             </button>
           );
         })}
@@ -95,11 +97,12 @@ export function SocialButtons({
 }
 
 /** Separador "o con tu correo". */
-export function AuthDivider({ children = "o con tu correo" }: { children?: ReactNode }) {
+export function AuthDivider({ children }: { children?: ReactNode }) {
+  const { t } = useI18n();
   return (
     <div className="my-6 flex items-center gap-3 text-sm text-fg-subtle" role="separator">
       <span className="h-px flex-1 bg-line" />
-      <span>{children}</span>
+      <span>{children ?? t("o con tu correo", "or with your email")}</span>
       <span className="h-px flex-1 bg-line" />
     </div>
   );

@@ -5,16 +5,11 @@ import { cookieInventory } from "@/components/legal/legal-data";
 import { H3, LegalDocument, LegalEmail, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
 import { routes, site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
+import { getI18n } from "@/server/i18n";
+import * as en from "./content-en";
 
 const title = "Política de cookies";
-const description = `${site.name} solo usa una cookie técnica para mantener tu sesión y almacenamiento local para tus preferencias, sin analítica ni publicidad. Lista completa, duración y cómo gestionarlas.`;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: routes.legal.cookies },
-  ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.legal.cookies, type: "article" }),
-};
+const description = `${site.name} solo usa dos cookies propias, una para mantener tu sesión y otra para recordar tu idioma, y almacenamiento local para el resto de tus preferencias, sin analítica ni publicidad. Lista completa, duración y cómo gestionarlas.`;
 
 const sections: LegalSection[] = [
   {
@@ -80,7 +75,7 @@ const sections: LegalSection[] = [
         <P>
           El artículo 22.2 de la Ley 34/2002 (LSSI-CE) exime del deber de recabar consentimiento a las cookies que sirven
           únicamente para permitir la comunicación o que son estrictamente necesarias para prestar un servicio que has
-          solicitado expresamente. Mantener tu sesión iniciada, guardar en caché el código de la app y recordar las preferencias que tú mismo eliges (como el tema, tu respuesta al aviso
+          solicitado expresamente. Mantener tu sesión iniciada, guardar en caché el código de la app y recordar las preferencias que tú mismo eliges (como el idioma, el tema, tu respuesta al aviso
           de cookies o que no quieres instalar la app) entran en esa excepción, según la Guía de la AEPD.
         </P>
         <P>
@@ -120,7 +115,8 @@ const sections: LegalSection[] = [
           </li>
         </UL>
         <P>
-          Al cerrar sesión desde la aplicación se borran las cookies de sesión. El nombre exacto de cada menú puede variar
+          Al cerrar sesión desde la aplicación se borran las cookies de sesión; la del idioma se conserva hasta que caduca
+          o la borras. El nombre exacto de cada menú puede variar
           según la versión del navegador.
         </P>
       </>
@@ -168,18 +164,35 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function CookiesPage() {
-  return (
-    <LegalDocument
-      title={title}
-      path={routes.legal.cookies}
-      intro={
-        <p>
-          Versión corta: solo usamos lo imprescindible para que puedas iniciar sesión y para recordar tus preferencias.
-          Sin publicidad, sin analítica, sin terceros.
-        </p>
-      }
-      sections={sections}
-    />
-  );
+const intro = (
+  <p>
+    Versión corta: solo usamos lo imprescindible para que puedas iniciar sesión y para recordar tus preferencias.
+    Sin publicidad, sin analítica, sin terceros.
+  </p>
+);
+
+/** Cada idioma es un documento completo; el inglés, traducción de cortesía, está en `content-en.tsx`. */
+const es = { title, description, intro, sections };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getI18n();
+  const doc = t(es, en);
+  return {
+    title: doc.title,
+    description: doc.description,
+    alternates: { canonical: routes.legal.cookies },
+    ...socialMeta({
+      title: `${doc.title} · ${site.name}`,
+      description: doc.description,
+      path: routes.legal.cookies,
+      type: "article",
+      lang,
+    }),
+  };
+}
+
+export default async function CookiesPage() {
+  const { t, lang } = await getI18n();
+  const doc = t(es, en);
+  return <LegalDocument lang={lang} title={doc.title} path={routes.legal.cookies} intro={doc.intro} sections={doc.sections} />;
 }

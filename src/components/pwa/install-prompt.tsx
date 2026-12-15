@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Share, SquarePlus, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { useI18n } from "@/components/i18n/provider";
 import { LogoMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
@@ -22,6 +23,7 @@ export interface IosInstallSheetProps {
 }
 
 function Step({ index, icon, children }: { index: number; icon: ReactNode; children: ReactNode }) {
+  const { t } = useI18n();
   return (
     <li className="flex items-center gap-3.5 rounded-card bg-surface-sunken/70 p-3">
       <span
@@ -31,7 +33,9 @@ function Step({ index, icon, children }: { index: number; icon: ReactNode; child
         {icon}
       </span>
       <p className="min-w-0 flex-1 text-[15px] leading-snug text-fg">
-        <span className="sr-only">Paso {index}: </span>
+        <span className="sr-only">
+          {t("Paso", "Step")} {index}:{" "}
+        </span>
         {children}
       </p>
     </li>
@@ -40,30 +44,34 @@ function Step({ index, icon, children }: { index: number; icon: ReactNode; child
 
 /** Pasos reales para añadir Velora a la pantalla de inicio en Safari de iOS. */
 export function IosInstallSheet({ open, onClose }: IosInstallSheetProps) {
+  const { t } = useI18n();
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title={`Instala ${site.name} en tu iPhone`}
-      description="Tres toques en Safari y la tendrás en tu pantalla de inicio, a pantalla completa."
+      title={t(`Instala ${site.name} en tu iPhone`, `Install ${site.name} on your iPhone`)}
+      description={t("Tres toques en Safari y la tendrás en tu pantalla de inicio, a pantalla completa.", "Three taps in Safari and you'll have it on your Home Screen, in full screen.")}
       footer={
         <Button fullWidth onClick={onClose} data-autofocus="">
-          Entendido
+          {t("Entendido", "Got it")}
         </Button>
       }
     >
       <ol className="flex flex-col gap-2.5">
         <Step index={1} icon={<Share />}>
-          Toca el botón <strong className="font-semibold">Compartir</strong> en la barra de Safari.
+          {t("Toca el botón", "Tap the")} <strong className="font-semibold">{t("Compartir", "Share")}</strong>{" "}
+          {t("en la barra de Safari.", "button in the Safari toolbar.")}
         </Step>
         <Step index={2} icon={<SquarePlus />}>
-          Desliza y elige <strong className="font-semibold">Añadir a pantalla de inicio</strong>.
+          {t("Desliza y elige", "Scroll and choose")}{" "}
+          <strong className="font-semibold">{t("Añadir a pantalla de inicio", "Add to Home Screen")}</strong>.
         </Step>
         <Step
           index={3}
-          icon={<span className="font-display text-[13px] font-bold tracking-tight">Añadir</span>}
+          icon={<span className="font-display text-[13px] font-bold tracking-tight">{t("Añadir", "Add")}</span>}
         >
-          Pulsa <strong className="font-semibold">Añadir</strong> arriba a la derecha. Listo.
+          {t("Pulsa", "Tap")} <strong className="font-semibold">{t("Añadir", "Add")}</strong>{" "}
+          {t("arriba a la derecha. Listo.", "at the top right. Done.")}
         </Step>
       </ol>
     </Sheet>
@@ -76,6 +84,7 @@ export function IosInstallSheet({ open, onClose }: IosInstallSheetProps) {
  * es la app nativa) y si no se descartó en los últimos 30 días.
  */
 export function InstallPrompt() {
+  const { t } = useI18n();
   const { kind, platform, install } = useInstallPrompt();
   const pathname = usePathname();
   const reduced = useReducedMotion();
@@ -87,11 +96,11 @@ export function InstallPrompt() {
 
   useEffect(() => {
     if (!inApp || !kind) return;
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setDismissed(readDismissal());
       setReady(true);
     }, SHOW_DELAY_MS);
-    return () => window.clearTimeout(t);
+    return () => window.clearTimeout(timer);
   }, [inApp, kind]);
 
   const visible = ready && inApp && kind !== null && !dismissed && !iosOpen;
@@ -109,13 +118,13 @@ export function InstallPrompt() {
     const outcome = await install();
     if (outcome === "accepted") {
       setDismissed(true);
-      toast.success(`${site.name} se está instalando`, { description: "La encontrarás junto a tus otras apps." });
+      toast.success(t(`${site.name} se está instalando`, `${site.name} is installing`), { description: t("La encontrarás junto a tus otras apps.", "You'll find it with your other apps.") });
     } else {
       dismiss();
     }
   };
 
-  const where = platform.mobile ? "en tu móvil" : "en tu ordenador";
+  const where = platform.mobile ? t("en tu móvil", "on your phone") : t("en tu ordenador", "on your computer");
 
   return (
     <>
@@ -139,15 +148,15 @@ export function InstallPrompt() {
               <LogoMark size={48} className="drop-shadow-[0_10px_18px_rgb(0_180_216/0.35)]" />
               <div className="min-w-0 flex-1 pt-0.5">
                 <h2 id="pwa-install-title" className="font-display text-[17px] font-bold leading-tight text-fg">
-                  Instala {site.name} {where}
+                  {t("Instala", "Install")} {site.name} {where}
                 </h2>
                 <p className="mt-1 text-sm leading-snug text-fg-muted">
-                  Ábrela desde tu pantalla de inicio, a pantalla completa y más rápida.
+                  {t("Ábrela desde tu pantalla de inicio, a pantalla completa y más rápida.", "Open it from your Home Screen, full screen and faster.")}
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Cerrar invitación"
+                aria-label={t("Cerrar invitación", "Dismiss")}
                 onClick={dismiss}
                 className="-mr-1.5 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-surface-sunken hover:text-fg"
               >
@@ -156,10 +165,10 @@ export function InstallPrompt() {
             </div>
             <div className="mt-3.5 flex gap-2">
               <Button variant="ghost" size="sm" onClick={dismiss} className="flex-1">
-                Ahora no
+                {t("Ahora no", "Not now")}
               </Button>
               <Button size="sm" onClick={onInstall} className="flex-1">
-                Instalar
+                {t("Instalar", "Install")}
               </Button>
             </div>
           </motion.aside>

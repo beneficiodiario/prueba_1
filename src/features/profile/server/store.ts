@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { kv, LockTimeoutError, withUserLock } from "@/lib/db";
 import { dateInTimeZone } from "@/lib/dates";
 import { ApiError } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { DEFAULT_FRAME, isFrameId, type FrameId } from "../catalog";
 import { HANDLE_RE, MAX_DISPLAY_NAME, REFERRAL_CODE_RE } from "../types";
 import { profileKey, referralCodeKey } from "./keys";
@@ -34,7 +35,7 @@ export interface StoredProfile {
 
 export const PROFILE_LOCK_SCOPE = "perfil" as const;
 /** Nombre público cuando la cuenta no tiene nombre. Nunca se deriva del correo. */
-export const FALLBACK_DISPLAY_NAME = "Persona usuaria";
+export const fallbackDisplayName = (): string => tr("Persona usuaria", "User");
 
 /**
  * Interpreta lo guardado, tolerando perfiles parciales (p. ej. uno creado por
@@ -69,7 +70,7 @@ export async function readProfile(userId: string): Promise<StoredProfile | null>
 }
 
 export function resolveDisplayName(stored: StoredProfile | null, accountName: string | null | undefined): string {
-  return stored?.displayName ?? (accountName?.trim().slice(0, MAX_DISPLAY_NAME) || FALLBACK_DISPLAY_NAME);
+  return stored?.displayName ?? (accountName?.trim().slice(0, MAX_DISPLAY_NAME) || fallbackDisplayName());
 }
 
 /** Cerrojo "perfil" del usuario; si está ocupado demasiado tiempo, 409 con un mensaje para la persona. */
@@ -77,7 +78,7 @@ export async function withProfileLock<T>(userId: string, fn: () => Promise<T>): 
   try {
     return await withUserLock(userId, PROFILE_LOCK_SCOPE, fn);
   } catch (error) {
-    if (error instanceof LockTimeoutError) throw new ApiError(409, error.message);
+    if (error instanceof LockTimeoutError) throw new ApiError(409, tr(error.message, "Another operation is in progress. Try again in a few seconds."));
     throw error;
   }
 }

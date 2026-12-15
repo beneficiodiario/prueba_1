@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useI18n } from "@/components/i18n/provider";
 import { toast } from "@/components/ui/toast";
 import { InstallPrompt } from "./install-prompt";
 import { shouldRegisterServiceWorker } from "./platform";
@@ -24,6 +25,7 @@ async function unregisterAll() {
 }
 
 function useServiceWorker() {
+  const { t } = useI18n();
   useEffect(() => {
     const enabled = shouldRegisterServiceWorker({
       nodeEnv: process.env.NODE_ENV,
@@ -43,11 +45,11 @@ function useServiceWorker() {
     let registration: ServiceWorkerRegistration | null = null;
 
     const promptUpdate = (worker: ServiceWorker) => {
-      toast.info("Hay una versión nueva", {
-        description: "Actualiza para tener las últimas mejoras.",
+      toast.info(t("Hay una versión nueva", "A new version is available"), {
+        description: t("Actualiza para tener las últimas mejoras.", "Update to get the latest improvements."),
         duration: UPDATE_TOAST_MS,
         action: {
-          label: "Actualizar",
+          label: t("Actualizar", "Update"),
           onClick: () => {
             userAskedUpdate = true;
             worker.postMessage({ type: "SKIP_WAITING" });
@@ -96,17 +98,18 @@ function useServiceWorker() {
       navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [t]);
 }
 
 function useConnectionStatus() {
+  const { t } = useI18n();
   useEffect(() => {
     let offlineToast: number | null = null;
 
     const onOffline = () => {
       if (offlineToast !== null) return;
-      offlineToast = toast.error("Sin conexión", {
-        description: "No podrás guardar cambios hasta que vuelva la red.",
+      offlineToast = toast.error(t("Sin conexión", "You're offline"), {
+        description: t("No podrás guardar cambios hasta que vuelva la red.", "You won't be able to save changes until you're back online."),
         duration: UPDATE_TOAST_MS,
       });
     };
@@ -114,7 +117,7 @@ function useConnectionStatus() {
       if (offlineToast === null) return;
       toast.dismiss(offlineToast);
       offlineToast = null;
-      toast.success("Conexión recuperada");
+      toast.success(t("Conexión recuperada", "Back online"));
     };
 
     if (navigator.onLine === false) onOffline();
@@ -124,7 +127,7 @@ function useConnectionStatus() {
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
     };
-  }, []);
+  }, [t]);
 }
 
 /**

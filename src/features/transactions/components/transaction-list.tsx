@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import type { AccountOption } from "@/features/accounts/calc";
 import { findCategory, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
@@ -39,6 +40,7 @@ export function TransactionList({
   stickyHeaders = true,
   className,
 }: TransactionListProps) {
+  const { locale, lang } = useI18n();
   const reduced = useReducedMotion();
   const ref = today ?? todayISO();
 
@@ -67,18 +69,18 @@ export function TransactionList({
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       {groups.map((g) => (
-        <section key={g.date} aria-label={capitalize(formatRelativeDay(g.date, ref))}>
+        <section key={g.date} aria-label={capitalize(formatRelativeDay(g.date, ref, locale))}>
           <div
             className={cn(
               "z-10 -mx-1 mb-1.5 flex items-baseline justify-between gap-3 rounded-pill px-3 py-1.5",
               stickyHeaders && "glass sticky top-[calc(3.5rem+var(--safe-top)+6px)] border-transparent lg:top-3",
             )}
           >
-            <h3 className="truncate text-sm font-semibold text-fg">{capitalize(formatRelativeDay(g.date, ref))}</h3>
+            <h3 className="truncate text-sm font-semibold text-fg">{capitalize(formatRelativeDay(g.date, ref, locale))}</h3>
             <span
               className={cn("money shrink-0 text-sm font-semibold", g.net > 0 ? "text-success-fg" : "text-fg-muted")}
             >
-              {formatMoney(g.net, baseCurrency, { signed: true })}
+              {formatMoney(g.net, baseCurrency, { locale, signed: true })}
             </span>
           </div>
           <ul className="divide-y divide-line/80 overflow-hidden rounded-card border border-line bg-surface shadow-e1">
@@ -96,6 +98,7 @@ export function TransactionList({
                     category={findCategory(tx.categoryId, categories, tx.kind)}
                     accountName={accounts.find((a) => a.id === tx.accountId)?.name}
                     onSelect={onSelect}
+                    lang={lang}
                   />
                 </motion.li>
               ))}

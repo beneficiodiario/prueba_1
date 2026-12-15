@@ -3,6 +3,7 @@ import { normalizeReceiptImage } from "@/features/receipts/server/image";
 import { readReceiptUpload } from "@/features/receipts/server/upload";
 import { todayISO } from "@/lib/dates";
 import { ApiError, handleApi } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { assertRateLimit } from "@/server/rate-limit";
 import { requireApiUser } from "@/server/session";
 import { getUserSettings } from "@/server/settings";
@@ -18,9 +19,9 @@ export const maxDuration = 60;
  */
 export const POST = handleApi(async (request: Request) => {
   const user = await requireApiUser();
-  if (!isAiOcrConfigured()) throw new ApiError(404, "La lectura con IA no está disponible.");
+  if (!isAiOcrConfigured()) throw new ApiError(404, tr("La lectura con IA no está disponible.", "AI reading isn’t available."));
   const settings = await getUserSettings(user.id);
-  if (!settings.aiOcrConsent) throw new ApiError(403, "Antes tienes que aceptar el uso de la IA para leer tickets.");
+  if (!settings.aiOcrConsent) throw new ApiError(403, tr("Antes tienes que aceptar el uso de la IA para leer tickets.", "You need to accept the use of AI to read receipts first."));
   // Control de coste: por hora y por día para cada persona, y un tope global por hora.
   // En Redis (compartidos entre instancias): 3 órdenes, frente al coste de una llamada a la IA.
   await assertRateLimit(`receipts:ai:${user.id}`, { limit: 20, windowMs: 60 * 60_000 });

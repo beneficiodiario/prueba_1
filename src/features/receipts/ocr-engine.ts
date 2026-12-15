@@ -91,7 +91,7 @@ export async function scanReceiptFile(file: File, onProgress: (p: ScanProgress) 
     // Un fallo al cargar (sin conexión, recurso 404) es del lector, no de la foto: se dice así.
     const mine = getWorker();
     const loading = mine.catch(() => {
-      throw new ReceiptImageError(LOAD_TIMEOUT_MESSAGE);
+      throw new ReceiptImageError(...LOAD_TIMEOUT_MESSAGE);
     });
     // Al vencer el plazo solo se cierra ESTE worker (no uno nuevo creado al volver a la pantalla).
     const release = () => {
@@ -121,21 +121,27 @@ export async function scanReceiptFile(file: File, onProgress: (p: ScanProgress) 
 /** La primera vez se descargan ~9 MB (motor + modelos): margen amplio para redes lentas. */
 const LOAD_TIMEOUT_MS = 120_000;
 const READ_TIMEOUT_MS = 120_000;
-const LOAD_TIMEOUT_MESSAGE =
-  "No hemos podido preparar el lector de tickets. Comprueba tu conexión (la primera vez descarga unos 9 MB) e inténtalo de nuevo, o añade el gasto a mano en Movimientos.";
-const READ_TIMEOUT_MESSAGE =
-  "La lectura está tardando demasiado en este dispositivo. Inténtalo de nuevo o añade el gasto a mano en Movimientos.";
+/** Textos [español, inglés] para `ReceiptImageError`. */
+type ErrorText = ConstructorParameters<typeof ReceiptImageError>;
+const LOAD_TIMEOUT_MESSAGE: ErrorText = [
+  "No hemos podido preparar el lector de tickets. Comprueba tu conexión (la primera vez descarga unos 9 MB) e inténtalo de nuevo, o añade el gasto a mano en Movimientos.",
+  "We couldn’t get the receipt reader ready. Check your connection (it downloads about 9 MB the first time) and try again, or add the expense by hand in Transactions.",
+];
+const READ_TIMEOUT_MESSAGE: ErrorText = [
+  "La lectura está tardando demasiado en este dispositivo. Inténtalo de nuevo o añade el gasto a mano en Movimientos.",
+  "Reading is taking too long on this device. Try again or add the expense by hand in Transactions.",
+];
 
 /**
  * Si el worker no responde (recursos que no cargan, sin conexión, móvil sin memoria), no
  * dejamos la pantalla girando para siempre: se cierra el worker y se avisa con un mensaje claro.
  */
-function withTimeout<T>(promise: Promise<T>, ms: number, message: string, onTimeout: () => void): Promise<T> {
+function withTimeout<T>(promise: Promise<T>, ms: number, message: ErrorText, onTimeout: () => void): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       onTimeout();
-      reject(new ReceiptImageError(message));
+      reject(new ReceiptImageError(...message));
     }, ms);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));

@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import {
   AmountInput,
   Avatar,
@@ -36,6 +37,7 @@ export interface SplitsViewProps {
 }
 
 export function SplitsView({ splits, currency, today }: SplitsViewProps) {
+  const { t, locale } = useI18n();
   const [editing, setEditing] = useState<{ open: boolean; split: SplitExpense | null; key: number }>({ open: false, split: null, key: 0 });
   const open = (split: SplitExpense | null) => setEditing((e) => ({ open: true, split, key: e.key + 1 }));
   const totals = summarizeSplits(splits);
@@ -45,12 +47,12 @@ export function SplitsView({ splits, currency, today }: SplitsViewProps) {
   return (
     <>
       <PageHeader
-        title="Dividir gastos"
-        subtitle="Una cena, un viaje, un regalo: cuánto pone cada uno y quién te ha pagado ya"
+        title={t("Dividir gastos", "Split bills")}
+        subtitle={t("Una cena, un viaje, un regalo: cuánto pone cada uno y quién te ha pagado ya", "A dinner, a trip, a present: how much each person owes and who has already paid you")}
         actions={
           splits.length > 0 ? (
             <Button size="sm" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => open(null)}>
-              Nuevo
+              {t("Nuevo", "New")}
             </Button>
           ) : undefined
         }
@@ -59,11 +61,11 @@ export function SplitsView({ splits, currency, today }: SplitsViewProps) {
       {splits.length === 0 ? (
         <EmptyState
           icon={<Users />}
-          title="Nada que repartir todavía"
-          description="¿Cena de 100 € entre 4? Escribe el total y los nombres: te decimos cuánto paga cada uno y marcas con un check a quien ya te ha pagado."
+          title={t("Nada que repartir todavía", "Nothing to split yet")}
+          description={t("¿Cena de 100 € entre 4? Escribe el total y los nombres: te decimos cuánto paga cada uno y marcas con un check a quien ya te ha pagado.", "A €100 dinner between 4? Enter the total and the names: we'll tell you what each person owes, and you tick off whoever has paid you.")}
           action={
             <Button leftIcon={<Plus strokeWidth={2.6} />} onClick={() => open(null)}>
-              Dividir un gasto
+              {t("Dividir un gasto", "Split a bill")}
             </Button>
           }
           className="rounded-card border border-dashed border-line-strong"
@@ -72,11 +74,11 @@ export function SplitsView({ splits, currency, today }: SplitsViewProps) {
         <div className="flex flex-col gap-5">
           <Card radius="blob" className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-sm text-fg-muted">Te deben en total</p>
-              <p className="money text-3xl font-extrabold text-fg">{formatMoney(totals.owedCents, currency)}</p>
+              <p className="text-sm text-fg-muted">{t("Te deben en total", "You're owed in total")}</p>
+              <p className="money text-3xl font-extrabold text-fg">{formatMoney(totals.owedCents, currency, { locale })}</p>
             </div>
             <Badge tone={totals.openCount ? "warning" : "success"}>
-              {totals.openCount ? `${totals.openCount} ${totals.openCount === 1 ? "cuenta abierta" : "cuentas abiertas"}` : "Todo cobrado"}
+              {totals.openCount ? `${totals.openCount} ${totals.openCount === 1 ? t("cuenta abierta", "open bill") : t("cuentas abiertas", "open bills")}` : t("Todo cobrado", "All settled")}
             </Badge>
           </Card>
 
@@ -89,7 +91,7 @@ export function SplitsView({ splits, currency, today }: SplitsViewProps) {
           </ul>
           {settled.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="px-1 text-sm font-semibold text-fg-muted">Cobrados</h2>
+              <h2 className="px-1 text-sm font-semibold text-fg-muted">{t("Cobrados", "Settled")}</h2>
               <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2 [&>*]:min-w-0">
                 {settled.map((s) => (
                   <li key={s.id}>
@@ -115,6 +117,7 @@ export function SplitsView({ splits, currency, today }: SplitsViewProps) {
 }
 
 function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void }) {
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const b = balance(split);
@@ -138,21 +141,23 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-display text-lg font-bold text-fg">{split.title}</h3>
           <p className="text-sm text-fg-muted">
-            {formatDate(split.date, "medium")} · {split.participants.length} personas
-            {split.mode === "equal" ? " a partes iguales" : ""}
+            {formatDate(split.date, "medium", locale)} · {split.participants.length}{" "}
+            {t("personas", split.participants.length === 1 ? "person" : "people")}
+            {split.mode === "equal" ? t(" a partes iguales", ", split equally") : ""}
           </p>
         </div>
-        <span className="money shrink-0 text-xl font-bold text-fg">{formatMoney(split.totalCents, split.currency)}</span>
-        <IconButton aria-label={`Editar ${split.title}`} onClick={onEdit} className="-mr-2 -mt-2">
+        <span className="money shrink-0 text-xl font-bold text-fg">{formatMoney(split.totalCents, split.currency, { locale })}</span>
+        <IconButton aria-label={`${t("Editar", "Edit")} ${split.title}`} onClick={onEdit} className="-mr-2 -mt-2">
           <Pencil />
         </IconButton>
       </div>
 
       {othersTotal > 0 && (
         <div className="px-4 pb-3 sm:px-5">
-          <ProgressBar value={b.collectedCents / othersTotal} size="sm" tone="success" ariaLabel="Cobrado" />
+          <ProgressBar value={b.collectedCents / othersTotal} size="sm" tone="success" ariaLabel={t("Cobrado", "Collected")} />
           <p className="mt-1.5 text-xs text-fg-subtle">
-            Cobrado {formatMoney(b.collectedCents, split.currency)} de {formatMoney(othersTotal, split.currency)}
+            {t("Cobrado", "Collected")} {formatMoney(b.collectedCents, split.currency, { locale })} {t("de", "of")}{" "}
+            {formatMoney(othersTotal, split.currency, { locale })}
           </p>
         </div>
       )}
@@ -160,19 +165,23 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
       <ul className="mt-auto divide-y divide-line border-t border-line">
         {split.participants.map((p) => (
           <li key={p.id} className="flex min-h-14 items-center gap-3 px-4 py-2 sm:px-5">
-            <Avatar name={p.name} size="sm" />
+            <Avatar name={p.isMe ? t("Yo", "Me") : p.name} size="sm" />
             <span className={cn("min-w-0 flex-1 truncate text-[15px] font-medium", p.paid && !p.isMe ? "text-fg-muted line-through decoration-1" : "text-fg")}>
-              {p.name}
+              {p.isMe ? t("Yo", "Me") : p.name}
             </span>
-            <span className="money text-[15px] font-semibold text-fg">{formatMoney(p.shareCents, split.currency)}</span>
+            <span className="money text-[15px] font-semibold text-fg">{formatMoney(p.shareCents, split.currency, { locale })}</span>
             {p.isMe ? (
-              <span className="w-11 text-center text-xs text-fg-subtle">tú</span>
+              <span className="w-11 text-center text-xs text-fg-subtle">{t("tú", "you")}</span>
             ) : (
               <button
                 type="button"
                 role="checkbox"
                 aria-checked={p.paid}
-                aria-label={p.paid ? `${p.name} ya ha pagado. Desmarcar` : `Marcar que ${p.name} ha pagado`}
+                aria-label={
+                  p.paid
+                    ? t(`${p.name} ya ha pagado. Desmarcar`, `${p.name} has paid. Untick`)
+                    : t(`Marcar que ${p.name} ha pagado`, `Mark ${p.name} as paid`)
+                }
                 disabled={busy === p.id}
                 onClick={() => toggle(p.id, !p.paid)}
                 className={cn(
@@ -186,7 +195,7 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
           </li>
         ))}
       </ul>
-      {others.length > 0 && b.settled && <p className="bg-success/10 px-4 py-2 text-center text-sm font-medium text-success-fg sm:px-5">Todo cobrado</p>}
+      {others.length > 0 && b.settled && <p className="bg-success/10 px-4 py-2 text-center text-sm font-medium text-success-fg sm:px-5">{t("Todo cobrado", "All settled")}</p>}
     </Card>
   );
 }
@@ -214,6 +223,7 @@ function SplitSheet({
   today: ISODate;
   onClose: () => void;
 }) {
+  const { t, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
   const me = split?.participants.find((p) => p.isMe);
@@ -260,7 +270,7 @@ function SplitSheet({
         toast.error(result.error);
         return;
       }
-      toast.success(split ? "Reparto actualizado" : "Gasto dividido");
+      toast.success(split ? t("Reparto actualizado", "Split updated") : t("Gasto dividido", "Bill split"));
       onClose();
       router.refresh();
     });
@@ -283,10 +293,10 @@ function SplitSheet({
       <Sheet
         open={open}
         onClose={saving ? () => {} : onClose}
-        title={split ? "Editar reparto" : "Dividir un gasto"}
+        title={split ? t("Editar reparto", "Edit split") : t("Dividir un gasto", "Split a bill")}
         footer={
           <Button type="submit" form={formId} size="lg" fullWidth loading={saving}>
-            Guardar
+            {t("Guardar", "Save")}
           </Button>
         }
       >
@@ -299,46 +309,46 @@ function SplitSheet({
           }}
           className="flex flex-col gap-5"
         >
-          <Field label="Concepto" error={errors.title}>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Cena del viernes" maxLength={80} />
+          <Field label={t("Concepto", "What for")} error={errors.title}>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Cena del viernes", "Friday dinner")} maxLength={80} />
           </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Total" error={errors.totalCents}>
               <AmountInput currency={currency} valueCents={totalCents} onChangeCents={setTotalCents} />
             </Field>
-            <Field label="Fecha" error={errors.date}>
+            <Field label={t("Fecha", "Date")} error={errors.date}>
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </Field>
           </div>
 
           <SegmentedControl
-            ariaLabel="Cómo se reparte"
+            ariaLabel={t("Cómo se reparte", "How to split it")}
             fullWidth
             value={mode}
             onChange={setMode}
             options={[
-              { value: "equal", label: "A partes iguales" },
-              { value: "custom", label: "Importes a mano" },
+              { value: "equal", label: t("A partes iguales", "Equally") },
+              { value: "custom", label: t("Importes a mano", "Custom amounts") },
             ]}
           />
 
           <label className="flex items-center justify-between gap-3 rounded-field bg-surface-sunken px-4 py-3">
-            <span className="text-[15px] font-medium text-fg">Yo también pago mi parte</span>
-            <Switch checked={includeMe} onCheckedChange={setIncludeMe} aria-label="Incluirme en el reparto" />
+            <span className="text-[15px] font-medium text-fg">{t("Yo también pago mi parte", "I'm paying my share too")}</span>
+            <Switch checked={includeMe} onCheckedChange={setIncludeMe} aria-label={t("Incluirme en el reparto", "Include me in the split")} />
           </label>
 
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-fg">Personas</span>
+            <span className="text-sm font-medium text-fg">{t("Personas", "People")}</span>
             <ul className="flex flex-col gap-2">
               {includeMe && (
                 <li className="flex items-center gap-2">
-                  <span className="flex h-12 min-w-0 flex-1 items-center rounded-field bg-surface-sunken px-4 text-fg-muted">Yo</span>
+                  <span className="flex h-12 min-w-0 flex-1 items-center rounded-field bg-surface-sunken px-4 text-fg-muted">{t("Yo", "Me")}</span>
                   {mode === "custom" ? (
                     <div className="w-36 shrink-0">
-                      <AmountInput currency={currency} valueCents={myShare} onChangeCents={setMyShare} aria-label="Mi parte" />
+                      <AmountInput currency={currency} valueCents={myShare} onChangeCents={setMyShare} aria-label={t("Mi parte", "My share")} />
                     </div>
                   ) : (
-                    <span className="money w-28 shrink-0 text-right font-semibold text-fg">{preview[0] !== undefined ? formatMoney(preview[0], currency) : "—"}</span>
+                    <span className="money w-28 shrink-0 text-right font-semibold text-fg">{preview[0] !== undefined ? formatMoney(preview[0], currency, { locale }) : "—"}</span>
                   )}
                   <span className="size-11 shrink-0" />
                 </li>
@@ -350,8 +360,8 @@ function SplitSheet({
                     autoFocus={p.key === focusKey}
                     value={p.name}
                     onChange={(e) => update(p.key, { name: e.target.value })}
-                    placeholder={`Persona ${i + 1}`}
-                    aria-label={`Nombre de la persona ${i + 1}`}
+                    placeholder={`${t("Persona", "Person")} ${i + 1}`}
+                    aria-label={`${t("Nombre de la persona", "Name of person")} ${i + 1}`}
                     maxLength={40}
                   />
                   {mode === "custom" ? (
@@ -360,16 +370,16 @@ function SplitSheet({
                         currency={currency}
                         valueCents={p.shareCents}
                         onChangeCents={(c) => update(p.key, { shareCents: c })}
-                        aria-label={`Parte de la persona ${i + 1}`}
+                        aria-label={`${t("Parte de la persona", "Share for person")} ${i + 1}`}
                       />
                     </div>
                   ) : (
                     <span className="money w-28 shrink-0 text-right font-semibold text-fg">
-                      {preview[i + (includeMe ? 1 : 0)] !== undefined ? formatMoney(preview[i + (includeMe ? 1 : 0)], currency) : "—"}
+                      {preview[i + (includeMe ? 1 : 0)] !== undefined ? formatMoney(preview[i + (includeMe ? 1 : 0)], currency, { locale }) : "—"}
                     </span>
                   )}
                   <IconButton
-                    aria-label={`Quitar a la persona ${i + 1}`}
+                    aria-label={`${t("Quitar a la persona", "Remove person")} ${i + 1}`}
                     disabled={people.length <= 1}
                     onClick={() => setPeople((list) => list.filter((x) => x.key !== p.key))}
                   >
@@ -389,11 +399,14 @@ function SplitSheet({
                 setPeople((list) => [...list, { key, name: "", shareCents: null }]);
               }}
             >
-              Añadir persona
+              {t("Añadir persona", "Add person")}
             </Button>
             {mode === "custom" && totalCents ? (
               <p className={cn("text-sm", customSum === totalCents ? "text-success-fg" : "text-warning-fg")}>
-                Suman {formatMoney(customSum, currency)} de {formatMoney(totalCents, currency)}
+                {t(
+                  `Suman ${formatMoney(customSum, currency, { locale })} de ${formatMoney(totalCents, currency, { locale })}`,
+                  `Adds up to ${formatMoney(customSum, currency, { locale })} of ${formatMoney(totalCents, currency, { locale })}`,
+                )}
               </p>
             ) : null}
             {(errors.people || errors["people.0.name"]) && <FieldError>{errors.people || errors["people.0.name"]}</FieldError>}
@@ -407,7 +420,7 @@ function SplitSheet({
               onClick={() => setConfirm(true)}
               className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
             >
-              Eliminar reparto
+              {t("Eliminar reparto", "Delete split")}
             </Button>
           )}
         </form>
@@ -416,8 +429,8 @@ function SplitSheet({
         open={confirm}
         onClose={() => setConfirm(false)}
         onConfirm={remove}
-        title="¿Eliminar este reparto?"
-        confirmLabel="Eliminar"
+        title={t("¿Eliminar este reparto?", "Delete this split?")}
+        confirmLabel={t("Eliminar", "Delete")}
         tone="danger"
       />
     </>

@@ -24,15 +24,19 @@ import { BUDGETS_PATH } from "@/features/transactions/paths";
 import { toTransactionDTO } from "@/features/transactions/types";
 import { STALE_AFTER_MS, getWalletsSummary, syncStaleWallets } from "@/features/wallets/service";
 import type { WalletsSummary } from "@/features/wallets/types";
-import { DEFAULT_CATEGORIES, findCategory } from "@/lib/categories";
+import { DEFAULT_CATEGORIES, categoryName, findCategory } from "@/lib/categories";
 import { formatDate, parseISODate, todayISO } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { COLLECTION_ENABLED, routes, site } from "@/lib/site";
 import { describeError } from "@/server/api";
+import { getI18n, withLang } from "@/server/i18n";
 import { requireUser } from "@/server/session";
 import { getUserSettings } from "@/server/settings";
 
-export const metadata: Metadata = { title: "Inicio" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("Inicio", "Home") };
+}
 
 /** Tras responder, la página puede refrescar en segundo plano los saldos de wallets antiguos (hasta 40 s). */
 export const maxDuration = 60;
@@ -58,8 +62,8 @@ const EMPTY_PORTFOLIO: PortfolioSummary = {
   stale: true,
 };
 
-function monthName(iso: string, withYear = false): string {
-  return new Intl.DateTimeFormat("es-ES", withYear ? { month: "long", year: "numeric" } : { month: "long" }).format(
+function monthName(iso: string, locale: string, withYear = false): string {
+  return new Intl.DateTimeFormat(locale, withYear ? { month: "long", year: "numeric" } : { month: "long" }).format(
     parseISODate(iso),
   );
 }
@@ -69,6 +73,7 @@ export default async function DashboardPage() {
   // Los movimientos, categorías y presupuestos se cargan UNA vez (3 órdenes), en paralelo con
   // los ajustes, y todos los bloques del panel calculan a partir de ahí.
   const movementBlocks = startDashboardMovements(user.id);
+  const { t, locale, lang } = await getI18n();
   const settings = await getUserSettings(user.id);
   const currency = settings.baseCurrency;
   const today = todayISO();
@@ -116,36 +121,36 @@ export default async function DashboardPage() {
   // ── Cifra principal ─────────────────────────────────────────────────────────
   const cells: HeroCell[] = hasWealth
     ? [
-        ...(hasAccounts ? [{ label: "Cuentas", cents: accountsTotalCents, href: routes.accounts }] : []),
+        ...(hasAccounts ? [{ label: t("Cuentas", "Accounts"), cents: accountsTotalCents, href: routes.accounts }] : []),
         // Con cuentas, inversiones y carteras solo salen si hay algo en ellas.
-        ...(hasInvestments || !hasAccounts ? [{ label: "Inversiones", cents: portfolio.valueCents, href: routes.investments }] : []),
-        ...(hasWallets || !hasAccounts ? [{ label: "Carteras", cents: wallets.totalCents, href: routes.wallets }] : []),
-        { label: `Balance de ${monthName(today)}`, cents: cashflow.netCents, href: routes.transactions, signed: true },
+        ...(hasInvestments || !hasAccounts ? [{ label: t("Inversiones", "Investments"), cents: portfolio.valueCents, href: routes.investments }] : []),
+        ...(hasWallets || !hasAccounts ? [{ label: t("Carteras", "Wallets"), cents: wallets.totalCents, href: routes.wallets }] : []),
+        { label: t(`Balance de ${monthName(today, locale)}`, `${monthName(today, locale)} balance`), cents: cashflow.netCents, href: routes.transactions, signed: true },
       ]
     : [
-        { label: "Ingresos", cents: cashflow.incomeCents, href: `${routes.transactions}?tipo=ingresos` },
-        { label: "Gastos", cents: cashflow.expenseCents, href: `${routes.transactions}?tipo=gastos` },
+        { label: t("Ingresos", "Income"), cents: cashflow.incomeCents, href: `${routes.transactions}?tipo=ingresos` },
+        { label: t("Gastos", "Expenses"), cents: cashflow.expenseCents, href: `${routes.transactions}?tipo=gastos` },
       ];
 
   // Un saldo de wallet leído hace un rato no es un fallo: se refresca en segundo plano para la próxima visita.
   const walletsNeedAttention = hasWallets && (wallets.needsAttention ?? wallets.stale);
   if (hasWallets && wallets.stale && !walletsNeedAttention) {
-    after(() => syncStaleWallets(user.id, STALE_AFTER_MS).then(() => undefined, () => undefined));
+    after(() => withLang(lang, () => syncStaleWallets(user.id, STALE_AFTER_MS)).then(() => undefined, () => undefined));
   }
   const pricesStale = (hasInvestments && portfolio.stale) || walletsNeedAttention;
   const heroNote =
     loadFailed
       ? hasWealth
-        ? "No hemos podido cargar todas tus cuentas, inversiones y carteras: el total puede estar incompleto."
-        : "No hemos podido cargar tus cuentas, inversiones y carteras ahora mismo."
+        ? t("No hemos podido cargar todas tus cuentas, inversiones y carteras: el total puede estar incompleto.", "We couldn't load all your accounts, investments and wallets, so the total may be incomplete.")
+        : t("No hemos podido cargar tus cuentas, inversiones y carteras ahora mismo.", "We couldn't load your accounts, investments and wallets just now.")
       : hasWealth
         ? accountsOrNull?.approximate
-          ? "Tienes cuentas en otra moneda sin tipo de cambio disponible: el total es aproximado."
+          ? t("Tienes cuentas en otra moneda sin tipo de cambio disponible: el total es aproximado.", "Some accounts are in a currency with no exchange rate available, so the total is approximate.")
           : pricesStale
-            ? "Algún precio no se ha podido actualizar; se muestra el último conocido."
+            ? t("Algún precio no se ha podido actualizar; se muestra el último conocido.", "Some prices couldn't be updated, so we're showing the last known ones.")
             : undefined
         : cashflow.count === 0
-          ? "Aún no hay movimientos este mes."
+          ? t("Aún no hay movimientos este mes.", "No transactions yet this month.")
           : undefined;
 
   const topCategories = breakdown.slice(0, 5);
@@ -153,13 +158,13 @@ export default async function DashboardPage() {
   const donutSegments = [
     ...topCategories.map((item, i) => {
       const category = findCategory(item.categoryId, categories, "expense");
-      return { id: item.categoryId, label: category.name, value: item.totalCents, color: category.color || colorAt(i) };
+      return { id: item.categoryId, label: categoryName(category, lang), value: item.totalCents, color: category.color || colorAt(i) };
     }),
-    ...(otherCents > 0 ? [{ id: "resto", label: "Resto", value: otherCents, color: "var(--line-strong)" }] : []),
+    ...(otherCents > 0 ? [{ id: "resto", label: t("Resto", "Other"), value: otherCents, color: "var(--line-strong)" }] : []),
   ];
 
   const monthsForChart = monthly.map((m) => ({
-    label: new Intl.DateTimeFormat("es-ES", { month: "short" }).format(parseISODate(`${m.month}-01`)).replace(".", ""),
+    label: new Intl.DateTimeFormat(locale, { month: "short" }).format(parseISODate(`${m.month}-01`)).replace(".", ""),
     incomeCents: m.incomeCents,
     expenseCents: m.expenseCents,
   }));
@@ -180,26 +185,26 @@ export default async function DashboardPage() {
       href: routes.accounts,
       icon: <Landmark className="size-5" />,
       color: "var(--warning)",
-      title: "Cuentas",
+      title: t("Cuentas", "Accounts"),
       text: hasAccounts
-        ? `${accounts.length} ${accounts.length === 1 ? "cuenta" : "cuentas"} · ${formatMoney(accountsTotalCents, currency, { trimZeros: true })}`
-        : "Banco, ahorro, efectivo… cada una con su saldo",
+        ? `${accounts.length} ${accounts.length === 1 ? t("cuenta", "account") : t("cuentas", "accounts")} · ${formatMoney(accountsTotalCents, currency, { locale, trimZeros: true })}`
+        : t("Banco, ahorro, efectivo… cada una con su saldo", "Bank, savings, cash… each with its own balance"),
     },
     {
       href: routes.recurring,
       icon: <CalendarClock className="size-5" />,
       color: "var(--info)",
-      title: "Gastos recurrentes",
+      title: t("Gastos recurrentes", "Recurring payments"),
       text: recurring.length
-        ? `${formatMoney(recurringTotals.monthlyCents, currency, { trimZeros: true })} al mes${nextRecurring ? ` · próximo: ${nextRecurring.r.name}, ${formatDate(nextRecurring.date, "day-month")}` : ""}`
-        : "Hipoteca, seguros, suscripciones…",
+        ? `${formatMoney(recurringTotals.monthlyCents, currency, { locale, trimZeros: true })} ${t("al mes", "a month")}${nextRecurring ? ` · ${t("próximo", "next")}: ${nextRecurring.r.name}, ${formatDate(nextRecurring.date, "day-month", locale)}` : ""}`
+        : t("Hipoteca, seguros, suscripciones…", "Mortgage, insurance, subscriptions…"),
     },
     {
       href: routes.splits,
       icon: <Users className="size-5" />,
       color: "var(--success)",
-      title: "Dividir gastos",
-      text: splitTotals.owedCents > 0 ? `Te deben ${formatMoney(splitTotals.owedCents, currency, { trimZeros: true })}` : "Reparte una cena y marca quién ha pagado",
+      title: t("Dividir gastos", "Split bills"),
+      text: splitTotals.owedCents > 0 ? `${t("Te deben", "You're owed")} ${formatMoney(splitTotals.owedCents, currency, { locale, trimZeros: true })}` : t("Reparte una cena y marca quién ha pagado", "Split a dinner and tick off who has paid"),
     },
     ...(COLLECTION_ENABLED
       ? [
@@ -207,8 +212,8 @@ export default async function DashboardPage() {
             href: routes.collection,
             icon: <Layers className="size-5" />,
             color: "var(--warning)",
-            title: "Mi colección",
-            text: cardCount ? `${cardCount} ${cardCount === 1 ? "carta distinta" : "cartas distintas"} · ver valor` : "Tus cartas de Pokémon con su precio",
+            title: t("Mi colección", "My collection"),
+            text: cardCount ? `${cardCount} ${cardCount === 1 ? t("carta distinta", "unique card") : t("cartas distintas", "unique cards")} · ${t("ver valor", "see value")}` : t("Tus cartas de Pokémon con su precio", "Your Pokémon cards with their prices"),
           },
         ]
       : []),
@@ -216,8 +221,8 @@ export default async function DashboardPage() {
       href: routes.links,
       icon: <Link2 className="size-5" />,
       color: "var(--brand-fg)",
-      title: "Links de interés",
-      text: "Bancos, brókers y carteras, explicados",
+      title: t("Links de interés", "Useful links"),
+      text: t("Bancos, brókers y carteras, explicados", "Banks, brokers and wallets, explained"),
     },
   ];
 
@@ -225,40 +230,46 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-6 lg:gap-8">
       <header className="flex flex-col gap-0.5">
         <h1 className="text-[28px] font-extrabold leading-tight sm:text-4xl">
-          {firstName ? `Hola, ${firstName}` : "Hola"}
+          {firstName ? `${t("Hola", "Hi")}, ${firstName}` : t("Hola", "Hi")}
         </h1>
-        <p className="text-fg-muted first-letter:uppercase">{formatDate(today, "long")}</p>
+        <p className="text-fg-muted first-letter:uppercase">{formatDate(today, "long", locale)}</p>
       </header>
 
       <DashboardHero
-        label={hasAccounts ? "Todo tu dinero, hoy" : hasWealth ? "Inversiones y carteras, a precio de hoy" : `Balance de ${monthName(today, true)}`}
+        label={
+          hasAccounts
+            ? t("Todo tu dinero, hoy", "All your money, today")
+            : hasWealth
+              ? t("Inversiones y carteras, a precio de hoy", "Investments and wallets, at today's prices")
+              : t(`Balance de ${monthName(today, locale, true)}`, `${monthName(today, locale, true)} balance`)
+        }
         valueCents={hasWealth ? portfolio.valueCents + wallets.totalCents + accountsTotalCents : cashflow.netCents}
         currency={currency}
         deltaRatio={hasInvestments ? portfolio.pnlRatio : null}
         deltaCents={hasInvestments ? portfolio.pnlCents : null}
-        deltaCaption={hasInvestments ? (hasAccounts ? "en tus inversiones" : "desde que invertiste") : undefined}
+        deltaCaption={hasInvestments ? (hasAccounts ? t("en tus inversiones", "on your investments") : t("desde que invertiste", "since you invested")) : undefined}
         note={heroNote}
         cells={cells}
         calm={!hasWealth && cashflow.netCents < 0}
       />
 
       {/* Accesos rápidos */}
-      <nav aria-label="Acciones rápidas" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <QuickLink href={routes.scan} icon={<ScanLine className="size-[18px]" />} label="Escanear ticket" primary />
+      <nav aria-label={t("Acciones rápidas", "Quick actions")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <QuickLink href={routes.scan} icon={<ScanLine className="size-[18px]" />} label={t("Escanear ticket", "Scan receipt")} primary />
         <QuickLink
           href={`${routes.transactions}?nuevo=gasto`}
           icon={<ArrowUpRight className="size-[18px]" />}
-          label="Gasto"
+          label={t("Gasto", "Expense")}
         />
         <QuickLink
           href={`${routes.transactions}?nuevo=ingreso`}
           icon={<ArrowDownLeft className="size-[18px]" />}
-          label="Ingreso"
+          label={t("Ingreso", "Income")}
         />
         <QuickLink
           href={`${routes.investments}?nueva=1`}
           icon={<TrendingUp className="size-[18px]" />}
-          label="Inversión"
+          label={t("Inversión", "Investment")}
         />
         <QuickLink href={`${routes.wallets}?nueva=1`} icon={<Wallet className="size-[18px]" />} label="Wallet" />
       </nav>
@@ -266,7 +277,7 @@ export default async function DashboardPage() {
       {/* Herramientas: arriba, porque en móvil no tienen pestaña propia en la barra inferior. */}
       <section aria-labelledby="herramientas" className="flex flex-col gap-3">
         <h2 id="herramientas" className="text-xl font-bold">
-          Herramientas
+          {t("Herramientas", "Tools")}
         </h2>
         <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {tools.map((tool) => (
@@ -293,19 +304,19 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-6 [&>*]:min-w-0">
         {/* Ingresos y gastos */}
         <Card radius="blob" padding="lg" className="flex flex-col gap-5">
-          <SectionHeading title="Ingresos y gastos" href={routes.transactions} linkLabel="Ver movimientos" />
+          <SectionHeading title={t("Ingresos y gastos", "Income and expenses")} href={routes.transactions} linkLabel={t("Ver movimientos", "View transactions")} />
           {/* min-w-0 + overflow-wrap: "12.345,67 €" no tiene espacios partibles y a 360 px desbordaba la tarjeta. */}
           <dl className="grid grid-cols-2 gap-3">
             <div className="min-w-0 rounded-card bg-surface-sunken p-4">
-              <dt className="text-sm text-fg-muted">Ingresos de {monthName(today)}</dt>
+              <dt className="text-sm text-fg-muted">{t(`Ingresos de ${monthName(today, locale)}`, `${monthName(today, locale)} income`)}</dt>
               <dd className="money mt-1 text-xl font-bold text-success-fg [overflow-wrap:anywhere] sm:text-2xl">
-                {formatMoney(cashflow.incomeCents, currency, { trimZeros: true })}
+                {formatMoney(cashflow.incomeCents, currency, { locale, trimZeros: true })}
               </dd>
             </div>
             <div className="min-w-0 rounded-card bg-surface-sunken p-4">
-              <dt className="text-sm text-fg-muted">Gastos de {monthName(today)}</dt>
+              <dt className="text-sm text-fg-muted">{t(`Gastos de ${monthName(today, locale)}`, `${monthName(today, locale)} expenses`)}</dt>
               <dd className="money mt-1 text-xl font-bold text-fg [overflow-wrap:anywhere] sm:text-2xl">
-                {formatMoney(cashflow.expenseCents, currency, { trimZeros: true })}
+                {formatMoney(cashflow.expenseCents, currency, { locale, trimZeros: true })}
               </dd>
             </div>
           </dl>
@@ -313,21 +324,21 @@ export default async function DashboardPage() {
             <CashflowBars months={monthsForChart} currency={currency} />
           ) : (
             <InlineEmpty
-              text="Cuando apuntes ingresos y gastos, aquí verás cómo evoluciona cada mes."
+              text={t("Cuando apuntes ingresos y gastos, aquí verás cómo evoluciona cada mes.", "Once you add income and expenses, you'll see how each month compares here.")}
               href={`${routes.transactions}?nuevo=gasto`}
-              cta="Añadir el primero"
+              cta={t("Añadir el primero", "Add your first")}
             />
           )}
           {cashflow.approximate ? (
             <p className="text-xs text-fg-subtle">
-              Hay movimientos en otra moneda sin tipo de cambio disponible: el total es aproximado.
+              {t("Hay movimientos en otra moneda sin tipo de cambio disponible: el total es aproximado.", "Some transactions are in a currency with no exchange rate available, so the total is approximate.")}
             </p>
           ) : null}
         </Card>
 
         {/* Reparto del gasto */}
         <Card radius="blob" padding="lg" className="flex flex-col gap-5">
-          <SectionHeading title={`En qué se va ${monthName(today)}`} href={routes.transactions} linkLabel="Ver detalle" />
+          <SectionHeading title={t(`En qué se va ${monthName(today, locale)}`, `Your ${monthName(today, locale)} spending`)} href={routes.transactions} linkLabel={t("Ver detalle", "View details")} />
           {donutSegments.length > 0 ? (
             <div className="flex flex-col items-center gap-5 sm:max-xl:flex-row sm:max-xl:items-center">
               <div className="shrink-0">
@@ -348,11 +359,11 @@ export default async function DashboardPage() {
                           size="sm"
                         />
                         <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-fg group-hover:text-brand-fg">
-                          {category.name}
+                          {categoryName(category, lang)}
                         </span>
-                        <span className="tabular text-sm text-fg-subtle">{Math.round(item.share * 100)} %</span>
+                        <span className="tabular text-sm text-fg-subtle">{t(`${Math.round(item.share * 100)} %`, `${Math.round(item.share * 100)}%`)}</span>
                         <span className="money shrink-0 text-right text-[15px] font-bold text-fg">
-                          {formatMoney(item.totalCents, currency, { trimZeros: true })}
+                          {formatMoney(item.totalCents, currency, { locale, trimZeros: true })}
                         </span>
                       </Link>
                     </li>
@@ -362,9 +373,9 @@ export default async function DashboardPage() {
             </div>
           ) : (
             <InlineEmpty
-              text="Sin gastos este mes. Escanea un ticket y aparecerá aquí clasificado."
+              text={t("Sin gastos este mes. Escanea un ticket y aparecerá aquí clasificado.", "No expenses this month. Scan a receipt and it will show up here, sorted by category.")}
               href={routes.scan}
-              cta="Escanear ticket"
+              cta={t("Escanear ticket", "Scan receipt")}
             />
           )}
         </Card>
@@ -372,7 +383,7 @@ export default async function DashboardPage() {
         {/* Últimos movimientos */}
         <Card radius="blob" padding="none" className="flex flex-col overflow-hidden">
           <div className="px-6 pt-6">
-            <SectionHeading title="Últimos movimientos" href={routes.transactions} linkLabel="Ver todos" />
+            <SectionHeading title={t("Últimos movimientos", "Latest transactions")} href={routes.transactions} linkLabel={t("Ver todos", "View all")} />
           </div>
           {recent.length > 0 ? (
             <ul className="mt-2 flex flex-col divide-y divide-line pb-2">
@@ -383,6 +394,7 @@ export default async function DashboardPage() {
                     category={findCategory(tx.categoryId, categories, tx.kind)}
                     href={`${routes.transactions}?editar=${encodeURIComponent(tx.id)}`}
                     showDate
+                    lang={lang}
                     className="px-6"
                   />
                 </li>
@@ -391,9 +403,9 @@ export default async function DashboardPage() {
           ) : (
             <div className="p-6 pt-4">
               <InlineEmpty
-                text="Todavía no has apuntado nada."
+                text={t("Todavía no has apuntado nada.", "You haven't added anything yet.")}
                 href={`${routes.transactions}?nuevo=gasto`}
-                cta="Añadir un gasto"
+                cta={t("Añadir un gasto", "Add an expense")}
               />
             </div>
           )}
@@ -401,7 +413,7 @@ export default async function DashboardPage() {
 
         {/* Inversiones */}
         <Card radius="blob" padding="lg" className="flex flex-col gap-4">
-          <SectionHeading title="Tus inversiones" href={routes.investments} linkLabel="Ver cartera" />
+          <SectionHeading title={t("Tus inversiones", "Your investments")} href={routes.investments} linkLabel={t("Ver cartera", "View portfolio")} />
           {topPositions.length > 0 ? (
             <ul className="flex flex-col gap-1">
               {topPositions.map((position) => (
@@ -420,7 +432,7 @@ export default async function DashboardPage() {
                     </span>
                     <span className="flex flex-col items-end gap-1">
                       <span className="money text-[15px] font-bold text-fg">
-                        {formatMoney(position.valueCents, currency)}
+                        {formatMoney(position.valueCents, currency, { locale })}
                       </span>
                       <Delta ratio={position.pnlRatio} size="sm" />
                     </span>
@@ -430,15 +442,18 @@ export default async function DashboardPage() {
             </ul>
           ) : portfolioFailed ? (
             <InlineEmpty
-              text="No hemos podido cargar tus inversiones ahora mismo. Vuelve a intentarlo en un momento."
+              text={t("No hemos podido cargar tus inversiones ahora mismo. Vuelve a intentarlo en un momento.", "We couldn't load your investments just now. Try again in a moment.")}
               href={routes.investments}
-              cta="Abrir inversiones"
+              cta={t("Abrir inversiones", "Open investments")}
             />
           ) : (
             <InlineEmpty
-              text={`Apunta cuánto invertiste y cuándo: ${site.name} te dice cuánto vale hoy.`}
+              text={t(
+                `Apunta cuánto invertiste y cuándo: ${site.name} te dice cuánto vale hoy.`,
+                `Enter how much you invested and when, and ${site.name} tells you what it's worth today.`,
+              )}
               href={`${routes.investments}?nueva=1`}
-              cta="Añadir inversión"
+              cta={t("Añadir inversión", "Add investment")}
             />
           )}
         </Card>
@@ -446,7 +461,7 @@ export default async function DashboardPage() {
         {/* Presupuestos */}
         {budgetsAtRisk.length > 0 ? (
           <Card radius="blob" padding="lg" className="flex flex-col gap-4 xl:col-span-2">
-            <SectionHeading title="Presupuestos del mes" href={BUDGETS_PATH} linkLabel="Gestionar" />
+            <SectionHeading title={t("Presupuestos del mes", "This month's budgets")} href={BUDGETS_PATH} linkLabel={t("Gestionar", "Manage")} />
             <ul className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
               {budgetsAtRisk.map(({ budget, category, spentCents, limitCents, ratio }) => (
                 <li key={budget.id} className="flex flex-col gap-2">
@@ -456,13 +471,13 @@ export default async function DashboardPage() {
                       color={category.color}
                       size="sm"
                     />
-                    <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-fg">{category.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-fg">{categoryName(category, lang)}</span>
                     <span className="tabular text-sm text-fg-muted">
-                      {formatMoney(spentCents, currency, { trimZeros: true })} de{" "}
-                      {formatMoney(limitCents, currency, { trimZeros: true })}
+                      {formatMoney(spentCents, currency, { locale, trimZeros: true })} {t("de", "of")}{" "}
+                      {formatMoney(limitCents, currency, { locale, trimZeros: true })}
                     </span>
                   </div>
-                  <ProgressBar value={ratio} autoTone ariaLabel={`Presupuesto de ${category.name}`} />
+                  <ProgressBar value={ratio} autoTone ariaLabel={t(`Presupuesto de ${categoryName(category, lang)}`, `${categoryName(category, lang)} budget`)} />
                 </li>
               ))}
             </ul>
@@ -472,7 +487,7 @@ export default async function DashboardPage() {
 
       {/* Links de interés: siempre al final */}
       <section aria-labelledby="links-interes" className="flex flex-col gap-3">
-        <SectionHeading title="Links de interés" href={routes.links} linkLabel="Ver todos" id="links-interes" />
+        <SectionHeading title={t("Links de interés", "Useful links")} href={routes.links} linkLabel={t("Ver todos", "View all")} id="links-interes" />
         <LinksGrid links={INTEREST_LINKS} compact className="xl:grid-cols-4" />
       </section>
     </div>
@@ -542,34 +557,35 @@ function InlineEmpty({ text, href, cta }: { text: string; href: string; cta: str
 }
 
 /** Bienvenida para cuentas recién creadas: tres caminos reales para empezar. */
-function FirstSteps() {
+async function FirstSteps() {
+  const { t } = await getI18n();
   const steps = [
     {
       href: routes.scan,
       icon: <ScanLine className="size-5" />,
       color: "var(--brand-500)",
-      title: "Escanea tu primer ticket",
-      text: "Haz una foto y el gasto se rellena solo.",
+      title: t("Escanea tu primer ticket", "Scan your first receipt"),
+      text: t("Haz una foto y el gasto se rellena solo.", "Take a photo and the expense fills itself in."),
     },
     {
       href: `${routes.investments}?nueva=1`,
       icon: <PiggyBank className="size-5" />,
       color: "var(--info)",
-      title: "Apunta una inversión",
-      text: "Dinos cuánto pusiste y cuándo; verás lo que vale hoy.",
+      title: t("Apunta una inversión", "Add an investment"),
+      text: t("Dinos cuánto pusiste y cuándo; verás lo que vale hoy.", "Tell us how much you put in and when, and see what it's worth today."),
     },
     {
       href: `${routes.wallets}?nueva=1`,
       icon: <Wallet className="size-5" />,
       color: "var(--warning)",
-      title: "Conecta una wallet",
-      text: "Solo con tu dirección pública, en modo lectura.",
+      title: t("Conecta una wallet", "Connect a wallet"),
+      text: t("Solo con tu dirección pública, en modo lectura.", "Just your public address, read-only."),
     },
   ];
   return (
     <section aria-labelledby="primeros-pasos" className="flex flex-col gap-3">
       <h2 id="primeros-pasos" className="text-xl font-bold">
-        Por dónde empezar
+        {t("Por dónde empezar", "Where to start")}
       </h2>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {steps.map((step) => (

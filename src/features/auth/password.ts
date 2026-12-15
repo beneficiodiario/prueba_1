@@ -1,3 +1,5 @@
+import { DEFAULT_LANG, translator, type Lang } from "@/lib/i18n";
+
 /**
  * Ayuda en vivo sobre la fortaleza de una contraseña.
  * Única regla obligatoria: al menos 8 caracteres (igual que el servidor).
@@ -27,12 +29,12 @@ export interface PasswordStrength {
   warning: string | null;
 }
 
-const LABELS: Record<StrengthScore, string> = {
-  0: "Demasiado corta",
-  1: "Débil",
-  2: "Aceptable",
-  3: "Buena",
-  4: "Muy buena",
+const LABELS: Record<StrengthScore, Record<Lang, string>> = {
+  0: { es: "Demasiado corta", en: "Too short" },
+  1: { es: "Débil", en: "Weak" },
+  2: { es: "Aceptable", en: "Fair" },
+  3: { es: "Buena", en: "Good" },
+  4: { es: "Muy buena", en: "Very good" },
 };
 
 /** Contraseñas muy frecuentes (de 8+ caracteres) que se adivinan en segundos. */
@@ -67,7 +69,8 @@ function isTrivial(password: string): boolean {
   return false;
 }
 
-export function passwordStrength(password: string): PasswordStrength {
+export function passwordStrength(password: string, lang: Lang = DEFAULT_LANG): PasswordStrength {
+  const t = translator(lang);
   const length = [...password].length;
   const classes = characterClasses(password);
   const longEnough = length >= MIN_PASSWORD_LENGTH;
@@ -85,17 +88,17 @@ export function passwordStrength(password: string): PasswordStrength {
 
   return {
     score,
-    label: LABELS[score],
+    label: LABELS[score][lang],
     valid: longEnough && !tooLong,
     warning: tooLong
-      ? `Usa como máximo ${MAX_PASSWORD_LENGTH} caracteres.`
+      ? t(`Usa como máximo ${MAX_PASSWORD_LENGTH} caracteres.`, `Use ${MAX_PASSWORD_LENGTH} characters at most.`)
       : trivial
-        ? "Es una contraseña muy común o predecible: elige otra."
+        ? t("Es una contraseña muy común o predecible: elige otra.", "That password is very common or predictable: choose another.")
         : null,
     hints: [
-      { id: "length", label: `Al menos ${MIN_PASSWORD_LENGTH} caracteres`, met: longEnough, required: true },
-      { id: "longer", label: "12 o más es mejor (una frase sirve)", met: length >= 12, required: false },
-      { id: "mix", label: "Mezcla letras, números o símbolos", met: classes >= 2, required: false },
+      { id: "length", label: t(`Al menos ${MIN_PASSWORD_LENGTH} caracteres`, `At least ${MIN_PASSWORD_LENGTH} characters`), met: longEnough, required: true },
+      { id: "longer", label: t("12 o más es mejor (una frase sirve)", "12 or more is better (a phrase works)"), met: length >= 12, required: false },
+      { id: "mix", label: t("Mezcla letras, números o símbolos", "Mix letters, numbers or symbols"), met: classes >= 2, required: false },
     ],
   };
 }

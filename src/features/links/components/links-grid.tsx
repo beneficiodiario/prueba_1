@@ -3,10 +3,12 @@ import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/site";
-import { LINK_CATEGORIES, type InterestLink } from "../catalog";
+import { getI18n } from "@/server/i18n";
+import { LINK_CATEGORIES, linkTexts, type InterestLink } from "../catalog";
 
 /** Tarjetas de los links de interés: imagen promocional, nombre y una línea. Llevan a la ficha de lectura. */
-export function LinksGrid({ links, compact = false, className }: { links: InterestLink[]; compact?: boolean; className?: string }) {
+export async function LinksGrid({ links, compact = false, className }: { links: InterestLink[]; compact?: boolean; className?: string }) {
+  const { t, lang } = await getI18n();
   return (
     // Compacto (dashboard): 2 columnas ya en móvil para que no ocupe una pantalla por link.
     <ul className={cn("grid sm:grid-cols-2", compact ? "grid-cols-2 gap-3 sm:gap-4" : "grid-cols-1 gap-4 xl:grid-cols-2", className)}>
@@ -31,12 +33,12 @@ export function LinksGrid({ links, compact = false, className }: { links: Intere
               <span className="flex items-center justify-between gap-2">
                 <span className={cn("truncate font-display font-bold text-fg", compact ? "text-base sm:text-lg" : "text-lg")}>{link.name}</span>
                 <Badge size="sm" className={cn(compact && "max-sm:hidden")}>
-                  {LINK_CATEGORIES[link.category]}
+                  {LINK_CATEGORIES[link.category][lang]}
                 </Badge>
               </span>
-              <span className={cn("text-sm text-fg-muted", compact && "max-sm:hidden")}>{link.tagline}</span>
+              <span className={cn("text-sm text-fg-muted", compact && "max-sm:hidden")}>{linkTexts(link, lang).tagline}</span>
               <span className="mt-auto inline-flex items-center gap-0.5 pt-2 text-sm font-semibold text-brand-fg">
-                Qué es y qué ganas
+                {t("Qué es y qué ganas", "What it is and what you get")}
                 <ChevronRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
               </span>
             </span>

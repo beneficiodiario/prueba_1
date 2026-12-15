@@ -1,0 +1,149 @@
+import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
+import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
+import { LANG_COOKIE, type Lang } from "@/lib/i18n";
+import { site } from "@/lib/site";
+import {
+  aiProvider,
+  chainDataSources,
+  cookieInventory,
+  infrastructureProviders,
+  marketDataSources,
+  retention,
+  storedData,
+  walletNetworks,
+  type CookieEntry,
+  type ServiceProvider,
+} from "./legal-data";
+
+/**
+ * Versión inglesa de `legal-data.ts` y selector por idioma. Cada lista lleva las mismas entradas
+ * y en el mismo orden que la española: si cambias una, cambia la otra (lo comprueba `english-copy.test.tsx`).
+ */
+
+export interface LegalData {
+  infrastructureProviders: readonly ServiceProvider[];
+  aiProvider: { name: string; entity: string };
+  storedData: readonly string[];
+  marketDataSources: readonly string[];
+  walletNetworks: readonly string[];
+  chainDataSources: readonly string[];
+  cookieInventory: readonly CookieEntry[];
+}
+
+const own = `${site.name} (first-party)`;
+
+const en: LegalData = {
+  infrastructureProviders: [
+    {
+      name: "Vercel",
+      entity: "Vercel Inc., United States",
+      location: "server functions in the Frankfurt region (Germany, European Union)",
+      role: "Runs the application and serves the website: the requests you make when using it pass through its network, with your IP address.",
+      outsideEea: true,
+    },
+    {
+      name: "Upstash",
+      entity: "Upstash, Inc., United States",
+      location: "Redis database in the Frankfurt region (Germany, European Union)",
+      role: "Stores the database: your account, your sessions, everything you enter in the application, your receipt photos and your profile photo.",
+      outsideEea: true,
+    },
+    {
+      name: "Brevo",
+      entity: "Sendinblue SAS, France",
+      location: "European Union",
+      role: "Sends the emails with the access code and the password reset emails. It receives your email address and the content of that message.",
+      outsideEea: false,
+    },
+  ],
+  aiProvider: { name: "Anthropic", entity: "Anthropic, PBC, United States" },
+  storedData: [
+    "your account: name, email address and, only if you decide to create one, your password transformed into a hash",
+    "single-use access codes, also as a hash, until they expire",
+    "your active sessions",
+    "expenses and income, categories and budgets",
+    "the money accounts you create (name, type, currency and balance) and the transfers between them",
+    "investment trades",
+    "the public addresses or xpubs of your wallets, with the latest balances read",
+    "your preferences",
+    "your receipt photos, recompressed and without EXIF metadata or GPS location",
+    "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, and your invite code",
+    "your profile photo, if you upload one, cropped to 256 × 256 pixels, recompressed and without EXIF metadata or GPS location",
+    "invitations: who invited you, if you joined with a code, and which accounts you invited, only to count them and to delete that link when either of the two accounts is deleted",
+  ],
+  marketDataSources: [
+    "CoinGecko (cryptocurrencies)",
+    "Yahoo Finance (shares, ETFs and funds)",
+    "Frankfurter, with the European Central Bank reference rates (currencies)",
+    "the public APIs of Coinbase and Binance (cryptocurrency prices when CoinGecko does not respond)",
+  ],
+  walletNetworks: walletNetworks.map((n) => (n === "Bitcoin (dirección o xpub)" ? "Bitcoin (address or xpub)" : n)),
+  chainDataSources: [
+    "mempool.space and blockstream.info (Bitcoin)",
+    "litecoinspace.org, BlockCypher and Blockchair (Litecoin and Dogecoin)",
+    "Blockscout instances and public RPC nodes (Ethereum, Arbitrum, Optimism, Base, Polygon and BNB Chain)",
+    "public Solana RPC nodes",
+    "public XRP Ledger servers",
+    "TronGrid (Tron)",
+  ],
+  cookieInventory: [
+    {
+      name: `${AUTH_COOKIE_PREFIX}.session_token`,
+      purpose: "Identifies your signed-in session securely (signed, HttpOnly, SameSite=Lax).",
+      type: "Strictly necessary technical cookie",
+      duration: `${retention.sessionDays} days from last use (renewed at most once a day) or until you sign out`,
+      owner: own,
+    },
+    {
+      name: LANG_COOKIE,
+      purpose:
+        "Remembers the language you see the application in on this device. It only stores “es” or “en”. It is created when you choose a language, when you arrive through a link that already sets it (/es or /en) or when you sign in.",
+      type: "Preference cookie (language), requested by you",
+      duration: "1 year, or until you delete it from your browser",
+      owner: own,
+    },
+    {
+      name: "theme",
+      purpose: "Remembers whether you prefer the light or dark theme. It only exists if you change it yourself.",
+      type: "Local storage (localStorage), preference requested by you",
+      duration: "Until you delete it from your browser",
+      owner: own,
+    },
+    {
+      name: "cookie-consent",
+      purpose: "Stores your choice in the cookie notice and the date you made it, so we do not ask you again.",
+      type: "Local storage (localStorage), strictly necessary",
+      duration: "Until you delete it from your browser",
+      owner: own,
+    },
+    {
+      name: INSTALL_DISMISS_KEY,
+      purpose: `Remembers that you tapped “Not now” on the invitation to install the app, so it is not shown again for ${INSTALL_DISMISS_DAYS} days.`,
+      type: "Local storage (localStorage), preference requested by you",
+      duration: `${INSTALL_DISMISS_DAYS} days; ignored after that period`,
+      owner: own,
+    },
+    {
+      name: "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
+      purpose:
+        "Service worker cache with the app code, the icons, the receipt reading engine and the offline page, so that it loads faster. It contains no personal or financial data.",
+      type: "Browser cache storage (Cache Storage), strictly necessary",
+      duration: "Until a new version of the app is published or you delete it from your browser",
+      owner: own,
+    },
+  ],
+};
+
+const es: LegalData = {
+  infrastructureProviders,
+  aiProvider,
+  storedData,
+  marketDataSources,
+  walletNetworks,
+  chainDataSources,
+  cookieInventory,
+};
+
+export function legalDataFor(lang: Lang): LegalData {
+  return lang === "en" ? en : es;
+}

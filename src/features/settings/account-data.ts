@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { currentLang } from "@/server/i18n";
 import { auth } from "@/lib/auth";
 import { getSignInMethods } from "@/features/auth/server";
 import { getSession } from "@/server/session";
@@ -80,7 +81,7 @@ export async function getSecurityOverview(userId: string): Promise<SecurityOverv
   const summaries = sessions
     .filter((s) => s.userId === userId && toMs(s.expiresAt) > now)
     .map((s): SessionSummary => {
-      const device = parseUserAgent(s.userAgent ?? null);
+      const device = parseUserAgent(s.userAgent ?? null, currentLang());
       return {
         id: s.id,
         label: device.label,

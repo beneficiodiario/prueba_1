@@ -6,6 +6,7 @@ import { DEFAULT_CATEGORIES, isDefaultCategoryId } from "@/lib/categories";
 import { tables, withUserLock } from "@/lib/db";
 import type { OcrEngine, ParsedReceipt, Receipt, ReceiptStatus } from "@/lib/db/schema/receipts";
 import { ApiError, parseOrThrow } from "@/server/api";
+import { tr } from "@/server/i18n";
 import {
   deleteFile,
   readStoredFile,
@@ -43,19 +44,32 @@ export const MAX_RECEIPT_PHOTO_BYTES_PER_USER = 20 * 1024 * 1024;
 export const MAX_STORED_OCR_CHARS = 4000;
 
 const RECEIPT_QUOTA: StorageQuota = { maxFiles: MAX_RECEIPT_PHOTOS_PER_USER, maxBytes: MAX_RECEIPT_PHOTO_BYTES_PER_USER };
-const QUOTA_MESSAGES: Record<StorageQuotaReason, string> = {
-  files: `Has llegado al máximo de ${MAX_RECEIPT_PHOTOS_PER_USER} tickets con foto. Borra algunos antiguos desde «Tickets recientes» para poder guardar más.`,
-  bytes: `Tus fotos de tickets ya ocupan el máximo de ${MAX_RECEIPT_PHOTO_BYTES_PER_USER / (1024 * 1024)} MB. Borra algunos antiguos desde «Tickets recientes» para poder guardar más.`,
-  global: "Ahora mismo no queda espacio para guardar más fotos de tickets. Puedes añadir el gasto sin foto desde Movimientos.",
-};
-const DUPLICATE_IN_PROGRESS = "Este gasto ya se está guardando. Espera un momento y revisa tus movimientos.";
+const quotaMessages = (): Record<StorageQuotaReason, string> => ({
+  files: tr(
+    `Has llegado al máximo de ${MAX_RECEIPT_PHOTOS_PER_USER} tickets con foto. Borra algunos antiguos desde «Tickets recientes» para poder guardar más.`,
+    `You’ve reached the limit of ${MAX_RECEIPT_PHOTOS_PER_USER} receipts with a photo. Delete some old ones from “Recent receipts” to save more.`,
+  ),
+  bytes: tr(
+    `Tus fotos de tickets ya ocupan el máximo de ${MAX_RECEIPT_PHOTO_BYTES_PER_USER / (1024 * 1024)} MB. Borra algunos antiguos desde «Tickets recientes» para poder guardar más.`,
+    `Your receipt photos already take up the maximum of ${MAX_RECEIPT_PHOTO_BYTES_PER_USER / (1024 * 1024)} MB. Delete some old ones from “Recent receipts” to save more.`,
+  ),
+  global: tr(
+    "Ahora mismo no queda espacio para guardar más fotos de tickets. Puedes añadir el gasto sin foto desde Movimientos.",
+    "There’s no space left for more receipt photos right now. You can add the expense without a photo from Transactions.",
+  ),
+});
+const duplicateInProgress = () =>
+  tr(
+    "Este gasto ya se está guardando. Espera un momento y revisa tus movimientos.",
+    "This expense is already being saved. Wait a moment and check your transactions.",
+  );
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** Si el ticket `receiptId` ya existe (doble envío o reintento tras un corte), devuelve lo ya guardado. */
 function previousSave(row: Receipt | null): SavedReceipt | null {
   if (!row) return null;
   // La otra petición aún no ha terminado (o se cortó a mitad): no se crea un segundo gasto.
-  if (!row.transactionId) throw new ApiError(409, DUPLICATE_IN_PROGRESS);
+  if (!row.transactionId) throw new ApiError(409, duplicateInProgress());
   return { receiptId: row.id, transactionId: row.transactionId };
 }
 
@@ -66,8 +80,8 @@ async function assertExpenseCategory(userId: string, categoryId: string): Promis
   };
   const preset = DEFAULT_CATEGORIES.find((c) => c.id === categoryId);
   const category = preset ?? (await getUserCategories(userId)).find((c) => c.id === categoryId);
-  if (!category) fail("Esa categoría no existe. Elige otra.");
-  else if (category.kind !== "expense") fail("Elige una categoría de gasto.");
+  if (!category) fail(tr("Esa categoría no existe. Elige otra.", "That category doesn’t exist. Choose another one."));
+  else if (category.kind !== "expense") fail(tr("Elige una categoría de gasto.", "Choose an expense category."));
 }
 
 /** Guarda la foto aplicando los cupos de tickets, con mensajes propios de esta pantalla. */
@@ -75,7 +89,7 @@ async function saveReceiptPhoto(key: string, data: Buffer): Promise<void> {
   try {
     await saveFile(key, data, { quota: RECEIPT_QUOTA });
   } catch (error) {
-    if (error instanceof StorageQuotaError) throw new ApiError(error.status, QUOTA_MESSAGES[error.reason]);
+    if (error instanceof StorageQuotaError) throw new ApiError(error.status, quotaMessages()[error.reason]);
     throw error;
   }
 }
@@ -90,7 +104,7 @@ async function saveReceiptPhoto(key: string, data: Buffer): Promise<void> {
 export async function saveScannedReceipt(userId: string, image: Uint8Array, rawFields: SaveReceiptFields): Promise<SavedReceipt> {
   const fields = parseOrThrow(saveReceiptFieldsSchema, rawFields);
   if (fields.taxCents != null && fields.taxCents >= fields.amountCents) {
-    throw new ApiError(400, "Revisa los datos introducidos.", { taxCents: "El IVA debe ser menor que el total." });
+    throw new ApiError(400, tr("Revisa los datos introducidos.", "Check the details you entered."), { taxCents: tr("El IVA debe ser menor que el total.", "VAT must be less than the total.") });
   }
   const receiptId = fields.clientId ?? randomUUID();
   if (fields.clientId) {
@@ -123,7 +137,7 @@ export async function saveScannedReceipt(userId: string, image: Uint8Array, rawF
   if (!(await tables.receipts.insertIfAbsent(userId, row))) {
     const previous = previousSave(await tables.receipts.get(userId, receiptId));
     if (previous) return previous;
-    throw new ApiError(409, DUPLICATE_IN_PROGRESS);
+    throw new ApiError(409, duplicateInProgress());
   }
   let fileSaved = false;
   let transactionId: string | null = null;
@@ -157,7 +171,10 @@ export async function saveScannedReceipt(userId: string, image: Uint8Array, rawF
     // Solo si la fila sigue ahí: si la persona borró el ticket pendiente mientras tanto, no se
     // resucita (sin foto) y se deshace el gasto.
     if (!(await tables.receipts.replaceIfExists(userId, { ...row, transactionId: tx.id, status: "confirmed" }))) {
-      throw new ApiError(409, "Has borrado este ticket mientras se guardaba. Vuelve a escanearlo si lo necesitas.");
+      throw new ApiError(409, tr(
+        "Has borrado este ticket mientras se guardaba. Vuelve a escanearlo si lo necesitas.",
+        "You deleted this receipt while it was being saved. Scan it again if you need it.",
+      ));
     }
     return { receiptId, transactionId: tx.id };
   } catch (error) {
@@ -236,7 +253,7 @@ export async function getReceiptImage(userId: string, receiptId: string): Promis
  */
 export async function deleteReceipt(userId: string, receiptId: string): Promise<void> {
   const row = isValidId(receiptId) ? await tables.receipts.get(userId, receiptId) : null;
-  if (!row) throw new ApiError(404, "No encontramos ese ticket.");
+  if (!row) throw new ApiError(404, tr("No encontramos ese ticket.", "We couldn’t find that receipt."));
   if (row.transactionId) {
     try {
       await updateTransaction(userId, row.transactionId, { receiptId: null });

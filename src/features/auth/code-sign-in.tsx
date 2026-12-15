@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, Input } from "@/components/ui";
 import { CodeStep } from "./code-step";
 import { FormAlert, focusFirstInvalid } from "./form-alert";
@@ -45,6 +46,7 @@ export function CodeSignIn({
   onStepChange,
 }: CodeSignInProps) {
   const reduced = useReducedMotion();
+  const { t, lang } = useI18n();
   const controller = useEmailCode({ onSignedIn });
   const { state, send, reset } = controller;
   const [email, setEmail] = useState("");
@@ -58,7 +60,7 @@ export function CodeSignIn({
     e.preventDefault();
     if (state.sending || disabled) return;
     setInitial(null);
-    const invalid = validateEmail(email);
+    const invalid = validateEmail(email, lang);
     setEmailError(invalid);
     const extrasOk = validateExtras ? validateExtras(!invalid) : true;
     if (invalid) {
@@ -97,7 +99,7 @@ export function CodeSignIn({
         <motion.form key="email" {...motionProps} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           <FormAlert>{state.formError ?? initial}</FormAlert>
           {beforeEmail}
-          <Field label="Correo electrónico" error={emailError} id={emailId}>
+          <Field label={t("Correo electrónico", "Email")} error={emailError} id={emailId}>
             <Input
               ref={emailRefCallback}
               type="email"
@@ -107,7 +109,7 @@ export function CodeSignIn({
               autoCapitalize="none"
               spellCheck={false}
               enterKeyHint="send"
-              placeholder="nombre@correo.com"
+              placeholder={t("nombre@correo.com", "name@email.com")}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -118,11 +120,11 @@ export function CodeSignIn({
           </Field>
           {afterEmail}
           <Button type="submit" size="lg" fullWidth loading={state.sending} disabled={disabled}>
-            Enviar código
+            {t("Enviar código", "Send code")}
           </Button>
           {footnote}
           <p className="sr-only" aria-live="polite">
-            {state.sending ? "Enviando el código…" : ""}
+            {state.sending ? t("Enviando el código…", "Sending the code…") : ""}
           </p>
         </motion.form>
       ) : (

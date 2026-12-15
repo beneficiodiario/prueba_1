@@ -1,0 +1,83 @@
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import AvisoLegalPage from "@/app/legal/aviso-legal/page";
+import CookiesPage from "@/app/legal/cookies/page";
+import PrivacidadPage from "@/app/legal/privacidad/page";
+import TerminosPage from "@/app/legal/terminos/page";
+import GuidePage from "@/app/(marketing)/[guia]/page";
+import HomePage from "@/app/(marketing)/page";
+import { I18nProvider } from "@/components/i18n/provider";
+import { landingContent } from "@/components/marketing/content-i18n";
+import type { Lang } from "@/lib/i18n";
+import { legal, routes } from "@/lib/site";
+import { legalDataFor } from "./legal-data-i18n";
+import { SiteFooter } from "./site-footer";
+
+/** La versión inglesa dice lo mismo que la española: mismas secciones, listas y datos, sin español suelto. */
+
+const request = vi.hoisted(() => ({ lang: "es" as "es" | "en" }));
+vi.mock("@/server/i18n", async () => {
+  const { i18nFor } = await import("@/lib/i18n");
+  return { getI18n: async () => i18nFor(request.lang) };
+});
+
+const pages: Record<string, () => ReactElement | Promise<ReactElement>> = {
+  landing: () => HomePage(),
+  "aviso legal": () => AvisoLegalPage(),
+  privacidad: () => PrivacidadPage(),
+  cookies: () => CookiesPage(),
+  términos: () => TerminosPage(),
+  pie: () => <SiteFooter />,
+  ...Object.fromEntries(Object.values(routes.guides).map((path) => [path, () => GuidePage({ params: Promise.resolve({ guia: path.slice(1) }) })])),
+};
+
+async function render(name: string, lang: Lang): Promise<string> {
+  request.lang = lang;
+  return renderToStaticMarkup(<I18nProvider lang={lang}>{await pages[name]()}</I18nProvider>);
+}
+
+const count = (markup: string, re: RegExp) => (markup.match(re) ?? []).length;
+
+describe("versión inglesa", () => {
+  it.each(Object.keys(pages))("%s: no queda español a la vista ni en los atributos", async (name) => {
+    const markup = (await render(name, "en"))
+      .replaceAll("Agencia Española de Protección de Datos", "")
+      // Rutas y anclas: no se traducen.
+      .replace(/\/(?:control-de-gastos|escanear-tickets|seguimiento-de-inversiones|dividir-gastos)/g, "")
+      .replace(/\b(?:href|id|aria-labelledby|aria-describedby)="[^"]*"/g, "");
+    expect(markup).not.toMatch(/[áéíóúñ¿¡«»]/i);
+    expect(markup).not.toMatch(/\b(?:el|los|las|del|una|para|con|sin|gastos|cuenta|datos|hoy|Cerrar|Entrar)\b/);
+  });
+
+  it.each(["aviso legal", "privacidad", "cookies", "términos"])("%s: misma estructura que el original", async (name) => {
+    const [es, en] = [await render(name, "es"), await render(name, "en")];
+    const ids = (markup: string) => [...markup.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids(en)).toEqual(ids(es));
+    for (const tag of [/<li[ >]/g, /<tr[ >]/g, /<h3[ >]/g, /<strong>/g, /mailto:/g]) expect(count(en, tag), String(tag)).toBe(count(es, tag));
+    expect(en).toContain("the Spanish version prevails");
+    expect(es).not.toContain("the Spanish version prevails");
+    expect(en).toContain(`dateTime="${legal.lastUpdated}"`);
+  });
+
+  it("los datos legales y los textos de la landing tienen las mismas entradas", () => {
+    const [es, en] = [legalDataFor("es"), legalDataFor("en")];
+    expect(en.infrastructureProviders.map((p) => [p.name, p.outsideEea])).toEqual(es.infrastructureProviders.map((p) => [p.name, p.outsideEea]));
+    expect(en.cookieInventory.map((c) => c.name)).toEqual(es.cookieInventory.map((c) => c.name));
+    for (const key of ["storedData", "marketDataSources", "walletNetworks", "chainDataSources"] as const) {
+      expect(en[key], key).toHaveLength(es[key].length);
+    }
+    const [landingEs, landingEn] = [landingContent("es"), landingContent("en")];
+    for (const key of ["pillars", "steps", "privacyPoints", "faq"] as const) expect(landingEn[key], key).toHaveLength(landingEs[key].length);
+  });
+
+  it("el JSON-LD de la portada va en el idioma que se ve", async () => {
+    for (const lang of ["es", "en"] as const) {
+      const markup = await render("landing", lang);
+      const json = /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/.exec(markup)?.[1] ?? "";
+      const blocks = JSON.parse(json) as { "@type": string; inLanguage?: string; mainEntity?: { name: string }[] }[];
+      expect(blocks.find((b) => b["@type"] === "WebSite")?.inLanguage).toBe(lang === "en" ? "en-GB" : "es-ES");
+      expect(blocks.find((b) => b["@type"] === "FAQPage")?.mainEntity?.map((q) => q.name)).toEqual(landingContent(lang).faq.map((f) => f.question));
+    }
+  });
+});

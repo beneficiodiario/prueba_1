@@ -4,7 +4,8 @@ import { kv, LockTimeoutError, tables, withUserLock } from "@/lib/db";
 import { dateInTimeZone, todayISO } from "@/lib/dates";
 import { legal } from "@/lib/site";
 import { ApiError, parseOrThrow } from "@/server/api";
-import { DEFAULT_FRAME, FRAMES, MILESTONES, findFrame, frameState, isFrameId, isSeasonOpen, reachedMilestones, type FrameId, type Metrics } from "../catalog";
+import { currentLang, tr } from "@/server/i18n";
+import { DEFAULT_FRAME, FRAMES, MILESTONES, findFrame, frameState, isFrameId, isSeasonOpen, milestoneText, reachedMilestones, type FrameId, type Metrics } from "../catalog";
 import {
   HANDLE_RE,
   MAX_DISPLAY_NAME,
@@ -20,10 +21,10 @@ import { avatarKey, handleKey, profileKey } from "./keys";
 import { forgetPublic, publicAvatarCache, publicProfileCache } from "./public-cache";
 import { countActiveReferrals } from "./referrals";
 import {
-  FALLBACK_DISPLAY_NAME,
   PROFILE_LOCK_SCOPE,
   ensureProfile,
   ensureProfileLocked,
+  fallbackDisplayName,
   parseStoredProfile,
   readProfile,
   resolveDisplayName,
@@ -45,8 +46,6 @@ import {
 
 export { applyReferral, findReferrer } from "./referrals";
 export { getAvatar, removeAvatar, setAvatar } from "./avatar";
-
-const FRAME_NOT_AVAILABLE = "Ese marco aún no es tuyo.";
 
 /** Caracteres de control, invisibles y de cambio de dirección del texto. */
 const INVISIBLE = /[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g;
@@ -70,36 +69,39 @@ export function normalizeHandle(value: string): string {
 }
 
 const displayNameSchema = z
-  .string({ error: "Escribe un nombre." })
-  .max(200, { error: `Máximo ${MAX_DISPLAY_NAME} caracteres.` })
+  .string({ error: () => tr("Escribe un nombre.", "Enter a name.") })
+  .max(200, { error: () => tr(`Máximo ${MAX_DISPLAY_NAME} caracteres.`, `No more than ${MAX_DISPLAY_NAME} characters.`) })
   .transform(cleanDisplayName)
   .pipe(
     z
       .string()
-      .min(1, { error: "Escribe un nombre." })
-      .max(MAX_DISPLAY_NAME, { error: `Máximo ${MAX_DISPLAY_NAME} caracteres.` })
-      .refine((name) => !isReservedName(name), { error: "Ese nombre está reservado. Elige otro." }),
+      .min(1, { error: () => tr("Escribe un nombre.", "Enter a name.") })
+      .max(MAX_DISPLAY_NAME, { error: () => tr(`Máximo ${MAX_DISPLAY_NAME} caracteres.`, `No more than ${MAX_DISPLAY_NAME} characters.`) })
+      .refine((name) => !isReservedName(name), { error: () => tr("Ese nombre está reservado. Elige otro.", "That name is reserved. Choose another one.") }),
   );
 
 const handleSchema = z
-  .string({ error: "Elige una dirección." })
-  .max(100, { error: "Usa como máximo 20 caracteres." })
+  .string({ error: () => tr("Elige una dirección.", "Choose an address.") })
+  .max(100, { error: () => tr("Usa como máximo 20 caracteres.", "Use no more than 20 characters.") })
   .transform(normalizeHandle)
   .pipe(
     z
       .string()
       .regex(HANDLE_RE, {
-        error: "Usa de 3 a 20 letras minúsculas, números, puntos o guiones, empezando y acabando en letra o número.",
+        error: () => tr(
+          "Usa de 3 a 20 letras minúsculas, números, puntos o guiones, empezando y acabando en letra o número.",
+          "Use 3 to 20 lowercase letters, numbers, full stops or hyphens, starting and ending with a letter or number.",
+        ),
       })
-      .refine((handle) => !isReservedHandle(handle), { error: "Esa dirección está reservada. Elige otra." }),
+      .refine((handle) => !isReservedHandle(handle), { error: () => tr("Esa dirección está reservada. Elige otra.", "That address is reserved. Choose another one.") }),
   );
 
 const updateSchema = z
   .object({
     displayName: displayNameSchema.optional(),
     handle: handleSchema.nullable().optional(),
-    isPublic: z.boolean({ error: "Valor no válido." }).optional(),
-    frameId: z.string().refine(isFrameId, { error: "Ese marco no existe." }).optional(),
+    isPublic: z.boolean({ error: () => tr("Valor no válido.", "Invalid value.") }).optional(),
+    frameId: z.string().refine(isFrameId, { error: () => tr("Ese marco no existe.", "That frame doesn’t exist.") }).optional(),
   });
 
 function toMyProfile(stored: StoredProfile, account: { name: string }): MyProfile {
@@ -164,6 +166,7 @@ export async function getProfileOverview(userId: string, account: { name: string
 
   const unlocked = new Set<string>(profile.unlocked);
   const today = todayISO();
+  const lang = currentLang();
   return {
     profile: toMyProfile(profile, account),
     metrics,
@@ -171,8 +174,7 @@ export async function getProfileOverview(userId: string, account: { name: string
       const done = unlocked.has(m.frameId) || metrics[m.metric] >= m.goal;
       return {
         id: m.id,
-        title: m.title,
-        description: m.description,
+        ...milestoneText(m, lang),
         metric: m.metric,
         goal: m.goal,
         current: done ? m.goal : Math.min(metrics[m.metric], m.goal),
@@ -187,7 +189,11 @@ export async function getProfileOverview(userId: string, account: { name: string
 }
 
 /** Mensaje para quien tiene el perfil retirado por moderación. */
-export const MODERATED_MESSAGE = `Tu perfil se ha ocultado por no cumplir las normas de la comunidad, así que no puede ser público ni tener foto. Si crees que es un error, escríbenos a ${legal.email}.`;
+const moderatedMessage = () =>
+  tr(
+    `Tu perfil se ha ocultado por no cumplir las normas de la comunidad, así que no puede ser público ni tener foto. Si crees que es un error, escríbenos a ${legal.email}.`,
+    `Your profile has been hidden for breaking the community guidelines, so it can’t be public or have a photo. If you think this is a mistake, email us at ${legal.email}.`,
+  );
 
 /**
  * Suelta una dirección que sigue reservada a nombre de `owner` aunque su perfil ya no la use
@@ -226,7 +232,9 @@ async function claimHandle(userId: string, handle: string): Promise<void> {
     if (owner === userId) return;
     if (typeof owner === "string" && owner && !(await releaseStaleHandle(owner, handle))) break;
   }
-  throw new ApiError(409, "Esa dirección ya la usa otra persona. Prueba con otra.", { handle: "Esa dirección ya la usa otra persona." });
+  throw new ApiError(409, tr("Esa dirección ya la usa otra persona. Prueba con otra.", "Someone else is already using that address. Try another one."), {
+    handle: tr("Esa dirección ya la usa otra persona.", "Someone else is already using that address."),
+  });
 }
 
 export async function updateProfile(userId: string, account: { name: string; email: string }, input: ProfileUpdateInput): Promise<MyProfile> {
@@ -240,7 +248,8 @@ export async function updateProfile(userId: string, account: { name: string; ema
     if (data.frameId !== undefined && data.frameId !== current.frameId) {
       const frame = findFrame(data.frameId);
       if (!frame || frameState(frame, new Set(current.unlocked), todayISO()) !== "disponible") {
-        throw new ApiError(400, FRAME_NOT_AVAILABLE, { frameId: FRAME_NOT_AVAILABLE });
+        const msg = tr("Ese marco aún no es tuyo.", "That frame isn’t yours yet.");
+        throw new ApiError(400, msg, { frameId: msg });
       }
       next.frameId = frame.id;
     }
@@ -248,12 +257,12 @@ export async function updateProfile(userId: string, account: { name: string; ema
     const handleChanges = data.handle !== undefined && data.handle !== current.handle;
     if (handleChanges) next.handle = data.handle ?? null;
     if (data.isPublic !== undefined) {
-      if (data.isPublic && current.moderated) throw new ApiError(403, MODERATED_MESSAGE);
+      if (data.isPublic && current.moderated) throw new ApiError(403, moderatedMessage());
       next.isPublic = data.isPublic && !current.moderated;
     }
     if (!next.handle) {
       if (data.isPublic === true) {
-        const msg = "Elige una dirección para tu perfil público.";
+        const msg = tr("Elige una dirección para tu perfil público.", "Choose an address for your public profile.");
         throw new ApiError(400, msg, { handle: msg });
       }
       next.isPublic = false;
@@ -279,9 +288,9 @@ export async function updateProfile(userId: string, account: { name: string; ema
 
 export async function claimFrame(userId: string, frameId: FrameId): Promise<void> {
   const frame = typeof frameId === "string" ? findFrame(frameId) : undefined;
-  if (!frame) throw new ApiError(400, "Ese marco no existe.");
-  if (frame.unlock.type !== "season") throw new ApiError(400, "Ese marco no se puede reclamar.");
-  if (!isSeasonOpen(frame.unlock, todayISO())) throw new ApiError(409, "Este evento no está abierto ahora. Vuelve en sus fechas.");
+  if (!frame) throw new ApiError(400, tr("Ese marco no existe.", "That frame doesn’t exist."));
+  if (frame.unlock.type !== "season") throw new ApiError(400, tr("Ese marco no se puede reclamar.", "That frame can’t be claimed."));
+  if (!isSeasonOpen(frame.unlock, todayISO())) throw new ApiError(409, tr("Este evento no está abierto ahora. Vuelve en sus fechas.", "This event isn’t open right now. Come back when it is."));
   await persistUnlocked(userId, [frame.id]);
 }
 
@@ -303,13 +312,30 @@ export async function getPublicProfile(handle: string): Promise<PublicProfile | 
   const normalized = normalizeHandle(handle);
   if (!HANDLE_RE.test(normalized)) return null;
   const cached = publicProfileCache.get(normalized);
-  if (cached !== undefined) return cached as PublicProfile | null;
+  if (cached !== undefined) return localizePublicProfile(cached as CachedPublicProfile | null);
   const value = await loadPublicProfile(normalized);
   publicProfileCache.set(normalized, value);
-  return value;
+  return localizePublicProfile(value);
 }
 
-async function loadPublicProfile(handle: string): Promise<PublicProfile | null> {
+/** Lo que se cachea no lleva textos traducibles: la misma entrada sirve a visitas en los dos idiomas. */
+interface CachedPublicProfile extends Omit<PublicProfile, "displayName" | "badges"> {
+  displayName: string | null;
+  badgeIds: string[];
+}
+
+function localizePublicProfile(cached: CachedPublicProfile | null): PublicProfile | null {
+  if (!cached) return null;
+  const { badgeIds, displayName, ...rest } = cached;
+  const lang = currentLang();
+  return {
+    ...rest,
+    displayName: displayName ?? fallbackDisplayName(),
+    badges: MILESTONES.filter((m) => badgeIds.includes(m.id)).map((m) => ({ id: m.id, ...milestoneText(m, lang) })),
+  };
+}
+
+async function loadPublicProfile(handle: string): Promise<CachedPublicProfile | null> {
   const found = await resolvePublic(handle);
   if (!found) return null;
   const { profile } = found;
@@ -317,11 +343,11 @@ async function loadPublicProfile(handle: string): Promise<PublicProfile | null> 
   // Solo estos campos: sin correo, importes, contadores ni id de usuario.
   return {
     handle: profile.handle!,
-    displayName: profile.displayName ?? FALLBACK_DISPLAY_NAME,
+    displayName: profile.displayName,
     frameId: profile.frameId,
     avatarVersion: profile.avatarVersion,
     referralCode: profile.referralCode!,
-    badges: MILESTONES.filter((m) => unlocked.has(m.frameId)).map((m) => ({ id: m.id, title: m.title, description: m.description })),
+    badgeIds: MILESTONES.filter((m) => unlocked.has(m.frameId)).map((m) => m.id),
     memberSince: profile.memberSince ?? dateInTimeZone(new Date(profile.createdAt || Date.now())).slice(0, 7),
   };
 }

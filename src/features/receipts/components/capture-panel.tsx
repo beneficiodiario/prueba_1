@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Camera, Images, LockKeyhole, ImageUp } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
@@ -18,6 +19,7 @@ interface CapturePanelProps {
 
 /** Captura: un botón grande que abre la cámara, galería y arrastrar/pegar en escritorio. */
 export function CapturePanel({ onFile, onIntent, error, aside, aiAutoUpload = false }: CapturePanelProps) {
+  const { t } = useI18n();
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -49,7 +51,7 @@ export function CapturePanel({ onFile, onIntent, error, aside, aiAutoUpload = fa
 
   return (
     <section
-      aria-label="Hacer foto del ticket"
+      aria-label={t("Hacer foto del ticket", "Take a photo of the receipt")}
       onDragOver={(e) => {
         if ([...e.dataTransfer.items].some((i) => i.kind === "file")) {
           e.preventDefault();
@@ -112,14 +114,14 @@ export function CapturePanel({ onFile, onIntent, error, aside, aiAutoUpload = fa
           onClick={() => pick(cameraRef.current)}
           className="shadow-glow"
         >
-          Hacer foto
+          {t("Hacer foto", "Take photo")}
         </Button>
         <Button variant="secondary" fullWidth leftIcon={<Images aria-hidden />} onClick={() => pick(galleryRef.current)}>
-          Elegir de la galería
+          {t("Elegir de la galería", "Choose from gallery")}
         </Button>
         <p className="hidden items-center justify-center gap-2 text-sm text-fg-subtle lg:flex">
           <ImageUp aria-hidden className="size-4" />
-          También puedes arrastrar la foto aquí o pegarla
+          {t("También puedes arrastrar la foto aquí o pegarla", "You can also drag the photo here or paste it")}
         </p>
       </div>
 
@@ -132,8 +134,14 @@ export function CapturePanel({ onFile, onIntent, error, aside, aiAutoUpload = fa
       <p className="mx-auto mt-5 flex max-w-sm items-start gap-2.5 text-[13px] leading-snug text-fg-muted">
         <LockKeyhole aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-fg" />
         {aiAutoUpload
-          ? "La lectura se hace en tu dispositivo. Como tienes activada la lectura con IA, si un ticket no se lee bien enviaremos su foto para mejorarla. Puedes desactivarlo en Ajustes."
-          : "La lectura se hace en tu dispositivo: la foto no sale de tu móvil hasta que guardas el gasto."}
+          ? t(
+            "La lectura se hace en tu dispositivo. Como tienes activada la lectura con IA, si un ticket no se lee bien enviaremos su foto para mejorarla. Puedes desactivarlo en Ajustes.",
+            "Receipts are read on your device. As you’ve turned on AI reading, if a receipt isn’t read well we’ll send its photo to improve it. You can turn this off in Settings.",
+          )
+          : t(
+            "La lectura se hace en tu dispositivo: la foto no sale de tu móvil hasta que guardas el gasto.",
+            "Receipts are read on your device: the photo doesn’t leave your phone until you save the expense.",
+          )}
       </p>
       {aside}
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { MAIL_LIMIT_CODES } from "@/features/auth/errors";
+import { translator, type Lang } from "@/lib/i18n";
 import { kv, resolveDriver } from "@/lib/kv";
 import { site } from "@/lib/site";
 import { actionContent, codeContent, mailHtml, mailSignatureText } from "./mail-template";
@@ -449,38 +450,61 @@ export async function checkMailSetup(): Promise<string> {
 }
 
 /** Texto y HTML del correo con el código de acceso de 6 cifras. */
-export function accessCodeMail(to: string, code: string, purpose: "sign-in" | "email-verification" | "forget-password" | "change-email"): Mail {
+export function accessCodeMail(
+  to: string,
+  code: string,
+  purpose: "sign-in" | "email-verification" | "forget-password" | "change-email",
+  lang: Lang = "es",
+): Mail {
+  const t = translator(lang);
   const what =
     purpose === "forget-password"
-      ? "restablecer tu contraseña"
+      ? t("restablecer tu contraseña", "reset your password")
       : purpose === "email-verification"
-        ? "confirmar tu correo"
+        ? t("confirmar tu correo", "confirm your email")
         : purpose === "change-email"
-          ? "confirmar tu nuevo correo"
-          : "entrar";
+          ? t("confirmar tu nuevo correo", "confirm your new email")
+          : t("entrar", "sign in");
   const text = [
-    `Tu código para ${what} en ${site.name} es:`,
+    t(`Tu código para ${what} en ${site.name} es:`, `Your ${site.name} code to ${what} is:`),
     "",
     `    ${code}`,
     "",
-    "Caduca en 10 minutos y solo sirve una vez.",
-    "Si no lo has pedido tú, ignora este mensaje: nadie puede entrar sin el código.",
+    t("Caduca en 10 minutos y solo sirve una vez.", "It expires in 10 minutes and works only once."),
+    t(
+      "Si no lo has pedido tú, ignora este mensaje: nadie puede entrar sin el código.",
+      "If you didn't request it, ignore this message: nobody can sign in without the code.",
+    ),
     "",
-    mailSignatureText(),
+    mailSignatureText(lang),
   ].join("\n");
-  const html = mailHtml(`Tu código es ${code}. Caduca en 10 minutos.`, codeContent(what, code));
-  return { to, subject: `${code} es tu código de ${site.name}`, text, html };
+  const preheader = t(`Tu código es ${code}. Caduca en 10 minutos.`, `Your code is ${code}. It expires in 10 minutes.`);
+  return {
+    to,
+    subject: t(`${code} es tu código de ${site.name}`, `${code} is your ${site.name} code`),
+    text,
+    html: mailHtml(preheader, codeContent(what, code, lang), lang),
+  };
 }
 
 /** Correo con el enlace para elegir una contraseña nueva. */
-export function resetPasswordMail(to: string, name: string, url: string): Mail {
-  const hello = `Hola ${name}`.trim() + ",";
-  const intro = `${hello} hemos recibido una solicitud para restablecer tu contraseña de ${site.name}.`;
-  const note = "El enlace caduca en 1 hora. Si no lo has pedido tú, ignora este mensaje: tu contraseña no cambiará.";
+export function resetPasswordMail(to: string, name: string, url: string, lang: Lang = "es"): Mail {
+  const t = translator(lang);
+  const hello = `${t("Hola", "Hi")} ${name}`.trim() + ",";
+  const intro = t(
+    `${hello} hemos recibido una solicitud para restablecer tu contraseña de ${site.name}.`,
+    `${hello} we received a request to reset your ${site.name} password.`,
+  );
+  const note = t(
+    "El enlace caduca en 1 hora. Si no lo has pedido tú, ignora este mensaje: tu contraseña no cambiará.",
+    "The link expires in 1 hour. If you didn't request it, ignore this message: your password won't change.",
+  );
+  const open = t("Abre este enlace para elegir una nueva:", "Open this link to choose a new one:");
+  const label = t("Elegir contraseña nueva", "Choose a new password");
   return {
     to,
-    subject: `Restablece tu contraseña de ${site.name}`,
-    text: [intro, "", "Abre este enlace para elegir una nueva:", url, "", note, "", mailSignatureText()].join("\n"),
-    html: mailHtml("Elige una contraseña nueva.", actionContent(intro, "Elegir contraseña nueva", url, note)),
+    subject: t(`Restablece tu contraseña de ${site.name}`, `Reset your ${site.name} password`),
+    text: [intro, "", open, url, "", note, "", mailSignatureText(lang)].join("\n"),
+    html: mailHtml(t("Elige una contraseña nueva.", "Choose a new password."), actionContent(intro, label, url, note, lang), lang),
   };
 }

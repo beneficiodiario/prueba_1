@@ -1,12 +1,21 @@
+import { translator, type Lang } from "@/lib/i18n";
 import { fitWithin, grayToRgba, OCR_LONG_EDGE, rgbaToGray, STORE_LONG_EDGE } from "./preprocess";
 
 /** Máximo que aceptamos del móvil antes de reducir (las fotos originales pesan 3–15 MB). */
 export const MAX_SOURCE_BYTES = 40 * 1024 * 1024;
 
+/** Error para mostrar a la persona: lleva el texto en los dos idiomas. */
 export class ReceiptImageError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(
+    es: string,
+    private readonly en: string,
+  ) {
+    super(es);
     this.name = "ReceiptImageError";
+  }
+
+  text(lang: Lang): string {
+    return translator(lang)(this.message, this.en);
   }
 }
 
@@ -15,9 +24,9 @@ const isHeic = (file: File) => /hei[cf]$/i.test(file.type) || /\.(hei[cf])$/i.te
 /** Comprueba que el archivo parece una foto utilizable (antes de decodificarlo). */
 export function validateSourceFile(file: File): void {
   const looksLikeImage = file.type.startsWith("image/") || isHeic(file) || (!file.type && /\.(jpe?g|png|webp)$/i.test(file.name));
-  if (!looksLikeImage) throw new ReceiptImageError("Ese archivo no es una foto. Elige una imagen JPG, PNG o HEIC.");
-  if (file.size === 0) throw new ReceiptImageError("La foto está vacía. Prueba a hacerla de nuevo.");
-  if (file.size > MAX_SOURCE_BYTES) throw new ReceiptImageError("La foto pesa más de 40 MB. Prueba con otra más ligera.");
+  if (!looksLikeImage) throw new ReceiptImageError("Ese archivo no es una foto. Elige una imagen JPG, PNG o HEIC.", "That file isn’t a photo. Choose a JPG, PNG or HEIC image.");
+  if (file.size === 0) throw new ReceiptImageError("La foto está vacía. Prueba a hacerla de nuevo.", "The photo is empty. Try taking it again.");
+  if (file.size > MAX_SOURCE_BYTES) throw new ReceiptImageError("La foto pesa más de 40 MB. Prueba con otra más ligera.", "The photo is over 40 MB. Try a smaller one.");
 }
 
 type Drawable = ImageBitmap | HTMLImageElement;
@@ -45,9 +54,10 @@ async function decode(file: File): Promise<{ image: Drawable; width: number; hei
     if (isHeic(file)) {
       throw new ReceiptImageError(
         "Este navegador no puede abrir fotos HEIC. En el iPhone, ve a Ajustes › Cámara › Formatos y elige «Más compatible», o haz la foto desde aquí.",
+        "This browser can’t open HEIC photos. On your iPhone, go to Settings › Camera › Formats and choose “Most Compatible”, or take the photo from here.",
       );
     }
-    throw new ReceiptImageError("No hemos podido abrir la foto. Prueba a hacerla de nuevo.");
+    throw new ReceiptImageError("No hemos podido abrir la foto. Prueba a hacerla de nuevo.", "We couldn’t open the photo. Try taking it again.");
   }
 }
 
@@ -56,7 +66,7 @@ function canvas(width: number, height: number): { el: HTMLCanvasElement; ctx: Ca
   el.width = width;
   el.height = height;
   const ctx = el.getContext("2d", { willReadFrequently: true });
-  if (!ctx) throw new ReceiptImageError("Tu navegador no permite procesar la foto.");
+  if (!ctx) throw new ReceiptImageError("Tu navegador no permite procesar la foto.", "Your browser can’t process the photo.");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   return { el, ctx };
@@ -64,7 +74,7 @@ function canvas(width: number, height: number): { el: HTMLCanvasElement; ctx: Ca
 
 function toBlob(el: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    el.toBlob((blob) => (blob ? resolve(blob) : reject(new ReceiptImageError("No hemos podido preparar la foto."))), type, quality);
+    el.toBlob((blob) => (blob ? resolve(blob) : reject(new ReceiptImageError("No hemos podido preparar la foto.", "We couldn’t prepare the photo."))), type, quality);
   });
 }
 
@@ -93,7 +103,7 @@ async function encodeForUpload(el: HTMLCanvasElement): Promise<Blob> {
     source = smaller.el;
   }
   if (source !== el) releaseCanvas(source);
-  throw new ReceiptImageError("La foto tiene demasiado detalle para enviarla. Prueba a hacerla de nuevo, más cerca del ticket.");
+  throw new ReceiptImageError("La foto tiene demasiado detalle para enviarla. Prueba a hacerla de nuevo, más cerca del ticket.", "The photo has too much detail to send. Try taking it again, closer to the receipt.");
 }
 
 export interface PreparedReceiptImage {
@@ -111,7 +121,7 @@ export async function prepareReceiptImage(file: File): Promise<PreparedReceiptIm
   const decoded = await decode(file);
   try {
     if (decoded.width < 200 || decoded.height < 200) {
-      throw new ReceiptImageError("La foto es demasiado pequeña para leerla. Acércate un poco más al ticket.");
+      throw new ReceiptImageError("La foto es demasiado pequeña para leerla. Acércate un poco más al ticket.", "The photo is too small to read. Move a little closer to the receipt.");
     }
     const ocrSize = fitWithin(decoded.width, decoded.height, OCR_LONG_EDGE, true);
     const ocr = canvas(ocrSize.width, ocrSize.height);

@@ -7,6 +7,7 @@ import { ApiError, parseOrThrow } from "@/server/api";
 import {
   ChainReadError,
   EVM_CHAIN_IDS,
+  UNLISTED_SPL_NAME,
   detectSecret,
   getAdapter,
   getChainMeta,
@@ -14,6 +15,7 @@ import {
   type TokenBalance,
 } from "@/server/chains";
 import { getFxRate, getQuotes, refKey, type Quote } from "@/server/market";
+import { currentLang, tr } from "@/server/i18n";
 import { rateLimit } from "@/server/rate-limit";
 import { STALE_MS } from "./constants";
 import {
@@ -62,20 +64,23 @@ const LOCK_WAIT_MS = 4_000;
 const MIN_READ_WINDOW_MS = 3_000;
 const LOCK_SCOPE = "carteras";
 
-const READ_TIMEOUT_MESSAGE =
-  "La red ha tardado demasiado en responder. Mostramos el último saldo completo; inténtalo de nuevo más tarde.";
+const readTimeoutMessage = () =>
+  tr(
+    "La red ha tardado demasiado en responder. Mostramos el último saldo completo; inténtalo de nuevo más tarde.",
+    "The network took too long to respond. We’re showing the last complete balance; try again later.",
+  );
 
 const labelSchema = z
-  .string({ error: "Escribe un nombre." })
+  .string({ error: () => tr("Escribe un nombre.", "Enter a name.") })
   .trim()
-  .min(1, { error: "Escribe un nombre." })
-  .max(40, { error: "Máximo 40 caracteres." });
+  .min(1, { error: () => tr("Escribe un nombre.", "Enter a name.") })
+  .max(40, { error: () => tr("Máximo 40 caracteres.", "40 characters at most.") });
 
 const addSchema = z.object({
-  chain: z.string({ error: "Elige una red." }).min(1, { error: "Elige una red." }).max(20),
-  address: z.string({ error: "Pega una dirección pública." }).max(200, { error: "Es demasiado largo para ser una dirección." }),
-  label: z.string().trim().max(40, { error: "Máximo 40 caracteres." }).optional(),
-  source: z.enum(WALLET_SOURCES, { error: "Elige de dónde viene la wallet." }).default("other"),
+  chain: z.string({ error: () => tr("Elige una red.", "Choose a network.") }).min(1, { error: () => tr("Elige una red.", "Choose a network.") }).max(20),
+  address: z.string({ error: () => tr("Pega una dirección pública.", "Paste a public address.") }).max(200, { error: () => tr("Es demasiado largo para ser una dirección.", "That’s too long to be an address.") }),
+  label: z.string().trim().max(40, { error: () => tr("Máximo 40 caracteres.", "40 characters at most.") }).optional(),
+  source: z.enum(WALLET_SOURCES, { error: () => tr("Elige de dónde viene la wallet.", "Choose which app the wallet comes from.") }).default("other"),
 });
 export type AddWalletInput = z.input<typeof addSchema>;
 
@@ -84,7 +89,7 @@ export type SyncResult = { ok: boolean; error?: string };
 /** Bloquea material secreto ANTES de cualquier otra validación (y sin repetirlo en el error). */
 function assertNoSecret(value: unknown, field: "address" | "label" = "address"): void {
   if (typeof value !== "string") return;
-  const secret = detectSecret(value);
+  const secret = detectSecret(value, currentLang());
   if (secret) throw new ApiError(400, secret.message, { [field]: secret.message });
 }
 
@@ -103,9 +108,9 @@ async function withoutLeaks<T>(fn: () => Promise<T>): Promise<T> {
     return await fn();
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    if (error instanceof LockTimeoutError) throw new ApiError(409, error.message);
+    if (error instanceof LockTimeoutError) throw new ApiError(409, tr(error.message, "Another operation is in progress. Try again in a few seconds."));
     console.error("[wallets] fallo al guardar", error instanceof Error ? error.name : "error");
-    throw new ApiError(500, "No hemos podido guardar la wallet. Inténtalo de nuevo.");
+    throw new ApiError(500, tr("No hemos podido guardar la wallet. Inténtalo de nuevo.", "We couldn’t save the wallet. Please try again."));
   }
 }
 
@@ -143,7 +148,7 @@ function sortWallets(wallets: Wallet[]): Wallet[] {
 
 async function getOwnedWallet(userId: string, walletId: string): Promise<Wallet> {
   const wallet = typeof walletId === "string" && walletId.length <= 100 ? await tables.wallets.get(userId, walletId) : null;
-  if (!wallet) throw new ApiError(404, "No encontramos esa wallet.");
+  if (!wallet) throw new ApiError(404, tr("No encontramos esa wallet.", "We couldn’t find that wallet."));
   return wallet;
 }
 
@@ -177,14 +182,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 function errorMessage(error: unknown): string {
-  if (error instanceof DeadlineError) return READ_TIMEOUT_MESSAGE;
+  if (error instanceof DeadlineError) return readTimeoutMessage();
   if (error instanceof ChainReadError || error instanceof ApiError) return error.message;
-  return "No hemos podido leer el saldo. Inténtalo de nuevo en unos minutos.";
+  return tr("No hemos podido leer el saldo. Inténtalo de nuevo en unos minutos.", "We couldn’t read the balance. Try again in a few minutes.");
 }
 
 function fetchChain(chain: string, address: string, timeoutMs: number): Promise<TokenBalance[]> {
   const adapter = getAdapter(chain);
-  if (!adapter) return Promise.reject(new ChainReadError("Esta red ya no está soportada."));
+  if (!adapter) return Promise.reject(new ChainReadError(tr("Esta red ya no está soportada.", "This network is no longer supported.")));
   return withTimeout(adapter.fetchBalances(address), timeoutMs);
 }
 
@@ -295,7 +300,7 @@ function runSync(wallet: Wallet, timeoutMs: number, budgetCut = false): Promise<
     try {
       balances = await fetchChain(wallet.chain, wallet.address, timeoutMs);
     } catch (error) {
-      if (budgetCut && error instanceof DeadlineError) return { ok: false, error: READ_TIMEOUT_MESSAGE, cut: true };
+      if (budgetCut && error instanceof DeadlineError) return { ok: false, error: readTimeoutMessage(), cut: true };
       const message = errorMessage(error);
       await storeError(wallet.userId, wallet.id, message).catch((e: unknown) => {
         console.error("[wallets] no se pudo anotar el fallo", e instanceof Error ? e.name : "error");
@@ -304,10 +309,10 @@ function runSync(wallet: Wallet, timeoutMs: number, budgetCut = false): Promise<
     }
     try {
       const stored = await storeBalances(wallet.userId, wallet.id, balances, Date.now());
-      return stored ? { ok: true } : { ok: false, error: "Esta wallet ya no está en tu lista." };
+      return stored ? { ok: true } : { ok: false, error: tr("Esta wallet ya no está en tu lista.", "This wallet is no longer in your list.") };
     } catch (error) {
       console.error("[wallets] no se pudo guardar el saldo", error instanceof Error ? error.name : "error");
-      return { ok: false, error: "No hemos podido guardar el saldo. Inténtalo de nuevo." };
+      return { ok: false, error: tr("No hemos podido guardar el saldo. Inténtalo de nuevo.", "We couldn’t save the balance. Please try again.") };
     }
   })();
   inFlight.set(wallet.id, job);
@@ -371,13 +376,20 @@ export async function syncStaleWallets(
 /* Altas, cambios y bajas                                              */
 /* ------------------------------------------------------------------ */
 
+const tooManyWallets = () =>
+  new ApiError(400, tr(`Puedes conectar hasta ${MAX_WALLETS_PER_USER} wallets.`, `You can connect up to ${MAX_WALLETS_PER_USER} wallets.`));
+
 function assertCanAdd(existing: Wallet[], chain: string, chainName: string, address: string): void {
   const dup = existing.find((w) => sameWallet(w, chain, address));
   if (dup) {
-    throw new ApiError(409, `Ya tienes esta wallet de ${chainName} añadida como «${dup.label}».`, { address: "Ya está añadida." });
+    throw new ApiError(
+      409,
+      tr(`Ya tienes esta wallet de ${chainName} añadida como «${dup.label}».`, `You already have this ${chainName} wallet, added as “${dup.label}”.`),
+      { address: tr("Ya está añadida.", "Already added.") },
+    );
   }
   if (existing.length >= MAX_WALLETS_PER_USER) {
-    throw new ApiError(400, `Puedes conectar hasta ${MAX_WALLETS_PER_USER} wallets.`);
+    throw tooManyWallets();
   }
 }
 
@@ -389,8 +401,11 @@ export async function addWallet(userId: string, input: AddWalletInput | unknown)
 async function addWalletUnsafe(userId: string, input: unknown): Promise<{ wallet: Wallet; sync: SyncResult }> {
   const data = parseOrThrow(addSchema, input);
   const meta = getChainMeta(data.chain);
-  if (!meta) throw new ApiError(400, "Elige una red soportada.", { chain: "Elige una red soportada." });
-  const valid = validateForChain(data.chain, data.address);
+  if (!meta) {
+    const message = tr("Elige una red soportada.", "Choose a supported network.");
+    throw new ApiError(400, message, { chain: message });
+  }
+  const valid = validateForChain(data.chain, data.address, currentLang());
   if (!valid.ok) throw new ApiError(400, valid.reason, { address: valid.reason });
   const address = valid.normalized;
 
@@ -448,15 +463,15 @@ export async function addWalletAllEvm(
 
 async function addWalletAllEvmUnsafe(userId: string, input: unknown): Promise<{ added: string[]; skipped: string[]; failed: string[] }> {
   const data = parseOrThrow(addSchema.omit({ chain: true }), input);
-  const valid = validateForChain("ethereum", data.address);
+  const valid = validateForChain("ethereum", data.address, currentLang());
   if (!valid.ok) throw new ApiError(400, valid.reason, { address: valid.reason });
   const address = valid.normalized;
 
   const before = await tables.wallets.all(userId);
   const already = new Set(before.filter((w) => EVM_CHAIN_IDS.includes(w.chain) && sameWallet(w, w.chain, address)).map((w) => w.chain));
   const pending = EVM_CHAIN_IDS.filter((c) => !already.has(c));
-  if (pending.length === 0) throw new ApiError(409, "Esta dirección ya está añadida en todas las redes EVM.", { address: "Ya está añadida." });
-  if (before.length >= MAX_WALLETS_PER_USER) throw new ApiError(400, `Puedes conectar hasta ${MAX_WALLETS_PER_USER} wallets.`);
+  if (pending.length === 0) throw new ApiError(409, tr("Esta dirección ya está añadida en todas las redes EVM.", "This address is already added on every EVM network."), { address: tr("Ya está añadida.", "Already added.") });
+  if (before.length >= MAX_WALLETS_PER_USER) throw tooManyWallets();
 
   const deadline = Date.now() + EVM_FANOUT_BUDGET_MS;
   const results = await Promise.allSettled(pending.map((chain) => fetchChain(chain, address, deadline - Date.now())));
@@ -479,17 +494,23 @@ async function addWalletAllEvmUnsafe(userId: string, input: unknown): Promise<{ 
   }
   if (withBalance.length === 0) {
     if (failed.length > 0) {
-      throw new ApiError(502, "No hemos podido consultar las redes EVM ahora mismo. Inténtalo de nuevo en unos minutos.");
+      throw new ApiError(
+        502,
+        tr(
+          "No hemos podido consultar las redes EVM ahora mismo. Inténtalo de nuevo en unos minutos.",
+          "We couldn’t check the EVM networks right now. Try again in a few minutes.",
+        ),
+      );
     }
-    throw new ApiError(400, "Esa dirección no tiene saldo en ninguna otra red EVM.");
+    throw new ApiError(400, tr("Esa dirección no tiene saldo en ninguna otra red EVM.", "That address has no balance on any other EVM network."));
   }
 
   const added = await lock(userId, async () => {
     const current = await tables.wallets.all(userId);
     // Otra petición pudo añadir alguna de estas redes mientras se leían las cadenas.
     const toAdd = withBalance.filter(({ chain }) => !current.some((w) => sameWallet(w, chain, address)));
-    if (toAdd.length === 0) throw new ApiError(409, "Esta dirección ya está añadida en esas redes.", { address: "Ya está añadida." });
-    if (MAX_WALLETS_PER_USER - current.length < toAdd.length) throw new ApiError(400, `Puedes conectar hasta ${MAX_WALLETS_PER_USER} wallets.`);
+    if (toAdd.length === 0) throw new ApiError(409, tr("Esta dirección ya está añadida en esas redes.", "This address is already added on those networks."), { address: tr("Ya está añadida.", "Already added.") });
+    if (MAX_WALLETS_PER_USER - current.length < toAdd.length) throw tooManyWallets();
     const now = Date.now();
     let createdAt = nextCreatedAt(current, now);
     const ops: KVOp[] = [];
@@ -646,7 +667,7 @@ export async function getWallets(userId: string, baseCurrency: string): Promise<
       return {
         id: b.id,
         symbol: b.symbol,
-        name: b.name,
+        name: b.name === UNLISTED_SPL_NAME ? tr(b.name, "Unlisted SPL token") : b.name,
         amount: b.amount,
         contract: b.contract,
         logoUrl: b.logoUrl,

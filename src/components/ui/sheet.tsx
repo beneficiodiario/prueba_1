@@ -12,6 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { Button, IconButton } from "./button";
 
@@ -105,6 +106,7 @@ export interface SheetProps {
  */
 export function Sheet({ open, onClose, title, description, children, footer, size = "md", className }: SheetProps) {
   const isClient = useIsClient();
+  const { t } = useI18n();
   const isDesktop = useMediaQuery("(min-width: 640px)");
   const reduced = useReducedMotion();
   const dragControls = useDragControls();
@@ -238,7 +240,7 @@ export function Sheet({ open, onClose, title, description, children, footer, siz
                     </p>
                   )}
                 </div>
-                <IconButton aria-label="Cerrar" onClick={() => onCloseRef.current()} className="-mr-2 -mt-0.5">
+                <IconButton aria-label={t("Cerrar", "Close")} onClick={() => onCloseRef.current()} className="-mr-2 -mt-0.5">
                   <X />
                 </IconButton>
               </div>
@@ -292,11 +294,12 @@ export function ConfirmDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
+  confirmLabel,
+  cancelLabel,
   tone = "danger",
   loading = false,
 }: ConfirmDialogProps) {
+  const { t } = useI18n();
   return (
     <Sheet
       open={open}
@@ -306,7 +309,7 @@ export function ConfirmDialog({
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={onClose} disabled={loading} data-autofocus={tone === "danger" ? "" : undefined} className="sm:min-w-28">
-            {cancelLabel}
+            {cancelLabel ?? t("Cancelar", "Cancel")}
           </Button>
           <Button
             variant={tone === "danger" ? "danger" : "primary"}
@@ -315,7 +318,7 @@ export function ConfirmDialog({
             data-autofocus={tone === "brand" ? "" : undefined}
             className="sm:min-w-28"
           >
-            {confirmLabel}
+            {confirmLabel ?? t("Confirmar", "Confirm")}
           </Button>
         </div>
       }

@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
 import { faq } from "@/components/marketing/content";
+import { LANG_COOKIE, LANG_COOKIE_MAX_AGE } from "@/lib/i18n";
 import { legal } from "@/lib/site";
 import { CONSENT_STORAGE_KEY } from "./consent-store";
 import * as legalData from "./legal-data";
@@ -86,6 +87,7 @@ describe("inventario de cookies y almacenamiento", () => {
   it("es exactamente lo que guarda la app en el navegador", () => {
     expect(cookieInventory.map((c) => c.name)).toEqual([
       "controldiario.session_token",
+      LANG_COOKIE,
       "theme",
       CONSENT_STORAGE_KEY,
       INSTALL_DISMISS_KEY,
@@ -96,9 +98,11 @@ describe("inventario de cookies y almacenamiento", () => {
     expect(cookieInventory[0].duration).toMatch(/^30 días/);
   });
 
-  it("solo hay una cookie, la de sesión; sin analítica ni publicidad", () => {
+  it("solo hay dos cookies, la de sesión y la del idioma; sin analítica ni publicidad", () => {
     const cookies = cookieInventory.filter((c) => c.type.startsWith("Cookie"));
-    expect(cookies.map((c) => c.name)).toEqual(["controldiario.session_token"]);
+    expect(cookies.map((c) => c.name)).toEqual(["controldiario.session_token", LANG_COOKIE]);
+    expect(LANG_COOKIE_MAX_AGE).toBe(60 * 60 * 24 * 365);
+    expect(cookies[1].duration).toMatch(/^1 año/);
     for (const c of cookieInventory) expect(`${c.purpose} ${c.type}`).not.toMatch(/anal[ií]tic|publicidad|terceros/i);
   });
 

@@ -19,16 +19,18 @@ import { SiteFooter } from "./site-footer";
  * textos legales, y lo que leen buscadores e IA. Nada pendiente, nada inventado.
  */
 
-const pages: Record<string, () => ReactElement> = {
-  landing: () => <HomePage />,
-  "aviso legal": () => <AvisoLegalPage />,
-  privacidad: () => <PrivacidadPage />,
-  cookies: () => <CookiesPage />,
-  términos: () => <TerminosPage />,
+const pages: Record<string, () => ReactElement | Promise<ReactElement>> = {
+  landing: () => HomePage(),
+  "aviso legal": () => AvisoLegalPage(),
+  privacidad: () => PrivacidadPage(),
+  cookies: () => CookiesPage(),
+  términos: () => TerminosPage(),
   pie: () => <SiteFooter />,
 };
 
-const html = Object.fromEntries(Object.entries(pages).map(([name, render]) => [name, renderToStaticMarkup(render())]));
+const html = Object.fromEntries(
+  await Promise.all(Object.entries(pages).map(async ([name, render]) => [name, renderToStaticMarkup(await render())] as const)),
+);
 
 /** Texto visible: sin scripts, estilos ni etiquetas (las clases de Tailwind llevan corchetes). */
 function visibleText(markup: string): string {

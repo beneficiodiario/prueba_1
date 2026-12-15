@@ -4,6 +4,7 @@ import { kv, type KVOp } from "@/lib/db";
 import { detectImageType } from "@/features/receipts/server/image";
 import { legal } from "@/lib/site";
 import { ApiError } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { storedSize } from "@/server/storage";
 import { MAX_AVATAR_UPLOAD_BYTES } from "../types";
 import { avatarKey, GLOBAL_AVATAR_BYTES_KEY, profileKey } from "./keys";
@@ -52,7 +53,7 @@ const waiting: (() => void)[] = [];
 
 async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
   if (active >= MAX_ACTIVE) {
-    if (waiting.length >= MAX_QUEUED) throw new ApiError(503, "Ahora mismo estamos procesando muchas fotos. Inténtalo de nuevo en unos segundos.");
+    if (waiting.length >= MAX_QUEUED) throw new ApiError(503, tr("Ahora mismo estamos procesando muchas fotos. Inténtalo de nuevo en unos segundos.", "We’re processing a lot of photos right now. Try again in a few seconds."));
     await new Promise<void>((resolve) => waiting.push(resolve));
   } else {
     active += 1;
@@ -73,10 +74,10 @@ async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
  * - WebP sin NINGÚN metadato (EXIF, GPS, ICC…) y ≤ 60 KB (baja la calidad si hace falta).
  */
 export async function normalizeAvatar(input: Uint8Array): Promise<Buffer> {
-  if (input.length === 0) throw new ApiError(400, "No hemos recibido ninguna foto.");
-  if (input.length > MAX_AVATAR_UPLOAD_BYTES) throw new ApiError(413, "La foto pesa más de 4 MB. Prueba con otra más ligera.");
+  if (input.length === 0) throw new ApiError(400, tr("No hemos recibido ninguna foto.", "We didn’t receive a photo."));
+  if (input.length > MAX_AVATAR_UPLOAD_BYTES) throw new ApiError(413, tr("La foto pesa más de 4 MB. Prueba con otra más ligera.", "The photo is over 4 MB. Try a smaller one."));
   const kind = detectImageType(input);
-  if (!kind) throw new ApiError(415, "El archivo no es una imagen válida. Usa una foto JPG, PNG o WebP.");
+  if (!kind) throw new ApiError(415, tr("El archivo no es una imagen válida. Usa una foto JPG, PNG o WebP.", "The file isn’t a valid image. Use a JPG, PNG or WebP photo."));
   try {
     return await withSlot(async () => {
       const { data, info } = await sharp(input, { limitInputPixels: MAX_AVATAR_INPUT_PIXELS, failOn: "error", animated: false })
@@ -93,15 +94,18 @@ export async function normalizeAvatar(input: Uint8Array): Promise<Buffer> {
         if (!best || out.length < best.length) best = out;
         if (out.length <= MAX_AVATAR_BYTES) break;
       }
-      if (!best || best.length > MAX_AVATAR_BYTES) throw new ApiError(413, "La foto tiene demasiado detalle. Prueba con otra.");
+      if (!best || best.length > MAX_AVATAR_BYTES) throw new ApiError(413, tr("La foto tiene demasiado detalle. Prueba con otra.", "The photo has too much detail. Try another one."));
       return best;
     });
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (kind === "heic") {
-      throw new ApiError(415, "No podemos leer fotos HEIC en el servidor. Cambia la cámara a «Más compatible» o elige otra foto.");
+      throw new ApiError(415, tr(
+        "No podemos leer fotos HEIC en el servidor. Cambia la cámara a «Más compatible» o elige otra foto.",
+        "We can’t read HEIC photos on the server. Set your camera to “Most Compatible” or choose another photo.",
+      ));
     }
-    throw new ApiError(415, "No hemos podido leer la imagen. Prueba con otra foto.");
+    throw new ApiError(415, tr("No hemos podido leer la imagen. Prueba con otra foto.", "We couldn’t read the image. Try another photo."));
   }
 }
 
@@ -129,7 +133,11 @@ export function resetAvatarBudgetWarning(): void {
 }
 
 /** Mensaje de quien tiene el perfil retirado por moderación e intenta subir una foto. */
-const MODERATED_PHOTO_MESSAGE = `Tu perfil se ha ocultado por no cumplir las normas de la comunidad, así que no puedes subir una foto. Si crees que es un error, escríbenos a ${legal.email}.`;
+const moderatedPhotoMessage = () =>
+  tr(
+    `Tu perfil se ha ocultado por no cumplir las normas de la comunidad, así que no puedes subir una foto. Si crees que es un error, escríbenos a ${legal.email}.`,
+    `Your profile has been hidden for breaking the community guidelines, so you can’t upload a photo. If you think this is a mistake, email us at ${legal.email}.`,
+  );
 
 /**
  * Sube (o sustituye) la foto de perfil. Lo pesado va fuera del cerrojo; dentro, foto + perfil +
@@ -140,11 +148,14 @@ export async function setAvatar(userId: string, bytes: Uint8Array): Promise<{ av
   const size = storedSize(webp.length);
   return withProfileLock(userId, async () => {
     const profile = await ensureProfileLocked(userId);
-    if (profile.moderated) throw new ApiError(403, MODERATED_PHOTO_MESSAGE);
+    if (profile.moderated) throw new ApiError(403, moderatedPhotoMessage());
     const delta = size - profile.avatarBytes;
     const totalAfter = delta > 0 ? (await globalAvatarBytes()) + delta : null;
     if (totalAfter !== null && totalAfter > avatarStorageBudgetBytes()) {
-      throw new ApiError(503, "Ahora mismo no queda espacio para guardar fotos de perfil. Inténtalo más adelante.");
+      throw new ApiError(503, tr(
+        "Ahora mismo no queda espacio para guardar fotos de perfil. Inténtalo más adelante.",
+        "There’s no space left for profile photos right now. Try again later.",
+      ));
     }
     // Siempre crece (aunque dos subidas caigan en el mismo milisegundo), para que la caché se renueve.
     const avatarVersion = Math.max(Date.now(), (profile.avatarVersion ?? 0) + 1);

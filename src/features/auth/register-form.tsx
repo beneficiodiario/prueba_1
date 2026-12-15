@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Mail } from "lucide-react";
+import type { Lang } from "@/lib/i18n";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, Checkbox, Field, FieldError, Input } from "@/components/ui";
 import { applyReferralAction } from "@/features/profile/actions";
 import { applyReferralBestEffort, withReferral } from "@/features/profile/ui-logic";
@@ -37,8 +39,8 @@ export interface RegisterFormProps {
 }
 
 /** Nombre opcional (acceso con código): solo se valida la longitud. */
-function validateOptionalName(value: string): string | undefined {
-  return value.trim().length > MAX_NAME ? `El nombre es demasiado largo: máximo ${MAX_NAME} caracteres.` : undefined;
+function validateOptionalName(value: string, lang: Lang): string | undefined {
+  return value.trim() ? validateName(value, lang) : undefined;
 }
 
 export function RegisterForm({ methods, next, oauthError, referral = null }: RegisterFormProps) {
@@ -53,6 +55,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
   const [formError, setFormError] = useState<string | null>(oauthError);
   const [submitting, setSubmitting] = useState(false);
+  const { t, lang } = useI18n();
 
   const loginHref = withReferral(
     next === routes.app ? routes.login : `${routes.login}?next=${encodeURIComponent(next)}`,
@@ -62,8 +65,8 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
 
   function consentErrors(): Partial<Record<Fields, string>> {
     return {
-      terms: terms ? undefined : "Para crear la cuenta tienes que aceptar los Términos y la Política de privacidad.",
-      age: age ? undefined : "Necesitas tener 14 años o más para usar la aplicación.",
+      terms: terms ? undefined : t("Para crear la cuenta tienes que aceptar los Términos y la Política de privacidad.", "To create your account you need to accept the Terms and the Privacy policy."),
+      age: age ? undefined : t("Necesitas tener 14 años o más para usar la aplicación.", "You must be 14 or older to use the app."),
     };
   }
 
@@ -72,7 +75,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
     const found = consentErrors();
     setErrors(found);
     if (found.terms || found.age) {
-      setFormError("Marca las dos casillas de abajo para continuar con Google o X.");
+      setFormError(t("Marca las dos casillas de abajo para continuar con Google o X.", "Tick both boxes below to continue with Google or X."));
       focusFirstInvalid(ORDER, found, prefix);
       return false;
     }
@@ -82,7 +85,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
 
   /** Paso 1 del código: nombre (opcional) y casillas. El correo lo valida `CodeSignIn`. */
   function validateCodeExtras(focus: boolean): boolean {
-    const found: Partial<Record<Fields, string>> = { name: validateOptionalName(name), ...consentErrors() };
+    const found: Partial<Record<Fields, string>> = { name: validateOptionalName(name, lang), ...consentErrors() };
     setErrors(found);
     setFormError(null);
     const ok = !Object.values(found).some(Boolean);
@@ -103,9 +106,9 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
     e.preventDefault();
     if (submitting) return;
     const found: Partial<Record<Fields, string>> = {
-      name: validateName(name),
-      email: validateEmail(email),
-      password: validateNewPassword(password),
+      name: validateName(name, lang),
+      email: validateEmail(email, lang),
+      password: validateNewPassword(password, lang),
       ...consentErrors(),
     };
     setErrors(found);
@@ -118,7 +121,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
     setSubmitting(true);
     const { error } = await callAuth(() => authClient.signUp.email({ name: name.trim(), email: email.trim(), password }));
     if (error) {
-      const info = authErrorMessage(error, "signUp");
+      const info = authErrorMessage(error, "signUp", lang);
       if (info.field === "email" || info.field === "password") {
         const fieldErrors = { [info.field]: info.message };
         setErrors(fieldErrors);
@@ -143,7 +146,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
 
   const nameField = (
     <Field
-      label={mode === "code" ? "Nombre (opcional)" : "Nombre"}
+      label={mode === "code" ? t("Nombre (opcional)", "Name (optional)") : t("Nombre", "Name")}
       error={errors.name}
       id={`${prefix}-name`}
     >
@@ -151,7 +154,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
         name="name"
         autoComplete="name"
         autoCapitalize="words"
-        placeholder="Cómo quieres que te llamemos"
+        placeholder={t("Cómo quieres que te llamemos", "What we should call you")}
         maxLength={MAX_NAME}
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -162,7 +165,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
 
   const consentFields = (
     <fieldset className="flex flex-col gap-1">
-      <legend className="sr-only">Consentimientos obligatorios</legend>
+      <legend className="sr-only">{t("Consentimientos obligatorios", "Required consents")}</legend>
       <Checkbox
         id={`${prefix}-terms`}
         name="terms"
@@ -173,13 +176,13 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
         }}
         label={
           <>
-            He leído y acepto los{" "}
+            {t("He leído y acepto los", "I have read and accept the")}{" "}
             <Link href={routes.legal.terms} target="_blank" rel="noopener" className={legalLink}>
-              Términos
+              {t("Términos", "Terms")}
             </Link>{" "}
-            y la{" "}
+            {t("y la", "and the")}{" "}
             <Link href={routes.legal.privacy} target="_blank" rel="noopener" className={legalLink}>
-              Política de privacidad
+              {t("Política de privacidad", "Privacy policy")}
             </Link>
           </>
         }
@@ -194,7 +197,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
           setAge(v);
           if (v) setErrors((prev) => ({ ...prev, age: undefined }));
         }}
-        label="Tengo 14 años o más"
+        label={t("Tengo 14 años o más", "I am 14 or older")}
       />
       <div aria-live="polite">{errors.age && <FieldError id={`${prefix}-age-error`}>{errors.age}</FieldError>}</div>
     </fieldset>
@@ -210,7 +213,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
           onBeforeStart={checkConsentForSocial}
           onError={setFormError}
           disabled={submitting}
-          divider={<AuthDivider>o regístrate con tu correo</AuthDivider>}
+          divider={<AuthDivider>{t("o regístrate con tu correo", "or sign up with your email")}</AuthDivider>}
         />
       )}
 
@@ -230,7 +233,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
           {step === "email" && (
             <button type="button" onClick={() => switchMode("password")} className={`${switchClass} mt-4`}>
               <KeyRound aria-hidden />
-              Prefiero usar contraseña
+              {t("Prefiero usar contraseña", "I'd rather use a password")}
             </button>
           )}
         </>
@@ -239,7 +242,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
           <form onSubmit={onPasswordSubmit} noValidate className="flex flex-col gap-4">
             <FormAlert>{formError}</FormAlert>
             {nameField}
-            <Field label="Correo electrónico" error={errors.email} id={`${ID}-email`}>
+            <Field label={t("Correo electrónico", "Email")} error={errors.email} id={`${ID}-email`}>
               <Input
                 type="email"
                 name="email"
@@ -247,14 +250,14 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
                 inputMode="email"
                 autoCapitalize="none"
                 spellCheck={false}
-                placeholder="nombre@correo.com"
+                placeholder={t("nombre@correo.com", "name@email.com")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </Field>
             <div className="flex flex-col gap-2.5">
-              <Field label="Contraseña" error={errors.password} id={`${ID}-password`}>
+              <Field label={t("Contraseña", "Password")} error={errors.password} id={`${ID}-password`}>
                 <PasswordInput
                   name="password"
                   autoComplete="new-password"
@@ -270,16 +273,16 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
             </div>
             {consentFields}
             <Button type="submit" size="lg" fullWidth loading={submitting}>
-              Crear cuenta
+              {t("Crear cuenta", "Create account")}
             </Button>
             <p className="sr-only" aria-live="polite">
-              {submitting ? "Creando la cuenta…" : ""}
+              {submitting ? t("Creando la cuenta…", "Creating your account…") : ""}
             </p>
           </form>
           {methods.code && (
             <button type="button" onClick={() => switchMode("code")} className={`${switchClass} mt-4`}>
               <Mail aria-hidden />
-              Prefiero recibir un código por correo
+              {t("Prefiero recibir un código por correo", "I'd rather get a code by email")}
             </button>
           )}
         </>
@@ -287,9 +290,9 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
 
       {step === "email" && (
         <p className="mt-6 text-center text-[15px] text-fg-muted">
-          ¿Ya tienes cuenta?{" "}
+          {t("¿Ya tienes cuenta?", "Already have an account?")}{" "}
           <Link href={loginHref} className="font-semibold text-brand-fg hover:underline">
-            Entrar
+            {t("Entrar", "Sign in")}
           </Link>
         </p>
       )}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeftRight, ChevronRight, Landmark, Plus } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
@@ -21,6 +22,7 @@ export interface AccountsViewProps {
 }
 
 export function AccountsView({ accounts, totalCents, approximate, baseCurrency }: AccountsViewProps) {
+  const { t, locale, lang } = useI18n();
   const [sheet, setSheet] = useState<{ open: "account" | "transfer" | null; key: number }>({ open: null, key: 0 });
   const show = (open: "account" | "transfer") => setSheet((s) => ({ open, key: s.key + 1 }));
   const close = () => setSheet((s) => ({ ...s, open: null }));
@@ -28,18 +30,18 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency }
   return (
     <>
       <PageHeader
-        title="Cuentas"
-        subtitle="Cuánto tienes en cada sitio: banco, ahorro, efectivo o tarjeta"
+        title={t("Cuentas", "Accounts")}
+        subtitle={t("Cuánto tienes en cada sitio: banco, ahorro, efectivo o tarjeta", "How much you have in each place: bank, savings, cash or card")}
         actions={
           accounts.length > 0 ? (
             <>
               {accounts.length > 1 && (
                 <Button size="sm" variant="secondary" leftIcon={<ArrowLeftRight />} onClick={() => show("transfer")}>
-                  Traspaso
+                  {t("Traspaso", "Transfer")}
                 </Button>
               )}
               <Button size="sm" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => show("account")}>
-                Nueva
+                {t("Nueva", "New")}
               </Button>
             </>
           ) : undefined
@@ -49,11 +51,11 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency }
       {accounts.length === 0 ? (
         <EmptyState
           icon={<Landmark />}
-          title="Sin cuentas todavía"
-          description="Crea una por cada sitio donde tengas dinero y di de cuál sale cada gasto. El saldo se actualiza solo."
+          title={t("Sin cuentas todavía", "No accounts yet")}
+          description={t("Crea una por cada sitio donde tengas dinero y di de cuál sale cada gasto. El saldo se actualiza solo.", "Create one for each place you keep money and choose which one each expense comes from. The balance updates itself.")}
           action={
             <Button leftIcon={<Plus strokeWidth={2.6} />} onClick={() => show("account")}>
-              Crear la primera
+              {t("Crear la primera", "Create your first")}
             </Button>
           }
           className="rounded-card border border-dashed border-line-strong"
@@ -61,16 +63,16 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency }
       ) : (
         <div className="flex flex-col gap-5">
           <Card variant="brand" radius="blob">
-            <p className="text-[15px] font-medium text-white/95">Total en tus cuentas</p>
+            <p className="text-[15px] font-medium text-white/95">{t("Total en tus cuentas", "Total across your accounts")}</p>
             <p className="money mt-1 text-[clamp(2rem,9vw,3rem)] font-extrabold leading-tight [overflow-wrap:anywhere]">
-              {formatMoney(totalCents, baseCurrency)}
+              {formatMoney(totalCents, baseCurrency, { locale })}
             </p>
             {approximate && (
-              <p className="mt-1 text-[13px] text-white/95">Falta algún tipo de cambio: el total es aproximado.</p>
+              <p className="mt-1 text-[13px] text-white/95">{t("Falta algún tipo de cambio: el total es aproximado.", "An exchange rate is missing, so the total is approximate.")}</p>
             )}
           </Card>
 
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Tus cuentas">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={t("Tus cuentas", "Your accounts")}>
             {accounts.map((account) => (
               <li key={account.id} className="min-w-0">
                 <Link href={`${routes.accounts}/${encodeURIComponent(account.id)}`} className="block h-full">
@@ -79,12 +81,12 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency }
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className="truncate font-semibold text-fg">{account.name}</span>
-                        {account.isDefault && <Badge size="sm">Principal</Badge>}
+                        {account.isDefault && <Badge size="sm">{t("Principal", "Main")}</Badge>}
                       </span>
                       <span className="block text-sm text-fg-muted">
-                        {accountKind(account.kind).label}
+                        {accountKind(account.kind).label[lang]}
                         {account.upcomingCents !== 0 &&
-                          ` · previsto ${formatMoney(account.upcomingCents, account.currency, { signed: true })}`}
+                          ` · ${t("previsto", "upcoming")} ${formatMoney(account.upcomingCents, account.currency, { locale, signed: true })}`}
                       </span>
                     </span>
                     <span
@@ -93,7 +95,7 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency }
                         account.balanceCents < 0 ? "text-danger-fg" : "text-fg",
                       )}
                     >
-                      {formatMoney(account.balanceCents, account.currency)}
+                      {formatMoney(account.balanceCents, account.currency, { locale })}
                     </span>
                     <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-subtle" />
                   </Card>

@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
+import { LOCALES, translator, type Lang } from "@/lib/i18n";
 import { routes } from "@/lib/site";
-import { guides, type Guide } from "./guides";
+import { guidesFor, type Guide } from "./guides";
 
 const PROSE = "text-[17px] leading-relaxed text-fg-muted";
 
 /** Plantilla de las páginas que explican una función de la app. */
-export function GuideArticle({ guide }: { guide: Guide }) {
-  const others = guides.filter((other) => other !== guide);
-  const updated = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" }).format(new Date(guide.updated));
+export function GuideArticle({ guide, lang }: { guide: Guide; lang: Lang }) {
+  const t = translator(lang);
+  const others = guidesFor(lang).filter((other) => other !== guide);
+  const updated = new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(guide.updated));
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-14 lg:px-8">
-      <nav aria-label="Ruta de navegación" className="flex items-center gap-1.5 text-sm text-fg-muted">
+      <nav aria-label={t("Ruta de navegación", "Breadcrumb")} className="flex items-center gap-1.5 text-sm text-fg-muted">
         <Link href={routes.home} className="inline-flex min-h-11 items-center hover:text-brand-fg">
-          Inicio
+          {t("Inicio", "Home")}
         </Link>
         <ChevronRight aria-hidden className="size-4" />
         <span aria-current="page">{guide.label}</span>
@@ -27,11 +29,11 @@ export function GuideArticle({ guide }: { guide: Guide }) {
           <p className="mt-5 text-lg leading-relaxed text-fg-muted sm:text-xl">{guide.intro}</p>
           <div className="mt-7 flex flex-col gap-3 min-[440px]:flex-row">
             <Link href={routes.register} className={buttonClasses({ size: "lg" })}>
-              Crear cuenta gratis
+              {t("Crear cuenta gratis", "Create a free account")}
             </Link>
           </div>
           <p className="mt-5 text-sm text-fg-muted">
-            Actualizado el <time dateTime={guide.updated}>{updated}</time>
+            {t("Actualizado el", "Updated on")} <time dateTime={guide.updated}>{updated}</time>
           </p>
 
           {guide.sections.map((section) => (
@@ -60,7 +62,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
           ))}
 
           <section className="mt-12">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-[28px]">Preguntas frecuentes</h2>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-[28px]">{t("Preguntas frecuentes", "Frequently asked questions")}</h2>
             <dl className="mt-4 divide-y divide-line">
               {guide.faq.map((item) => (
                 <div key={item.question} className="py-5">
@@ -72,8 +74,8 @@ export function GuideArticle({ guide }: { guide: Guide }) {
           </section>
         </article>
 
-        <nav aria-label="Más funciones" className="lg:sticky lg:top-28 lg:self-start">
-          <p className="font-display text-sm font-bold text-fg">Más funciones</p>
+        <nav aria-label={t("Más funciones", "More features")} className="lg:sticky lg:top-28 lg:self-start">
+          <p className="font-display text-sm font-bold text-fg">{t("Más funciones", "More features")}</p>
           <ul className="mt-3">
             {others.map((other) => (
               <li key={other.path}>

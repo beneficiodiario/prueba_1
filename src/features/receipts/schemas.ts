@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
 import { addDays, isISODate, todayISO } from "@/lib/dates";
 import { SUPPORTED_CURRENCIES } from "@/lib/money";
+import { tr } from "@/server/i18n";
 
 /** Esquema del resultado del analizador (lo que guarda `receipts.parsed`). */
 export const parsedReceiptSchema = z.object({
@@ -39,31 +40,34 @@ export const saveReceiptFieldsSchema = z.object({
   /** Identificador generado en el dispositivo para este escaneo: evita gastos duplicados por doble envío. */
   clientId: z
     .string()
-    .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Identificador no válido.")
+    .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, { error: () => tr("Identificador no válido.", "Invalid identifier.") })
     .transform((v) => v.toLowerCase())
     .optional(),
   amountCents: z
-    .number({ error: "Introduce el importe del ticket." })
-    .int("El importe no es válido.")
-    .positive("El importe debe ser mayor que cero.")
-    .max(1_000_000_000_00, "El importe es demasiado grande."),
+    .number({ error: () => tr("Introduce el importe del ticket.", "Enter the receipt amount.") })
+    .int({ error: () => tr("El importe no es válido.", "The amount isn’t valid.") })
+    .positive({ error: () => tr("El importe debe ser mayor que cero.", "The amount must be greater than zero.") })
+    .max(1_000_000_000_00, { error: () => tr("El importe es demasiado grande.", "The amount is too large.") }),
   currency: z
     .string()
     .transform((v) => v.trim().toUpperCase())
-    .refine((v) => CURRENCY_CODES.includes(v), "Moneda no válida.")
+    .refine((v) => CURRENCY_CODES.includes(v), { error: () => tr("Moneda no válida.", "Invalid currency.") })
     .default("EUR"),
   date: z
     .string()
-    .refine(isISODate, "La fecha no es válida.")
-    .refine(isPlausibleReceiptDate, "La fecha no puede ser futura ni anterior al año 2000."),
-  categoryId: z.string().trim().min(1, "Elige una categoría.").max(64),
+    .refine(isISODate, { error: () => tr("La fecha no es válida.", "The date isn’t valid.") })
+    .refine(isPlausibleReceiptDate, { error: () => tr(
+      "La fecha no puede ser futura ni anterior al año 2000.",
+      "The date can’t be in the future or before the year 2000.",
+    ) }),
+  categoryId: z.string().trim().min(1, { error: () => tr("Elige una categoría.", "Choose a category.") }).max(64),
   accountId: z.string().trim().max(64).nullish(),
-  merchant: z.string().trim().max(120, "Máximo 120 caracteres.").nullish(),
-  note: z.string().trim().max(500, "Máximo 500 caracteres.").nullish(),
+  merchant: z.string().trim().max(120, { error: () => tr("Máximo 120 caracteres.", "No more than 120 characters.") }).nullish(),
+  note: z.string().trim().max(500, { error: () => tr("Máximo 500 caracteres.", "No more than 500 characters.") }).nullish(),
   paymentMethod: z.enum(["card", "cash", "transfer", "bizum", "direct_debit", "other"]).nullish(),
-  taxCents: z.number().int().min(0, "El IVA no puede ser negativo.").max(1_000_000_000_00).nullish(),
+  taxCents: z.number().int().min(0, { error: () => tr("El IVA no puede ser negativo.", "VAT can’t be negative.") }).max(1_000_000_000_00).nullish(),
   engine: z.enum(["tesseract", "claude", "manual"]).default("tesseract"),
-  ocrText: z.string().max(20_000, "El texto leído es demasiado largo.").nullish(),
+  ocrText: z.string().max(20_000, { error: () => tr("El texto leído es demasiado largo.", "The scanned text is too long.") }).nullish(),
   /**
    * Lectura automática que se guarda como referencia. Si no cuadra con el esquema (p. ej. una
    * cifra absurda del OCR) se descarta en vez de impedir guardar el gasto que la persona revisó.

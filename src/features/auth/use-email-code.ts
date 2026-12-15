@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "@/components/i18n/provider";
 import { authClient } from "@/lib/auth-client";
 import { MAX_CODE_ATTEMPTS, cooldownRemaining, isCompleteCode, normalizeCode } from "./code";
 import { CODE_ERROR, authErrorMessage, callAuth, codeNeedsResend, type AuthErrorLike } from "./errors";
@@ -34,6 +35,7 @@ export interface UseEmailCodeOptions {
  * (al escribir la sexta cifra), contar fallos y, en modo demo, leer el código en pantalla.
  */
 export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
+  const { t, lang } = useI18n();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sentAt, setSentAt] = useState<number | null>(null);
   const [now, setNow] = useState(0);
@@ -81,7 +83,7 @@ export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
     setSending(false);
     busy.current = false;
     if (error) {
-      setFormError(authErrorMessage(error, "sendCode").message);
+      setFormError(authErrorMessage(error, "sendCode", lang).message);
       return false;
     }
     const at = Date.now();
@@ -91,12 +93,12 @@ export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
     setCodeState("");
     setWrong(0);
     setNeedsNewCode(false);
-    if (opts.resend) setNotice(`Te hemos enviado un código nuevo a ${email}. El anterior ya no sirve.`);
+    if (opts.resend) setNotice(t(`Te hemos enviado un código nuevo a ${email}. El anterior ya no sirve.`, `We've sent a new code to ${email}. The previous one no longer works.`));
     return true;
-  }, []);
+  }, [t, lang]);
 
   const handleVerifyError = useCallback((error: AuthErrorLike) => {
-    const info = authErrorMessage(error, "verifyCode");
+    const info = authErrorMessage(error, "verifyCode", lang);
     const code = (error.code ?? "").toUpperCase();
     if (codeNeedsResend(error)) {
       setNeedsNewCode(true);
@@ -108,28 +110,33 @@ export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
       setWrong(next);
       if (next >= MAX_CODE_ATTEMPTS) {
         setNeedsNewCode(true);
-        setCodeError(authErrorMessage({ code: CODE_ERROR.tooManyAttempts }, "verifyCode").message);
+        setCodeError(authErrorMessage({ code: CODE_ERROR.tooManyAttempts }, "verifyCode", lang).message);
       } else {
         const left = MAX_CODE_ATTEMPTS - next;
-        setCodeError(`${info.message} Te ${left === 1 ? "queda 1 intento" : `quedan ${left} intentos`}.`);
+        setCodeError(
+          t(
+            `${info.message} Te ${left === 1 ? "queda 1 intento" : `quedan ${left} intentos`}.`,
+            `${info.message} ${left === 1 ? "1 attempt" : `${left} attempts`} left.`,
+          ),
+        );
       }
       setCodeState("");
       return;
     }
     if (info.field === "code") setCodeError(info.message);
     else setFormError(info.message);
-  }, [wrong]);
+  }, [wrong, t, lang]);
 
   /** Comprueba el código y entra. */
   const verify = useCallback(
     async (value: string) => {
       if (!sentTo || busy.current) return;
       if (!isCompleteCode(value)) {
-        setCodeError("Escribe las 6 cifras del código que te hemos enviado.");
+        setCodeError(t("Escribe las 6 cifras del código que te hemos enviado.", "Enter the 6 digits of the code we sent you."));
         return;
       }
       if (needsNewCode) {
-        setCodeError("Este código ya no sirve. Pide uno nuevo con «Reenviar código».");
+        setCodeError(t("Este código ya no sirve. Pide uno nuevo con «Reenviar código».", "This code no longer works. Request a new one with “Resend code”."));
         return;
       }
       busy.current = true;
@@ -150,10 +157,10 @@ export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
       } catch {
         busy.current = false;
         setVerifying(false);
-        setFormError("El código es correcto, pero algo ha fallado después. Recarga la página.");
+        setFormError(t("El código es correcto, pero algo ha fallado después. Recarga la página.", "The code is right, but something failed afterwards. Reload the page."));
       }
     },
-    [sentTo, needsNewCode, handleVerifyError],
+    [sentTo, needsNewCode, handleVerifyError, t],
   );
 
   /** Cambia el valor del campo. Ignora letras; con la sexta cifra comprueba el código solo. */
@@ -185,7 +192,7 @@ export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
       });
     } catch {
       setDemoLoading(false);
-      setFormError(authErrorMessage({ code: "NETWORK_ERROR", status: 0 }).message);
+      setFormError(authErrorMessage({ code: "NETWORK_ERROR", status: 0 }, undefined, lang).message);
       return;
     }
     const body = (await response.json().catch(() => null)) as { code?: unknown; error?: unknown } | null;
@@ -195,13 +202,13 @@ export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
         typeof body?.error === "string"
           ? body.error
           : response.status === 429
-            ? "Has pedido el código demasiadas veces. Espera un minuto."
-            : "No hemos encontrado tu código. Pide uno nuevo con «Reenviar código».",
+            ? t("Has pedido el código demasiadas veces. Espera un minuto.", "You've requested the code too many times. Wait a minute.")
+            : t("No hemos encontrado tu código. Pide uno nuevo con «Reenviar código».", "We couldn't find your code. Request a new one with “Resend code”."),
       );
       return;
     }
     setCode(body.code);
-  }, [sentTo, setCode]);
+  }, [sentTo, setCode, t, lang]);
 
   /** Vuelve al paso del correo (para cambiarlo). */
   const reset = useCallback(() => {
