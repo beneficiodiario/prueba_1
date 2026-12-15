@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { site, social } from "@/lib/site";
+import type { Lang } from "@/lib/i18n";
+import { site, siteText, social } from "@/lib/site";
 
 /** Imagen para compartir (generada por `src/app/opengraph-image.tsx`). */
-const IMAGE = { width: 1200, height: 630, alt: `${site.name}, una app de BeneficioDiario: ${site.tagline}` };
+const image = (lang: Lang) => ({
+  width: 1200,
+  height: 630,
+  alt: `${site.name}, ${lang === "en" ? "an app by BeneficioDiario" : "una app de BeneficioDiario"}: ${siteText(lang).tagline}`,
+});
 
 /**
  * Etiquetas de Open Graph y X de una página. Cuando una página define `openGraph` o `twitter`,
@@ -14,8 +19,9 @@ export function socialMeta(page: {
   description: string;
   path: string;
   type?: "website" | "article";
+  lang?: Lang;
 }): Pick<Metadata, "openGraph" | "twitter"> {
-  const { title, description, path, type = "website" } = page;
+  const { title, description, path, type = "website", lang = "es" } = page;
   return {
     openGraph: {
       title,
@@ -23,8 +29,8 @@ export function socialMeta(page: {
       url: path,
       type,
       siteName: site.name,
-      locale: "es_ES",
-      images: [{ url: "/opengraph-image", ...IMAGE }],
+      locale: lang === "en" ? "en_GB" : "es_ES",
+      images: [{ url: "/opengraph-image", ...image(lang) }],
     },
     twitter: {
       card: "summary_large_image",
@@ -32,7 +38,7 @@ export function socialMeta(page: {
       creator: social.xHandle,
       title,
       description,
-      images: [{ url: "/twitter-image", ...IMAGE }],
+      images: [{ url: "/twitter-image", ...image(lang) }],
     },
   };
 }

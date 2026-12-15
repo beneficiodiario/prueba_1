@@ -4,18 +4,19 @@ import { toCents } from "@/lib/money";
 import { amountFromUnits, InvestmentCalcError, isNotFutureDate, unitsFromAmount } from "@/features/investments/calc";
 import type { PricePreview } from "@/features/investments/types";
 import { ApiError, handleApi, parseOrThrow } from "@/server/api";
+import { currentLang, tr } from "@/server/i18n";
 import { fxKey, getHistoricalPrice, getMarketData, isValidProviderId, refKey, type AssetRef } from "@/server/market";
 import { assertRateLimit } from "@/server/rate-limit";
 import { requireApiUser } from "@/server/session";
 
 const querySchema = z
   .object({
-    provider: z.enum(["coingecko", "yahoo"], { error: "Proveedor no válido." }),
+    provider: z.enum(["coingecko", "yahoo"], { error: () => tr("Proveedor no válido.", "Invalid provider.") }),
     id: z.string().trim().min(1).max(80),
     date: z
       .string()
-      .refine(isISODate, { error: "Fecha no válida." })
-      .refine((d) => isNotFutureDate(d), { error: "La fecha no puede ser futura." }),
+      .refine(isISODate, { error: () => tr("Fecha no válida.", "Invalid date.") })
+      .refine((d) => isNotFutureDate(d), { error: () => tr("La fecha no puede ser futura.", "The date can’t be in the future.") }),
     amount: z.coerce.number().int().positive().max(1e13).optional(),
     units: z.coerce.number().positive().finite().optional(),
     fee: z.coerce.number().int().min(0).max(1e12).default(0),
@@ -24,9 +25,9 @@ const querySchema = z
       .string()
       .default("EUR")
       .transform((s) => s.toUpperCase())
-      .pipe(z.string().regex(/^[A-Z]{3}$/, { error: "Moneda no válida." })),
+      .pipe(z.string().regex(/^[A-Z]{3}$/, { error: () => tr("Moneda no válida.", "Invalid currency.") })),
   })
-  .refine((v) => isValidProviderId(v.provider, v.id), { error: "Activo no válido.", path: ["id"] });
+  .refine((v) => isValidProviderId(v.provider, v.id), { error: () => tr("Activo no válido.", "Invalid asset."), path: ["id"] });
 
 /** Un precio histórico en frío puede encadenar respaldos de varios proveedores. */
 export const maxDuration = 30;
@@ -53,7 +54,12 @@ export const GET = handleApi(async (req) => {
   const ref: AssetRef = { provider: q.provider, providerId: q.id };
 
   const hist = await getHistoricalPrice(ref, q.date);
-  if (!hist) throw new ApiError(404, "No hay precio de mercado para esa fecha. Puedes escribirlo a mano.");
+  if (!hist) {
+    throw new ApiError(
+      404,
+      tr("No hay precio de mercado para esa fecha. Puedes escribirlo a mano.", "There’s no market price for that date. You can enter it yourself."),
+    );
+  }
 
   // Cotización actual y los dos cambios en una sola lectura de la caché.
   const market = await getMarketData({
@@ -72,10 +78,10 @@ export const GET = handleApi(async (req) => {
   if (fxRate) {
     try {
       if (q.amount !== undefined) {
-        units = unitsFromAmount({ side: q.side, amountCents: q.amount, feeCents: q.fee, currency: q.currency, unitPrice: hist.price, fxRate });
+        units = unitsFromAmount({ side: q.side, amountCents: q.amount, feeCents: q.fee, currency: q.currency, unitPrice: hist.price, fxRate }, currentLang());
       } else if (q.units !== undefined) {
         units = q.units;
-        amountCents = amountFromUnits({ side: q.side, units, feeCents: q.fee, currency: q.currency, unitPrice: hist.price, fxRate });
+        amountCents = amountFromUnits({ side: q.side, units, feeCents: q.fee, currency: q.currency, unitPrice: hist.price, fxRate }, currentLang());
       }
     } catch (error) {
       if (error instanceof InvestmentCalcError) {

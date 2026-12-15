@@ -4,6 +4,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { Camera, CircleCheck, Eye, EyeOff, PartyPopper, Trash2, Upload, Users, X } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import {
   Badge,
   Button,
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui";
 import type { ActionResult } from "@/lib/result";
 import { claimFrameAction, removeAvatarAction, updateProfileAction } from "../actions";
-import { findFrame, type FrameId } from "../catalog";
+import { findFrame, frameName, type FrameId } from "../catalog";
 import { MAX_DISPLAY_NAME, avatarUrl, type MyProfile, type ProfileOverview, type ProfileUpdateInput } from "../types";
 import {
   HANDLE_MAX,
@@ -52,6 +53,7 @@ function isProfile(value: unknown): value is MyProfile {
 const sectionTitle = "px-1 font-display text-lg font-bold tracking-tight text-fg";
 
 export function ProfileView({ overview, origin }: ProfileViewProps) {
+  const { t, lang } = useI18n();
   const router = useRouter();
   const reduced = useReducedMotion();
   const [profile, setProfile] = useState<MyProfile>(overview.profile);
@@ -71,10 +73,13 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
 
   const photo = profile.avatarVersion !== null ? avatarUrl(profile.avatarVersion) : null;
   const handle = normalizeHandleInput(handleDraft);
-  const liveHandleError = handleError(handle);
+  const liveHandleError = handleError(handle, lang);
   const savedHandle = profile.handle;
   const dirty = nameDraft.trim() !== profile.displayName || handle !== (savedHandle ?? "");
-  const currentFrame = findFrame(profile.frameId);
+  const frameLabel = (id: FrameId) => {
+    const frame = findFrame(id);
+    return frame ? frameName(frame, lang) : id;
+  };
 
   /**
    * Guarda cambios; devuelve el perfil nuevo o null si falla. Los errores de campo se pintan en
@@ -85,14 +90,20 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     try {
       result = await updateProfileAction(input);
     } catch {
-      result = { ok: false, error: "No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo." };
+      result = { ok: false, error: t(
+        "No hemos podido conectar. Revisa tu conexión e inténtalo de nuevo.",
+        "We couldn’t connect. Check your connection and try again.",
+      ) };
     }
     if (!result.ok) {
       if (errorsAt === "none") return null;
       const hasFieldError = Boolean(result.fieldErrors?.displayName || result.fieldErrors?.handle);
       setFieldErrors({ displayName: result.fieldErrors?.displayName, handle: result.fieldErrors?.handle });
       if (errorsAt === "form") setFormError(hasFieldError ? null : result.error);
-      else setPublicError(hasFieldError ? "No se ha podido hacer público. Revisa tu dirección." : result.error);
+      else setPublicError(hasFieldError ? t(
+        "No se ha podido hacer público. Revisa tu dirección.",
+        "We couldn’t make it public. Check your address.",
+      ) : result.error);
       return null;
     }
     const next: MyProfile = isProfile(result.data) ? result.data : { ...profile, ...input, handle: input.handle === undefined ? profile.handle : input.handle };
@@ -103,8 +114,8 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const errors = { displayName: displayNameError(nameDraft) ?? undefined, handle: liveHandleError ?? undefined };
-    if (!handle && profile.isPublic) errors.handle = "Tu perfil es público: necesita una dirección.";
+    const errors = { displayName: displayNameError(nameDraft, lang) ?? undefined, handle: liveHandleError ?? undefined };
+    if (!handle && profile.isPublic) errors.handle = t("Tu perfil es público: necesita una dirección.", "Your profile is public, so it needs an address.");
     setFieldErrors(errors);
     setFormError(null);
     if (errors.displayName || errors.handle) {
@@ -119,7 +130,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     if (next) {
       setNameDraft(next.displayName);
       setHandleDraft(next.handle ?? "");
-      toast.success("Perfil guardado");
+      toast.success(t("Perfil guardado", "Profile saved"));
     }
   }
 
@@ -130,7 +141,10 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       const target = handle || savedHandle;
       if (!target || liveHandleError) {
         setPublicError(
-          liveHandleError ? "Corrige antes tu dirección pública." : "Elige antes tu dirección pública (más arriba) para que tu perfil tenga enlace.",
+          liveHandleError ? t("Corrige antes tu dirección pública.", "Fix your public address first.") : t(
+            "Elige antes tu dirección pública (más arriba) para que tu perfil tenga enlace.",
+            "Choose your public address first (above) so your profile has a link.",
+          ),
         );
         document.getElementById("perfil-direccion")?.focus();
         return;
@@ -143,7 +157,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     setPublicSaving(false);
     if (next) {
       setHandleDraft(next.handle ?? "");
-      toast.success(on ? "Tu perfil ya es público" : "Tu perfil vuelve a ser privado");
+      toast.success(on ? t("Tu perfil ya es público", "Your profile is now public") : t("Tu perfil vuelve a ser privado", "Your profile is private again"));
     }
   }
 
@@ -155,10 +169,10 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     setFrameBusy(null);
     if (!next) {
       setProfile((p) => ({ ...p, frameId: previous }));
-      toast.error("No se ha podido cambiar el marco", { description: "Inténtalo de nuevo." });
+      toast.error(t("No se ha podido cambiar el marco", "We couldn’t change the frame"), { description: t("Inténtalo de nuevo.", "Try again.") });
       return;
     }
-    toast.success(`Marco «${findFrame(id)?.name ?? id}» puesto`);
+    toast.success(t(`Marco «${frameLabel(id)}» puesto`, `You’re now using the “${frameLabel(id)}” frame`));
   }
 
   async function claim(id: FrameId) {
@@ -167,14 +181,14 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     try {
       result = await claimFrameAction(id);
     } catch {
-      result = { ok: false, error: "No hemos podido conectar. Inténtalo de nuevo." };
+      result = { ok: false, error: t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again.") };
     }
     setFrameBusy(null);
     if (!result.ok) {
-      toast.error("No se ha podido conseguir el marco", { description: result.error });
+      toast.error(t("No se ha podido conseguir el marco", "We couldn’t get you the frame"), { description: result.error });
       return;
     }
-    toast.success(`¡El marco «${findFrame(id)?.name ?? id}» ya es tuyo!`);
+    toast.success(t(`¡El marco «${frameLabel(id)}» ya es tuyo!`, `The “${frameLabel(id)}” frame is yours!`));
     await applyFrame(id);
   }
 
@@ -183,7 +197,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     e.target.value = "";
     if (!file) return;
     setPhotoError(null);
-    const invalid = photoFileError(file);
+    const invalid = photoFileError(file, lang);
     if (invalid) {
       setPhotoError(invalid);
       return;
@@ -200,19 +214,25 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
           typeof data?.error === "string"
             ? data.error
             : res.status === 413
-              ? "La foto es demasiado grande. Prueba con otra."
+              ? t("La foto es demasiado grande. Prueba con otra.", "The photo is too large. Try another one.")
               : res.status === 429
-                ? "Has cambiado la foto muchas veces seguidas. Espera un poco."
-                : "No hemos podido subir la foto. Inténtalo de nuevo.";
+                ? t(
+                  "Has cambiado la foto muchas veces seguidas. Espera un poco.",
+                  "You’ve changed your photo too many times in a row. Wait a little while.",
+                )
+                : t("No hemos podido subir la foto. Inténtalo de nuevo.", "We couldn’t upload the photo. Try again.");
         setPhotoError(message);
         return;
       }
       const version = data.avatarVersion;
       setProfile((p) => ({ ...p, avatarVersion: version }));
-      toast.success("Foto actualizada");
+      toast.success(t("Foto actualizada", "Photo updated"));
       router.refresh();
     } catch (error) {
-      setPhotoError(error instanceof PhotoError ? error.message : "No hemos podido subir la foto. Revisa tu conexión.");
+      setPhotoError(error instanceof PhotoError ? error.text(lang) : t(
+        "No hemos podido subir la foto. Revisa tu conexión.",
+        "We couldn’t upload the photo. Check your connection.",
+      ));
     } finally {
       setPhotoBusy(null);
     }
@@ -224,7 +244,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     try {
       result = await removeAvatarAction();
     } catch {
-      result = { ok: false, error: "No hemos podido conectar. Inténtalo de nuevo." };
+      result = { ok: false, error: t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again.") };
     }
     setPhotoBusy(null);
     setConfirmRemove(false);
@@ -233,7 +253,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       return;
     }
     setProfile((p) => ({ ...p, avatarVersion: null }));
-    toast.success("Foto quitada");
+    toast.success(t("Foto quitada", "Photo removed"));
     router.refresh();
   }
 
@@ -252,7 +272,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
         >
           <Card variant="brand" padding="md" className="overflow-hidden" role="status">
             <IconButton
-              aria-label="Cerrar aviso"
+              aria-label={t("Cerrar aviso", "Dismiss")}
               onClick={() => setCelebrate([])}
               className="absolute right-2 top-2 text-white/90 hover:bg-white/15 hover:text-white"
             >
@@ -267,10 +287,11 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 font-display text-lg font-bold leading-tight">
                   <PartyPopper aria-hidden className="size-5 shrink-0" />
-                  {celebrated.length === 1 ? "¡Marco nuevo conseguido!" : `¡${celebrated.length} marcos nuevos!`}
+                  {celebrated.length === 1 ? t("¡Marco nuevo conseguido!", "New frame unlocked!") : t(`¡${celebrated.length} marcos nuevos!`, `${celebrated.length} new frames!`)}
                 </p>
                 <p className="mt-0.5 text-sm text-white/90">
-                  {celebrated.map((f) => `«${f.name}»`).join(", ")} {celebrated.length === 1 ? "ya es tuyo" : "ya son tuyos"}.
+                  {celebrated.map((f) => t(`«${f.name}»`, `“${frameName(f, lang)}”`)).join(", ")}{" "}
+                  {celebrated.length === 1 ? t("ya es tuyo", "is now yours") : t("ya son tuyos", "are now yours")}.
                 </p>
               </div>
             </div>
@@ -285,7 +306,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
                   setCelebrate([]);
                 }}
               >
-                Ponérmelo ahora
+                {t("Ponérmelo ahora", "Use it now")}
               </Button>
             )}
           </Card>
@@ -295,14 +316,15 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       {/* ───── Foto y vista previa ───── */}
       <section aria-labelledby="perfil-foto" className="flex flex-col gap-3">
         <h2 id="perfil-foto" className="sr-only">
-          Foto y vista previa
+          {t("Foto y vista previa", "Photo and preview")}
         </h2>
         <Card padding="lg" className="flex flex-col items-center gap-4 text-center">
           <AvatarFrame frameId={profile.frameId} size={160} name={profile.displayName} src={photo} />
           <div className="min-w-0">
             <p className="truncate font-display text-2xl font-bold tracking-tight text-fg">{profile.displayName}</p>
             <p className="mt-0.5 text-sm text-fg-muted">
-              {profile.handle ? `@${profile.handle}` : "Sin dirección pública"} · Marco «{currentFrame?.name ?? "Sin marco"}»
+              {profile.handle ? `@${profile.handle}` : t("Sin dirección pública", "No public address")} ·{" "}
+              {t(`Marco «${frameLabel(profile.frameId)}»`, profile.frameId === "ninguno" ? "No frame" : `“${frameLabel(profile.frameId)}” frame`)}
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-2">
@@ -323,7 +345,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
               loading={photoBusy === "upload"}
               onClick={() => fileRef.current?.click()}
             >
-              {photo ? "Cambiar foto" : "Subir foto"}
+              {photo ? t("Cambiar foto", "Change photo") : t("Subir foto", "Upload photo")}
             </Button>
             {photo && (
               <Button
@@ -333,7 +355,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
                 disabled={photoBusy !== null}
                 onClick={() => setConfirmRemove(true)}
               >
-                Quitar foto
+                {t("Quitar foto", "Remove photo")}
               </Button>
             )}
           </div>
@@ -342,7 +364,10 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
               <FieldError className="justify-center">{photoError}</FieldError>
             ) : (
               <p className="text-xs text-fg-subtle">
-                JPG, PNG o WebP. La recortamos en cuadrado y guardamos una copia pequeña, sin datos de ubicación.
+                {t(
+                  "JPG, PNG o WebP. La recortamos en cuadrado y guardamos una copia pequeña, sin datos de ubicación.",
+                  "JPG, PNG or WebP. We crop it to a square and keep a small copy with no location data.",
+                )}
               </p>
             )}
           </div>
@@ -352,15 +377,18 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       {/* ───── Datos ───── */}
       <section aria-labelledby="perfil-datos" className="flex flex-col gap-3">
         <h2 id="perfil-datos" className={sectionTitle}>
-          Tus datos públicos
+          {t("Tus datos públicos", "Your public details")}
         </h2>
         <Card padding="md">
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
             <Field
-              label="Nombre público"
+              label={t("Nombre público", "Public name")}
               id="perfil-nombre"
               error={fieldErrors.displayName}
-              hint="Así te verán si compartes tu perfil. Tu correo nunca se muestra."
+              hint={t(
+                "Así te verán si compartes tu perfil. Tu correo nunca se muestra.",
+                "This is how people will see you if you share your profile. Your email is never shown.",
+              )}
             >
               <Input
                 name="displayName"
@@ -374,16 +402,19 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
               />
             </Field>
             <Field
-              label="Dirección pública"
+              label={t("Dirección pública", "Public address")}
               id="perfil-direccion"
               error={fieldErrors.handle ?? liveHandleError ?? undefined}
               hint={
                 preview ? (
                   <>
-                    Tu enlace será <span className="break-all font-medium text-fg">{preview}</span>
+                    {t("Tu enlace será", "Your link will be")} <span className="break-all font-medium text-fg">{preview}</span>
                   </>
                 ) : (
-                  `De 3 a ${HANDLE_MAX} caracteres: letras sin tilde, números, punto o guion.`
+                  t(
+                    `De 3 a ${HANDLE_MAX} caracteres: letras sin tilde, números, punto o guion.`,
+                    `3 to ${HANDLE_MAX} characters: unaccented letters, numbers, full stops or hyphens.`,
+                  )
                 )
               }
             >
@@ -393,7 +424,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
                 autoCapitalize="none"
                 spellCheck={false}
                 inputMode="url"
-                placeholder="tu-nombre"
+                placeholder={t("tu-nombre", "your-name")}
                 maxLength={HANDLE_MAX + 2}
                 value={handleDraft}
                 leftIcon={<span className="font-semibold">@</span>}
@@ -405,7 +436,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
             </Field>
             {formError && <FieldError>{formError}</FieldError>}
             <Button type="submit" loading={saving} disabled={!dirty} className="self-start">
-              Guardar cambios
+              {t("Guardar cambios", "Save changes")}
             </Button>
           </form>
         </Card>
@@ -414,37 +445,47 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       {/* ───── Perfil público ───── */}
       <section aria-labelledby="perfil-publico" className="flex flex-col gap-3">
         <h2 id="perfil-publico" className={sectionTitle}>
-          Perfil público
+          {t("Perfil público", "Public profile")}
         </h2>
         <Card padding="md" className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p id="perfil-publico-label" className="flex items-center gap-2 text-[15px] font-semibold text-fg">
                 {profile.isPublic ? <Eye aria-hidden className="size-4" /> : <EyeOff aria-hidden className="size-4" />}
-                {profile.isPublic ? "Visible con el enlace" : "Privado"}
+                {profile.isPublic ? t("Visible con el enlace", "Visible with the link") : t("Privado", "Private")}
               </p>
               <p id="perfil-publico-desc" className="mt-1 text-sm leading-relaxed text-fg-muted">
-                Si lo activas, cualquiera que tenga tu enlace verá <strong className="font-semibold text-fg">solo</strong>{" "}
-                tu nombre público, tu foto, tu marco, los logros que has conseguido y desde cuándo usas la app.{" "}
-                <strong className="font-semibold text-fg">Nunca</strong> tu correo, tus importes, tus movimientos, tus
-                tickets ni tus inversiones. No aparece en buscadores y puedes desactivarlo cuando quieras.
+                {t(
+                  <>
+                    Si lo activas, cualquiera que tenga tu enlace verá <strong className="font-semibold text-fg">solo</strong>{" "}
+                    tu nombre público, tu foto, tu marco, los logros que has conseguido y desde cuándo usas la app.{" "}
+                    <strong className="font-semibold text-fg">Nunca</strong> tu correo, tus importes, tus movimientos, tus
+                    tickets ni tus inversiones. No aparece en buscadores y puedes desactivarlo cuando quieras.
+                  </>,
+                  <>
+                    If you turn this on, anyone with your link will see <strong className="font-semibold text-fg">only</strong>{" "}
+                    your public name, your photo, your frame, the achievements you’ve unlocked and how long you’ve been using the
+                    app. <strong className="font-semibold text-fg">Never</strong> your email, amounts, transactions, receipts or
+                    investments. It doesn’t appear in search engines and you can turn it off whenever you like.
+                  </>,
+                )}
               </p>
             </div>
             <Switch
               checked={profile.isPublic}
               onCheckedChange={(v) => void onPublicChange(v)}
               disabled={publicSaving}
-              aria-label="Perfil público"
+              aria-label={t("Perfil público", "Public profile")}
             />
           </div>
           <div aria-live="polite">{publicError && <FieldError>{publicError}</FieldError>}</div>
           {publicLink && (
             <ShareLink
-              label="Enlace de tu perfil"
+              label={t("Enlace de tu perfil", "Your profile link")}
               url={publicLink}
-              what="tu perfil"
-              shareTitle={`${profile.displayName} en Velora`}
-              shareText="Mira mi perfil en Velora."
+              what={t("tu perfil", "profile")}
+              shareTitle={t(`${profile.displayName} en Velora`, `${profile.displayName} on Velora`)}
+              shareText={t("Mira mi perfil en Velora.", "Check out my Velora profile.")}
             />
           )}
         </Card>
@@ -454,9 +495,14 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       <section aria-labelledby="perfil-marcos" className="flex flex-col gap-3">
         <div className="px-1">
           <h2 id="perfil-marcos" className="font-display text-lg font-bold tracking-tight text-fg">
-            Marcos
+            {t("Marcos", "Frames")}
           </h2>
-          <p className="text-sm text-fg-muted">Toca uno disponible para ponértelo. Los demás te dicen cómo conseguirlos.</p>
+          <p className="text-sm text-fg-muted">
+            {t(
+              "Toca uno disponible para ponértelo. Los demás te dicen cómo conseguirlos.",
+              "Tap an available one to use it. The others tell you how to get them.",
+            )}
+          </p>
         </div>
         <FramePicker
           frames={overview.frames}
@@ -474,9 +520,14 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       <section aria-labelledby="perfil-hitos" className="flex flex-col gap-3">
         <div className="px-1">
           <h2 id="perfil-hitos" className="font-display text-lg font-bold tracking-tight text-fg">
-            Hitos
+            {t("Hitos", "Milestones")}
           </h2>
-          <p className="text-sm text-fg-muted">Cuentan lo que haces, nunca cuánto dinero. Cada uno te da un marco.</p>
+          <p className="text-sm text-fg-muted">
+            {t(
+              "Cuentan lo que haces, nunca cuánto dinero. Cada uno te da un marco.",
+              "They track what you do, never how much money. Each one earns you a frame.",
+            )}
+          </p>
         </div>
         <ul className="flex flex-col gap-2">
           {overview.milestones.map((m) => {
@@ -492,7 +543,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
                       <p className="truncate font-display text-[15px] font-bold text-fg">{m.title}</p>
                       {m.done ? (
                         <Badge tone="success" size="sm" icon={<CircleCheck aria-hidden />}>
-                          Conseguido
+                          {t("Conseguido", "Unlocked")}
                         </Badge>
                       ) : (
                         <span className="tabular shrink-0 text-sm font-medium text-fg-muted">
@@ -502,14 +553,17 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
                     </div>
                     <p className="text-sm text-fg-muted">
                       {m.description}
-                      {frame && <span className="text-fg-subtle"> Marco «{frame.name}».</span>}
+                      {frame && <span className="text-fg-subtle">{t(` Marco «${frame.name}».`, ` “${frameName(frame, lang)}” frame.`)}</span>}
                     </p>
                     {!m.done && (
                       <ProgressBar
                         value={m.goal > 0 ? m.current / m.goal : 0}
                         size="sm"
                         className="mt-2"
-                        ariaLabel={`Progreso de «${m.title}»: ${m.current} de ${m.goal}`}
+                        ariaLabel={t(
+                          `Progreso de «${m.title}»: ${m.current} de ${m.goal}`,
+                          `Progress on “${m.title}”: ${m.current} of ${m.goal}`,
+                        )}
                       />
                     )}
                   </div>
@@ -523,7 +577,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       {/* ───── Invitar ───── */}
       <section aria-labelledby="perfil-invitar" className="flex flex-col gap-3">
         <h2 id="perfil-invitar" className={sectionTitle}>
-          Invita y consigue marcos
+          {t("Invita y consigue marcos", "Invite people and earn frames")}
         </h2>
         <Card padding="md" className="flex flex-col gap-4">
           <div className="flex items-start gap-3">
@@ -532,21 +586,28 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
             </span>
             <div className="min-w-0">
               <CardTitle className="text-base">
-                {overview.referrals === 1 ? "1 persona invitada" : `${overview.referrals} personas invitadas`}
+                {overview.referrals === 1
+                  ? t("1 persona invitada", "1 person invited")
+                  : t(`${overview.referrals} personas invitadas`, `${overview.referrals} people invited`)}
               </CardTitle>
-              <CardDescription>{invitedLabel(overview.referrals)}</CardDescription>
+              <CardDescription>{invitedLabel(overview.referrals, lang)}</CardDescription>
             </div>
           </div>
           <p className="text-sm leading-relaxed text-fg-muted">
-            Cuando alguien crea su cuenta con tu enlace y apunta su primer movimiento, cuenta para tus hitos «Embajador»,
-            «Líder» y «Leyenda». Solo verás cuántas personas, nunca quiénes.
+            {t(
+              "Cuando alguien crea su cuenta con tu enlace y apunta su primer movimiento, cuenta para tus hitos «Embajador», «Líder» y «Leyenda». Solo verás cuántas personas, nunca quiénes.",
+              "When someone creates an account with your link and adds their first transaction, it counts towards your “Ambassador”, “Leader” and “Legend” milestones. You’ll only see how many people, never who.",
+            )}
           </p>
           <ShareLink
-            label="Tu enlace de invitación"
+            label={t("Tu enlace de invitación", "Your invite link")}
             url={inviteUrl(origin, profile.referralCode)}
-            what="invitación"
-            shareTitle="Te invito a Velora"
-            shareText="Te invito a Velora: gastos, tickets e inversiones en un solo sitio. Es gratis."
+            what={t("invitación", "invite")}
+            shareTitle={t("Te invito a Velora", "Join me on Velora")}
+            shareText={t(
+              "Te invito a Velora: gastos, tickets e inversiones en un solo sitio. Es gratis.",
+              "Join me on Velora: expenses, receipts and investments all in one place. It’s free.",
+            )}
           />
         </Card>
       </section>
@@ -555,9 +616,12 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
         open={confirmRemove}
         onClose={() => photoBusy === null && setConfirmRemove(false)}
         onConfirm={() => void removePhoto()}
-        title="¿Quitar tu foto?"
-        description="Volverán a verse tus iniciales. Si tu perfil es público, la foto deja de verse en unos minutos."
-        confirmLabel="Quitar foto"
+        title={t("¿Quitar tu foto?", "Remove your photo?")}
+        description={t(
+          "Volverán a verse tus iniciales. Si tu perfil es público, la foto deja de verse en unos minutos.",
+          "Your initials will show again. If your profile is public, the photo will disappear within a few minutes.",
+        )}
+        confirmLabel={t("Quitar foto", "Remove photo")}
         loading={photoBusy === "remove"}
       />
     </div>

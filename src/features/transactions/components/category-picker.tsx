@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Settings2 } from "lucide-react";
-import type { Category } from "@/lib/categories";
+import { useI18n } from "@/components/i18n/provider";
+import { categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { CATEGORIES_PATH } from "../paths";
 import { CategoryTile } from "./category-tile";
@@ -33,9 +34,10 @@ export function CategoryPicker({
   manageHref = CATEGORIES_PATH,
   describedBy,
   invalid = false,
-  label = "Categoría",
+  label,
   className,
 }: CategoryPickerProps) {
+  const { t, lang } = useI18n();
   const scroller = useRef<HTMLDivElement>(null);
   const selectedIndex = categories.findIndex((c) => c.id === value);
 
@@ -49,7 +51,7 @@ export function CategoryPicker({
     <div
       ref={scroller}
       role="radiogroup"
-      aria-label={label}
+      aria-label={label ?? t("Categoría", "Category")}
       aria-describedby={describedBy}
       aria-invalid={invalid || undefined}
       aria-required
@@ -68,7 +70,7 @@ export function CategoryPicker({
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={c.name}
+            aria-label={categoryName(c, lang)}
             tabIndex={radioTabIndex(i, selectedIndex)}
             onClick={() => onChange(c.id)}
             className={cn(
@@ -84,7 +86,7 @@ export function CategoryPicker({
               aria-hidden
               className={cn("line-clamp-2 text-xs leading-tight", selected ? "font-semibold text-fg" : "text-fg-muted")}
             >
-              {c.name}
+              {categoryName(c, lang)}
             </span>
           </button>
         );
@@ -92,13 +94,13 @@ export function CategoryPicker({
       {manageHref && (
         <Link
           href={manageHref}
-          aria-label="Gestionar categorías"
+          aria-label={t("Gestionar categorías", "Manage categories")}
           className="flex snap-start flex-col items-center gap-1.5 rounded-[18px] px-1 pb-2 pt-2.5 text-center transition-colors hover:bg-surface-sunken active:scale-[0.94]"
         >
           <span className="squircle grid size-11 place-items-center border border-dashed border-line-strong text-fg-muted">
             <Settings2 aria-hidden className="size-5" />
           </span>
-          <span className="text-xs leading-tight text-fg-muted">Gestionar</span>
+          <span className="text-xs leading-tight text-fg-muted">{t("Gestionar", "Manage")}</span>
         </Link>
       )}
     </div>

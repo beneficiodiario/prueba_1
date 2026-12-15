@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { FlowWave } from "@/components/charts";
+import { useI18n } from "@/components/i18n/provider";
 import { AnimatedNumber } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatMoney, formatPercent } from "@/lib/money";
@@ -48,6 +49,7 @@ export function DashboardHero({
   cells,
   calm = false,
 }: DashboardHeroProps) {
+  const { locale } = useI18n();
   const positive = (deltaRatio ?? deltaCents ?? 0) >= 0;
   const hasDelta = deltaRatio !== null || deltaCents !== null;
 
@@ -71,11 +73,11 @@ export function DashboardHero({
           <p className="text-[15px] font-medium text-white/95">{label}</p>
           <AnimatedNumber
             value={valueCents}
-            format={(n) => formatMoney(Math.round(n), currency)}
+            format={(n) => formatMoney(Math.round(n), currency, { locale })}
             className={cn(
               "money block font-extrabold leading-none",
               // "1.234.567,89 €" a 11vw no cabe en 360 px y la tarjeta (overflow-hidden) lo recortaba.
-              formatMoney(valueCents, currency).length > 11
+              formatMoney(valueCents, currency, { locale }).length > 11
                 ? "text-[clamp(2rem,8.5vw,3.25rem)]"
                 : "text-[clamp(2.5rem,11vw,4rem)]",
             )}
@@ -89,11 +91,11 @@ export function DashboardHero({
                     positive ? "bg-white/22" : "bg-slate-950/25",
                   )}
                 >
-                  {formatPercent(deltaRatio)}
+                  {formatPercent(deltaRatio, { locale })}
                 </span>
               ) : null}
               {deltaCents !== null ? (
-                <span className="tabular font-semibold">{formatMoney(deltaCents, currency, { signed: true })}</span>
+                <span className="tabular font-semibold">{formatMoney(deltaCents, currency, { locale, signed: true })}</span>
               ) : null}
               {deltaCaption ? <span className="text-white/95">{deltaCaption}</span> : null}
             </p>
@@ -120,7 +122,7 @@ export function DashboardHero({
                   </span>
                   {/* Se parte en vez de recortarse: un importe con "…" no es un importe. */}
                   <span className="money text-[17px] font-bold [overflow-wrap:anywhere] sm:text-lg">
-                    {formatMoney(cell.cents, currency, { signed: cell.signed, trimZeros: true })}
+                    {formatMoney(cell.cents, currency, { locale, signed: cell.signed, trimZeros: true })}
                   </span>
                 </Link>
               </li>

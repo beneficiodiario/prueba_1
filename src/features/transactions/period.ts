@@ -4,15 +4,16 @@
  */
 
 import { addMonths, isISODate, monthKey, periodRange, todayISO, type ISODate, type PeriodKey } from "@/lib/dates";
+import { LOCALES, translator, type Lang } from "@/lib/i18n";
 
 export type PeriodSlug = "este-mes" | "mes-pasado" | "90-dias" | "este-ano" | "todo";
 
-export const PERIOD_PILLS: readonly { slug: PeriodSlug; label: string; key: PeriodKey }[] = [
-  { slug: "este-mes", label: "Este mes", key: "this-month" },
-  { slug: "mes-pasado", label: "Mes pasado", key: "last-month" },
-  { slug: "90-dias", label: "90 días", key: "last-90" },
-  { slug: "este-ano", label: "Este año", key: "this-year" },
-  { slug: "todo", label: "Todo", key: "all" },
+export const PERIOD_PILLS: readonly { slug: PeriodSlug; label: Record<Lang, string>; key: PeriodKey }[] = [
+  { slug: "este-mes", label: { es: "Este mes", en: "This month" }, key: "this-month" },
+  { slug: "mes-pasado", label: { es: "Mes pasado", en: "Last month" }, key: "last-month" },
+  { slug: "90-dias", label: { es: "90 días", en: "90 days" }, key: "last-90" },
+  { slug: "este-ano", label: { es: "Este año", en: "This year" }, key: "this-year" },
+  { slug: "todo", label: { es: "Todo", en: "All" }, key: "all" },
 ];
 
 export const DEFAULT_PERIOD: PeriodSlug = "este-mes";
@@ -61,21 +62,30 @@ export function monthRange(month: string): { from: ISODate; to: ISODate } {
 export function resolvePeriod(
   params: { periodo?: string | null; mes?: string | null },
   today: ISODate = todayISO(),
+  lang: Lang = "es",
 ): ResolvedPeriod {
+  const t = translator(lang);
+  const locale = LOCALES[lang];
   const current = monthKey(today);
   const previous = shiftMonth(current, -1);
 
   if (isMonthKey(params.mes)) {
     const month = params.mes;
     const slug: PeriodSlug | null = month === current ? "este-mes" : month === previous ? "mes-pasado" : null;
-    return { ...monthRange(month), slug, month, isMonth: true, label: formatMonthLabel(month) };
+    return { ...monthRange(month), slug, month, isMonth: true, label: formatMonthLabel(month, locale) };
   }
 
   const pill = PERIOD_PILLS.find((p) => p.slug === params.periodo) ?? PERIOD_PILLS[0];
   const range = periodRange(pill.key, today);
-  if (pill.slug === "este-mes") return { ...range, slug: pill.slug, month: current, isMonth: true, label: formatMonthLabel(current) };
-  if (pill.slug === "mes-pasado") return { ...range, slug: pill.slug, month: previous, isMonth: true, label: formatMonthLabel(previous) };
-  const label = pill.slug === "90-dias" ? "Últimos 90 días" : pill.slug === "este-ano" ? `Año ${today.slice(0, 4)}` : "Todo el historial";
+  if (pill.slug === "este-mes") return { ...range, slug: pill.slug, month: current, isMonth: true, label: formatMonthLabel(current, locale) };
+  if (pill.slug === "mes-pasado") return { ...range, slug: pill.slug, month: previous, isMonth: true, label: formatMonthLabel(previous, locale) };
+  const year = today.slice(0, 4);
+  const label =
+    pill.slug === "90-dias"
+      ? t("Últimos 90 días", "Last 90 days")
+      : pill.slug === "este-ano"
+        ? t(`Año ${year}`, `Year ${year}`)
+        : t("Todo el historial", "All time");
   return { ...range, slug: pill.slug, month: current, isMonth: false, label };
 }
 

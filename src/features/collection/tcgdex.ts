@@ -1,5 +1,6 @@
 import "server-only";
 import { kv } from "@/lib/db";
+import { tr } from "@/server/i18n";
 import { ProviderError, fetchJson, isRecord, num, str } from "@/server/market/http";
 
 /**
@@ -58,11 +59,11 @@ function safeImage(value: unknown): string | null {
   return url && url.startsWith("https://assets.tcgdex.net/") ? url : null;
 }
 
-/** Busca por nombre, primero en español y, si no hay nada, en inglés. */
+/** Busca por nombre, primero en el idioma de la persona y, si no hay nada, en el otro. */
 export async function searchCards(query: string): Promise<TcgSearchResult[]> {
   const q = query.trim().slice(0, 60);
   if (q.length < 2) return [];
-  for (const lang of ["es", "en"]) {
+  for (const lang of tr(["es", "en"], ["en", "es"])) {
     const url = `${API}/${lang}/cards?name=${encodeURIComponent(q)}&pagination:itemsPerPage=30`;
     const raw = await fetchJson<unknown>(url, { provider: PROVIDER });
     const list = Array.isArray(raw) ? raw : [];
@@ -79,16 +80,17 @@ export async function searchCards(query: string): Promise<TcgSearchResult[]> {
 
 async function fetchCardRaw(id: string): Promise<Record<string, unknown>> {
   if (!isTcgId(id)) throw new ProviderError(PROVIDER, 404, "id no válido");
-  // El detalle en español a veces no existe: se cae al inglés.
+  // El detalle en un idioma a veces no existe (sobre todo en español): se cae al otro.
+  const [first, second] = tr(["es", "en"], ["en", "es"]);
   try {
-    const es = await fetchJson<unknown>(`${API}/es/cards/${encodeURIComponent(id)}`, { provider: PROVIDER, retries: 0 });
-    if (isRecord(es)) return es;
+    const card = await fetchJson<unknown>(`${API}/${first}/cards/${encodeURIComponent(id)}`, { provider: PROVIDER, retries: 0 });
+    if (isRecord(card)) return card;
   } catch (error) {
     if (!(error instanceof ProviderError) || error.status !== 404) throw error;
   }
-  const en = await fetchJson<unknown>(`${API}/en/cards/${encodeURIComponent(id)}`, { provider: PROVIDER });
-  if (!isRecord(en)) throw new ProviderError(PROVIDER, null, "respuesta inesperada");
-  return en;
+  const card = await fetchJson<unknown>(`${API}/${second}/cards/${encodeURIComponent(id)}`, { provider: PROVIDER });
+  if (!isRecord(card)) throw new ProviderError(PROVIDER, null, "respuesta inesperada");
+  return card;
 }
 
 function toCard(raw: Record<string, unknown>, id: string): TcgCard {

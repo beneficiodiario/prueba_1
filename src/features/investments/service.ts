@@ -5,6 +5,7 @@ import type { Asset, AssetKind, InvestmentOp } from "@/lib/db/schema/investments
 import { addDays, formatDate, isISODate, todayISO, toISODate } from "@/lib/dates";
 import { fromCents, toCents } from "@/lib/money";
 import { ApiError, parseOrThrow } from "@/server/api";
+import { currentLang, currentLocale, tr } from "@/server/i18n";
 import {
   getFxRate,
   getHistoricalPrice,
@@ -74,7 +75,7 @@ async function locked<T>(userId: string, fn: () => Promise<T>): Promise<T> {
   try {
     return await withUserLock(userId, LOCK_SCOPE, fn, { ttlMs: 30_000 });
   } catch (error) {
-    if (error instanceof LockTimeoutError) throw new ApiError(409, error.message);
+    if (error instanceof LockTimeoutError) throw new ApiError(409, tr(error.message, "Another operation is in progress. Try again in a few seconds."));
     throw error;
   }
 }
@@ -82,19 +83,19 @@ async function locked<T>(userId: string, fn: () => Promise<T>): Promise<T> {
 // ───────────────────────── Validación ─────────────────────────
 
 const isoDate = z
-  .string({ error: "Indica la fecha." })
-  .refine(isISODate, { error: "La fecha no es válida." })
-  .refine((d) => isNotFutureDate(d), { error: "La fecha no puede ser futura." });
+  .string({ error: () => tr("Indica la fecha.", "Enter the date.") })
+  .refine(isISODate, { error: () => tr("La fecha no es válida.", "That date isn’t valid.") })
+  .refine((d) => isNotFutureDate(d), { error: () => tr("La fecha no puede ser futura.", "The date can’t be in the future.") });
 
 const currencyCode = z
   .string()
   .transform((s) => s.trim().toUpperCase())
-  .pipe(z.string().regex(/^[A-Z]{3}$/, { error: "Moneda no válida." }));
+  .pipe(z.string().regex(/^[A-Z]{3}$/, { error: () => tr("Moneda no válida.", "Invalid currency.") }));
 
 const httpsUrl = z
   .string()
   .max(500)
-  .refine((s) => /^https:\/\/[^\s"'<>]+$/.test(s), { error: "Logo no válido." })
+  .refine((s) => /^https:\/\/[^\s"'<>]+$/.test(s), { error: () => tr("Logo no válido.", "Invalid logo.") })
   // Solo se guardan logos de los hosts de imágenes conocidos; el resto se descarta.
   .transform((s) => safeLogoUrl(s));
 
@@ -109,11 +110,11 @@ export const assetRefInputSchema = z
     exchange: z.string().max(80).nullable().optional(),
     logoUrl: httpsUrl.nullable().optional(),
   })
-  .refine((v) => isValidProviderId(v.provider, v.providerId), { error: "Activo no válido.", path: ["providerId"] });
+  .refine((v) => isValidProviderId(v.provider, v.providerId), { error: () => tr("Activo no válido.", "Invalid asset."), path: ["providerId"] });
 
-const money = z.number({ error: "Indica un importe." }).int().positive({ error: "El importe debe ser mayor que cero." }).max(1e13);
-const positive = z.number().finite().positive({ error: "Debe ser mayor que cero." }).max(1e15);
-const fee = z.number().int().min(0, { error: "La comisión no puede ser negativa." }).max(1e12);
+const money = z.number({ error: () => tr("Indica un importe.", "Enter an amount.") }).int().positive({ error: () => tr("El importe debe ser mayor que cero.", "The amount must be greater than zero.") }).max(1e13);
+const positive = z.number().finite().positive({ error: () => tr("Debe ser mayor que cero.", "Must be greater than zero.") }).max(1e15);
+const fee = z.number().int().min(0, { error: () => tr("La comisión no puede ser negativa.", "The fee can’t be negative.") }).max(1e12);
 
 export const addOperationSchema = z
   .object({
@@ -128,9 +129,9 @@ export const addOperationSchema = z
     feeCents: fee.default(0),
     note: z.string().trim().max(200).optional(),
   })
-  .refine((v) => v.asset || v.assetId, { error: "Elige un activo.", path: ["asset"] })
+  .refine((v) => v.asset || v.assetId, { error: () => tr("Elige un activo.", "Choose an asset."), path: ["asset"] })
   .refine((v) => v.amountCents !== undefined || v.units !== undefined, {
-    error: "Indica el importe o las unidades.",
+    error: () => tr("Indica el importe o las unidades.", "Enter the amount or the units."),
     path: ["amountCents"],
   });
 export type AddOperationInput = z.input<typeof addOperationSchema>;
@@ -147,23 +148,23 @@ export const updateOperationSchema = z.object({
 export type UpdateOperationInput = z.input<typeof updateOperationSchema>;
 
 export const manualAssetSchema = z.object({
-  name: z.string().trim().min(1, { error: "Ponle un nombre." }).max(80),
+  name: z.string().trim().min(1, { error: () => tr("Ponle un nombre.", "Give it a name.") }).max(80),
   currency: currencyCode,
   investedCents: money,
-  currentValueCents: z.number().int().min(0, { error: "El valor no puede ser negativo." }).max(1e13),
+  currentValueCents: z.number().int().min(0, { error: () => tr("El valor no puede ser negativo.", "The value can’t be negative.") }).max(1e13),
   date: isoDate,
   note: z.string().trim().max(200).optional(),
 });
 export type ManualAssetInput = z.input<typeof manualAssetSchema>;
 
 export const manualPriceSchema = z.object({
-  currentValueCents: z.number().int().min(0, { error: "El valor no puede ser negativo." }).max(1e13),
+  currentValueCents: z.number().int().min(0, { error: () => tr("El valor no puede ser negativo.", "The value can’t be negative.") }).max(1e13),
 });
 
 // ───────────────────────── Datos del usuario ─────────────────────────
 
-const NOT_FOUND_ASSET = "No encontramos esa inversión.";
-const NOT_FOUND_OP = "No encontramos esa operación.";
+const notFoundAsset = () => new ApiError(404, tr("No encontramos esa inversión.", "We couldn’t find that investment."));
+const notFoundOp = () => new ApiError(404, tr("No encontramos esa operación.", "We couldn’t find that transaction."));
 
 /** Activos y operaciones del usuario (2 órdenes, en paralelo). Operaciones en orden cronológico. */
 interface Book {
@@ -193,7 +194,7 @@ const opsOfAsset = (ops: InvestmentOp[], assetId: string) => ops.filter((o) => o
 
 async function getOwnedAsset(userId: string, assetId: string): Promise<Asset> {
   const asset = await tables.assets.get(userId, assetId);
-  if (!asset) throw new ApiError(404, NOT_FOUND_ASSET);
+  if (!asset) throw notFoundAsset();
   return asset;
 }
 
@@ -358,15 +359,22 @@ async function priceOperation(
     }
   }
   if (unitPrice === undefined || !(unitPrice > 0)) {
-    const msg = `No encontramos el precio de ${asset.name} el ${formatDate(input.date)}. Escribe el precio por unidad a mano.`;
-    throw new ApiError(422, msg, { unitPrice: `Precio por unidad en ${quote}` });
+    const date = formatDate(input.date, "medium", currentLocale());
+    const msg = tr(
+      `No encontramos el precio de ${asset.name} el ${date}. Escribe el precio por unidad a mano.`,
+      `We couldn’t find the price of ${asset.name} on ${date}. Enter the price per unit yourself.`,
+    );
+    throw new ApiError(422, msg, { unitPrice: tr(`Precio por unidad en ${quote}`, `Price per unit in ${quote}`) });
   }
 
   const fxRate = await getFxRate(input.currency, quote, input.date);
   if (fxRate === null) {
     throw new ApiError(
       503,
-      `No hemos podido obtener el cambio ${input.currency}/${quote} de esa fecha. Inténtalo en unos minutos.`,
+      tr(
+        `No hemos podido obtener el cambio ${input.currency}/${quote} de esa fecha. Inténtalo en unos minutos.`,
+        `We couldn’t get the ${input.currency}/${quote} exchange rate for that date. Try again in a few minutes.`,
+      ),
     );
   }
 
@@ -377,10 +385,10 @@ async function priceOperation(
       amountCents = input.amountCents;
       units =
         input.units ??
-        unitsFromAmount({ side: input.side, amountCents, feeCents: input.feeCents, currency: input.currency, unitPrice, fxRate });
+        unitsFromAmount({ side: input.side, amountCents, feeCents: input.feeCents, currency: input.currency, unitPrice, fxRate }, currentLang());
     } else {
       units = input.units as number;
-      amountCents = amountFromUnits({ side: input.side, units, feeCents: input.feeCents, currency: input.currency, unitPrice, fxRate });
+      amountCents = amountFromUnits({ side: input.side, units, feeCents: input.feeCents, currency: input.currency, unitPrice, fxRate }, currentLang());
     }
   } catch (error) {
     calcError(error);
@@ -388,7 +396,13 @@ async function priceOperation(
 
   const baseAmountCents = await toBaseCents(amountCents, input.currency, base, input.date);
   if (baseAmountCents === null) {
-    throw new ApiError(503, `No hemos podido convertir ${input.currency} a ${base}. Inténtalo en unos minutos.`);
+    throw new ApiError(
+      503,
+      tr(
+        `No hemos podido convertir ${input.currency} a ${base}. Inténtalo en unos minutos.`,
+        `We couldn’t convert ${input.currency} to ${base}. Try again in a few minutes.`,
+      ),
+    );
   }
   return {
     side: input.side,
@@ -414,7 +428,7 @@ function assertValidSequence(rows: InvestmentOp[], splits: SplitEvent[]): void {
     splits,
   );
   try {
-    replayOps(ops);
+    replayOps(ops, currentLang());
   } catch (error) {
     calcError(error);
   }
@@ -480,7 +494,7 @@ export async function addOperation(userId: string, raw: AddOperationInput): Prom
     let created: Asset | null = null;
     if (input.assetId) {
       target = assets.find((a) => a.id === input.assetId);
-      if (!target) throw new ApiError(404, NOT_FOUND_ASSET);
+      if (!target) throw notFoundAsset();
     } else if (draft) {
       const d = draft;
       // Un activo por proveedor e id (antes, índice único): se reutiliza si ya existe.
@@ -502,7 +516,7 @@ export async function addOperation(userId: string, raw: AddOperationInput): Prom
         target = created;
       }
     }
-    if (!target) throw new ApiError(400, "Elige un activo.");
+    if (!target) throw new ApiError(400, tr("Elige un activo.", "Choose an asset."));
     const row = asRow(userId, target.id, newId(), priced, input.note || null);
     assertValidSequence([...opsOfAsset(ops, target.id), row], splits);
 
@@ -523,7 +537,7 @@ export async function addOperation(userId: string, raw: AddOperationInput): Prom
 export async function updateOperation(userId: string, opId: string, raw: UpdateOperationInput): Promise<OperationView> {
   const patch = parseOrThrow(updateOperationSchema, raw);
   const stored = await tables.investmentOps.get(userId, opId);
-  if (!stored) throw new ApiError(404, NOT_FOUND_OP);
+  if (!stored) throw notFoundOp();
   const [asset, base] = await Promise.all([getOwnedAsset(userId, stored.assetId), baseCurrencyOf(userId)]);
   const splits = await assetSplits(asset);
 
@@ -565,7 +579,7 @@ export async function updateOperation(userId: string, opId: string, raw: UpdateO
   return locked(userId, async () => {
     const rows = opsOfAsset(await loadOps(userId), asset.id);
     const current = rows.find((r) => r.id === op.id);
-    if (!current) throw new ApiError(404, NOT_FOUND_OP);
+    if (!current) throw notFoundOp();
     const updated: InvestmentOp = { ...current, ...priced, note, createdAt };
     assertValidSequence(
       rows.map((r) => (r.id === op.id ? updated : r)),
@@ -579,13 +593,13 @@ export async function updateOperation(userId: string, opId: string, raw: UpdateO
 /** Borra una operación; si era la última del activo, borra también el activo. */
 export async function deleteOperation(userId: string, opId: string): Promise<{ assetDeleted: boolean; assetId: string }> {
   const found = await tables.investmentOps.get(userId, opId);
-  if (!found) throw new ApiError(404, NOT_FOUND_OP);
+  if (!found) throw notFoundOp();
   const asset = await getOwnedAsset(userId, found.assetId);
   const splits = await assetSplits(asset);
 
   return locked(userId, async () => {
     const all = opsOfAsset(await loadOps(userId), found.assetId);
-    if (!all.some((r) => r.id === opId)) throw new ApiError(404, NOT_FOUND_OP);
+    if (!all.some((r) => r.id === opId)) throw notFoundOp();
     const rows = all.filter((r) => r.id !== opId);
     if (rows.length > 0) {
       assertValidSequence(rows, splits);
@@ -601,7 +615,7 @@ export async function deleteOperation(userId: string, opId: string): Promise<{ a
 export async function deleteAsset(userId: string, assetId: string): Promise<void> {
   await locked(userId, async () => {
     const [asset, ops] = await Promise.all([tables.assets.get(userId, assetId), tables.investmentOps.all(userId)]);
-    if (!asset) throw new ApiError(404, NOT_FOUND_ASSET);
+    if (!asset) throw notFoundAsset();
     await kv.atomic([
       ...opsOfAsset(ops, assetId).map((o) => tables.investmentOps.deleteOp(userId, o.id)),
       tables.assets.deleteOp(userId, assetId),
@@ -615,7 +629,13 @@ export async function addManualAsset(userId: string, raw: ManualAssetInput): Pro
   const base = await baseCurrencyOf(userId);
   const baseAmountCents = await toBaseCents(input.investedCents, input.currency, base, input.date);
   if (baseAmountCents === null) {
-    throw new ApiError(503, `No hemos podido convertir ${input.currency} a ${base}. Inténtalo en unos minutos.`);
+    throw new ApiError(
+      503,
+      tr(
+        `No hemos podido convertir ${input.currency} a ${base}. Inténtalo en unos minutos.`,
+        `We couldn’t convert ${input.currency} to ${base}. Try again in a few minutes.`,
+      ),
+    );
   }
   const now = Date.now();
   const asset: Asset = {
@@ -659,15 +679,20 @@ export async function updateManualPrice(userId: string, assetId: string, raw: z.
   // Solo cuentan las unidades (sin tipos de cambio ni red): todo dentro del cerrojo.
   await locked(userId, async () => {
     const [asset, ops] = await Promise.all([tables.assets.get(userId, assetId), loadOps(userId)]);
-    if (!asset) throw new ApiError(404, NOT_FOUND_ASSET);
-    if (asset.provider !== "manual") throw new ApiError(400, "Este activo tiene precio de mercado: no se puede fijar a mano.");
+    if (!asset) throw notFoundAsset();
+    if (asset.provider !== "manual") {
+      throw new ApiError(
+        400,
+        tr("Este activo tiene precio de mercado: no se puede fijar a mano.", "This asset has a market price, so you can’t set it yourself."),
+      );
+    }
     let units: number;
     try {
-      units = replayOps(opsOfAsset(ops, assetId).map((r) => rowToCalcOp(r, r.amountCents))).units;
+      units = replayOps(opsOfAsset(ops, assetId).map((r) => rowToCalcOp(r, r.amountCents)), currentLang()).units;
     } catch (error) {
       calcError(error);
     }
-    if (units <= 0) throw new ApiError(400, "No te quedan unidades de este activo.");
+    if (units <= 0) throw new ApiError(400, tr("No te quedan unidades de este activo.", "You have no units of this asset left."));
     await tables.assets.put(userId, { ...asset, manualPrice: fromCents(currentValueCents, asset.quoteCurrency) / units });
   });
 }
@@ -964,7 +989,7 @@ export async function getValueSeries(
   let rows: InvestmentOp[];
   if (assetId) {
     const [asset, allOps] = await Promise.all([tables.assets.get(userId, assetId), loadOps(userId)]);
-    if (!asset) throw new ApiError(404, NOT_FOUND_ASSET);
+    if (!asset) throw notFoundAsset();
     assets = [asset];
     rows = opsOfAsset(allOps, assetId);
   } else {

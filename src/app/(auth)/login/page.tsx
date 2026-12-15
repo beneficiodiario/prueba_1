@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getI18n } from "@/server/i18n";
 import { AuthHeading } from "@/features/auth/auth-heading";
 import { oauthErrorMessage } from "@/features/auth/errors";
 import { LoginForm } from "@/features/auth/login-form";
@@ -9,12 +10,19 @@ import { REFERRAL_PARAM } from "@/features/profile/types";
 import { parseReferralParam } from "@/features/profile/ui-logic";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Entrar",
-  description: `Entra en ${site.name} con un código que te enviamos por correo.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: t("Entrar", "Sign in"),
+    description: t(
+      `Entra en ${site.name} con un código que te enviamos por correo.`,
+      `Sign in to ${site.name} with a code we email you.`,
+    ),
+  };
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
+  const { t, lang } = await getI18n();
   const params = await searchParams;
   const next = safeNextPath(firstParam(params.next));
   await redirectIfSignedIn(next);
@@ -22,15 +30,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
 
   return (
     <>
-      <AuthHeading title="Hola de nuevo">
+      <AuthHeading title={t("Hola de nuevo", "Welcome back")}>
         {methods.code
-          ? "Te enviamos un código a tu correo para entrar. Si tienes contraseña, también puedes usarla."
-          : "Entra para ver tus gastos, tickets e inversiones."}
+          ? t("Te enviamos un código a tu correo para entrar. Si tienes contraseña, también puedes usarla.", "We'll email you a code to sign in. If you have a password, you can use that too.")
+          : t("Entra para ver tus gastos, tickets e inversiones.", "Sign in to see your expenses, receipts and investments.")}
       </AuthHeading>
       <LoginForm
         methods={methods}
         next={next}
-        oauthError={oauthErrorMessage(firstParam(params.error))}
+        oauthError={oauthErrorMessage(firstParam(params.error), lang)}
         referral={parseReferralParam(params[REFERRAL_PARAM])}
       />
     </>

@@ -6,6 +6,8 @@
  * - Temporada: todo caduca el 31 de diciembre a las 24:00 (hora de Madrid) y el precio vuelve a 1 €.
  */
 
+import { translator, type Lang } from "@/lib/i18n";
+
 export const BASE_PRICE_CENTS = 100;
 export const STEP_CENTS = 100;
 export const PROTECTION_CENTS = 700;
@@ -68,18 +70,28 @@ export interface PurchaseCheck {
 }
 
 /** ¿Puede `userId` hacer esta compra con el estado actual? Devuelve el importe a cobrar. */
-export function checkPurchase(slot: SlotState, kind: PurchaseKind, userId: string, now: number): PurchaseCheck {
+export function checkPurchase(slot: SlotState, kind: PurchaseKind, userId: string, now: number, lang: Lang = "es"): PurchaseCheck {
+  const t = translator(lang);
   if (kind === "take") {
     if (isProtected(slot, now) && slot.holder?.userId !== userId) {
-      return { ok: false, reason: "El link actual está protegido. Podrás quitarlo cuando acabe la protección.", amountCents: 0 };
+      return { ok: false, reason: t(
+        "El link actual está protegido. Podrás quitarlo cuando acabe la protección.",
+        "The current link is protected. You’ll be able to replace it when its protection ends.",
+      ), amountCents: 0 };
     }
     return { ok: true, amountCents: takePrice(slot) };
   }
   if (!slot.holder || slot.holder.userId !== userId) {
-    return { ok: false, reason: "Solo puede proteger el link quien lo tiene puesto.", amountCents: 0 };
+    return { ok: false, reason: t(
+      "Solo puede proteger el link quien lo tiene puesto.",
+      "Only the person who owns the current link can protect it.",
+    ), amountCents: 0 };
   }
   if (protectionEnd(slot, now) <= (slot.protectedUntil ?? 0)) {
-    return { ok: false, reason: "Tu protección ya llega hasta el final de la temporada.", amountCents: 0 };
+    return { ok: false, reason: t(
+      "Tu protección ya llega hasta el final de la temporada.",
+      "Your protection already runs until the end of the season.",
+    ), amountCents: 0 };
   }
   return { ok: true, amountCents: PROTECTION_CENTS };
 }
@@ -95,12 +107,14 @@ export function applyPurchase(
   slot: SlotState,
   purchase: { kind: PurchaseKind; userId: string; amountCents: number; title?: string; description?: string; url?: string },
   now: number,
+  lang: Lang = "es",
 ): SlotState {
-  const check = checkPurchase(slot, purchase.kind, purchase.userId, now);
-  if (!check.ok) throw new SlotConflictError(check.reason ?? "La compra ya no es válida.");
-  if (purchase.amountCents < check.amountCents) throw new SlotConflictError("Alguien ha pujado antes: el precio ha subido.");
+  const t = translator(lang);
+  const check = checkPurchase(slot, purchase.kind, purchase.userId, now, lang);
+  if (!check.ok) throw new SlotConflictError(check.reason ?? t("La compra ya no es válida.", "This purchase is no longer valid."));
+  if (purchase.amountCents < check.amountCents) throw new SlotConflictError(t("Alguien ha pujado antes: el precio ha subido.", "Someone got there first: the price has gone up."));
   if (purchase.kind === "protect") return { ...slot, protectedUntil: protectionEnd(slot, now) };
-  if (!purchase.title || !purchase.url) throw new SlotConflictError("Faltan los datos del link.");
+  if (!purchase.title || !purchase.url) throw new SlotConflictError(t("Faltan los datos del link.", "The link details are missing."));
   const sameOwner = slot.holder?.userId === purchase.userId;
   return {
     season: slot.season,

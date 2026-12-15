@@ -1,3 +1,4 @@
+import { translator, type Lang, type Translate } from "@/lib/i18n";
 import type { WalletSource } from "./types";
 
 export interface SourceHelp {
@@ -9,24 +10,24 @@ export interface SourceHelp {
   steps: { title: string; items: string[] }[];
 }
 
-export const SOURCES: SourceHelp[] = [
+const build = (t: Translate): SourceHelp[] => [
   {
     value: "ledger",
     label: "Ledger",
     defaultChain: "bitcoin",
     steps: [
       {
-        title: "Bitcoin: toda la cuenta con su xpub (recomendado)",
+        title: t("Bitcoin: toda la cuenta con su xpub (recomendado)", "Bitcoin: the whole account with its xpub (recommended)"),
         items: [
-          "Abre Ledger Live y entra en Cuentas.",
-          "Elige la cuenta de Bitcoin.",
-          "Pulsa el icono de llave «Editar cuenta».",
-          "Abre «Registros avanzados» y copia el valor de «xpub».",
+          t("Abre Ledger Live y entra en Cuentas.", "Open Ledger Live and go to Accounts."),
+          t("Elige la cuenta de Bitcoin.", "Choose the Bitcoin account."),
+          t("Pulsa el icono de llave «Editar cuenta».", "Select the “Edit account” spanner icon."),
+          t("Abre «Registros avanzados» y copia el valor de «xpub».", "Open “Advanced logs” and copy the “xpub” value."),
         ],
       },
       {
-        title: "Una sola dirección (cualquier red)",
-        items: ["En Ledger Live pulsa «Recibir».", "Elige la cuenta y copia la dirección que aparece."],
+        title: t("Una sola dirección (cualquier red)", "A single address (any network)"),
+        items: [t("En Ledger Live pulsa «Recibir».", "In Ledger Live, select “Receive”."), t("Elige la cuenta y copia la dirección que aparece.", "Choose the account and copy the address shown.")],
       },
     ],
   },
@@ -36,12 +37,12 @@ export const SOURCES: SourceHelp[] = [
     defaultChain: "bitcoin",
     steps: [
       {
-        title: "Bitcoin: toda la cuenta con su clave pública",
-        items: ["Abre Trezor Suite y elige la cuenta.", "Entra en «Detalles».", "Pulsa «Mostrar clave pública» y copia la xpub/zpub."],
+        title: t("Bitcoin: toda la cuenta con su clave pública", "Bitcoin: the whole account with its public key"),
+        items: [t("Abre Trezor Suite y elige la cuenta.", "Open Trezor Suite and choose the account."), t("Entra en «Detalles».", "Go to “Details”."), t("Pulsa «Mostrar clave pública» y copia la xpub/zpub.", "Select “Show public key” and copy the xpub/zpub.")],
       },
       {
-        title: "Una sola dirección",
-        items: ["En la cuenta pulsa «Recibir».", "Copia la dirección pública."],
+        title: t("Una sola dirección", "A single address"),
+        items: [t("En la cuenta pulsa «Recibir».", "In the account, select “Receive”."), t("Copia la dirección pública.", "Copy the public address.")],
       },
     ],
   },
@@ -51,11 +52,11 @@ export const SOURCES: SourceHelp[] = [
     defaultChain: "ethereum",
     steps: [
       {
-        title: "Tu dirección 0x…",
+        title: t("Tu dirección 0x…", "Your 0x… address"),
         items: [
-          "Abre MetaMask.",
-          "Pulsa el nombre de la cuenta, arriba, para copiar la dirección.",
-          "Es la misma en Ethereum, Base, Arbitrum, Polygon… Podemos buscar saldo en todas.",
+          t("Abre MetaMask.", "Open MetaMask."),
+          t("Pulsa el nombre de la cuenta, arriba, para copiar la dirección.", "Tap the account name at the top to copy the address."),
+          t("Es la misma en Ethereum, Base, Arbitrum, Polygon… Podemos buscar saldo en todas.", "It’s the same on Ethereum, Base, Arbitrum, Polygon… We can check them all for a balance."),
         ],
       },
     ],
@@ -66,24 +67,31 @@ export const SOURCES: SourceHelp[] = [
     defaultChain: "solana",
     steps: [
       {
-        title: "Tu dirección de Solana",
-        items: ["Abre Phantom.", "Pulsa el nombre de tu cuenta, arriba.", "Elige Solana para copiar la dirección."],
+        title: t("Tu dirección de Solana", "Your Solana address"),
+        items: [t("Abre Phantom.", "Open Phantom."), t("Pulsa el nombre de tu cuenta, arriba.", "Tap your account name at the top."), t("Elige Solana para copiar la dirección.", "Choose Solana to copy the address.")],
       },
     ],
   },
   {
     value: "other",
-    label: "Otra",
+    label: t("Otra", "Other"),
     defaultChain: "bitcoin",
     steps: [
       {
-        title: "Cualquier wallet",
-        items: ["Busca la opción «Recibir» en tu wallet.", "Copia la dirección pública que te muestra."],
+        title: t("Cualquier wallet", "Any wallet"),
+        items: [t("Busca la opción «Recibir» en tu wallet.", "Find the “Receive” option in your wallet."), t("Copia la dirección pública que te muestra.", "Copy the public address it shows.")],
       },
     ],
   },
 ];
 
-export function getSource(value: string): SourceHelp {
-  return SOURCES.find((s) => s.value === value) ?? SOURCES[SOURCES.length - 1];
+const SOURCES: Record<Lang, SourceHelp[]> = { es: build(translator("es")), en: build(translator("en")) };
+
+export function sources(lang: Lang): SourceHelp[] {
+  return SOURCES[lang];
+}
+
+export function getSource(value: string, lang: Lang): SourceHelp {
+  const list = SOURCES[lang];
+  return list.find((s) => s.value === value) ?? list[list.length - 1];
 }

@@ -1,16 +1,17 @@
 import type { RecurringExpense, RecurringKind } from "@/lib/db/schema";
 import { endOfMonth, monthKey, type ISODate } from "@/lib/dates";
+import type { Lang } from "@/lib/i18n";
 
 /** Cálculos puros de los gastos recurrentes (sin servidor: se usan en página y tests). */
 
-export const RECURRING_KINDS: { id: RecurringKind; label: string; categoryId: string; hasBalance: boolean }[] = [
-  { id: "mortgage", label: "Hipoteca", categoryId: "vivienda", hasBalance: true },
-  { id: "loan", label: "Préstamo", categoryId: "otros-gastos", hasBalance: true },
-  { id: "insurance", label: "Seguro", categoryId: "seguros", hasBalance: false },
-  { id: "rent", label: "Alquiler", categoryId: "vivienda", hasBalance: false },
-  { id: "subscription", label: "Suscripción", categoryId: "suscripciones", hasBalance: false },
-  { id: "utility", label: "Suministro", categoryId: "suministros", hasBalance: false },
-  { id: "other", label: "Otro", categoryId: "otros-gastos", hasBalance: false },
+export const RECURRING_KINDS: { id: RecurringKind; label: Record<Lang, string>; categoryId: string; hasBalance: boolean }[] = [
+  { id: "mortgage", label: { es: "Hipoteca", en: "Mortgage" }, categoryId: "vivienda", hasBalance: true },
+  { id: "loan", label: { es: "Préstamo", en: "Loan" }, categoryId: "otros-gastos", hasBalance: true },
+  { id: "insurance", label: { es: "Seguro", en: "Insurance" }, categoryId: "seguros", hasBalance: false },
+  { id: "rent", label: { es: "Alquiler", en: "Rent" }, categoryId: "vivienda", hasBalance: false },
+  { id: "subscription", label: { es: "Suscripción", en: "Subscription" }, categoryId: "suscripciones", hasBalance: false },
+  { id: "utility", label: { es: "Suministro", en: "Utility bill" }, categoryId: "suministros", hasBalance: false },
+  { id: "other", label: { es: "Otro", en: "Other" }, categoryId: "otros-gastos", hasBalance: false },
 ];
 
 export function recurringKind(id: RecurringKind) {

@@ -1,5 +1,6 @@
 import { getPublicAvatar } from "@/features/profile/server/service";
 import { ApiError, handleApi } from "@/server/api";
+import { tr } from "@/server/i18n";
 
 export const runtime = "nodejs";
 
@@ -14,7 +15,7 @@ export const GET = handleApi(async (request: Request, ctx: { params: Promise<{ h
   const { handle } = await ctx.params;
   const v = Number(new URL(request.url).searchParams.get("v"));
   const image = await getPublicAvatar(String(handle ?? "").slice(0, 64), Number.isSafeInteger(v) && v > 0 ? v : null);
-  if (!image) throw new ApiError(404, "No encontrado.");
+  if (!image) throw new ApiError(404, tr("No encontrado.", "Not found."));
   return new Response(new Uint8Array(image), {
     headers: {
       "Content-Type": "image/webp",

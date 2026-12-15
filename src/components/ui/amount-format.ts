@@ -1,3 +1,4 @@
+import type { Lang } from "@/lib/i18n";
 import { minorUnitDigits, parseAmountToCents } from "@/lib/money";
 
 /** Longitud máxima del texto editable (dígitos y separadores). */
@@ -17,10 +18,10 @@ export function amountTextToCents(text: string, currency: string): number | null
   return cents !== null && Number.isSafeInteger(cents) ? cents : null;
 }
 
-/** Céntimos → texto editable sin separador de miles: 123450 → "1234,50"; 1200 → "12". */
-export function centsToEditable(cents: number | null, currency: string): string {
+/** Céntimos → texto editable sin separador de miles: 123450 → "1234,50" ("1234.50" en inglés); 1200 → "12". */
+export function centsToEditable(cents: number | null, currency: string, lang: Lang = "es"): string {
   if (cents === null) return "";
   const digits = minorUnitDigits(currency);
   const value = cents / 10 ** digits;
-  return Number.isInteger(value) ? String(value) : value.toFixed(digits).replace(".", ",");
+  return Number.isInteger(value) ? String(value) : value.toFixed(digits).replace(".", lang === "en" ? "." : ",");
 }

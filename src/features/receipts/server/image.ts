@@ -1,11 +1,12 @@
 import "server-only";
 import sharp from "sharp";
 import { ApiError } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { MAX_STORED_FILE_BYTES } from "@/server/storage";
 
 /** Tamaño máximo de la foto subida (Vercel rechaza cuerpos de más de 4,5 MB). */
 export const MAX_RECEIPT_BYTES = 4 * 1024 * 1024;
-export const TOO_BIG_MESSAGE = "La foto pesa más de 4 MB. Prueba con otra más ligera.";
+export const tooBigMessage = () => tr("La foto pesa más de 4 MB. Prueba con otra más ligera.", "The photo is over 4 MB. Try a smaller one.");
 /** Lado largo máximo de la imagen guardada. */
 export const STORED_LONG_EDGE = 1400;
 /** Calidad JPEG (mozjpeg) de partida: un ticket queda en unos 100–300 KB (tope: 400 KB). */
@@ -54,7 +55,10 @@ const waiting: (() => void)[] = [];
 async function withImageSlot<T>(fn: () => Promise<T>): Promise<T> {
   if (active >= MAX_ACTIVE) {
     if (waiting.length >= MAX_QUEUED) {
-      throw new ApiError(503, "Ahora mismo estamos procesando muchas fotos. Inténtalo de nuevo en unos segundos.");
+      throw new ApiError(503, tr(
+        "Ahora mismo estamos procesando muchas fotos. Inténtalo de nuevo en unos segundos.",
+        "We’re processing a lot of photos right now. Try again in a few seconds.",
+      ));
     }
     await new Promise<void>((resolve) => waiting.push(resolve));
   } else {
@@ -77,7 +81,11 @@ export interface NormalizedImage {
   sizeBytes: number;
 }
 
-const TOO_DETAILED = "La foto tiene demasiado detalle para guardarla. Prueba a hacerla de nuevo, más cerca del ticket.";
+const tooDetailed = () =>
+  tr(
+    "La foto tiene demasiado detalle para guardarla. Prueba a hacerla de nuevo, más cerca del ticket.",
+    "The photo has too much detail to save. Try taking it again, closer to the receipt.",
+  );
 
 /** Píxeles ya girados, reducidos y sin transparencia (sRGB de 8 bits, 3 canales). */
 interface RawImage {
@@ -111,7 +119,7 @@ async function encodeWithinBudget(raw: RawImage): Promise<NormalizedImage> {
     const data = await encodeJpeg(raw, LAST_RESORT.quality, LAST_RESORT.edge);
     if (data.length < best.length) best = data;
   }
-  if (!best || best.length > MAX_STORED_FILE_BYTES) throw new ApiError(413, TOO_DETAILED);
+  if (!best || best.length > MAX_STORED_FILE_BYTES) throw new ApiError(413, tooDetailed());
   const meta = await sharp(best).metadata();
   return { data: best, width: meta.width ?? raw.width, height: meta.height ?? raw.height, sizeBytes: best.length };
 }
@@ -124,10 +132,10 @@ async function encodeWithinBudget(raw: RawImage): Promise<NormalizedImage> {
  * - elimina TODOS los metadatos (EXIF, GPS, modelo de móvil, perfil ICC…): privacidad.
  */
 export async function normalizeReceiptImage(input: Uint8Array): Promise<NormalizedImage> {
-  if (input.length === 0) throw new ApiError(400, "No hemos recibido ninguna foto.");
-  if (input.length > MAX_RECEIPT_BYTES) throw new ApiError(413, TOO_BIG_MESSAGE);
+  if (input.length === 0) throw new ApiError(400, tr("No hemos recibido ninguna foto.", "We didn’t receive a photo."));
+  if (input.length > MAX_RECEIPT_BYTES) throw new ApiError(413, tooBigMessage());
   const kind = detectImageType(input);
-  if (!kind) throw new ApiError(415, "El archivo no es una imagen válida. Usa una foto JPG, PNG o WebP.");
+  if (!kind) throw new ApiError(415, tr("El archivo no es una imagen válida. Usa una foto JPG, PNG o WebP.", "The file isn’t a valid image. Use a JPG, PNG or WebP photo."));
   try {
     return await withImageSlot(async () => {
       // failOn "error": rechaza ficheros truncados o corruptos; animated=false: solo el primer fotograma.
@@ -139,14 +147,20 @@ export async function normalizeReceiptImage(input: Uint8Array): Promise<Normaliz
         .removeAlpha()
         .raw({ depth: "uchar" })
         .toBuffer({ resolveWithObject: true });
-      if (info.channels !== 3) throw new ApiError(415, "No hemos podido leer la imagen. Prueba a hacer la foto de nuevo.");
+      if (info.channels !== 3) throw new ApiError(415, tr("No hemos podido leer la imagen. Prueba a hacer la foto de nuevo.", "We couldn’t read the image. Try taking the photo again."));
       return encodeWithinBudget({ data, width: info.width, height: info.height });
     });
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (kind === "heic") {
-      throw new ApiError(415, "No podemos leer fotos HEIC en el servidor. Cambia la cámara a «Más compatible» o elige la foto de nuevo.");
+      throw new ApiError(415, tr(
+        "No podemos leer fotos HEIC en el servidor. Cambia la cámara a «Más compatible» o elige la foto de nuevo.",
+        "We can’t read HEIC photos on the server. Set your camera to “Most Compatible” or choose the photo again.",
+      ));
     }
-    throw new ApiError(415, "No hemos podido leer la imagen. Prueba a hacer la foto de nuevo.");
+    throw new ApiError(415, tr(
+      "No hemos podido leer la imagen. Prueba a hacer la foto de nuevo.",
+      "We couldn’t read the image. Try taking the photo again.",
+    ));
   }
 }

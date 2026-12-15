@@ -19,8 +19,10 @@ import { IconTile } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { LegalEmail } from "@/components/legal/legal-document";
 import { walletNetworks } from "@/components/legal/legal-data";
+import { translator, type Lang } from "@/lib/i18n";
 import { routes, site } from "@/lib/site";
-import { faq, pillars, privacyPoints, sectionIds, steps } from "./content";
+import { sectionIds } from "./content";
+import { landingContent } from "./content-i18n";
 import { InvestDemo } from "./invest-demo";
 import { ReceiptDemo } from "./receipt-demo";
 import { Reveal } from "./reveal";
@@ -39,51 +41,77 @@ function SectionHeading({ id, title, children, className }: { id: string; title:
 
 /* ───────────────────────── Funciones ───────────────────────── */
 
-const FEATURE_DETAILS = [
+const featureDetails = (lang: Lang) => [
   {
     icon: ScanLine,
     color: "#00B4D8",
-    bullets: [
-      "Propone comercio, importe, fecha y categoría; tú revisas y guardas",
-      "La foto no sale de tu móvil hasta que guardas el gasto (o activas la lectura con IA)",
-      "Lectura con IA más precisa, solo si la activas",
-    ],
+    bullets: {
+      es: [
+        "Propone comercio, importe, fecha y categoría; tú revisas y guardas",
+        "La foto no sale de tu móvil hasta que guardas el gasto (o activas la lectura con IA)",
+        "Lectura con IA más precisa, solo si la activas",
+      ],
+      en: [
+        "Suggests merchant, amount, date and category; you check and save",
+        "The photo does not leave your phone until you save the expense (or turn on AI reading)",
+        "More accurate AI reading, only if you turn it on",
+      ],
+    },
     demo: <ReceiptDemo />,
   },
   {
     icon: TrendingUp,
     color: "#10B981",
-    bullets: [
-      "Criptomonedas, acciones y ETF en la misma cartera",
-      "Valor actual y rentabilidad de cada compra",
-      "Todo en euros, aunque el activo cotice en otra divisa",
-    ],
+    bullets: {
+      es: [
+        "Criptomonedas, acciones y ETF en la misma cartera",
+        "Valor actual y rentabilidad de cada compra",
+        "Todo en euros, aunque el activo cotice en otra divisa",
+      ],
+      en: [
+        "Crypto, shares and ETFs in the same portfolio",
+        "Current value and return on every purchase",
+        "Everything in euros, even if the asset trades in another currency",
+      ],
+    },
     demo: <InvestDemo />,
   },
   {
     icon: Wallet,
     color: "#6366F1",
-    bullets: [
-      "Ledger, Trezor, MetaMask o la wallet de un exchange",
-      "Solo la dirección pública o la xpub, nada más",
-      `${walletNetworks.length} redes: Bitcoin, Ethereum, Solana, XRP, Tron y más`,
-    ],
-    demo: <WalletDemo />,
+    bullets: {
+      es: [
+        "Ledger, Trezor, MetaMask o la wallet de un exchange",
+        "Solo la dirección pública o la xpub, nada más",
+        `${walletNetworks.length} redes: Bitcoin, Ethereum, Solana, XRP, Tron y más`,
+      ],
+      en: [
+        "Ledger, Trezor, MetaMask or an exchange wallet",
+        "Just the public address or the xpub, nothing else",
+        `${walletNetworks.length} networks: Bitcoin, Ethereum, Solana, XRP, Tron and more`,
+      ],
+    },
+    demo: <WalletDemo lang={lang} />,
   },
-] as const;
+];
 
-export function Features() {
+export function Features({ lang }: { lang: Lang }) {
+  const t = translator(lang);
+  const { pillars } = landingContent(lang);
+  const details = featureDetails(lang);
   return (
     <section aria-labelledby="funciones-title" id={sectionIds.features} className="scroll-mt-24 py-20 sm:py-28">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading id="funciones-title" title="Tres cosas, muy bien hechas">
-          Sin hojas de cálculo ni apuntes a medias: {site.name} se encarga de la parte pesada y tú solo miras el
-          resultado.
+        <SectionHeading id="funciones-title" title={t("Tres cosas, muy bien hechas", "Three things, done really well")}>
+          {t(
+            `Sin hojas de cálculo ni apuntes a medias: ${site.name} se encarga de la parte pesada y tú solo miras el resultado.`,
+            `No spreadsheets, no half-finished notes: ${site.name} does the heavy lifting and you just look at the result.`,
+          )}
         </SectionHeading>
 
         <div className="mt-16 flex flex-col gap-24 sm:gap-28">
           {pillars.map((p, i) => {
-            const d = FEATURE_DETAILS[i];
+            const d = details[i];
             const flip = i % 2 === 1;
             return (
               <article key={p.title} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -94,7 +122,7 @@ export function Features() {
                   </h3>
                   <p className="mt-3 text-lg leading-relaxed text-fg-muted">{p.summary}</p>
                   <ul className="mt-6 flex flex-col gap-3">
-                    {d.bullets.map((b) => (
+                    {d.bullets[lang].map((b) => (
                       <li key={b} className="flex gap-3 text-[15px] text-fg">
                         <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-500/14 text-brand-fg">
                           <Check aria-hidden className="size-3" strokeWidth={3} />
@@ -120,7 +148,9 @@ export function Features() {
 
 /* ───────────────────────── Cómo funciona ───────────────────────── */
 
-export function HowItWorks() {
+export function HowItWorks({ lang }: { lang: Lang }) {
+  const t = translator(lang);
+  const { steps } = landingContent(lang);
   return (
     <section
       aria-labelledby="como-title"
@@ -128,8 +158,11 @@ export function HowItWorks() {
       className="relative scroll-mt-24 overflow-hidden border-y border-line bg-bg-subtle py-20 sm:py-28"
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading id="como-title" title="Cómo funciona">
-          Tres pasos. El primero lleva un minuto; el resto lo haces cuando te venga bien.
+        <SectionHeading id="como-title" title={t("Cómo funciona", "How it works")}>
+          {t(
+            "Tres pasos. El primero lleva un minuto; el resto lo haces cuando te venga bien.",
+            "Three steps. The first takes a minute; do the rest whenever it suits you.",
+          )}
         </SectionHeading>
         <ol className="relative mt-14 grid gap-5 lg:grid-cols-3 lg:gap-6">
           <svg
@@ -167,7 +200,9 @@ export function HowItWorks() {
 
 const PRIVACY_ICONS = [Smartphone, Megaphone, MapPinOff, EyeOff, LineChart, Download] as const;
 
-export function PrivacySection() {
+export function PrivacySection({ lang }: { lang: Lang }) {
+  const t = translator(lang);
+  const { privacyPoints } = landingContent(lang);
   return (
     <section aria-labelledby="privacidad-title" id={sectionIds.privacy} className="scroll-mt-24 py-20 sm:py-28">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -182,11 +217,13 @@ export function PrivacySection() {
               id="privacidad-title"
               className="mt-6 font-display text-[34px] leading-[1.05] font-extrabold tracking-[-0.035em] sm:text-5xl"
             >
-              Tu dinero es asunto tuyo
+              {t("Tu dinero es asunto tuyo", "Your money is your business")}
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-slate-300">
-              La privacidad no es una casilla en los ajustes: está en cómo está hecho {site.name}. Esto es lo que pasa,
-              en concreto, con tus datos.
+              {t(
+                `La privacidad no es una casilla en los ajustes: está en cómo está hecho ${site.name}. Esto es lo que pasa, en concreto, con tus datos.`,
+                `Privacy is not a checkbox in the settings: it is in how ${site.name} is built. Here is exactly what happens to your data.`,
+              )}
             </p>
           </div>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -202,9 +239,9 @@ export function PrivacySection() {
             })}
           </ul>
           <p className="mt-10 text-[15px] text-slate-300">
-            Todos los detalles, con nombres y plazos, en la{" "}
+            {t("Todos los detalles, con nombres y plazos, en la", "All the details, with names and time limits, are in the")}{" "}
             <Link href={routes.legal.privacy} className="font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200">
-              política de privacidad
+              {t("política de privacidad", "privacy policy")}
             </Link>
             .
           </p>
@@ -216,14 +253,16 @@ export function PrivacySection() {
 
 /* ───────────────────────── Preguntas ───────────────────────── */
 
-export function Faq() {
+export function Faq({ lang }: { lang: Lang }) {
+  const t = translator(lang);
+  const { faq } = landingContent(lang);
   return (
     <section aria-labelledby="preguntas-title" id={sectionIds.faq} className="scroll-mt-24 pb-20 sm:pb-28">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:px-8">
         <div>
-          <SectionHeading id="preguntas-title" title="Preguntas frecuentes" />
+          <SectionHeading id="preguntas-title" title={t("Preguntas frecuentes", "Frequently asked questions")} />
           <p className="mt-4 text-lg leading-relaxed text-fg-muted">
-            ¿Te queda alguna duda? Escríbenos a <LegalEmail />.
+            {t("¿Te queda alguna duda? Escríbenos a", "Still have a question? Write to us at")} <LegalEmail />.
           </p>
         </div>
         <div className="flex flex-col gap-3">
@@ -249,7 +288,8 @@ export function Faq() {
 
 /* ───────────────────────── Llamada final ───────────────────────── */
 
-export function FinalCta() {
+export function FinalCta({ lang }: { lang: Lang }) {
+  const t = translator(lang);
   return (
     <section aria-labelledby="cta-title" className="pb-20 sm:pb-28">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -257,23 +297,26 @@ export function FinalCta() {
           <FlowWave className="absolute inset-x-0 bottom-0 -z-10 h-48 opacity-60" intensity={0.8} />
           <div aria-hidden className="grid-bg absolute inset-0 -z-10 opacity-40 mask-radial" />
           <h2 id="cta-title" className="mx-auto max-w-2xl font-display text-[34px] leading-[1.05] font-extrabold tracking-[-0.035em] sm:text-5xl">
-            Mira tu dinero moverse, por fin con calma
+            {t("Mira tu dinero moverse, por fin con calma", "Watch your money move, calmly at last")}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-white/85">
-            Crea tu cuenta gratis y apunta tu primer gasto con una foto del ticket.
+            {t(
+              "Crea tu cuenta gratis y apunta tu primer gasto con una foto del ticket.",
+              "Create your free account and log your first expense with a photo of the receipt.",
+            )}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 min-[400px]:flex-row">
             <Link
               href={routes.register}
               className="inline-flex h-14 items-center justify-center rounded-[18px] bg-white px-7 font-display text-base font-semibold text-brand-800 shadow-e3 transition-transform duration-300 ease-out-expo hover:-translate-y-0.5 active:scale-[0.97]"
             >
-              Crear cuenta gratis
+              {t("Crear cuenta gratis", "Create a free account")}
             </Link>
             <Link
               href={routes.login}
               className="inline-flex h-14 items-center justify-center rounded-[18px] px-7 font-display text-base font-semibold text-white ring-1 ring-white/40 transition-colors duration-300 hover:bg-white/10"
             >
-              Ya tengo cuenta
+              {t("Ya tengo cuenta", "I already have an account")}
             </Link>
           </div>
         </div>

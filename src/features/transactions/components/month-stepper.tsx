@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { IconButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { capitalize, formatMonthLabel, shiftMonth } from "../period";
@@ -18,6 +19,7 @@ export function MonthStepper({
   onChange: (month: string) => void;
   className?: string;
 }) {
+  const { t, locale } = useI18n();
   const prev = shiftMonth(month, -1);
   const next = shiftMonth(month, 1);
   return (
@@ -27,14 +29,14 @@ export function MonthStepper({
         className,
       )}
     >
-      <IconButton aria-label={`Mes anterior: ${formatMonthLabel(prev)}`} onClick={() => onChange(prev)}>
+      <IconButton aria-label={`${t("Mes anterior", "Previous month")}: ${formatMonthLabel(prev, locale)}`} onClick={() => onChange(prev)}>
         <ChevronLeft />
       </IconButton>
       <p aria-live="polite" className="min-w-0 flex-1 truncate text-center font-display text-[15px] font-semibold text-fg">
-        {capitalize(formatMonthLabel(month))}
+        {capitalize(formatMonthLabel(month, locale))}
       </p>
       <IconButton
-        aria-label={`Mes siguiente: ${formatMonthLabel(next)}`}
+        aria-label={`${t("Mes siguiente", "Next month")}: ${formatMonthLabel(next, locale)}`}
         disabled={max !== undefined && month >= max}
         onClick={() => onChange(next)}
         className="disabled:opacity-30"

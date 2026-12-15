@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ReceiptText } from "lucide-react";
-import { PAYMENT_METHODS, type Category } from "@/lib/categories";
+import { categoryName, paymentMethodName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
+import { LOCALES, translator, type Lang } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import type { TransactionDTO } from "../types";
 import { CategoryTile } from "./category-tile";
@@ -19,35 +20,40 @@ export interface TransactionRowProps {
   href?: string;
   /** Añade la fecha al subtítulo (para listas que no se agrupan por día). */
   showDate?: boolean;
+  /** Idioma de los textos: se pinta en servidor y en cliente, así que lo pasa quien la usa. */
+  lang?: Lang;
   className?: string;
 }
 
-export function paymentMethodLabel(id: string | null): string | null {
-  return PAYMENT_METHODS.find((p) => p.id === id)?.name ?? null;
+export function paymentMethodLabel(id: string | null, lang: Lang = "es"): string | null {
+  return id ? paymentMethodName(id, lang) : null;
 }
 
 /** Fila de un movimiento: categoría, comercio, detalle e importe (ingresos en verde con "+"). */
-export function TransactionRow({ transaction: tx, category, accountName, onSelect, href, showDate = false, className }: TransactionRowProps) {
+export function TransactionRow({ transaction: tx, category, accountName, onSelect, href, showDate = false, lang = "es", className }: TransactionRowProps) {
+  const t = translator(lang);
+  const locale = LOCALES[lang];
+  const name = categoryName(category, lang);
   const income = tx.kind === "income";
-  const title = tx.merchant || category.name;
+  const title = tx.merchant || name;
   const subtitle = [
-    showDate ? formatDate(tx.date, "day-month") : null,
-    tx.merchant ? category.name : null,
+    showDate ? formatDate(tx.date, "day-month", locale) : null,
+    tx.merchant ? name : null,
     accountName,
     tx.note,
-    paymentMethodLabel(tx.paymentMethod),
+    paymentMethodLabel(tx.paymentMethod, lang),
   ]
     .filter(Boolean)
     .join(" · ");
-  const amount = formatMoney(income ? tx.amountCents : -tx.amountCents, tx.currency, { signed: true });
+  const amount = formatMoney(income ? tx.amountCents : -tx.amountCents, tx.currency, { locale, signed: true });
   // El aria-label sustituye al contenido: tiene que incluir también la categoría y la fecha si se ven.
   const label = [
-    `${income ? "Ingreso" : "Gasto"} de ${formatMoney(tx.amountCents, tx.currency)}`,
+    `${income ? t("Ingreso de", "Income of") : t("Gasto de", "Expense of")} ${formatMoney(tx.amountCents, tx.currency, { locale })}`,
     title,
-    tx.merchant ? category.name : null,
-    accountName ? `cuenta ${accountName}` : null,
-    showDate ? formatDate(tx.date, "medium") : null,
-    tx.receiptId ? "con ticket" : null,
+    tx.merchant ? name : null,
+    accountName ? t(`cuenta ${accountName}`, `account: ${accountName}`) : null,
+    showDate ? formatDate(tx.date, "medium", locale) : null,
+    tx.receiptId ? t("con ticket", "with receipt") : null,
   ]
     .filter(Boolean)
     .join(" · ");

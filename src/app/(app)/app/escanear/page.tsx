@@ -8,12 +8,18 @@ import { isAiOcrConfigured } from "@/features/receipts/server/ai";
 import { listRecentReceipts } from "@/features/receipts/server/service";
 import type { CategoryOption } from "@/features/receipts/types";
 import { getUserCategories } from "@/features/transactions/queries";
+import { categoryName } from "@/lib/categories";
+import { getI18n } from "@/server/i18n";
 import { getUserSettings } from "@/server/settings";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Escanear ticket" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("Escanear ticket", "Scan receipt") };
+}
 
 export default async function ScanPage() {
+  const { t, lang } = await getI18n();
   const user = await requireUser();
   const [settings, allCategories, accounts, receipts] = await Promise.all([
     getUserSettings(user.id),
@@ -23,11 +29,14 @@ export default async function ScanPage() {
   ]);
   const categories: CategoryOption[] = allCategories
     .filter((c) => c.kind === "expense")
-    .map(({ id, name, icon, color }) => ({ id, name, icon, color }));
+    .map((c) => ({ id: c.id, name: categoryName(c, lang), icon: c.icon, color: c.color }));
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <PageHeader title="Escanear ticket" subtitle="Haz una foto y el gasto se rellena solo." />
+      <PageHeader
+        title={t("Escanear ticket", "Scan receipt")}
+        subtitle={t("Haz una foto y el gasto se rellena solo.", "Take a photo and the expense fills itself in.")}
+      />
       <ReceiptScanner
         categories={categories}
         accounts={accounts.map(toAccountOption)}

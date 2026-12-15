@@ -1,3 +1,5 @@
+import { DEFAULT_LANG, translator, type Lang } from "@/lib/i18n";
+
 /**
  * Utilidades puras del acceso con código de 6 cifras (sin React ni servidor).
  */
@@ -55,6 +57,7 @@ export function cooldownRemaining(sentAt: number | null, now: number, seconds = 
 }
 
 /** Texto del botón de reenviar según la espera pendiente. */
-export function resendLabel(remaining: number): string {
-  return remaining > 0 ? `Reenviar código en ${remaining} s` : "Reenviar código";
+export function resendLabel(remaining: number, lang: Lang = DEFAULT_LANG): string {
+  const t = translator(lang);
+  return remaining > 0 ? t(`Reenviar código en ${remaining} s`, `Resend code in ${remaining} s`) : t("Reenviar código", "Resend code");
 }

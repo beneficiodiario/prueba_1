@@ -42,6 +42,13 @@
 <script>window.__CAUDAL_SERVER_URL__ = "https://app.beneficiodiario.com";</script>
 <script>
 (function () {
+  // Idioma: el elegido en la app (cookie) y, si no se puede leer, el del dispositivo.
+  var cookie = /(?:^|; )velora-lang=(es|en)/.exec(document.cookie);
+  var en = cookie ? cookie[1] === "en" : !/^(es|ca|gl|eu)\b/i.test(navigator.language || "es");
+  if (en) {
+    document.documentElement.lang = "en";
+    document.querySelector("#loading h1").textContent = "Opening Velora…";
+  }
   var url = window.__CAUDAL_SERVER_URL__;
   if (url) {
     location.replace(url + "/app");

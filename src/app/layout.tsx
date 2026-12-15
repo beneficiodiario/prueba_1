@@ -6,8 +6,8 @@ import { I18nProvider } from "@/components/i18n/provider";
 import { CookieConsent } from "@/components/legal/cookie-consent";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toast";
-import { legal, site, social } from "@/lib/site";
-import { getLang } from "@/server/i18n";
+import { legal, site, siteText, social } from "@/lib/site";
+import { getI18n, getLang } from "@/server/i18n";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -30,36 +30,40 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: {
-    default: `${site.name} · ${site.tagline}`,
-    template: `%s · ${site.name}`,
-  },
-  description: site.description,
-  applicationName: site.name,
-  keywords: [...site.keywords],
-  authors: [{ name: legal.ownerName, url: legal.ownerUrl }],
-  creator: legal.ownerName,
-  publisher: legal.ownerName,
-  category: "finance",
-  alternates: { canonical: "/" },
-  // Sin título, descripción ni URL fijos: cada página aporta los suyos al compartirse
-  // (Next los toma de `title` y `description`). La imagen es la de `opengraph-image`.
-  openGraph: { type: "website", locale: "es_ES", siteName: site.name },
-  twitter: { card: "summary_large_image", site: social.xHandle, creator: social.xHandle },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-  },
-  appleWebApp: {
-    capable: true,
-    title: site.name,
-    statusBarStyle: "black-translucent",
-  },
-  formatDetection: { telephone: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getI18n();
+  const text = siteText(lang);
+  return {
+    metadataBase: new URL(site.url),
+    title: {
+      default: `${site.name} · ${text.tagline}`,
+      template: `%s · ${site.name}`,
+    },
+    description: text.description,
+    applicationName: site.name,
+    keywords: [...site.keywords],
+    authors: [{ name: legal.ownerName, url: legal.ownerUrl }],
+    creator: legal.ownerName,
+    publisher: legal.ownerName,
+    category: "finance",
+    alternates: { canonical: "/" },
+    // Sin título, descripción ni URL fijos: cada página aporta los suyos al compartirse
+    // (Next los toma de `title` y `description`). La imagen es la de `opengraph-image`.
+    openGraph: { type: "website", locale: t("es_ES", "en_GB"), siteName: site.name },
+    twitter: { card: "summary_large_image", site: social.xHandle, creator: social.xHandle },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    },
+    appleWebApp: {
+      capable: true,
+      title: site.name,
+      statusBarStyle: "black-translucent",
+    },
+    formatDetection: { telephone: false },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

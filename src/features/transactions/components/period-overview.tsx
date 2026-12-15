@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Info, PiggyBank } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { DonutChart } from "@/components/charts";
 import { AnimatedNumber, Card, CardDescription, CardHeader, CardTitle, IconTile, ProgressBar } from "@/components/ui";
-import { findCategory, type Category } from "@/lib/categories";
+import { categoryName, findCategory, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { BUDGETS_PATH } from "../paths";
@@ -21,24 +22,26 @@ export interface SummaryData {
 }
 
 export function ApproximateHint({ className }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <p className={cn("flex items-start gap-1.5 text-xs text-fg-muted", className)}>
       <Info aria-hidden className="mt-px size-3.5 shrink-0" />
-      Importe aproximado: algún tipo de cambio no está disponible ahora mismo.
+      {t("Importe aproximado: algún tipo de cambio no está disponible ahora mismo.", "Approximate amount: an exchange rate isn't available right now.")}
     </p>
   );
 }
 
 /** Balance del periodo (tarjeta de marca) + ingresos y gastos. */
 export function SummaryTiles({ summary, currency, periodLabel }: { summary: SummaryData; currency: string; periodLabel: string }) {
-  const fmt = (n: number) => formatMoney(Math.round(n), currency);
-  const fmtSigned = (n: number) => formatMoney(Math.round(n), currency, { signed: true });
+  const { t, locale } = useI18n();
+  const fmt = (n: number) => formatMoney(Math.round(n), currency, { locale });
+  const fmtSigned = (n: number) => formatMoney(Math.round(n), currency, { locale, signed: true });
   // Importes largos (≥ 1 millón) no caben a 40 px en 360 px de ancho: se reduce la cifra.
   const longNet = fmtSigned(summary.netCents).length > 12;
   // Las cifras no llevan espacios partibles: sin esto desbordan la rejilla en móvil.
   const wrap = "min-w-0 whitespace-normal! [overflow-wrap:anywhere]";
   return (
-    <section aria-label="Resumen del periodo" className="flex flex-col gap-3">
+    <section aria-label={t("Resumen del periodo", "Period summary")} className="flex flex-col gap-3">
       <Card variant="brand" radius="blob" className="overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-white/10 blur-2xl" />
         <p className="text-sm font-medium text-white/80">Balance · {capitalize(periodLabel)}</p>
@@ -53,22 +56,22 @@ export function SummaryTiles({ summary, currency, periodLabel }: { summary: Summ
         />
         <p className="mt-2 text-sm text-white/80">
           {summary.count === 0
-            ? "Sin movimientos en este periodo"
-            : `${summary.count} ${summary.count === 1 ? "movimiento" : "movimientos"}`}
+            ? t("Sin movimientos en este periodo", "No transactions in this period")
+            : `${summary.count} ${summary.count === 1 ? t("movimiento", "transaction") : t("movimientos", "transactions")}`}
         </p>
       </Card>
       <div className="grid grid-cols-2 gap-3">
         <Card padding="sm" className="flex min-w-0 flex-col gap-2">
           <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">
             <IconTile icon={<ArrowDownLeft />} color="var(--success)" size="sm" shape="circle" />
-            Ingresos
+            {t("Ingresos", "Income")}
           </span>
           <AnimatedNumber value={summary.incomeCents} format={fmt} className={cn("font-display text-xl font-bold text-success-fg", wrap)} />
         </Card>
         <Card padding="sm" className="flex min-w-0 flex-col gap-2">
           <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">
             <IconTile icon={<ArrowUpRight />} color="var(--fg-muted)" size="sm" shape="circle" />
-            Gastos
+            {t("Gastos", "Expenses")}
           </span>
           <AnimatedNumber value={summary.expenseCents} format={fmt} className={cn("font-display text-xl font-bold text-fg", wrap)} />
         </Card>
@@ -103,6 +106,7 @@ export function CategoryBreakdown({
   selectedId: string | null;
   onSelect: (id: string | null) => void;
 }) {
+  const { t, locale, lang } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const resolved = items.map((i) => ({ ...i, category: findCategory(i.categoryId, categories, "expense") }));
   const selected = resolved.find((r) => r.categoryId === selectedId) ?? null;
@@ -112,30 +116,30 @@ export function CategoryBreakdown({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>En qué gastas</CardTitle>
-        <CardDescription>Toca una categoría para ver sus movimientos</CardDescription>
+        <CardTitle>{t("En qué gastas", "Where your money goes")}</CardTitle>
+        <CardDescription>{t("Toca una categoría para ver sus movimientos", "Tap a category to see its transactions")}</CardDescription>
       </CardHeader>
       {resolved.length === 0 ? (
-        <p className="rounded-card bg-surface-sunken px-4 py-6 text-center text-sm text-fg-muted">Sin gastos en este periodo.</p>
+        <p className="rounded-card bg-surface-sunken px-4 py-6 text-center text-sm text-fg-muted">{t("Sin gastos en este periodo.", "No expenses in this period.")}</p>
       ) : (
         <>
           <div className="flex justify-center">
             <DonutChart
               size={184}
               thickness={20}
-              segments={resolved.map((r) => ({ id: r.categoryId, label: r.category.name, value: r.totalCents, color: r.category.color }))}
+              segments={resolved.map((r) => ({ id: r.categoryId, label: categoryName(r.category, lang), value: r.totalCents, color: r.category.color }))}
               selectedId={selectedId}
               onSelect={onSelect}
-              formatValue={(n) => formatMoney(n, currency)}
-              ariaLabel="Gastos por categoría"
+              formatValue={(n) => formatMoney(n, currency, { locale })}
+              ariaLabel={t("Gastos por categoría", "Expenses by category")}
               centerLabel={
                 <>
-                  <span className="line-clamp-1 text-xs font-medium text-fg-muted">{selected ? selected.category.name : "Total gastado"}</span>
+                  <span className="line-clamp-1 text-xs font-medium text-fg-muted">{selected ? categoryName(selected.category, lang) : t("Total gastado", "Total spent")}</span>
                   <span className="money mt-0.5 text-lg font-bold text-fg">
-                    {formatMoney(selected ? selected.totalCents : totalCents, currency, { compact: (selected?.totalCents ?? totalCents) >= 10_000_000 })}
+                    {formatMoney(selected ? selected.totalCents : totalCents, currency, { locale, compact: (selected?.totalCents ?? totalCents) >= 10_000_000 })}
                   </span>
                   {selected && (
-                    <span className="money text-xs font-semibold text-fg-muted">{formatPercent(selected.share, { signed: false, digits: 0 })}</span>
+                    <span className="money text-xs font-semibold text-fg-muted">{formatPercent(selected.share, { locale, signed: false, digits: 0 })}</span>
                   )}
                 </>
               }
@@ -158,7 +162,7 @@ export function CategoryBreakdown({
                     <CategoryTile category={r.category} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate text-sm", active ? "font-semibold text-fg" : "font-medium text-fg")}>
-                        {r.category.name}
+                        {categoryName(r.category, lang)}
                       </span>
                       <span className="mt-1 block h-1 overflow-hidden rounded-pill bg-surface-sunken">
                         <span
@@ -168,8 +172,8 @@ export function CategoryBreakdown({
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
-                      <span className="money block text-sm font-semibold text-fg">{formatMoney(r.totalCents, currency)}</span>
-                      <span className="money block text-xs text-fg-subtle">{formatPercent(r.share, { signed: false, digits: 0 })}</span>
+                      <span className="money block text-sm font-semibold text-fg">{formatMoney(r.totalCents, currency, { locale })}</span>
+                      <span className="money block text-xs text-fg-subtle">{formatPercent(r.share, { locale, signed: false, digits: 0 })}</span>
                     </span>
                   </button>
                 </li>
@@ -182,7 +186,7 @@ export function CategoryBreakdown({
               onClick={() => setExpanded((v) => !v)}
               className="mt-2 h-11 w-full rounded-btn text-sm font-semibold text-brand-fg transition-colors hover:bg-brand-500/10"
             >
-              {expanded ? "Ver menos" : `Ver las ${resolved.length} categorías`}
+              {expanded ? t("Ver menos", "Show less") : t(`Ver las ${resolved.length} categorías`, `Show all ${resolved.length} categories`)}
             </button>
           ) : null}
         </>
@@ -200,6 +204,7 @@ export interface BudgetTeaserData {
 
 /** Acceso a presupuestos con el progreso global del mes. */
 export function BudgetTeaser({ data, currency }: { data: BudgetTeaserData; currency: string }) {
+  const { t, locale } = useI18n();
   const ratio = data.limitCents > 0 ? data.spentCents / data.limitCents : 0;
   return (
     <Link
@@ -208,16 +213,16 @@ export function BudgetTeaser({ data, currency }: { data: BudgetTeaserData; curre
     >
       <IconTile icon={<PiggyBank />} size="md" />
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-[15px] font-semibold text-fg">Presupuestos</span>
+        <span className="block font-display text-[15px] font-semibold text-fg">{t("Presupuestos", "Budgets")}</span>
         {data.count === 0 ? (
-          <span className="mt-0.5 block text-sm text-fg-muted">Ponte un límite mensual por categoría</span>
+          <span className="mt-0.5 block text-sm text-fg-muted">{t("Ponte un límite mensual por categoría", "Set a monthly limit for each category")}</span>
         ) : (
           <>
             <span className="mt-0.5 block truncate text-sm text-fg-muted">
-              {formatMoney(data.spentCents, currency)} de {formatMoney(data.limitCents, currency)} este mes
-              {data.overCount > 0 ? ` · ${data.overCount} superado${data.overCount === 1 ? "" : "s"}` : ""}
+              {formatMoney(data.spentCents, currency, { locale })} {t("de", "of")} {formatMoney(data.limitCents, currency, { locale })} {t("este mes", "this month")}
+              {data.overCount > 0 ? ` · ${data.overCount} ${t(`superado${data.overCount === 1 ? "" : "s"}`, "exceeded")}` : ""}
             </span>
-            <ProgressBar value={ratio} autoTone size="sm" className="mt-2" ariaLabel="Presupuesto usado este mes" />
+            <ProgressBar value={ratio} autoTone size="sm" className="mt-2" ariaLabel={t("Presupuesto usado este mes", "Budget used this month")} />
           </>
         )}
       </span>

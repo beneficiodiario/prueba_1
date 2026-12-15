@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { useMeasuredWidth } from "./use-measured-width";
 import { clamp, finiteOr, labelIndices, linearScale, niceScale } from "./utils";
@@ -28,7 +29,7 @@ export interface BarChartProps {
   className?: string;
 }
 
-const defaultFormat = (n: number) => new Intl.NumberFormat("es-ES").format(n);
+const defaultFormat = (locale: string) => (n: number) => new Intl.NumberFormat(locale).format(n);
 const PAD_TOP = 12;
 const PAD_BOTTOM = 28;
 
@@ -60,11 +61,13 @@ export function BarChart({
   data,
   series,
   height = 220,
-  formatValue = defaultFormat,
+  formatValue: formatValueProp,
   showLegend = true,
   ariaLabel,
   className,
 }: BarChartProps) {
+  const { t, locale } = useI18n();
+  const formatValue = formatValueProp ?? defaultFormat(locale);
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
   const reduced = useReducedMotion();
@@ -117,11 +120,11 @@ export function BarChart({
         className="relative w-full select-none rounded-2xl focus-visible:outline-offset-4"
         style={{ height }}
       >
-        <table className="sr-only">
+        <div className="sr-only"><table>
           <caption>{ariaLabel}</caption>
           <thead>
             <tr>
-              <th scope="col">Periodo</th>
+              <th scope="col">{t("Periodo", "Period")}</th>
               {series.map((s) => (
                 <th key={s.key} scope="col">
                   {s.label}
@@ -139,7 +142,7 @@ export function BarChart({
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
 
         {n === 0 ? (
           <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-line text-sm text-fg-subtle">

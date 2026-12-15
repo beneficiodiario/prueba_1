@@ -5,6 +5,7 @@ import type { Transaction } from "@/lib/db/schema";
 import { isISODate } from "@/lib/dates";
 import { activateReferralOnFirstMovement } from "@/features/profile/server/activation";
 import { ApiError } from "./api";
+import { tr } from "./i18n";
 
 /**
  * Núcleo de datos de movimientos (gastos e ingresos).
@@ -19,20 +20,20 @@ import { ApiError } from "./api";
 export const transactionInputSchema = z.object({
   kind: z.enum(["expense", "income"]),
   amountCents: z
-    .number({ error: "Introduce un importe." })
-    .int("El importe no es válido.")
-    .positive("El importe debe ser mayor que cero.")
-    .max(1_000_000_000_00, "El importe es demasiado grande."),
+    .number({ error: () => tr("Introduce un importe.", "Enter an amount.") })
+    .int({ error: () => tr("El importe no es válido.", "That amount isn't valid.") })
+    .positive({ error: () => tr("El importe debe ser mayor que cero.", "The amount must be greater than zero.") })
+    .max(1_000_000_000_00, { error: () => tr("El importe es demasiado grande.", "That amount is too large.") }),
   currency: z
     .string()
     .trim()
-    .regex(/^[A-Za-z]{3}$/, "Moneda no válida.")
+    .regex(/^[A-Za-z]{3}$/, { error: () => tr("Moneda no válida.", "That currency isn't valid.") })
     .transform((v) => v.toUpperCase())
     .default("EUR"),
-  date: z.string().refine(isISODate, "La fecha no es válida."),
-  categoryId: z.string().trim().min(1, "Elige una categoría.").max(64),
-  merchant: z.string().trim().max(120, "Máximo 120 caracteres.").nullish(),
-  note: z.string().trim().max(500, "Máximo 500 caracteres.").nullish(),
+  date: z.string().refine(isISODate, { error: () => tr("La fecha no es válida.", "That date isn't valid.") }),
+  categoryId: z.string().trim().min(1, { error: () => tr("Elige una categoría.", "Choose a category.") }).max(64),
+  merchant: z.string().trim().max(120, { error: () => tr("Máximo 120 caracteres.", "120 characters maximum.") }).nullish(),
+  note: z.string().trim().max(500, { error: () => tr("Máximo 500 caracteres.", "500 characters maximum.") }).nullish(),
   paymentMethod: z.enum(["card", "cash", "transfer", "bizum", "direct_debit", "other"]).nullish(),
   taxCents: z.number().int().min(0).max(1_000_000_000_00).nullish(),
   receiptId: z.string().trim().max(64).nullish(),
@@ -59,7 +60,9 @@ const emptyToNull = (v: string | null | undefined) => (v && v.length > 0 ? v : n
 /** El IVA incluido nunca puede superar el importe del movimiento (lo comprueba el núcleo para todos los módulos). */
 function assertTaxWithinAmount(amountCents: number, taxCents: number | null | undefined): void {
   if (taxCents != null && taxCents > amountCents) {
-    throw new ApiError(400, "Revisa los datos introducidos.", { taxCents: "El IVA no puede ser mayor que el importe." });
+    throw new ApiError(400, tr("Revisa los datos introducidos.", "Check the details you entered."), {
+      taxCents: tr("El IVA no puede ser mayor que el importe.", "VAT can't be more than the amount."),
+    });
   }
 }
 
@@ -77,7 +80,7 @@ export async function createTransaction(
   assertTaxWithinAmount(data.amountCents, data.taxCents);
   const existing = await tables.transactions.count(userId);
   if (existing >= MAX_TRANSACTIONS_PER_USER) {
-    throw new ApiError(409, "Has llegado al máximo de movimientos. Borra los que ya no necesites para añadir más.");
+    throw new ApiError(409, tr("Has llegado al máximo de movimientos. Borra los que ya no necesites para añadir más.", "You've reached the maximum number of transactions. Delete any you no longer need to add more."));
   }
   const now = Date.now();
   const row: Transaction = {
@@ -98,7 +101,7 @@ export async function createTransaction(
     updatedAt: now,
   };
   if (!(await tables.transactions.insertIfAbsent(userId, row))) {
-    throw new ApiError(409, "Ese movimiento ya existe.");
+    throw new ApiError(409, tr("Ese movimiento ya existe.", "That transaction already exists."));
   }
   // Primer movimiento de la cuenta: si vino invitada, la invitación empieza a contar. Solo en
   // ese caso cuesta órdenes (ninguna en un movimiento normal) y nunca hace fallar el alta.
@@ -130,19 +133,19 @@ export async function updateTransaction(
   if (data.accountId !== undefined) patch.accountId = emptyToNull(data.accountId);
 
   const current = await tables.transactions.get(userId, id);
-  if (!current) throw new ApiError(404, "No encontramos ese movimiento.");
+  if (!current) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
   assertTaxWithinAmount(
     patch.amountCents ?? current.amountCents,
     patch.taxCents !== undefined ? patch.taxCents : current.taxCents,
   );
   const next: Transaction = { ...current, ...patch, id: current.id, userId, updatedAt: Date.now() };
   // Solo si sigue existiendo: si otra petición lo borró entre la lectura y aquí, 404 (no se resucita).
-  if (!(await tables.transactions.replaceIfExists(userId, next))) throw new ApiError(404, "No encontramos ese movimiento.");
+  if (!(await tables.transactions.replaceIfExists(userId, next))) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
   return next;
 }
 
 export async function deleteTransaction(userId: string, id: string): Promise<void> {
-  if (!(await tables.transactions.delete(userId, id))) throw new ApiError(404, "No encontramos ese movimiento.");
+  if (!(await tables.transactions.delete(userId, id))) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
 }
 
 export interface TransactionFilter {

@@ -1,9 +1,13 @@
+"use client";
+
+import { useI18n } from "@/components/i18n/provider";
 import { Skeleton } from "@/components/ui";
 
 /** Esqueleto de la pantalla de movimientos mientras llegan los datos. */
 export default function MovementsLoading() {
+  const { t } = useI18n();
   return (
-    <div aria-busy="true" aria-label="Cargando movimientos" className="flex flex-col gap-5">
+    <div aria-busy="true" aria-label={t("Cargando movimientos", "Loading transactions")} className="flex flex-col gap-5">
       <div className="flex items-end justify-between pt-2">
         <Skeleton className="h-9 w-48 rounded-btn" />
         <Skeleton className="h-11 w-28 rounded-btn" />

@@ -4,6 +4,7 @@ import { legal, site } from "@/lib/site";
 /**
  * Textos compartidos por la landing, los datos estructurados (JSON-LD) y /llms.txt.
  * Una sola fuente: lo que ve la persona es exactamente lo que leen buscadores e IA.
+ * La versión inglesa y el selector por idioma están en `content-i18n.ts`.
  */
 
 export const sectionIds = {
@@ -14,10 +15,10 @@ export const sectionIds = {
 } as const;
 
 export const navLinks = [
-  { id: sectionIds.features, label: "Qué hace" },
-  { id: sectionIds.how, label: "Cómo funciona" },
-  { id: sectionIds.privacy, label: "Privacidad" },
-  { id: sectionIds.faq, label: "Preguntas" },
+  { id: sectionIds.features, label: "Qué hace", labelEn: "What it does" },
+  { id: sectionIds.how, label: "Cómo funciona", labelEn: "How it works" },
+  { id: sectionIds.privacy, label: "Privacidad", labelEn: "Privacy" },
+  { id: sectionIds.faq, label: "Preguntas", labelEn: "FAQ" },
 ] as const;
 
 export const heroCopy = {
@@ -65,7 +66,7 @@ export const privacyPoints = [
   },
   {
     title: "Sin anuncios ni rastreadores",
-    body: "No hay publicidad, ni analítica de terceros, ni scripts externos. La única cookie es la técnica que mantiene tu sesión iniciada.",
+    body: "No hay publicidad, ni analítica de terceros, ni scripts externos. Solo hay dos cookies, las dos propias: la que mantiene tu sesión iniciada y la que recuerda tu idioma.",
   },
   {
     title: "Fotos sin ubicación",

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Mail } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, Input } from "@/components/ui";
 import { applyReferralAction } from "@/features/profile/actions";
 import { applyReferralBestEffort, withReferral } from "@/features/profile/ui-logic";
@@ -44,6 +45,7 @@ export function LoginForm({ methods, next, oauthError, referral = null }: LoginF
   const [mode, setMode] = useState<"code" | "password">(methods.primary);
   const [step, setStep] = useState<"email" | "code">("email");
   const [socialError, setSocialError] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const registerHref = withReferral(
     next === routes.app ? routes.register : `${routes.register}?next=${encodeURIComponent(next)}`,
@@ -83,22 +85,22 @@ export function LoginForm({ methods, next, oauthError, referral = null }: LoginF
             onStepChange={setStep}
             footnote={
               <p className="text-center text-[13px] leading-relaxed text-fg-subtle">
-                Al continuar aceptas los{" "}
+                {t("Al continuar aceptas los", "By continuing you accept the")}{" "}
                 <Link href={routes.legal.terms} className={linkClass}>
-                  Términos
+                  {t("Términos", "Terms")}
                 </Link>{" "}
-                y la{" "}
+                {t("y la", "and the")}{" "}
                 <Link href={routes.legal.privacy} className={linkClass}>
-                  Política de privacidad
+                  {t("Política de privacidad", "Privacy policy")}
                 </Link>{" "}
-                y confirmas que tienes 14 años o más.
+                {t("y confirmas que tienes 14 años o más.", "and confirm that you are 14 or older.")}
               </p>
             }
           />
           {step === "email" && (
             <button type="button" onClick={() => switchMode("password")} className={`${switchClass} mt-4`}>
               <KeyRound aria-hidden />
-              Entrar con contraseña
+              {t("Entrar con contraseña", "Sign in with a password")}
             </button>
           )}
         </>
@@ -108,7 +110,7 @@ export function LoginForm({ methods, next, oauthError, referral = null }: LoginF
           {methods.code && (
             <button type="button" onClick={() => switchMode("code")} className={`${switchClass} mt-4`}>
               <Mail aria-hidden />
-              Entrar con un código por correo
+              {t("Entrar con un código por correo", "Sign in with an email code")}
             </button>
           )}
         </>
@@ -116,21 +118,24 @@ export function LoginForm({ methods, next, oauthError, referral = null }: LoginF
 
       {step === "email" && (
         <p className="mt-6 text-center text-[15px] text-fg-muted">
-          ¿Aún no tienes cuenta?{" "}
+          {t("¿Aún no tienes cuenta?", "Don't have an account yet?")}{" "}
           <Link href={registerHref} className="font-semibold text-brand-fg hover:underline">
-            Crear cuenta
+            {t("Crear cuenta", "Create account")}
           </Link>
         </p>
       )}
       {step === "email" && mode === "password" && (methods.google || methods.x) && (
         <p className="mt-4 text-center text-xs leading-relaxed text-fg-subtle">
-          Si entras por primera vez con Google o X se crea tu cuenta y aceptas los{" "}
+          {t(
+            "Si entras por primera vez con Google o X se crea tu cuenta y aceptas los",
+            "If you sign in with Google or X for the first time, your account is created and you accept the",
+          )}{" "}
           <Link href={routes.legal.terms} className="underline hover:text-fg">
-            Términos
+            {t("Términos", "Terms")}
           </Link>{" "}
-          y la{" "}
+          {t("y la", "and the")}{" "}
           <Link href={routes.legal.privacy} className="underline hover:text-fg">
-            Política de privacidad
+            {t("Política de privacidad", "Privacy policy")}
           </Link>
           .
         </p>
@@ -155,13 +160,14 @@ function PasswordLogin({
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
   const [formError, setFormError] = useState<string | null>(initialError);
   const [submitting, setSubmitting] = useState(false);
+  const { t, lang } = useI18n();
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting) return;
     const found: Partial<Record<Fields, string>> = {
-      email: validateEmail(email),
-      password: password ? undefined : "Escribe tu contraseña.",
+      email: validateEmail(email, lang),
+      password: password ? undefined : t("Escribe tu contraseña.", "Enter your password."),
     };
     setErrors(found);
     setFormError(null);
@@ -173,7 +179,7 @@ function PasswordLogin({
     setSubmitting(true);
     const { error } = await callAuth(() => authClient.signIn.email({ email: email.trim(), password }));
     if (error) {
-      const info = authErrorMessage(error, "signIn");
+      const info = authErrorMessage(error, "signIn", lang);
       const field = toField(info.field);
       if (field) {
         const fieldErrors = { [field]: info.message };
@@ -181,7 +187,12 @@ function PasswordLogin({
         focusFirstInvalid(ORDER, fieldErrors, ID);
       } else if ((error.code ?? "").toUpperCase() === "INVALID_EMAIL_OR_PASSWORD" && codeAvailable) {
         // Las cuentas creadas con un código no tienen contraseña: se lo decimos sin revelar si existe.
-        setFormError(`${info.message} Si creaste la cuenta con un código, no tiene contraseña: entra con un código por correo.`);
+        setFormError(
+          `${info.message} ${t(
+            "Si creaste la cuenta con un código, no tiene contraseña: entra con un código por correo.",
+            "If you created the account with a code, it has no password: sign in with an email code.",
+          )}`,
+        );
       } else {
         setFormError(info.message);
       }
@@ -195,7 +206,7 @@ function PasswordLogin({
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <FormAlert>{formError}</FormAlert>
-      <Field label="Correo electrónico" error={errors.email} id={`${ID}-email`}>
+      <Field label={t("Correo electrónico", "Email")} error={errors.email} id={`${ID}-email`}>
         <Input
           type="email"
           name="email"
@@ -203,14 +214,14 @@ function PasswordLogin({
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="nombre@correo.com"
+          placeholder={t("nombre@correo.com", "name@email.com")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
       </Field>
       <div className="flex flex-col gap-2">
-        <Field label="Contraseña" error={errors.password} id={`${ID}-password`}>
+        <Field label={t("Contraseña", "Password")} error={errors.password} id={`${ID}-password`}>
           <PasswordInput
             name="password"
             autoComplete="current-password"
@@ -223,14 +234,14 @@ function PasswordLogin({
           href={routes.forgot}
           className="-mx-1 inline-flex min-h-11 w-fit items-center rounded-pill px-1 text-sm font-medium text-brand-fg hover:underline"
         >
-          ¿Has olvidado la contraseña?
+          {t("¿Has olvidado la contraseña?", "Forgot your password?")}
         </Link>
       </div>
       <Button type="submit" size="lg" fullWidth loading={submitting}>
-        Entrar
+        {t("Entrar", "Sign in")}
       </Button>
       <p className="sr-only" aria-live="polite">
-        {submitting ? "Entrando…" : ""}
+        {submitting ? t("Entrando…", "Signing in…") : ""}
       </p>
     </form>
   );

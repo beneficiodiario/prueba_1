@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LanguageToggle } from "@/components/i18n/language-switch";
+import { useI18n } from "@/components/i18n/provider";
 import { ThemeToggle } from "@/components/shell/theme";
 import { buttonClasses } from "@/components/ui";
 import { useSession } from "@/lib/auth-client";
@@ -22,11 +23,12 @@ const EXPO = [0.16, 1, 0.3, 1] as const;
  * `authClient` desactiva volver a pedirla al recuperar el foco y el sondeo periódico.
  */
 function AuthActions({ stacked = false, onNavigate }: { stacked?: boolean; onNavigate?: () => void }) {
+  const { t } = useI18n();
   const { data, isPending } = useSession();
   if (data?.session) {
     return (
       <Link href={routes.app} onClick={onNavigate} className={buttonClasses({ size: "sm", fullWidth: stacked })}>
-        Abrir {site.name}
+        {t("Abrir", "Open")} {site.name}
       </Link>
     );
   }
@@ -43,10 +45,10 @@ function AuthActions({ stacked = false, onNavigate }: { stacked?: boolean; onNav
         onClick={onNavigate}
         className={buttonClasses({ variant: stacked ? "secondary" : "ghost", size: "sm", fullWidth: stacked })}
       >
-        Entrar
+        {t("Entrar", "Sign in")}
       </Link>
       <Link href={routes.register} onClick={onNavigate} className={buttonClasses({ size: "sm", fullWidth: stacked })}>
-        Crear cuenta
+        {t("Crear cuenta", "Create account")}
       </Link>
     </div>
   );
@@ -54,6 +56,7 @@ function AuthActions({ stacked = false, onNavigate }: { stacked?: boolean; onNav
 
 /** Cabecera pública fija con efecto vidrio, enlaces a secciones y menú móvil. */
 export function SiteHeader() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -99,12 +102,13 @@ export function SiteHeader() {
           scrolled || open ? "glass shadow-e3" : "border border-transparent",
         )}
       >
-        <div className="flex h-[60px] items-center gap-2 pr-1.5 pl-4 sm:pl-5">
-          <Link href={routes.home} aria-label={`${site.name}, inicio`} className="mr-auto inline-flex rounded-xl">
-            <Logo size={30} />
+        <div className="flex h-[60px] items-center gap-1 pr-1.5 sm:gap-2 pl-4 sm:pl-5">
+          <Link href={routes.home} aria-label={t(`${site.name}, inicio`, `${site.name}, home`)} className="mr-auto inline-flex rounded-xl">
+            {/* A 360 px caben justos logo, idioma, tema y menú; por debajo, solo el icono. */}
+            <Logo size={30} className="max-[359px]:[&>svg]:hidden" />
           </Link>
 
-          <nav aria-label="Secciones" className="hidden lg:block">
+          <nav aria-label={t("Secciones", "Sections")} className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {navLinks.map((l) => (
                 <li key={l.id}>
@@ -112,7 +116,7 @@ export function SiteHeader() {
                     href={href(l.id)}
                     className="inline-flex h-10 items-center rounded-pill px-3.5 text-[15px] font-medium text-fg-muted transition-colors duration-200 hover:bg-surface-sunken hover:text-fg"
                   >
-                    {l.label}
+                    {t(l.label, l.labelEn)}
                   </a>
                 </li>
               ))}
@@ -130,7 +134,7 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls={menuId}
-            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            aria-label={open ? t("Cerrar menú", "Close menu") : t("Abrir menú", "Open menu")}
             className="inline-flex size-11 items-center justify-center rounded-full text-fg transition-[background-color,transform] duration-200 hover:bg-surface-sunken active:scale-90 lg:hidden"
           >
             {open ? <X className="size-[22px]" /> : <Menu className="size-[22px]" />}
@@ -148,7 +152,7 @@ export function SiteHeader() {
               transition={{ duration: 0.4, ease: EXPO }}
               className="overflow-hidden lg:hidden"
             >
-              <nav aria-label="Secciones" className="px-3 pt-1 pb-4">
+              <nav aria-label={t("Secciones", "Sections")} className="px-3 pt-1 pb-4">
                 <ul className="flex flex-col">
                   {navLinks.map((l) => (
                     <li key={l.id}>
@@ -157,7 +161,7 @@ export function SiteHeader() {
                         onClick={close}
                         className="flex min-h-12 items-center rounded-2xl px-3 font-display text-lg font-semibold text-fg transition-colors hover:bg-surface-sunken"
                       >
-                        {l.label}
+                        {t(l.label, l.labelEn)}
                       </a>
                     </li>
                   ))}

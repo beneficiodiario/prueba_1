@@ -2,6 +2,7 @@
 
 import { useId, useSyncExternalStore } from "react";
 import { Copy, Share2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, toast } from "@/components/ui";
 
 const noopSubscribe = () => () => {};
@@ -33,19 +34,20 @@ export interface ShareLinkProps {
   /** Texto que acompaña al enlace en la hoja de compartir. */
   shareText: string;
   shareTitle: string;
-  /** Nombre del enlace para los botones ("invitación", "perfil"). */
+  /** Nombre del enlace para los botones ("invitación", "tu perfil"; en inglés, "invite", "profile"). */
   what: string;
 }
 
 /** Enlace en un campo de solo lectura con "Copiar" y, si el sistema lo permite, "Compartir". */
 export function ShareLink({ label, url, shareText, shareTitle, what }: ShareLinkProps) {
+  const { t } = useI18n();
   const id = useId();
   const canShare = useCanShare();
 
   async function onCopy() {
     const input = document.getElementById(id) as HTMLInputElement | null;
-    if (await copyText(url, input)) toast.success("Enlace copiado");
-    else toast.info("Selecciona el enlace y cópialo", { description: "Tu navegador no nos deja copiarlo por ti." });
+    if (await copyText(url, input)) toast.success(t("Enlace copiado", "Link copied"));
+    else toast.info(t("Selecciona el enlace y cópialo", "Select the link and copy it"), { description: t("Tu navegador no nos deja copiarlo por ti.", "Your browser won’t let us copy it for you.") });
   }
 
   async function onShare() {
@@ -71,12 +73,12 @@ export function ShareLink({ label, url, shareText, shareTitle, what }: ShareLink
         className="h-12 w-full truncate rounded-field border border-line bg-surface-sunken px-4 font-mono text-sm text-fg focus-visible:outline-2 focus-visible:outline-brand-500"
       />
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" leftIcon={<Copy aria-hidden />} onClick={onCopy} aria-label={`Copiar enlace de ${what}`}>
-          Copiar
+        <Button variant="secondary" size="sm" leftIcon={<Copy aria-hidden />} onClick={onCopy} aria-label={t(`Copiar enlace de ${what}`, `Copy ${what} link`)}>
+          {t("Copiar", "Copy")}
         </Button>
         {canShare && (
-          <Button variant="soft" size="sm" leftIcon={<Share2 aria-hidden />} onClick={onShare} aria-label={`Compartir enlace de ${what}`}>
-            Compartir
+          <Button variant="soft" size="sm" leftIcon={<Share2 aria-hidden />} onClick={onShare} aria-label={t(`Compartir enlace de ${what}`, `Share ${what} link`)}>
+            {t("Compartir", "Share")}
           </Button>
         )}
       </div>

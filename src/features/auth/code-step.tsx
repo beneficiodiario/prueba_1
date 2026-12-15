@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ClipboardEvent, type FormEvent } from "react";
 import { FlaskConical, MailCheck, RotateCw } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, controlClasses } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { CODE_LENGTH, CODE_VALID_MINUTES, codeFromPastedText, resendLabel } from "./code";
@@ -28,12 +29,13 @@ export function CodeStep({
   controller,
   demo,
   idPrefix,
-  submitLabel = "Entrar",
-  verifyingLabel = "Comprobando el código…",
+  submitLabel,
+  verifyingLabel,
   onChangeEmail,
   autoFocus = true,
 }: CodeStepProps) {
   const { state, send, verify, setCode, revealDemoCode } = controller;
+  const { t, lang } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const codeId = `${idPrefix}-code`;
 
@@ -74,7 +76,7 @@ export function CodeStep({
             <MailCheck aria-hidden className="size-5" />
           </span>
           <p className="min-w-0 flex-1 text-sm leading-snug text-fg-muted">
-            Te hemos enviado un código a{" "}
+            {t("Te hemos enviado un código a", "We've sent a code to")}{" "}
             <strong className="font-semibold text-fg [overflow-wrap:anywhere]">{state.sentTo}</strong>
           </p>
           {onChangeEmail && (
@@ -84,7 +86,7 @@ export function CodeStep({
               disabled={state.verifying}
               className="-mr-2 inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 text-sm font-semibold text-brand-fg hover:bg-brand-500/10 disabled:opacity-50"
             >
-              Cambiar
+              {t("Cambiar", "Change")}
             </button>
           )}
         </div>
@@ -94,8 +96,11 @@ export function CodeStep({
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <Field
-          label="Código de 6 cifras"
-          hint={`Caduca en ${CODE_VALID_MINUTES} minutos. Si no lo ves, mira en spam.`}
+          label={t("Código de 6 cifras", "6-digit code")}
+          hint={t(
+            `Caduca en ${CODE_VALID_MINUTES} minutos. Si no lo ves, mira en spam.`,
+            `It expires in ${CODE_VALID_MINUTES} minutes. If you don't see it, check your spam folder.`,
+          )}
           error={state.codeError}
           id={codeId}
         >
@@ -122,7 +127,7 @@ export function CodeStep({
           />
         </Field>
         <Button type="submit" size="lg" fullWidth loading={state.verifying} disabled={state.needsNewCode}>
-          {submitLabel}
+          {submitLabel ?? t("Entrar", "Sign in")}
         </Button>
       </form>
 
@@ -136,7 +141,7 @@ export function CodeStep({
           onClick={() => void resend()}
           className={cn("-ml-3", state.needsNewCode && state.cooldown === 0 && "text-brand-fg")}
         >
-          <span className="tabular-nums">{resendLabel(state.cooldown)}</span>
+          <span className="tabular-nums">{resendLabel(state.cooldown, lang)}</span>
         </Button>
       </div>
 
@@ -145,9 +150,9 @@ export function CodeStep({
           <div className="flex items-start gap-2.5">
             <FlaskConical aria-hidden className="mt-0.5 size-[18px] shrink-0 text-warning-fg" />
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-semibold text-fg">Modo demo: no se envía correo</p>
+              <p className="text-sm font-semibold text-fg">{t("Modo demo: no se envía correo", "Demo mode: no email is sent")}</p>
               <p className="text-sm leading-snug text-fg-muted">
-                Este servidor no tiene correo configurado. Puedes ver aquí el código que te habríamos enviado.
+                {t("Este servidor no tiene correo configurado. Puedes ver aquí el código que te habríamos enviado.", "This server has no email set up. You can see here the code we would have sent you.")}
               </p>
             </div>
           </div>
@@ -159,7 +164,7 @@ export function CodeStep({
             onClick={() => void revealDemoCode()}
             className="self-start"
           >
-            Ver mi código
+            {t("Ver mi código", "Show my code")}
           </Button>
         </div>
       )}
@@ -168,7 +173,7 @@ export function CodeStep({
         {state.codeError ?? ""}
       </p>
       <p className="sr-only" aria-live="polite">
-        {state.verifying ? verifyingLabel : ""}
+        {state.verifying ? (verifyingLabel ?? t("Comprobando el código…", "Checking the code…")) : ""}
       </p>
     </div>
   );

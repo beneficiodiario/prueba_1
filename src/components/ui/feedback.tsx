@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { RefreshCw, TriangleAlert } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { IconTile } from "./icon-tile";
@@ -62,19 +63,29 @@ export interface ErrorStateProps {
 
 /** Estado de error con reintento. */
 export function ErrorState({
-  title = "Algo no ha ido bien",
-  description = "No hemos podido cargar estos datos. Comprueba tu conexión e inténtalo de nuevo.",
+  title,
+  description,
   onRetry,
   className,
 }: ErrorStateProps) {
+  const { t } = useI18n();
+  const body =
+    description === undefined
+      ? t(
+          "No hemos podido cargar estos datos. Comprueba tu conexión e inténtalo de nuevo.",
+          "We couldn't load this data. Check your connection and try again.",
+        )
+      : description;
   return (
     <div role="alert" className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
       <IconTile icon={<TriangleAlert />} color="var(--danger)" size="lg" className="mb-4" />
-      <h3 className="font-display text-lg font-bold tracking-tight text-fg">{title}</h3>
-      {description && <p className="mt-1.5 max-w-xs text-sm text-fg-muted">{description}</p>}
+      <h3 className="font-display text-lg font-bold tracking-tight text-fg">
+        {title ?? t("Algo no ha ido bien", "Something went wrong")}
+      </h3>
+      {body && <p className="mt-1.5 max-w-xs text-sm text-fg-muted">{body}</p>}
       {onRetry && (
         <Button variant="secondary" size="sm" className="mt-5" leftIcon={<RefreshCw />} onClick={onRetry}>
-          Reintentar
+          {t("Reintentar", "Try again")}
         </Button>
       )}
     </div>

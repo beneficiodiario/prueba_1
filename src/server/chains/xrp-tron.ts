@@ -1,4 +1,5 @@
 import "server-only";
+import { currentLang } from "@/server/i18n";
 import { unitsToNumber } from "./encoding";
 import { fetchJson, sleep, withFallback } from "./http";
 import { NATIVE_COINGECKO, TRON_TOKENS } from "./tokens";
@@ -28,7 +29,7 @@ export const xrpAdapter: ChainAdapter = {
   nativeSymbol: "XRP",
   validate: validateXrpAddress,
   async fetchBalances(address) {
-    const v = validateXrpAddress(address);
+    const v = validateXrpAddress(address, currentLang());
     if (!v.ok) throw new ChainReadError(v.reason);
     const xrp = await withFallback(
       XRPL_RPCS.map((url) => ({
@@ -77,7 +78,7 @@ export const tronAdapter: ChainAdapter = {
   nativeSymbol: "TRX",
   validate: validateTronAddress,
   async fetchBalances(address) {
-    const v = validateTronAddress(address);
+    const v = validateTronAddress(address, currentLang());
     if (!v.ok) throw new ChainReadError(v.reason);
     const url = `https://api.trongrid.io/v1/accounts/${v.normalized}`;
     // TronGrid sin clave suspende unos segundos si hay picos: un reintento pausado.

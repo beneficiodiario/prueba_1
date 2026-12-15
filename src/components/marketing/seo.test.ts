@@ -184,7 +184,7 @@ describe("dominio de producción", () => {
       import("@/app/legal/cookies/page"),
       import("@/app/legal/terminos/page"),
     ]);
-    const canonicals = pages.map((p) => p.metadata.alternates?.canonical);
+    const canonicals = (await Promise.all(pages.map((p) => p.generateMetadata()))).map((m) => m.alternates?.canonical);
     expect(canonicals).toEqual([routes.home, routes.legal.notice, routes.legal.privacy, routes.legal.cookies, routes.legal.terms]);
   });
 });

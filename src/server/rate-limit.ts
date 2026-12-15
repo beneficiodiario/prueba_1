@@ -1,3 +1,4 @@
+import { tr } from "@/server/i18n";
 import "server-only";
 import { kv } from "@/lib/kv";
 import { ApiError } from "./api";
@@ -60,6 +61,6 @@ export async function rateLimit(key: string, opts: RateLimitOptions): Promise<Ra
 export async function assertRateLimit(key: string, opts: RateLimitOptions): Promise<void> {
   const result = await rateLimit(key, opts);
   if (!result.ok) {
-    throw new ApiError(429, `Demasiadas peticiones. Espera ${result.retryAfterSec} s e inténtalo de nuevo.`);
+    throw new ApiError(429, tr(`Demasiadas peticiones. Espera ${result.retryAfterSec} s e inténtalo de nuevo.`, `Too many requests. Wait ${result.retryAfterSec} s and try again.`));
   }
 }

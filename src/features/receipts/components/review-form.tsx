@@ -6,8 +6,9 @@ import { motion, useReducedMotion } from "motion/react";
 import type { AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
 import { formatMonthLabel, isOtherMonth } from "@/features/transactions/period";
+import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Chip, Field, FieldError, Input, Sheet, Textarea } from "@/components/ui";
-import { PAYMENT_METHODS } from "@/lib/categories";
+import { PAYMENT_METHODS, paymentMethodName } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import type { PaymentMethod } from "@/lib/db/schema";
 import { todayISO } from "@/lib/dates";
@@ -32,11 +33,12 @@ interface ReviewFormProps {
 
 /** Marca discreta para los datos que el lector no tiene claros. */
 function CheckThis({ show }: { show: boolean }) {
+  const { t } = useI18n();
   if (!show) return null;
   return (
     <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-warning-fg">
       <CircleAlert aria-hidden className="size-3.5" />
-      Revisa este dato
+      {t("Revisa este dato", "Check this")}
     </span>
   );
 }
@@ -64,6 +66,7 @@ export function ReviewForm({
   onSave,
   onRetake,
 }: ReviewFormProps) {
+  const { t, lang, locale } = useI18n();
   const reduced = useReducedMotion();
   const [zoom, setZoom] = useState(false);
   const categoryLabelId = useId();
@@ -86,7 +89,7 @@ export function ReviewForm({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className="flex flex-col gap-6"
-      aria-label="Revisa el gasto"
+      aria-label={t("Revisa el gasto", "Review the expense")}
     >
       {/* Foto + resumen de la lectura */}
       <div className="flex items-center gap-4">
@@ -94,7 +97,7 @@ export function ReviewForm({
           type="button"
           onClick={() => setZoom(true)}
           className="group relative h-24 w-[72px] shrink-0 overflow-hidden rounded-2xl bg-surface-sunken shadow-e2 active:scale-[0.97]"
-          aria-label="Ampliar la foto del ticket"
+          aria-label={t("Ampliar la foto del ticket", "Enlarge the receipt photo")}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- URL blob: local. */}
           <img src={data.previewUrl} alt="" className="size-full object-cover" />
@@ -105,27 +108,37 @@ export function ReviewForm({
         <div className="min-w-0" aria-live="polite">
           {nothingRead ? (
             <>
-              <p className="font-display text-lg font-bold leading-tight text-fg">No hemos podido leer este ticket</p>
-              <p className="mt-1 text-sm text-fg-muted">Escribe el importe y lo guardamos con la foto adjunta.</p>
+              <p className="font-display text-lg font-bold leading-tight text-fg">{t("No hemos podido leer este ticket", "We couldn’t read this receipt")}</p>
+              <p className="mt-1 text-sm text-fg-muted">
+                {t(
+                  "Escribe el importe y lo guardamos con la foto adjunta.",
+                  "Enter the amount and we’ll save it with the photo attached.",
+                )}
+              </p>
             </>
           ) : allClear ? (
             <>
               <p className="flex items-center gap-1.5 font-display text-lg font-bold leading-tight text-fg">
                 <CircleCheck aria-hidden className="size-5 text-success-fg" />
-                Ticket leído
+                {t("Ticket leído", "Receipt read")}
               </p>
-              <p className="mt-1 text-sm text-fg-muted">Comprueba los datos y guárdalo.</p>
+              <p className="mt-1 text-sm text-fg-muted">{t("Comprueba los datos y guárdalo.", "Check the details and save it.")}</p>
             </>
           ) : (
             <>
-              <p className="font-display text-lg font-bold leading-tight text-fg">Casi listo</p>
-              <p className="mt-1 text-sm text-fg-muted">Revisa los datos marcados antes de guardar.</p>
+              <p className="font-display text-lg font-bold leading-tight text-fg">{t("Casi listo", "Almost there")}</p>
+              <p className="mt-1 text-sm text-fg-muted">
+                {t(
+                  "Revisa los datos marcados antes de guardar.",
+                  "Check the highlighted details before saving.",
+                )}
+              </p>
             </>
           )}
           {data.engine === "claude" && (
             <p className="mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-fg">
               <Sparkles aria-hidden className="size-3.5" />
-              Leído con IA
+              {t("Leído con IA", "Read with AI")}
             </p>
           )}
         </div>
@@ -134,7 +147,7 @@ export function ReviewForm({
       {/* Importe: la cifra protagonista */}
       <div className="rounded-blob bg-surface-sunken/70 px-4 pb-3 pt-4 text-center">
         <label htmlFor={amountId} className="text-sm font-medium text-fg-muted">
-          <Label2 check={unsure(certainty.total) && !nothingRead}>Importe total</Label2>
+          <Label2 check={unsure(certainty.total) && !nothingRead}>{t("Importe total", "Total amount")}</Label2>
         </label>
         <AmountInput
           id={amountId}
@@ -151,7 +164,7 @@ export function ReviewForm({
             {errors.amountCents}
           </FieldError>
         )}
-        {values.currency !== "EUR" && <p className="text-[13px] text-fg-subtle">Moneda: {values.currency}</p>}
+        {values.currency !== "EUR" && <p className="text-[13px] text-fg-subtle">{t("Moneda", "Currency")}: {values.currency}</p>}
       </div>
 
       {aiAvailable && data.engine !== "claude" && (
@@ -163,12 +176,12 @@ export function ReviewForm({
           loading={aiBusy}
           disabled={saving}
         >
-          Mejorar con IA
+          {t("Mejorar con IA", "Improve with AI")}
         </Button>
       )}
 
       {accounts.length > 0 && (
-        <Field label="Sale de" error={errors.accountId}>
+        <Field label={t("Sale de", "Paid from")} error={errors.accountId}>
           <AccountSelect
             accounts={accounts}
             value={values.accountId}
@@ -177,39 +190,48 @@ export function ReviewForm({
         </Field>
       )}
 
-      <Field label={<Label2 check={unsure(certainty.merchant) && !nothingRead}>Comercio</Label2>} error={errors.merchant}>
+      <Field label={<Label2 check={unsure(certainty.merchant) && !nothingRead}>{t("Comercio", "Merchant")}</Label2>} error={errors.merchant}>
         <Input
           value={values.merchant}
           onChange={(e) => onChange({ merchant: e.target.value })}
-          placeholder="Nombre del comercio"
+          placeholder={t("Nombre del comercio", "Merchant name")}
           maxLength={120}
           autoComplete="off"
           autoCapitalize="words"
         />
       </Field>
 
-      <Field label={<Label2 check={unsure(certainty.date)}>Fecha</Label2>} error={errors.date}>
+      <Field label={<Label2 check={unsure(certainty.date)}>{t("Fecha", "Date")}</Label2>} error={errors.date}>
         <Input type="date" value={values.date} max={todayISO()} onChange={(e) => onChange({ date: e.target.value })} required />
       </Field>
       {isOtherMonth(values.date, todayISO()) && (
         <div role="status" className="-mt-2 rounded-card border border-warning/30 bg-warning/8 p-3.5 text-sm leading-snug text-fg-muted">
           <p>
-            El ticket es de <strong className="font-semibold text-fg">{formatMonthLabel(values.date.slice(0, 7))}</strong>: el
-            gasto contará en ese mes, no en el actual.
+            {t(
+              <>
+                El ticket es de <strong className="font-semibold text-fg">{formatMonthLabel(values.date.slice(0, 7))}</strong>: el
+                gasto contará en ese mes, no en el actual.
+              </>,
+              <>
+                This receipt is from{" "}
+                <strong className="font-semibold text-fg">{formatMonthLabel(values.date.slice(0, 7), locale)}</strong>: the expense
+                will count towards that month, not the current one.
+              </>,
+            )}
           </p>
           <button
             type="button"
             onClick={() => onChange({ date: todayISO() })}
             className="mt-1 inline-flex min-h-11 items-center font-semibold text-brand-fg hover:underline"
           >
-            Usar la fecha de hoy
+            {t("Usar la fecha de hoy", "Use today’s date")}
           </button>
         </div>
       )}
 
       <div>
         <p id={categoryLabelId} className="mb-2 text-sm font-medium text-fg">
-          <Label2 check={unsure(certainty.category)}>Categoría</Label2>
+          <Label2 check={unsure(certainty.category)}>{t("Categoría", "Category")}</Label2>
         </p>
         <CategoryPicker
           categories={categories}
@@ -221,7 +243,7 @@ export function ReviewForm({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-fg">Forma de pago</legend>
+        <legend className="mb-2 text-sm font-medium text-fg">{t("Forma de pago", "Payment method")}</legend>
         <div className="flex flex-wrap gap-2">
           {PAYMENT_METHODS.map((m) => (
             <Chip
@@ -230,35 +252,35 @@ export function ReviewForm({
               aria-pressed={values.paymentMethod === m.id}
               onClick={() => onChange({ paymentMethod: values.paymentMethod === m.id ? null : (m.id as PaymentMethod) })}
             >
-              {m.name}
+              {paymentMethodName(m.id, lang) ?? m.name}
             </Chip>
           ))}
         </div>
       </fieldset>
 
       <Field
-        label="IVA incluido"
-        hint={values.taxCents !== null && values.amountCents ? `Sobre un total de ${formatMoney(values.amountCents, values.currency)}` : "Opcional"}
+        label={t("IVA incluido", "VAT included")}
+        hint={values.taxCents !== null && values.amountCents ? `${t("Sobre un total de", "Out of a total of")} ${formatMoney(values.amountCents, values.currency, { locale })}` : t("Opcional", "Optional")}
         error={errors.taxCents}
       >
         <AmountInput valueCents={values.taxCents} onChangeCents={(taxCents) => onChange({ taxCents })} currency={values.currency} />
       </Field>
 
-      <Field label="Nota" hint="Opcional" error={errors.note}>
-        <Textarea value={values.note} onChange={(e) => onChange({ note: e.target.value })} maxLength={500} rows={2} placeholder="Comida con el equipo, regalo…" />
+      <Field label={t("Nota", "Note")} hint={t("Opcional", "Optional")} error={errors.note}>
+        <Textarea value={values.note} onChange={(e) => onChange({ note: e.target.value })} maxLength={500} rows={2} placeholder={t("Comida con el equipo, regalo…", "Team lunch, gift…")} />
       </Field>
 
       {parsed.items.length > 0 && (
         <details className="group rounded-[20px] border border-line bg-surface px-4 py-1">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-medium text-fg-muted">
-            Líneas detectadas ({parsed.items.length})
+            {t("Líneas detectadas", "Items found")} ({parsed.items.length})
             <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
           </summary>
           <ul className="mb-2 divide-y divide-line text-sm">
             {parsed.items.map((item, i) => (
               <li key={i} className="flex justify-between gap-3 py-1.5">
                 <span className="min-w-0 truncate text-fg-muted">{item.description}</span>
-                {item.amountCents !== null && <span className="money shrink-0 text-fg">{formatMoney(item.amountCents, values.currency)}</span>}
+                {item.amountCents !== null && <span className="money shrink-0 text-fg">{formatMoney(item.amountCents, values.currency, { locale })}</span>}
               </li>
             ))}
           </ul>
@@ -284,16 +306,16 @@ export function ReviewForm({
         )}
       >
         <Button type="submit" size="lg" loading={saving} className="min-w-0 flex-1 shadow-glow">
-          Guardar gasto
+          {t("Guardar gasto", "Save expense")}
         </Button>
         <Button type="button" variant="secondary" size="lg" leftIcon={<RotateCcw aria-hidden />} onClick={onRetake} disabled={saving} className="shrink-0 px-4 sm:px-6">
-          Repetir foto
+          {t("Repetir foto", "Retake photo")}
         </Button>
       </div>
 
-      <Sheet open={zoom} onClose={() => setZoom(false)} title="Foto del ticket" size="lg">
+      <Sheet open={zoom} onClose={() => setZoom(false)} title={t("Foto del ticket", "Receipt photo")} size="lg">
         {/* eslint-disable-next-line @next/next/no-img-element -- URL blob: local. */}
-        <img src={data.previewUrl} alt="Foto del ticket a tamaño completo" className="mx-auto max-h-[75vh] w-auto rounded-2xl" />
+        <img src={data.previewUrl} alt={t("Foto del ticket a tamaño completo", "Full-size receipt photo")} className="mx-auto max-h-[75vh] w-auto rounded-2xl" />
       </Sheet>
     </motion.form>
   );

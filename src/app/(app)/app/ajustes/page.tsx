@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getI18n } from "@/server/i18n";
 import { PageHeader } from "@/components/ui";
 import { getSecurityOverview } from "@/features/settings/account-data";
 import { isAiOcrAvailable } from "@/features/settings/ai";
@@ -13,16 +14,20 @@ import { appVersion } from "@/features/settings/version";
 import { requireUser } from "@/server/session";
 import { getUserSettings } from "@/server/settings";
 
-export const metadata: Metadata = { title: "Ajustes" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("Ajustes", "Settings") };
+}
 
 export default async function SettingsPage() {
+  const { t } = await getI18n();
   const user = await requireUser();
   const [settings, security] = await Promise.all([getUserSettings(user.id), getSecurityOverview(user.id)]);
   const aiAvailable = isAiOcrAvailable();
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col">
-      <PageHeader title="Ajustes" subtitle="Tu cuenta, tus preferencias y tus datos." />
+      <PageHeader title={t("Ajustes", "Settings")} subtitle={t("Tu cuenta, tus preferencias y tus datos.", "Your account, your preferences and your data.")} />
       <div className="flex flex-col gap-9">
         <ProfileSection name={user.name} email={user.email} image={user.image} methods={security.methods} />
         <PreferencesSection baseCurrency={settings.baseCurrency} />

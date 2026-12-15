@@ -65,6 +65,17 @@
 <script>window.__CAUDAL_SERVER_URL__ = "https://app.beneficiodiario.com";</script>
 <script>
 (function () {
+  // Idioma: el elegido en la app (cookie) y, si no se puede leer, el del dispositivo.
+  var cookie = /(?:^|; )velora-lang=(es|en)/.exec(document.cookie);
+  var en = cookie ? cookie[1] === "en" : !/^(es|ca|gl|eu)\b/i.test(navigator.language || "es");
+  if (en) {
+    document.documentElement.lang = "en";
+    document.title = "Offline · Velora";
+    document.querySelector("h1").textContent = "You're offline";
+    document.querySelector("main p").textContent =
+      "Velora needs the internet to show your accounts up to date. Check your Wi-Fi or mobile data and try again.";
+    document.getElementById("retry").textContent = "Try again";
+  }
   var button = document.getElementById("retry");
   var status = document.getElementById("status");
   // En la app nativa esta página se sirve en local: se vuelve al servidor configurado.
@@ -75,11 +86,13 @@
   }
   button.addEventListener("click", function () {
     if (navigator.onLine === false) {
-      status.textContent = "Todavía no hay conexión. Lo intentamos en cuanto vuelva.";
+      status.textContent = en
+        ? "Still offline. We'll try as soon as you're back."
+        : "Todavía no hay conexión. Lo intentamos en cuanto vuelva.";
       return;
     }
     button.setAttribute("aria-busy", "true");
-    button.textContent = "Conectando…";
+    button.textContent = en ? "Connecting…" : "Conectando…";
     go();
   });
   window.addEventListener("online", go);

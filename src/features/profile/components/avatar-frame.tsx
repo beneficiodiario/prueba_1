@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
-import { findFrame, type FrameId } from "../catalog";
+import { findFrame, frameName, type FrameId } from "../catalog";
 import { initialsOf } from "../ui-logic";
 import { ANIMATED_FRAMES, PHOTO_INSET, frameArt } from "./frame-art";
 
@@ -27,6 +28,7 @@ const ANIMATION_CSS = `@media (prefers-reduced-motion: no-preference){.pf-spin{a
 
 /** Foto (o iniciales) circular con su marco SVG alrededor. Nítido de 32 a 200 px. */
 export function AvatarFrame({ frameId, size, name, src, decorative = false, label, className }: AvatarFrameProps) {
+  const { t, lang } = useI18n();
   const rawId = useId();
   const uid = `pf${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -34,7 +36,11 @@ export function AvatarFrame({ frameId, size, name, src, decorative = false, labe
   const art = frameArt(frameId, { uid, detail: size >= DETAIL_FROM });
   const inset = art ? `${PHOTO_INSET * 100}%` : "0%";
   const frame = findFrame(frameId);
-  const alt = label ?? (art && frame ? `Foto de ${name}, marco ${frame.name}` : `Foto de ${name}`);
+  const alt =
+    label ??
+    (art && frame
+      ? t(`Foto de ${name}, marco ${frame.name}`, `Photo of ${name}, ${frameName(frame, lang)} frame`)
+      : t(`Foto de ${name}`, `Photo of ${name}`));
   const photoSide = art ? size * (1 - 2 * PHOTO_INSET) : size;
   const animated = ANIMATED_FRAMES.has(frameId);
 

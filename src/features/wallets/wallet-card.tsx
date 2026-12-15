@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, Copy, Ellipsis, ExternalLink, Pencil, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, IconButton, Menu, Switch, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatMoney, formatPrice, formatUnits } from "@/lib/money";
@@ -28,6 +29,7 @@ export interface WalletCardProps {
 }
 
 function BalanceRow({ balance, chain, currency }: { balance: WalletBalanceView; chain: string; currency: string }) {
+  const { t, locale } = useI18n();
   return (
     <li className="flex items-center gap-3 py-2.5">
       {balance.native ? <ChainLogo chain={chain} size={36} /> : <TokenAvatar symbol={balance.symbol} />}
@@ -37,18 +39,19 @@ function BalanceRow({ balance, chain, currency }: { balance: WalletBalanceView; 
           <span className="ml-2 text-sm font-normal text-fg-subtle">{balance.name}</span>
         </p>
         <p className="truncate text-sm text-fg-muted tabular">
-          {formatUnits(balance.amount)}
-          {balance.unitPrice !== null && <span className="text-fg-subtle"> · {formatPrice(balance.unitPrice, currency)}</span>}
+          {formatUnits(balance.amount, locale)}
+          {balance.unitPrice !== null && <span className="text-fg-subtle"> · {formatPrice(balance.unitPrice, currency, locale)}</span>}
         </p>
       </div>
       <span className={cn("money shrink-0 text-[15px] font-semibold", balance.valueCents === null ? "text-fg-subtle" : "text-fg")}>
-        {balance.valueCents === null ? "Sin precio" : formatMoney(balance.valueCents, currency)}
+        {balance.valueCents === null ? t("Sin precio", "No price") : formatMoney(balance.valueCents, currency, { locale })}
       </span>
     </li>
   );
 }
 
 export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, onRemove }: WalletCardProps) {
+  const { t, locale } = useI18n();
   const reduced = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
@@ -61,9 +64,9 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
   async function copyAddress() {
     try {
       await navigator.clipboard.writeText(wallet.address);
-      toast.success(wallet.kind === "xpub" ? "Clave pública copiada" : "Dirección copiada");
+      toast.success(wallet.kind === "xpub" ? t("Clave pública copiada", "Public key copied") : t("Dirección copiada", "Address copied"));
     } catch {
-      toast.error("No se pudo copiar. Selecciónala y cópiala a mano.");
+      toast.error(t("No se pudo copiar. Selecciónala y cópiala a mano.", "Couldn’t copy it. Select it and copy it yourself."));
     }
   }
 
@@ -92,7 +95,7 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
                 <button
                   type="button"
                   onClick={copyAddress}
-                  aria-label={wallet.kind === "xpub" ? "Copiar clave pública" : "Copiar dirección"}
+                  aria-label={wallet.kind === "xpub" ? t("Copiar clave pública", "Copy public key") : t("Copiar dirección", "Copy address")}
                   className="relative -m-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-fg-subtle transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:bg-surface-sunken hover:text-fg"
                 >
                   <Copy aria-hidden className="size-3.5" />
@@ -101,7 +104,7 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
             </div>
             <div className="min-w-0 sm:shrink-0 sm:text-right">
               <p className={cn("money text-xl font-bold", wallet.valueCents === null ? "text-fg-subtle" : "text-fg")}>
-                {wallet.valueCents === null ? "—" : formatMoney(wallet.valueCents, currency)}
+                {wallet.valueCents === null ? "—" : formatMoney(wallet.valueCents, currency, { locale })}
               </p>
             </div>
           </div>
@@ -114,7 +117,11 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
               </span>
             ) : (
               <span className="text-[13px] text-fg-subtle">
-                {syncing ? "Actualizando…" : wallet.lastSyncedAt ? `Actualizada ${formatTimeAgo(wallet.lastSyncedAt, now)}` : "Pendiente de leer"}
+                {syncing
+                  ? t("Actualizando…", "Updating…")
+                  : wallet.lastSyncedAt
+                    ? `${t("Actualizada", "Updated")} ${formatTimeAgo(wallet.lastSyncedAt, now, locale)}`
+                    : t("Pendiente de leer", "Not read yet")}
               </span>
             )}
           </div>
@@ -132,31 +139,31 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
             <ChevronDown aria-hidden className={cn("transition-transform duration-300 ease-out-expo", expanded && "rotate-180")} />
           }
         >
-          {tokenCount === 1 ? "1 activo" : `${tokenCount} activos`}
+          {tokenCount === 1 ? t("1 activo", "1 asset") : t(`${tokenCount} activos`, `${tokenCount} assets`)}
         </Button>
         <span className="flex-1" />
         {wallet.lastError ? (
           <Button variant="soft" size="sm" onClick={onSync} loading={syncing} leftIcon={<RefreshCw />}>
-            Reintentar
+            {t("Reintentar", "Try again")}
           </Button>
         ) : (
-          <IconButton aria-label={`Actualizar ${wallet.label}`} onClick={onSync} disabled={syncing} aria-busy={syncing || undefined}>
+          <IconButton aria-label={t(`Actualizar ${wallet.label}`, `Refresh ${wallet.label}`)} onClick={onSync} disabled={syncing} aria-busy={syncing || undefined}>
             <RefreshCw className={cn(syncing && "animate-spin")} />
           </IconButton>
         )}
         <Menu
-          label={`Opciones de ${wallet.label}`}
+          label={t(`Opciones de ${wallet.label}`, `Options for ${wallet.label}`)}
           trigger={(p) => (
-            <IconButton {...p} aria-label="Más opciones">
+            <IconButton {...p} aria-label={t("Más opciones", "More options")}>
               <Ellipsis />
             </IconButton>
           )}
           items={[
-            { label: "Cambiar nombre", icon: <Pencil />, onSelect: onRename },
+            { label: t("Cambiar nombre", "Rename"), icon: <Pencil />, onSelect: onRename },
             ...(explorer
-              ? [{ label: "Ver en el explorador", icon: <ExternalLink />, onSelect: () => window.open(explorer, "_blank", "noopener,noreferrer") }]
+              ? [{ label: t("Ver en el explorador", "View in explorer"), icon: <ExternalLink />, onSelect: () => window.open(explorer, "_blank", "noopener,noreferrer") }]
               : []),
-            { label: "Dejar de seguir", icon: <Trash2 />, tone: "danger" as const, onSelect: onRemove },
+            { label: t("Dejar de seguir", "Stop tracking"), icon: <Trash2 />, tone: "danger" as const, onSelect: onRemove },
           ]}
         />
       </div>
@@ -175,7 +182,7 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
             <div className="border-t border-line/70 bg-surface-2 px-4 pb-3 pt-1 sm:px-5">
               {rows.length === 0 ? (
                 <p className="py-4 text-sm text-fg-muted">
-                  {wallet.lastSyncedAt ? "Esta wallet no tiene saldo." : "Aún no hemos podido leer su saldo."}
+                  {wallet.lastSyncedAt ? t("Esta wallet no tiene saldo.", "This wallet has no balance.") : t("Aún no hemos podido leer su saldo.", "We haven’t been able to read its balance yet.")}
                 </p>
               ) : (
                 <ul className="divide-y divide-line/60">
@@ -187,12 +194,12 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
               {wallet.unpricedBalances.length > 0 && (
                 <label className="mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-3 border-t border-line/60 pt-2 text-sm text-fg-muted">
                   <span>
-                    Mostrar todos los tokens
+                    {t("Mostrar todos los tokens", "Show all tokens")}
                     <span className="block text-[13px] text-fg-subtle">
-                      {wallet.unpricedBalances.length} sin precio conocido (a menudo, spam de airdrops)
+                      {wallet.unpricedBalances.length} {t("sin precio conocido (a menudo, spam de airdrops)", "with no known price (often airdrop spam)")}
                     </span>
                   </span>
-                  <Switch checked={showAll} onCheckedChange={setShowAll} aria-label="Mostrar todos los tokens" />
+                  <Switch checked={showAll} onCheckedChange={setShowAll} aria-label={t("Mostrar todos los tokens", "Show all tokens")} />
                 </label>
               )}
             </div>

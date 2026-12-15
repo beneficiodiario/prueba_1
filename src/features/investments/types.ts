@@ -1,6 +1,7 @@
 /** Tipos serializables de inversiones (compartidos entre servidor y cliente). */
 
 import type { AssetKind, OpSide, PriceProvider } from "@/lib/db/schema/investments";
+import type { Lang } from "@/lib/i18n";
 import type { AllocationSlice, PortfolioTotals, ValuePoint } from "./calc";
 
 export type { AllocationSlice, PortfolioTotals, ValuePoint };
@@ -109,3 +110,17 @@ export const KIND_LABELS: Record<AssetKind, string> = {
   commodity: "Materias primas",
   custom: "Otros",
 };
+
+const KIND_LABELS_EN: Record<AssetKind, string> = {
+  crypto: "Crypto",
+  stock: "Stocks",
+  etf: "ETFs",
+  fund: "Funds",
+  commodity: "Commodities",
+  custom: "Other",
+};
+
+/** Nombre del tipo de activo en el idioma activo. */
+export function kindLabel(kind: AssetKind, lang: Lang): string {
+  return (lang === "en" ? KIND_LABELS_EN : KIND_LABELS)[kind];
+}

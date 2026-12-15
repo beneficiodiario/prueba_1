@@ -5,6 +5,7 @@ import { listRecentReceipts, saveScannedReceipt } from "@/features/receipts/serv
 import type { SaveReceiptFields } from "@/features/receipts/schemas";
 import { routes } from "@/lib/site";
 import { ApiError, handleApi } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { assertRateLimit } from "@/server/rate-limit";
 import { requireApiUser } from "@/server/session";
 
@@ -25,7 +26,7 @@ export const POST = handleApi(async (request: Request) => {
   // En Redis (compartido entre instancias): protege la cuota de almacenamiento y de órdenes.
   await assertRateLimit(`receipts:save:${user.id}`, { limit: 30, windowMs: 10 * 60_000 });
   const { image, fields } = await readReceiptUpload(request);
-  if (fields === undefined) throw new ApiError(400, "Faltan los datos del gasto.");
+  if (fields === undefined) throw new ApiError(400, tr("Faltan los datos del gasto.", "The expense details are missing."));
   const saved = await saveScannedReceipt(user.id, image, fields as SaveReceiptFields);
   revalidatePath(routes.app);
   revalidatePath(routes.scan);

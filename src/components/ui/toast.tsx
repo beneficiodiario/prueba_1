@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 
 type ToastKind = "success" | "error" | "info";
@@ -83,6 +84,7 @@ export function announcementText(item: Pick<ToastItem, "id" | "message" | "descr
 }
 
 function ToastView({ item }: { item: ToastItem }) {
+  const { t } = useI18n();
   // Pausa mientras el puntero está encima O el foco dentro (antes, salir con el ratón
   // reanudaba el cierre aunque el foco siguiera en el botón de acción).
   const [hovered, setHovered] = useState(false);
@@ -142,7 +144,7 @@ function ToastView({ item }: { item: ToastItem }) {
       )}
       <button
         type="button"
-        aria-label="Cerrar aviso"
+        aria-label={t("Cerrar aviso", "Dismiss")}
         onClick={() => dismiss(item.id)}
         className="grid size-10 shrink-0 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-surface-sunken hover:text-fg"
       >
@@ -154,11 +156,12 @@ function ToastView({ item }: { item: ToastItem }) {
 
 /** Contenedor de avisos. Móntalo una vez (en el layout de la app). */
 export function Toaster() {
+  const { t } = useI18n();
   const list = useSyncExternalStore(subscribe, () => items, () => EMPTY);
   const { polite, assertive } = useSyncExternalStore(subscribe, () => live, () => EMPTY_LIVE);
   return (
     <section
-      aria-label="Notificaciones"
+      aria-label={t("Notificaciones", "Notifications")}
       className={cn(
         "pointer-events-none fixed left-0 right-0 z-[60] mx-auto flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2",
         // Por encima de la barra inferior Y del botón central elevado (sobresale ~28 px).

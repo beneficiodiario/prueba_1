@@ -1,10 +1,11 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
+import { LANG_COOKIE } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 /**
  * Datos que alimentan los textos legales, la landing y /llms-full.txt. Edita aquí
- * cuando cambie la infraestructura y se actualizan todos a la vez.
+ * cuando cambie la infraestructura y se actualizan todos a la vez (el inglés, en `legal-data-i18n.ts`).
  *
  * Quién está detrás (nombre, descripción, web y correo) vive en `legal` de
  * `@/lib/site`: es la única fuente y no hay más datos del titular que publicar.
@@ -151,6 +152,14 @@ export const cookieInventory: readonly CookieEntry[] = [
     purpose: "Identifica tu sesión iniciada de forma segura (firmada, HttpOnly, SameSite=Lax).",
     type: "Cookie técnica necesaria",
     duration: `${retention.sessionDays} días desde el último uso (se renueva como máximo una vez al día) o hasta que cierres sesión`,
+    owner: own,
+  },
+  {
+    name: LANG_COOKIE,
+    purpose:
+      "Recuerda en qué idioma ves la aplicación en este dispositivo. Solo guarda «es» o «en». Se crea al elegir el idioma, al llegar por un enlace que ya lo indica (/es o /en) o al iniciar sesión.",
+    type: "Cookie de personalización (idioma), solicitada por ti",
+    duration: "1 año, o hasta que la borres desde el navegador",
     owner: own,
   },
   {

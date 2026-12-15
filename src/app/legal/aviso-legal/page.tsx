@@ -3,16 +3,11 @@ import Link from "next/link";
 import { LegalDocument, LegalEmail, OwnerLink, P, UL, type LegalSection } from "@/components/legal/legal-document";
 import { legal, routes, site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
+import { getI18n } from "@/server/i18n";
+import * as en from "./content-en";
 
 const title = "Aviso legal";
 const description = `Quién ofrece ${site.name} y cómo contactar, condiciones de uso del sitio web, propiedad intelectual, responsabilidad y legislación aplicable (LSSI-CE).`;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: routes.legal.notice },
-  ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.legal.notice, type: "article" }),
-};
 
 const sections: LegalSection[] = [
   {
@@ -188,18 +183,35 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function AvisoLegalPage() {
-  return (
-    <LegalDocument
-      title={title}
-      path={routes.legal.notice}
-      intro={
-        <p>
-          Quién está detrás de {site.name}, en qué condiciones puedes usar este sitio y qué ley se aplica. Si algo no
-          queda claro, escríbenos a <LegalEmail />.
-        </p>
-      }
-      sections={sections}
-    />
-  );
+const intro = (
+  <p>
+    Quién está detrás de {site.name}, en qué condiciones puedes usar este sitio y qué ley se aplica. Si algo no
+    queda claro, escríbenos a <LegalEmail />.
+  </p>
+);
+
+/** Cada idioma es un documento completo; el inglés, traducción de cortesía, está en `content-en.tsx`. */
+const es = { title, description, intro, sections };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getI18n();
+  const doc = t(es, en);
+  return {
+    title: doc.title,
+    description: doc.description,
+    alternates: { canonical: routes.legal.notice },
+    ...socialMeta({
+      title: `${doc.title} · ${site.name}`,
+      description: doc.description,
+      path: routes.legal.notice,
+      type: "article",
+      lang,
+    }),
+  };
+}
+
+export default async function AvisoLegalPage() {
+  const { t, lang } = await getI18n();
+  const doc = t(es, en);
+  return <LegalDocument lang={lang} title={doc.title} path={routes.legal.notice} intro={doc.intro} sections={doc.sections} />;
 }

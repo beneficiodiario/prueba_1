@@ -1,5 +1,6 @@
 import { getReceiptImage } from "@/features/receipts/server/service";
 import { ApiError, handleApi } from "@/server/api";
+import { tr } from "@/server/i18n";
 import { assertRateLimit } from "@/server/rate-limit";
 import { requireApiUser } from "@/server/session";
 
@@ -17,7 +18,7 @@ export const GET = handleApi(async (_request: Request, ctx: { params: Promise<{ 
   await assertRateLimit(`receipts:image:${user.id}`, { limit: 300, windowMs: 60_000, shared: false });
   const { id } = await ctx.params;
   const image = await getReceiptImage(user.id, id);
-  if (!image) throw new ApiError(404, "No encontramos ese ticket.");
+  if (!image) throw new ApiError(404, tr("No encontramos ese ticket.", "We couldn’t find that receipt."));
   return new Response(new Uint8Array(image), {
     headers: {
       "Content-Type": "image/jpeg",

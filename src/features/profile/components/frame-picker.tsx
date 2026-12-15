@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Check, Gift, Lock, Sparkles, Store } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Sheet } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { FRAMES, FRAME_GROUPS, type Frame, type FrameId, type FrameState } from "../catalog";
+import { FRAMES, FRAME_GROUPS, frameName, type Frame, type FrameId, type FrameState } from "../catalog";
 import type { MilestoneProgress } from "../types";
 import { frameHowTo, frameStatusLabel } from "../ui-logic";
 import { AvatarFrame } from "./avatar-frame";
@@ -29,6 +30,7 @@ const STATE_ICON: Partial<Record<FrameState, typeof Lock>> = {
 
 /** Selector de marcos agrupado: gratis, hitos, eventos, regalos y tienda. */
 export function FramePicker({ frames, current, milestones, name, photo, busy, onUse, onClaim }: FramePickerProps) {
+  const { t, lang } = useI18n();
   const [detail, setDetail] = useState<Frame | null>(null);
   const stateOf = (id: FrameId): FrameState => frames.find((f) => f.id === id)?.state ?? "bloqueado";
   const detailState = detail ? stateOf(detail.id) : "bloqueado";
@@ -52,9 +54,9 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
           <section key={group.id} aria-labelledby={headingId}>
             <div className="mb-3 px-1">
               <h3 id={headingId} className="font-display text-base font-bold text-fg">
-                {group.title}
+                {t(group.title, group.titleEn)}
               </h3>
-              <p className="text-sm text-fg-muted">{group.hint}</p>
+              <p className="text-sm text-fg-muted">{t(group.hint, group.hintEn)}</p>
             </div>
             <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {items.map((frame) => {
@@ -62,7 +64,7 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
                 const inUse = frame.id === current;
                 const usable = state === "disponible";
                 const Icon = inUse ? Check : STATE_ICON[state];
-                const status = frameStatusLabel(state, inUse);
+                const status = frameStatusLabel(state, inUse, lang);
                 return (
                   <li key={frame.id}>
                     <button
@@ -84,7 +86,7 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
                       <span className={cn("relative", !usable && state !== "reclamable" && "opacity-55 grayscale-[35%]")}>
                         <AvatarFrame frameId={frame.id} size={64} name={name} src={photo} decorative />
                       </span>
-                      <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-fg">{frame.name}</span>
+                      <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-fg">{frameName(frame, lang)}</span>
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 text-xs leading-tight",
@@ -94,7 +96,7 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
                         {Icon && <Icon aria-hidden className="size-3.5 shrink-0" />}
                         {status}
                       </span>
-                      {!usable && <span className="sr-only">. Ver cómo conseguirlo</span>}
+                      {!usable && <span className="sr-only">{t(". Ver cómo conseguirlo", ". See how to get it")}</span>}
                     </button>
                   </li>
                 );
@@ -107,7 +109,7 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
       <Sheet
         open={detail !== null}
         onClose={() => setDetail(null)}
-        title={detail ? `Marco «${detail.name}»` : ""}
+        title={detail ? t(`Marco «${detail.name}»`, `“${frameName(detail, lang)}” frame`) : ""}
         footer={
           detail && detailState === "reclamable" ? (
             <Button
@@ -121,11 +123,11 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
               }}
               data-autofocus=""
             >
-              Conseguir y usar
+              {t("Conseguir y usar", "Get and use")}
             </Button>
           ) : (
             <Button fullWidth size="lg" variant="secondary" onClick={() => setDetail(null)} data-autofocus="">
-              Entendido
+              {t("Entendido", "Got it")}
             </Button>
           )
         }
@@ -134,9 +136,9 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
           <div className="flex flex-col items-center gap-4 pb-2 text-center">
             <AvatarFrame frameId={detail.id} size={140} name={name} src={photo} decorative />
             <Badge tone={detailState === "reclamable" ? "warning" : detailState === "proximamente" ? "info" : "neutral"}>
-              {frameStatusLabel(detailState, false)}
+              {frameStatusLabel(detailState, false, lang)}
             </Badge>
-            <p className="max-w-sm text-[15px] leading-relaxed text-fg-muted">{frameHowTo(detail, detailState, milestones)}</p>
+            <p className="max-w-sm text-[15px] leading-relaxed text-fg-muted">{frameHowTo(detail, detailState, milestones, lang)}</p>
           </div>
         )}
       </Sheet>

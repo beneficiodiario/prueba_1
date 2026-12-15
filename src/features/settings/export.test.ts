@@ -152,6 +152,14 @@ describe("CSV: escapado y fórmulas", () => {
     }
   });
 
+  it("en inglés usa coma, punto decimal y textos en inglés", () => {
+    const csv = buildTransactionsCsv([tx({ merchant: "Bar, Pepe", paymentMethod: "card", taxCents: 417 })], [], [], "en");
+    const [header, row] = csv.slice(1).split("\r\n");
+    expect(header).toBe("date,type,amount,currency,category,merchant,note,payment method,VAT,account");
+    expect(row).toMatch(/^2026-11-30,Expense,45\.90,EUR,Groceries,"Bar, Pepe",/);
+    expect(row).toContain(",Card,4.17,");
+  });
+
   it("genera el nombre de fichero a partir del nombre de la app", () => {
     expect(exportFilename(site.name, "datos", "2026-12-02", "json")).toBe("velora-datos-2026-12-02.json");
     expect(exportFilename("Mi Aplicación", "movimientos", "2026-01-05", "csv")).toBe("mi-aplicacion-movimientos-2026-01-05.csv");

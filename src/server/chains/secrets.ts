@@ -4,6 +4,7 @@
  * se bloquea, no se envía, no se guarda y no se registra en logs.
  */
 import { decodeBase58, decodeBase58Check, decodeXrpBase58Check } from "./encoding";
+import { translator, type Lang } from "@/lib/i18n";
 
 export type SecretKind =
   | "mnemonic"
@@ -21,6 +22,8 @@ export interface SecretDetection {
 
 export const SECRET_WARNING =
   "Eso parece una clave privada o frase semilla. Nunca la escribas aquí ni en ninguna web. Velora solo necesita tu dirección pública.";
+const SECRET_WARNING_EN =
+  "That looks like a private key or seed phrase. Never type it here or on any website. Velora only needs your public address.";
 
 const EXTENDED_PRIVATE_PREFIX = /^(xprv|yprv|zprv|Yprv|Zprv|tprv|uprv|vprv|Uprv|Vprv|Ltpv|Mtpv|dgpv)[1-9A-HJ-NP-Za-km-z]{20,}$/;
 /** Versiones WIF: Bitcoin (0x80), testnet (0xef), Litecoin (0xb0), Dogecoin (0x9e). */
@@ -120,19 +123,23 @@ function looksLikeMnemonic(input: string): boolean {
   return false;
 }
 
-function tokenSecret(token: string): SecretDetection | null {
+function tokenSecret(token: string, lang: Lang): SecretDetection | null {
+  const t = translator(lang);
   if (isExtendedPrivateKey(token)) {
     return {
       kind: "extended-private-key",
-      message: "Eso es una clave privada extendida (xprv/yprv/zprv). Da control total de tus fondos: no la escribas nunca aquí ni en ninguna web. Copia la clave pública (xpub/ypub/zpub) o una dirección.",
+      message: t(
+        "Eso es una clave privada extendida (xprv/yprv/zprv). Da control total de tus fondos: no la escribas nunca aquí ni en ninguna web. Copia la clave pública (xpub/ypub/zpub) o una dirección.",
+        "That’s an extended private key (xprv/yprv/zprv). It gives full control of your funds: never type it here or on any website. Copy the public key (xpub/ypub/zpub) or an address instead.",
+      ),
     };
   }
   if (/^(0x)?[0-9a-f]{64}$/i.test(token) || /^(0x)?[0-9a-f]{128}$/i.test(token)) {
-    return { kind: "hex-private-key", message: SECRET_WARNING };
+    return { kind: "hex-private-key", message: t(SECRET_WARNING, SECRET_WARNING_EN) };
   }
-  if (isWif(token)) return { kind: "wif", message: SECRET_WARNING };
-  if (isSolanaSecret(token)) return { kind: "solana-secret-key", message: SECRET_WARNING };
-  if (isXrpSeed(token)) return { kind: "xrp-secret", message: SECRET_WARNING };
+  if (isWif(token)) return { kind: "wif", message: t(SECRET_WARNING, SECRET_WARNING_EN) };
+  if (isSolanaSecret(token)) return { kind: "solana-secret-key", message: t(SECRET_WARNING, SECRET_WARNING_EN) };
+  if (isXrpSeed(token)) return { kind: "xrp-secret", message: t(SECRET_WARNING, SECRET_WARNING_EN) };
   return null;
 }
 
@@ -140,7 +147,8 @@ function tokenSecret(token: string): SecretDetection | null {
  * Detecta frases semilla y claves privadas. Devuelve null si la entrada parece
  * segura (direcciones públicas, xpub/ypub/zpub, texto normal).
  */
-export function detectSecret(input: string): SecretDetection | null {
+export function detectSecret(input: string, lang: Lang = "es"): SecretDetection | null {
+  const t = translator(lang);
   if (typeof input !== "string") return null;
   const trimmed = input.slice(0, MAX_SCAN).replace(INVISIBLE_SPACES, " ").trim();
   if (!trimmed) return null;
@@ -148,15 +156,18 @@ export function detectSecret(input: string): SecretDetection | null {
   if (looksLikeMnemonic(trimmed)) {
     return {
       kind: "mnemonic",
-      message: "Eso parece una frase semilla (palabras de recuperación). Nunca la escribas aquí ni en ninguna web: quien la tenga puede vaciar tu wallet. Velora solo necesita tu dirección pública.",
+      message: t(
+        "Eso parece una frase semilla (palabras de recuperación). Nunca la escribas aquí ni en ninguna web: quien la tenga puede vaciar tu wallet. Velora solo necesita tu dirección pública.",
+        "That looks like a seed phrase (recovery words). Never type it here or on any website: anyone who has it can empty your wallet. Velora only needs your public address.",
+      ),
     };
   }
-  if (isKeystore(trimmed)) return { kind: "keystore", message: SECRET_WARNING };
-  if (hasByteArraySecret(trimmed)) return { kind: "solana-secret-key", message: SECRET_WARNING };
-  if (isHexPrivateKey(trimmed)) return { kind: "hex-private-key", message: SECRET_WARNING };
+  if (isKeystore(trimmed)) return { kind: "keystore", message: t(SECRET_WARNING, SECRET_WARNING_EN) };
+  if (hasByteArraySecret(trimmed)) return { kind: "solana-secret-key", message: t(SECRET_WARNING, SECRET_WARNING_EN) };
+  if (isHexPrivateKey(trimmed)) return { kind: "hex-private-key", message: t(SECRET_WARNING, SECRET_WARNING_EN) };
 
   for (const token of trimmed.split(/[\s,;"'`()[\]{}<>=:]+/).filter(Boolean)) {
-    const found = tokenSecret(token.replace(/^0X/, "0x"));
+    const found = tokenSecret(token.replace(/^0X/, "0x"), lang);
     if (found) return found;
   }
   return null;

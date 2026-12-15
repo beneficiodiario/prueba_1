@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Cookie } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { Button, Sheet, Switch } from "@/components/ui";
 import { routes } from "@/lib/site";
 import {
@@ -98,10 +99,11 @@ const EXPO = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Aviso informativo de cookies (no bloquea la navegación) + panel de preferencias.
- * Hoy solo existen cookies técnicas necesarias; la categoría de analítica se ofrece
+ * Hoy solo existen la cookie técnica de la sesión y la del idioma elegido; la categoría de analítica se ofrece
  * desactivada y se guarda, pero no activa nada.
  */
 export function CookieConsent() {
+  const { t } = useI18n();
   const { consent, ready, save } = useCookieConsent();
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
@@ -155,26 +157,28 @@ export function CookieConsent() {
               </span>
               <div className="min-w-0">
                 <h2 id={noticeTitleId} className="font-display text-base font-bold leading-snug text-fg">
-                  Solo cookies necesarias
+                  {t("Solo cookies necesarias", "Only necessary cookies")}
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-fg-muted">
-                  Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes. Nada de
-                  publicidad ni analítica.{" "}
+                  {t(
+                    "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Nada de publicidad ni analítica.",
+                    "We only use the ones needed to keep you signed in and remember your settings, such as your language. No advertising and no analytics.",
+                  )}{" "}
                   <Link
                     href={routes.legal.cookies}
                     className="font-medium text-brand-fg underline decoration-brand-500/40 underline-offset-2 hover:decoration-brand-500"
                   >
-                    Política de cookies
+                    {t("Política de cookies", "Cookie policy")}
                   </Link>
                 </p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Button variant="secondary" size="sm" onClick={openPrefs}>
-                Configurar
+                {t("Configurar", "Manage")}
               </Button>
               <Button variant="secondary" size="sm" onClick={() => save(false)}>
-                Entendido
+                {t("Entendido", "Got it")}
               </Button>
             </div>
           </motion.section>
@@ -184,15 +188,18 @@ export function CookieConsent() {
       <Sheet
         open={prefsOpen}
         onClose={() => setPrefsOpen(false)}
-        title="Preferencias de cookies"
-        description="Elige qué categorías permites en este dispositivo. Puedes cambiarlo cuando quieras desde el pie de página."
+        title={t("Preferencias de cookies", "Cookie preferences")}
+        description={t(
+          "Elige qué categorías permites en este dispositivo. Puedes cambiarlo cuando quieras desde el pie de página.",
+          "Choose which categories you allow on this device. You can change this at any time from the page footer.",
+        )}
         footer={
           <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
             <Button variant="secondary" onClick={() => decide(false)}>
-              Rechazar opcionales
+              {t("Rechazar opcionales", "Reject optional")}
             </Button>
             <Button variant="secondary" onClick={() => decide(analytics)}>
-              Aceptar seleccionadas
+              {t("Aceptar seleccionadas", "Accept selected")}
             </Button>
           </div>
         }
@@ -202,11 +209,13 @@ export function CookieConsent() {
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <h3 id={necessaryLabelId} className="font-display text-[15px] font-bold text-fg">
-                  Necesarias
+                  {t("Necesarias", "Necessary")}
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-fg-muted">
-                  Mantienen tu sesión iniciada de forma segura y recuerdan el tema claro u oscuro y tu respuesta a este
-                  aviso. Sin ellas la aplicación no funciona, por eso siempre están activas.
+                  {t(
+                    "Mantienen tu sesión iniciada de forma segura y recuerdan el idioma, el tema claro u oscuro y tu respuesta a este aviso. Sin ellas la aplicación no funciona, por eso siempre están activas.",
+                    "They keep you signed in securely and remember your language, the light or dark theme and your answer to this notice. The application does not work without them, so they are always on.",
+                  )}
                 </p>
               </div>
               <Switch checked disabled onCheckedChange={() => undefined} aria-labelledby={necessaryLabelId} />
@@ -216,12 +225,13 @@ export function CookieConsent() {
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <h3 id={analyticsLabelId} className="font-display text-[15px] font-bold text-fg">
-                  Analíticas
+                  {t("Analíticas", "Analytics")}
                 </h3>
                 <p id={analyticsDescId} className="mt-1 text-sm leading-relaxed text-fg-muted">
-                  Servirían para medir de forma agregada cómo se usa la web. Hoy no usamos ninguna herramienta de
-                  analítica, así que activarla no instala nada. Si algún día la añadimos, te lo preguntaremos de nuevo
-                  antes de usarla.
+                  {t(
+                    "Servirían para medir de forma agregada cómo se usa la web. Hoy no usamos ninguna herramienta de analítica, así que activarla no instala nada. Si algún día la añadimos, te lo preguntaremos de nuevo antes de usarla.",
+                    "These would measure, in aggregate, how the website is used. We do not use any analytics tool today, so turning this on does not install anything. If we ever add one, we will ask you again before using it.",
+                  )}
                 </p>
               </div>
               <Switch
@@ -233,13 +243,13 @@ export function CookieConsent() {
           </li>
         </ul>
         <p className="mt-3 text-sm text-fg-muted">
-          Más detalle en la{" "}
+          {t("Más detalle en la", "More details in the")}{" "}
           <Link
             href={routes.legal.cookies}
             onClick={() => setPrefsOpen(false)}
             className="font-medium text-brand-fg underline decoration-brand-500/40 underline-offset-2 hover:decoration-brand-500"
           >
-            política de cookies
+            {t("política de cookies", "cookie policy")}
           </Link>
           .
         </p>

@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, Sheet, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
@@ -19,6 +20,7 @@ export interface TransferSheetProps {
 
 /** Hoja para pasar dinero de una cuenta a otra. Móntala con una `key` nueva en cada apertura. */
 export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheetProps) {
+  const { t, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
   const [from, setFrom] = useState<AccountOption | null>(accounts.find((a) => a.id === fromId) ?? accounts[0] ?? null);
@@ -33,11 +35,11 @@ export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheet
 
   function submit() {
     const local: Record<string, string> = {};
-    if (!from) local.fromAccountId = "Elige de qué cuenta sale.";
-    if (!to) local.toAccountId = "Elige a qué cuenta va.";
-    if (!amountCents) local.amountCents = "Introduce un importe mayor que cero.";
-    if (exchange && !receivedCents) local.receivedCents = `Indica cuánto llega en ${to.currency}.`;
-    if (!date) local.date = "Elige una fecha.";
+    if (!from) local.fromAccountId = t("Elige de qué cuenta sale.", "Choose the account it comes from.");
+    if (!to) local.toAccountId = t("Elige a qué cuenta va.", "Choose the account it goes to.");
+    if (!amountCents) local.amountCents = t("Introduce un importe mayor que cero.", "Enter an amount greater than zero.");
+    if (exchange && !receivedCents) local.receivedCents = t(`Indica cuánto llega en ${to.currency}.`, `Enter how much arrives in ${to.currency}.`);
+    if (!date) local.date = t("Elige una fecha.", "Choose a date.");
     setErrors(local);
     if (Object.keys(local).length > 0) return;
     startTransition(async () => {
@@ -54,8 +56,8 @@ export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheet
         toast.error(result.error);
         return;
       }
-      toast.success("Traspaso apuntado", {
-        description: `${formatMoney(result.data.amountCents, result.data.currency)} · ${from?.name} → ${to?.name}`,
+      toast.success(t("Traspaso apuntado", "Transfer added"), {
+        description: `${formatMoney(result.data.amountCents, result.data.currency, { locale })} · ${from?.name} → ${to?.name}`,
       });
       onClose();
       router.refresh();
@@ -66,11 +68,11 @@ export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheet
     <Sheet
       open={open}
       onClose={saving ? () => {} : onClose}
-      title="Traspaso entre cuentas"
-      description="No cuenta como gasto ni como ingreso. Solo lo apunta aquí: no mueve dinero en tu banco."
+      title={t("Traspaso entre cuentas", "Transfer between accounts")}
+      description={t("No cuenta como gasto ni como ingreso. Solo lo apunta aquí: no mueve dinero en tu banco.", "It doesn't count as an expense or income. It's only recorded here: no money moves at your bank.")}
       footer={
         <Button type="submit" form={formId} size="lg" fullWidth loading={saving}>
-          Apuntar traspaso
+          {t("Apuntar traspaso", "Add transfer")}
         </Button>
       }
     >
@@ -84,25 +86,25 @@ export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheet
         className="flex flex-col gap-5"
       >
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field label="Desde" error={errors.fromAccountId}>
-            <AccountSelect accounts={accounts} value={from?.id ?? null} onChange={setFrom} emptyLabel="Elige una cuenta" />
+          <Field label={t("Desde", "From")} error={errors.fromAccountId}>
+            <AccountSelect accounts={accounts} value={from?.id ?? null} onChange={setFrom} emptyLabel={t("Elige una cuenta", "Choose an account")} />
           </Field>
-          <Field label="Hacia" error={errors.toAccountId}>
-            <AccountSelect accounts={accounts} value={to?.id ?? null} onChange={setTo} emptyLabel="Elige una cuenta" />
+          <Field label={t("Hacia", "To")} error={errors.toAccountId}>
+            <AccountSelect accounts={accounts} value={to?.id ?? null} onChange={setTo} emptyLabel={t("Elige una cuenta", "Choose an account")} />
           </Field>
         </div>
-        <Field label={exchange ? `Sale en ${from.currency}` : "Importe"} error={errors.amountCents}>
+        <Field label={exchange ? t(`Sale en ${from.currency}`, `Amount sent in ${from.currency}`) : t("Importe", "Amount")} error={errors.amountCents}>
           <AmountInput currency={from?.currency} valueCents={amountCents} onChangeCents={setAmountCents} data-autofocus="" />
         </Field>
         {exchange && (
-          <Field label={`Llega en ${to.currency}`} hint="Lo que entra de verdad, con el cambio y las comisiones ya aplicados." error={errors.receivedCents}>
+          <Field label={t(`Llega en ${to.currency}`, `Amount received in ${to.currency}`)} hint={t("Lo que entra de verdad, con el cambio y las comisiones ya aplicados.", "What actually arrives, after the exchange rate and fees.")} error={errors.receivedCents}>
             <AmountInput currency={to.currency} valueCents={receivedCents} onChangeCents={setReceivedCents} />
           </Field>
         )}
-        <Field label="Fecha" error={errors.date}>
+        <Field label={t("Fecha", "Date")} error={errors.date}>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        <Field label="Nota (opcional)" error={errors.note}>
+        <Field label={t("Nota (opcional)", "Note (optional)")} error={errors.note}>
           <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} autoComplete="off" />
         </Field>
       </form>

@@ -4,6 +4,7 @@ import { useId, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, ReceiptText, Trash2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import {
   AmountInput,
   Button,
@@ -21,11 +22,11 @@ import {
 } from "@/components/ui";
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
-import { PAYMENT_METHODS, findCategory, type Category } from "@/lib/categories";
+import { PAYMENT_METHODS, categoryName, findCategory, paymentMethodName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { addDays, todayISO } from "@/lib/dates";
 import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
-import { SUPPORTED_CURRENCIES, formatMoney } from "@/lib/money";
+import { SUPPORTED_CURRENCIES, currencyName, formatMoney } from "@/lib/money";
 import { createTransactionAction, deleteTransactionAction, restoreTransactionAction, updateTransactionAction } from "../actions";
 import type { TransactionDTO } from "../types";
 import { CategoryPicker } from "./category-picker";
@@ -83,6 +84,7 @@ function TransactionFormSheetInner({
   onSaved,
   onDeleted,
 }: TransactionFormSheetProps) {
+  const { t, locale, lang } = useI18n();
   const router = useRouter();
   const reduced = useReducedMotion();
   const formId = useId();
@@ -134,20 +136,20 @@ function TransactionFormSheetInner({
   };
 
   const currencies = useMemo(() => {
-    const list: { code: string; name: string }[] = SUPPORTED_CURRENCIES.map((c) => ({ code: c.code, name: c.name }));
+    const list: { code: string; name: string }[] = SUPPORTED_CURRENCIES.map((c) => ({ code: c.code, name: currencyName(c.code, lang) }));
     if (!list.some((c) => c.code === currency)) list.unshift({ code: currency, name: currency });
     return list;
-  }, [currency]);
+  }, [currency, lang]);
 
-  const submitLabel = editing ? "Guardar cambios" : isExpense ? "Guardar gasto" : "Guardar ingreso";
+  const submitLabel = editing ? t("Guardar cambios", "Save changes") : isExpense ? t("Guardar gasto", "Save expense") : t("Guardar ingreso", "Save income");
 
   function submit() {
     const local: Errors = {};
-    if (amountCents === null || amountCents <= 0) local.amountCents = "Introduce un importe mayor que cero.";
-    if (!categoryId) local.categoryId = "Elige una categoría.";
-    if (!date) local.date = "Elige una fecha.";
+    if (amountCents === null || amountCents <= 0) local.amountCents = t("Introduce un importe mayor que cero.", "Enter an amount greater than zero.");
+    if (!categoryId) local.categoryId = t("Elige una categoría.", "Choose a category.");
+    if (!date) local.date = t("Elige una fecha.", "Choose a date.");
     if (taxIncluded && taxCents !== null && amountCents !== null && taxCents > amountCents) {
-      local.taxCents = "El IVA no puede ser mayor que el importe.";
+      local.taxCents = t("El IVA no puede ser mayor que el importe.", "VAT can't be more than the amount.");
     }
     if (Object.keys(local).length > 0) {
       setErrors(local);
@@ -180,8 +182,8 @@ function TransactionFormSheetInner({
       }
       const saved = result.data;
       const cat = findCategory(saved.categoryId, categories, saved.kind);
-      toast.success(editing ? "Cambios guardados" : saved.kind === "expense" ? "Gasto guardado" : "Ingreso guardado", {
-        description: `${formatMoney(saved.amountCents, saved.currency)} · ${saved.merchant || cat.name}`,
+      toast.success(editing ? t("Cambios guardados", "Changes saved") : saved.kind === "expense" ? t("Gasto guardado", "Expense saved") : t("Ingreso guardado", "Income saved"), {
+        description: `${formatMoney(saved.amountCents, saved.currency, { locale })} · ${saved.merchant || categoryName(cat, lang)}`,
       });
       onSaved?.(saved);
       onClose();
@@ -203,14 +205,14 @@ function TransactionFormSheetInner({
     onDeleted?.(snapshot);
     onClose();
     router.refresh();
-    toast.success("Movimiento eliminado", {
+    toast.success(t("Movimiento eliminado", "Transaction deleted"), {
       duration: 7000,
       action: {
-        label: "Deshacer",
+        label: t("Deshacer", "Undo"),
         onClick: () => {
           void restoreTransactionAction(snapshot).then((r) => {
             if (r.ok) {
-              toast.success("Movimiento recuperado");
+              toast.success(t("Movimiento recuperado", "Transaction restored"));
               router.refresh();
             } else {
               toast.error(r.error);
@@ -226,7 +228,7 @@ function TransactionFormSheetInner({
       <Sheet
         open={open}
         onClose={pending ? () => {} : onClose}
-        title={editing ? (isExpense ? "Editar gasto" : "Editar ingreso") : isExpense ? "Nuevo gasto" : "Nuevo ingreso"}
+        title={editing ? (isExpense ? t("Editar gasto", "Edit expense") : t("Editar ingreso", "Edit income")) : isExpense ? t("Nuevo gasto", "New expense") : t("Nuevo ingreso", "New income")}
         footer={
           <Button type="submit" form={formId} size="lg" fullWidth loading={pending}>
             {submitLabel}
@@ -243,20 +245,20 @@ function TransactionFormSheetInner({
           className="flex flex-col gap-5"
         >
           <SegmentedControl
-            ariaLabel="Tipo de movimiento"
+            ariaLabel={t("Tipo de movimiento", "Transaction type")}
             fullWidth
             value={kind}
             onChange={changeKind}
             options={[
-              { value: "expense", label: "Gasto" },
-              { value: "income", label: "Ingreso" },
+              { value: "expense", label: t("Gasto", "Expense") },
+              { value: "income", label: t("Ingreso", "Income") },
             ]}
           />
 
           {/* Importe protagonista */}
           <div className="flex flex-col items-center">
             <label htmlFor={ids.amount} className="sr-only">
-              Importe
+              {t("Importe", "Amount")}
             </label>
             <AmountInput
               id={ids.amount}
@@ -281,13 +283,13 @@ function TransactionFormSheetInner({
                 leftIcon={<ReceiptText />}
                 onClick={() => setReceiptOpen(true)}
               >
-                Ver ticket
+                {t("Ver ticket", "View receipt")}
               </Button>
             )}
           </div>
 
           {accounts.length > 0 && (
-            <Field label={isExpense ? "Sale de" : "Entra en"} error={errors.accountId}>
+            <Field label={isExpense ? t("Sale de", "Paid from") : t("Entra en", "Paid into")} error={errors.accountId}>
               <AccountSelect
                 accounts={accounts}
                 value={accountId}
@@ -304,7 +306,7 @@ function TransactionFormSheetInner({
           {/* Categoría */}
           <div className="flex flex-col gap-2">
             <span className="text-sm font-medium text-fg" id={`${formId}-cat-label`}>
-              Categoría
+              {t("Categoría", "Category")}
             </span>
             <CategoryPicker
               key={kind}
@@ -314,7 +316,7 @@ function TransactionFormSheetInner({
                 setCategoryId(id);
                 clearError("categoryId");
               }}
-              label={isExpense ? "Categoría del gasto" : "Categoría del ingreso"}
+              label={isExpense ? t("Categoría del gasto", "Expense category") : t("Categoría del ingreso", "Income category")}
               invalid={Boolean(errors.categoryId)}
               describedBy={errors.categoryId ? ids.category : undefined}
             />
@@ -324,14 +326,14 @@ function TransactionFormSheetInner({
           {/* Fecha */}
           <div className="flex flex-col gap-2">
             <label htmlFor={ids.date} className="text-sm font-medium text-fg">
-              Fecha
+              {t("Fecha", "Date")}
             </label>
             <div className="flex items-center gap-2">
               <Chip selected={date === today} onClick={() => setDate(today)}>
-                Hoy
+                {t("Hoy", "Today")}
               </Chip>
               <Chip selected={date === yesterday} onClick={() => setDate(yesterday)}>
-                Ayer
+                {t("Ayer", "Yesterday")}
               </Chip>
               <Input
                 id={ids.date}
@@ -349,20 +351,20 @@ function TransactionFormSheetInner({
             {errors.date && <FieldError>{errors.date}</FieldError>}
           </div>
 
-          <Field label={isExpense ? "Comercio" : "Origen"} error={errors.merchant}>
+          <Field label={isExpense ? t("Comercio", "Merchant") : t("Origen", "Source")} error={errors.merchant}>
             <Input
               value={merchant}
               onChange={(e) => setMerchant(e.target.value)}
               maxLength={120}
               autoComplete="off"
               enterKeyHint="done"
-              placeholder={isExpense ? "Ej.: Mercadona" : "Ej.: nombre de la empresa"}
+              placeholder={isExpense ? t("Ej.: Mercadona", "E.g. Tesco") : t("Ej.: nombre de la empresa", "E.g. your employer")}
             />
           </Field>
 
           {isExpense && (
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-medium text-fg">Forma de pago</legend>
+              <legend className="mb-2 text-sm font-medium text-fg">{t("Forma de pago", "Payment method")}</legend>
               <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:-mx-6 sm:flex-wrap sm:px-6">
                 {PAYMENT_METHODS.map((p) => (
                   <Chip
@@ -370,7 +372,7 @@ function TransactionFormSheetInner({
                     selected={paymentMethod === p.id}
                     onClick={() => setPaymentMethod(paymentMethod === p.id ? null : p.id)}
                   >
-                    {p.name}
+                    {paymentMethodName(p.id, lang)}
                   </Chip>
                 ))}
               </div>
@@ -387,10 +389,10 @@ function TransactionFormSheetInner({
               className="flex min-h-12 w-full items-center justify-between gap-3 rounded-card px-4 text-left text-sm font-medium text-fg-muted transition-colors hover:text-fg"
             >
               <span>
-                Más opciones
+                {t("Más opciones", "More options")}
                 {!moreOpen && (currency !== baseCurrency || note || taxIncluded) && (
                   <span className="ml-1.5 text-fg-subtle">
-                    · {[currency !== baseCurrency ? currency : null, note ? "nota" : null, taxIncluded ? "IVA" : null].filter(Boolean).join(", ")}
+                    · {[currency !== baseCurrency ? currency : null, note ? t("nota", "note") : null, taxIncluded ? t("IVA", "VAT") : null].filter(Boolean).join(", ")}
                   </span>
                 )}
               </span>
@@ -410,7 +412,7 @@ function TransactionFormSheetInner({
                   className="overflow-hidden"
                 >
                   <div className="flex flex-col gap-4 px-4 pb-4 pt-1">
-                    <Field label="Moneda" error={errors.currency} hint={accountId ? "Es la de la cuenta elegida." : undefined}>
+                    <Field label={t("Moneda", "Currency")} error={errors.currency} hint={accountId ? t("Es la de la cuenta elegida.", "Set by the account you chose.") : undefined}>
                       <Select value={currency} disabled={accountId !== null} onChange={(e) => setCurrency(e.target.value)} className="bg-surface">
                         {currencies.map((c) => (
                           <option key={c.code} value={c.code}>
@@ -419,20 +421,20 @@ function TransactionFormSheetInner({
                         ))}
                       </Select>
                     </Field>
-                    <Field label="Nota" error={errors.note}>
+                    <Field label={t("Nota", "Note")} error={errors.note}>
                       <Textarea
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         maxLength={500}
                         rows={2}
-                        placeholder="Algo que quieras recordar"
+                        placeholder={t("Algo que quieras recordar", "Anything you want to remember")}
                         className="min-h-20 bg-surface"
                       />
                     </Field>
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between gap-3">
                         <label htmlFor={`${formId}-tax`} className="text-sm font-medium text-fg">
-                          IVA incluido
+                          {t("IVA incluido", "VAT included")}
                         </label>
                         <Switch
                           id={`${formId}-tax`}
@@ -445,7 +447,7 @@ function TransactionFormSheetInner({
                       </div>
                       {taxIncluded && (
                         <div className="flex flex-col gap-2">
-                          <div className="flex flex-wrap gap-2" role="group" aria-label="Calcular el IVA según el tipo">
+                          <div className="flex flex-wrap gap-2" role="group" aria-label={t("Calcular el IVA según el tipo", "Work out VAT by rate")}>
                             {TAX_RATES.map((rate) => (
                               <Chip
                                 key={rate}
@@ -460,11 +462,11 @@ function TransactionFormSheetInner({
                                   clearError("taxCents");
                                 }}
                               >
-                                {rate} %
+                                {t(`${rate} %`, `${rate}%`)}
                               </Chip>
                             ))}
                           </div>
-                          <Field label="Importe del IVA" error={errors.taxCents}>
+                          <Field label={t("Importe del IVA", "VAT amount")} error={errors.taxCents}>
                             <AmountInput
                               currency={currency}
                               valueCents={taxCents}
@@ -492,7 +494,7 @@ function TransactionFormSheetInner({
               onClick={() => setConfirmOpen(true)}
               className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
             >
-              Eliminar movimiento
+              {t("Eliminar movimiento", "Delete transaction")}
             </Button>
           )}
         </form>
@@ -503,9 +505,9 @@ function TransactionFormSheetInner({
         onClose={() => setConfirmOpen(false)}
         onConfirm={confirmDelete}
         loading={deleting}
-        title="¿Eliminar este movimiento?"
-        description="Desaparecerá de tus totales. Podrás deshacerlo durante unos segundos."
-        confirmLabel="Eliminar"
+        title={t("¿Eliminar este movimiento?", "Delete this transaction?")}
+        description={t("Desaparecerá de tus totales. Podrás deshacerlo durante unos segundos.", "It will disappear from your totals. You'll have a few seconds to undo it.")}
+        confirmLabel={t("Eliminar", "Delete")}
       />
 
       {transaction?.receiptId && (

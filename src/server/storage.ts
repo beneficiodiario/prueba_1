@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path";
 import { IMAGES_KEY, IMAGE_INDEX_KEY, LockTimeoutError, kv, userKey, withUserLock, type KVOp } from "@/lib/db";
 import { ApiError } from "./api";
+import { tr } from "./i18n";
 
 /**
  * Almacén de ficheros privados (fotos de tickets).
@@ -44,7 +45,7 @@ async function withPhotosLock<T>(userId: string, fn: () => Promise<T>): Promise<
   try {
     return await withUserLock(userId, PHOTOS_LOCK_SCOPE, fn, { ttlMs: PHOTOS_LOCK_TTL_MS });
   } catch (error) {
-    if (error instanceof LockTimeoutError) throw new ApiError(409, error.message);
+    if (error instanceof LockTimeoutError) throw new ApiError(409, tr(error.message, "Another operation is in progress. Try again in a few seconds."));
     throw error;
   }
 }
@@ -77,16 +78,25 @@ export interface StorageQuota {
 
 export type StorageQuotaReason = "files" | "bytes" | "global";
 
-const QUOTA_MESSAGES: Record<StorageQuotaReason, string> = {
-  files: "Has llegado al máximo de fotos guardadas. Borra algunas antiguas para poder guardar más.",
-  bytes: "Tus fotos guardadas ya ocupan el máximo permitido. Borra algunas antiguas para poder guardar más.",
-  global: "Ahora mismo no queda espacio para guardar más fotos. Inténtalo más adelante.",
-};
+const quotaMessages = (): Record<StorageQuotaReason, string> => ({
+  files: tr(
+    "Has llegado al máximo de fotos guardadas. Borra algunas antiguas para poder guardar más.",
+    "You’ve reached the limit of saved photos. Delete some old ones to save more.",
+  ),
+  bytes: tr(
+    "Tus fotos guardadas ya ocupan el máximo permitido. Borra algunas antiguas para poder guardar más.",
+    "Your saved photos already take up the maximum space allowed. Delete some old ones to save more.",
+  ),
+  global: tr(
+    "Ahora mismo no queda espacio para guardar más fotos. Inténtalo más adelante.",
+    "There’s no space left for more photos right now. Try again later.",
+  ),
+});
 
 /** No cabe otro fichero: cupo del usuario (409) o presupuesto global de la instalación (503). */
 export class StorageQuotaError extends ApiError {
   constructor(public readonly reason: StorageQuotaReason) {
-    super(reason === "global" ? 503 : 409, QUOTA_MESSAGES[reason]);
+    super(reason === "global" ? 503 : 409, quotaMessages()[reason]);
     this.name = "StorageQuotaError";
   }
 }
@@ -109,7 +119,7 @@ function indexKey(userId: string): string {
 
 function parseKey(key: string): { userId: string; file: string } {
   const match = KEY_PATTERN.exec(key);
-  if (!match) throw new ApiError(400, "Ruta de fichero no válida.");
+  if (!match) throw new ApiError(400, tr("Ruta de fichero no válida.", "Invalid file path."));
   return { userId: match[1], file: match[2] };
 }
 
@@ -121,7 +131,7 @@ function root(): string {
 function diskPath(key: string): string {
   parseKey(key);
   const full = path.resolve(/*turbopackIgnore: true*/ root(), key);
-  if (!full.startsWith(root() + path.sep)) throw new ApiError(400, "Ruta de fichero no válida.");
+  if (!full.startsWith(root() + path.sep)) throw new ApiError(400, tr("Ruta de fichero no válida.", "Invalid file path."));
   return full;
 }
 
@@ -186,7 +196,7 @@ export async function getGlobalPhotoBytes(): Promise<number> {
  */
 export async function saveFile(key: string, data: Buffer | Uint8Array, opts: { quota?: StorageQuota } = {}): Promise<void> {
   const { userId, file } = parseKey(key);
-  if (data.byteLength > MAX_STORED_FILE_BYTES) throw new ApiError(413, "El fichero es demasiado grande.");
+  if (data.byteLength > MAX_STORED_FILE_BYTES) throw new ApiError(413, tr("El fichero es demasiado grande.", "The file is too large."));
   const size = storedSize(data.byteLength);
   await withPhotosLock(userId, async () => {
     const sizes = await userFileSizes(userId);

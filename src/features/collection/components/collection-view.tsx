@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Layers, Plus, Search, Trash2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import {
   AmountInput,
   Badge,
@@ -31,9 +32,10 @@ interface SearchResult {
 }
 
 const img = (base: string | null, q: "low" | "high" = "low") => (base ? `${base}/${q}.webp` : null);
-const eur = (cents: number | null) => (cents === null ? "—" : formatMoney(cents, "EUR"));
 
 export function CollectionView({ rows }: { rows: CollectionRow[] }) {
+  const { t, locale } = useI18n();
+  const eur = (cents: number | null) => (cents === null ? "—" : formatMoney(cents, "EUR", { locale }));
   const [adding, setAdding] = useState<{ result: SearchResult | null; key: number }>({ result: null, key: 0 });
   const [editing, setEditing] = useState<{ row: CollectionRow | null; key: number }>({ row: null, key: 0 });
   const totals = collectionTotals(rows);
@@ -41,19 +43,19 @@ export function CollectionView({ rows }: { rows: CollectionRow[] }) {
 
   return (
     <>
-      <PageHeader title="Mi colección" subtitle="Tus cartas de Pokémon TCG con su precio de Cardmarket" />
+      <PageHeader title={t("Mi colección", "My collection")} subtitle={t("Tus cartas de Pokémon TCG con su precio de Cardmarket", "Your Pokémon TCG cards with their Cardmarket price")} />
 
       <div className="flex flex-col gap-6">
         {rows.length > 0 && (
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Stat label="Valor medio" value={eur(totals.avgCents)} hint="Precio medio de venta" />
-            <Stat label="Valor floor" value={eur(totals.floorCents)} hint="Lo más barato a la venta" />
-            <Stat label="Cartas" value={String(totals.count)} hint={`${totals.distinct} ${totals.distinct === 1 ? "distinta" : "distintas"}`} />
+            <Stat label={t("Valor medio", "Average value")} value={eur(totals.avgCents)} hint={t("Precio medio de venta", "Average selling price")} />
+            <Stat label={t("Valor floor", "Floor value")} value={eur(totals.floorCents)} hint={t("Lo más barato a la venta", "Cheapest on sale")} />
+            <Stat label={t("Cartas", "Cards")} value={String(totals.count)} hint={`${totals.distinct} ${totals.distinct === 1 ? t("distinta", "different") : t("distintas", "different")}`} />
             <Stat
-              label="Ganancia"
-              value={gain === null ? "—" : formatMoney(gain, "EUR", { signed: true })}
+              label={t("Ganancia", "Gain")}
+              value={gain === null ? "—" : formatMoney(gain, "EUR", { signed: true, locale })}
               tone={gain === null ? undefined : gain >= 0 ? "up" : "down"}
-              hint={totals.paidCents ? `Pagaste ${eur(totals.paidCents)}` : "Apunta lo que pagaste"}
+              hint={totals.paidCents ? t(`Pagaste ${eur(totals.paidCents)}`, `You paid ${eur(totals.paidCents)}`) : t("Apunta lo que pagaste", "Add what you paid")}
             />
           </dl>
         )}
@@ -63,12 +65,15 @@ export function CollectionView({ rows }: { rows: CollectionRow[] }) {
         {rows.length === 0 ? (
           <EmptyState
             icon={<Layers />}
-            title="Tu colección está vacía"
-            description="Busca una carta por su nombre (Charizard, Pikachu…), elige la tuya y verás cuánto vale en Cardmarket."
+            title={t("Tu colección está vacía", "Your collection is empty")}
+            description={t(
+              "Busca una carta por su nombre (Charizard, Pikachu…), elige la tuya y verás cuánto vale en Cardmarket.",
+              "Search for a card by name (Charizard, Pikachu…), pick yours and see what it’s worth on Cardmarket.",
+            )}
             className="rounded-card border border-dashed border-line-strong"
           />
         ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label="Cartas de tu colección">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label={t("Cartas de tu colección", "Cards in your collection")}>
             {rows.map((row) => (
               <li key={row.card.id} className="min-w-0">
                 <button
@@ -95,7 +100,7 @@ export function CollectionView({ rows }: { rows: CollectionRow[] }) {
                     </span>
                     <span className="mt-auto flex items-end justify-between gap-2 pt-2">
                       <span>
-                        <span className="block text-[11px] text-fg-subtle">Medio</span>
+                        <span className="block text-[11px] text-fg-subtle">{t("Medio", "Average")}</span>
                         <span className="money text-sm font-bold text-fg">{eur(row.avgCents)}</span>
                       </span>
                       <span className="text-right">
@@ -111,8 +116,10 @@ export function CollectionView({ rows }: { rows: CollectionRow[] }) {
         )}
 
         <p className="text-xs text-fg-subtle">
-          Precios de Cardmarket (EUR) vía TCGdex, actualizados cada día y guardados unas horas. «Floor» es el precio más bajo a la venta;
-          «medio», la media de ventas. Son orientativos: el estado de tu carta cambia mucho el precio real.
+          {t(
+            "Precios de Cardmarket (EUR) vía TCGdex, actualizados cada día y guardados unas horas. «Floor» es el precio más bajo a la venta; «medio», la media de ventas. Son orientativos: el estado de tu carta cambia mucho el precio real.",
+            "Cardmarket prices (EUR) via TCGdex, updated daily and stored for a few hours. “Floor” is the lowest price on sale; “average” is the average of sales. They’re a guide only: your card’s condition makes a big difference to the real price.",
+          )}
         </p>
       </div>
 
@@ -135,6 +142,7 @@ function Stat({ label, value, hint, tone }: { label: string; value: string; hint
 }
 
 function CardSearch({ onPick }: { onPick: (result: SearchResult) => void }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -156,16 +164,16 @@ function CardSearch({ onPick }: { onPick: (result: SearchResult) => void }) {
       try {
         const res = await fetch(`/api/collection/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
         const json = (await res.json()) as SearchResult[] | { error: string };
-        if (!res.ok || !Array.isArray(json)) throw new Error("error" in json ? json.error : "No se pudo buscar.");
+        if (!res.ok || !Array.isArray(json)) throw new Error("error" in json ? json.error : t("No se pudo buscar.", "The search didn’t work."));
         setResults(json);
       } catch (e) {
-        if ((e as Error).name !== "AbortError") setError((e as Error).message || "No se pudo buscar.");
+        if ((e as Error).name !== "AbortError") setError((e as Error).message || t("No se pudo buscar.", "The search didn’t work."));
       } finally {
         if (controller.current === ctrl) setLoading(false);
       }
     }, 350);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, t]);
 
   const showResults = query.trim().length >= 2;
 
@@ -176,20 +184,20 @@ function CardSearch({ onPick }: { onPick: (result: SearchResult) => void }) {
         leftIcon={<Search />}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Busca una carta: Charizard, Pikachu, Mewtwo…"
-        aria-label="Buscar carta de Pokémon"
+        placeholder={t("Busca una carta: Charizard, Pikachu, Mewtwo…", "Search for a card: Charizard, Pikachu, Mewtwo…")}
+        aria-label={t("Buscar carta de Pokémon", "Search for a Pokémon card")}
         maxLength={60}
       />
       {showResults && (
         <div aria-live="polite">
           {loading && !results ? (
             <div className="flex justify-center py-6">
-              <Spinner label="Buscando cartas" />
+              <Spinner label={t("Buscando cartas", "Searching for cards")} />
             </div>
           ) : error ? (
             <p className="text-sm text-danger-fg">{error}</p>
           ) : results && results.length === 0 ? (
-            <p className="text-sm text-fg-muted">No hay cartas con ese nombre.</p>
+            <p className="text-sm text-fg-muted">{t("No hay cartas con ese nombre.", "There are no cards with that name.")}</p>
           ) : results ? (
             <ul className={cn("grid max-h-[420px] grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-5 lg:grid-cols-6", loading && "opacity-60")}>
               {results.map((r) => (
@@ -198,7 +206,7 @@ function CardSearch({ onPick }: { onPick: (result: SearchResult) => void }) {
                     type="button"
                     onClick={() => onPick(r)}
                     className="flex w-full flex-col items-center gap-1 rounded-field p-1.5 text-center transition-colors hover:bg-surface-sunken"
-                    aria-label={`Añadir ${r.name} (${r.id})`}
+                    aria-label={t(`Añadir ${r.name} (${r.id})`, `Add ${r.name} (${r.id})`)}
                   >
                     <span className="flex aspect-[245/342] w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-md bg-surface-sunken">
                       {r.imageBase ? (
@@ -207,7 +215,7 @@ function CardSearch({ onPick }: { onPick: (result: SearchResult) => void }) {
                       ) : (
                         <>
                           <Layers aria-hidden className="size-6 text-fg-subtle" />
-                          <span className="text-[10px] text-fg-subtle">Sin imagen</span>
+                          <span className="text-[10px] text-fg-subtle">{t("Sin imagen", "No image")}</span>
                         </>
                       )}
                     </span>
@@ -239,10 +247,11 @@ function CardFields({
   purchase: number | null;
   setPurchase: (v: number | null) => void;
 }) {
+  const { t } = useI18n();
   return (
     <>
       <SegmentedControl
-        ariaLabel="Acabado"
+        ariaLabel={t("Acabado", "Finish")}
         fullWidth
         value={finish}
         onChange={setFinish}
@@ -252,10 +261,10 @@ function CardFields({
         ]}
       />
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Cantidad">
+        <Field label={t("Cantidad", "Quantity")}>
           <Input type="number" inputMode="numeric" min={1} max={999} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         </Field>
-        <Field label="Pagaste (unidad)" hint="Opcional">
+        <Field label={t("Pagaste (unidad)", "You paid (each)")} hint={t("Opcional", "Optional")}>
           <AmountInput currency="EUR" valueCents={purchase} onChangeCents={setPurchase} />
         </Field>
       </div>
@@ -264,6 +273,7 @@ function CardFields({
 }
 
 function AddSheet({ result, onClose }: { result: SearchResult | null; onClose: () => void }) {
+  const { t } = useI18n();
   const router = useRouter();
   const formId = useId();
   const [quantity, setQuantity] = useState("1");
@@ -279,7 +289,7 @@ function AddSheet({ result, onClose }: { result: SearchResult | null; onClose: (
         toast.error(res.error);
         return;
       }
-      toast.success(`${res.data.name} añadida a tu colección`);
+      toast.success(t(`${res.data.name} añadida a tu colección`, `${res.data.name} added to your collection`));
       onClose();
       router.refresh();
     });
@@ -289,11 +299,11 @@ function AddSheet({ result, onClose }: { result: SearchResult | null; onClose: (
     <Sheet
       open={result !== null}
       onClose={pending ? () => {} : onClose}
-      title={result ? `Añadir ${result.name}` : "Añadir carta"}
-      description={result ? `Referencia ${result.id}` : undefined}
+      title={result ? t(`Añadir ${result.name}`, `Add ${result.name}`) : t("Añadir carta", "Add card")}
+      description={result ? t(`Referencia ${result.id}`, `Reference ${result.id}`) : undefined}
       footer={
         <Button type="submit" form={formId} size="lg" fullWidth loading={pending} leftIcon={<Plus />}>
-          Añadir a mi colección
+          {t("Añadir a mi colección", "Add to my collection")}
         </Button>
       }
     >
@@ -317,6 +327,7 @@ function AddSheet({ result, onClose }: { result: SearchResult | null; onClose: (
 }
 
 function EditSheet({ row, onClose }: { row: CollectionRow | null; onClose: () => void }) {
+  const { t } = useI18n();
   const router = useRouter();
   const formId = useId();
   const [quantity, setQuantity] = useState(String(row?.card.quantity ?? 1));
@@ -355,11 +366,11 @@ function EditSheet({ row, onClose }: { row: CollectionRow | null; onClose: () =>
       <Sheet
         open={row !== null}
         onClose={pending ? () => {} : onClose}
-        title={row?.card.name ?? "Carta"}
+        title={row?.card.name ?? t("Carta", "Card")}
         description={row ? `${row.card.setName} · ${row.card.number}${row.card.rarity ? ` · ${row.card.rarity}` : ""}` : undefined}
         footer={
           <Button type="submit" form={formId} size="lg" fullWidth loading={pending}>
-            Guardar
+            {t("Guardar", "Save")}
           </Button>
         }
       >
@@ -380,12 +391,12 @@ function EditSheet({ row, onClose }: { row: CollectionRow | null; onClose: () =>
               )}
               <dl className="flex flex-1 flex-col gap-2 text-sm">
                 <PriceLine label="Floor" cents={row.floorCents} />
-                <PriceLine label="Medio" cents={row.avgCents} />
-                <PriceLine label="Tendencia" cents={row.trendCents} />
+                <PriceLine label={t("Medio", "Average")} cents={row.avgCents} />
+                <PriceLine label={t("Tendencia", "Trend")} cents={row.trendCents} />
                 {row.gainCents !== null && (
-                  <PriceLine label="Ganancia" cents={row.gainCents} signed />
+                  <PriceLine label={t("Ganancia", "Gain")} cents={row.gainCents} signed />
                 )}
-                {row.fallbackFinish && <Badge size="sm" tone="warning">Precio de la otra variante</Badge>}
+                {row.fallbackFinish && <Badge size="sm" tone="warning">{t("Precio de la otra variante", "Price of the other version")}</Badge>}
               </dl>
             </div>
             <CardFields quantity={quantity} setQuantity={setQuantity} finish={finish} setFinish={setFinish} purchase={purchase} setPurchase={setPurchase} />
@@ -396,21 +407,22 @@ function EditSheet({ row, onClose }: { row: CollectionRow | null; onClose: () =>
               onClick={() => setConfirm(true)}
               className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
             >
-              Quitar de la colección
+              {t("Quitar de la colección", "Remove from collection")}
             </Button>
           </form>
         )}
       </Sheet>
-      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} onConfirm={remove} title="¿Quitar esta carta?" confirmLabel="Quitar" tone="danger" />
+      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} onConfirm={remove} title={t("¿Quitar esta carta?", "Remove this card?")} confirmLabel={t("Quitar", "Remove")} tone="danger" />
     </>
   );
 }
 
 function PriceLine({ label, cents, signed = false }: { label: string; cents: number | null; signed?: boolean }) {
+  const { locale } = useI18n();
   return (
     <div className="flex items-center justify-between gap-2 rounded-field bg-surface-sunken px-3 py-2">
       <dt className="text-fg-muted">{label}</dt>
-      <dd className="money font-bold text-fg">{cents === null ? "—" : formatMoney(cents, "EUR", { signed })}</dd>
+      <dd className="money font-bold text-fg">{cents === null ? "—" : formatMoney(cents, "EUR", { signed, locale })}</dd>
     </div>
   );
 }

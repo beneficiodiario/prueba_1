@@ -1,32 +1,29 @@
+"use client";
+
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Logo, OwnerMark } from "@/components/brand/logo";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { legal, routes, site, social } from "@/lib/site";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
+import { legalLinks } from "./legal-links";
 
 /**
  * Pie de página público, con la misma estructura que el de beneficiodiario.com:
  * marca y canal, columnas de enlaces, aviso, enlaces legales y firma.
  */
 
-export const legalLinks = [
-  { href: routes.legal.notice, label: "Aviso legal" },
-  { href: routes.legal.privacy, label: "Política de privacidad" },
-  { href: routes.legal.cookies, label: "Política de cookies" },
-  { href: routes.legal.terms, label: "Términos y condiciones" },
-] as const;
-
 const appLinks = [
-  { href: "/#funciones", label: "Qué hace" },
-  { href: "/#como-funciona", label: "Cómo funciona" },
-  { href: "/#privacidad", label: "Privacidad y seguridad" },
-  { href: "/#preguntas", label: "Preguntas frecuentes" },
+  { href: "/#funciones", label: { es: "Qué hace", en: "What it does" } },
+  { href: "/#como-funciona", label: { es: "Cómo funciona", en: "How it works" } },
+  { href: "/#privacidad", label: { es: "Privacidad y seguridad", en: "Privacy and security" } },
+  { href: "/#preguntas", label: { es: "Preguntas frecuentes", en: "FAQ" } },
 ] as const;
 
 const accountLinks = [
-  { href: routes.register, label: "Crear cuenta" },
-  { href: routes.login, label: "Entrar" },
+  { href: routes.register, label: { es: "Crear cuenta", en: "Create account" } },
+  { href: routes.login, label: { es: "Entrar", en: "Sign in" } },
 ] as const;
 
 const communityLinks = [
@@ -42,11 +39,12 @@ const headingClass = "font-display text-xs font-bold uppercase tracking-[0.1em] 
 
 /** Firma de BeneficioDiario: logo y línea de derechos. */
 export function SignatureLine({ className }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <p className={cn("flex items-center gap-2", className)}>
       <OwnerMark size={18} />
       <span>
-        © {new Date().getFullYear()} {legal.ownerName}. Todos los derechos reservados.
+        © {new Date().getFullYear()} {legal.ownerName}. {t("Todos los derechos reservados.", "All rights reserved.")}
       </span>
     </p>
   );
@@ -54,19 +52,23 @@ export function SignatureLine({ className }: { className?: string }) {
 
 /** Pie de página público. Reutilizable en cualquier zona. */
 export function SiteFooter({ className }: { className?: string }) {
+  const { t, lang } = useI18n();
   return (
     <footer className={cn("relative border-t border-line bg-bg-subtle", className)}>
       <div className="mx-auto w-full max-w-6xl px-4 pt-14 pb-[calc(var(--safe-bottom)+32px)] sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
           <div className="col-span-2 max-w-sm lg:col-span-1">
-            <Link href={routes.home} aria-label={`${site.name}, inicio`} className="inline-flex rounded-xl">
+            <Link href={routes.home} aria-label={t(`${site.name}, inicio`, `${site.name}, home`)} className="inline-flex rounded-xl">
               <Logo size={32} />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-fg-muted">
-              Gastos, ingresos e inversiones en un solo sitio. Gratis y sin publicidad.
+              {t(
+                "Gastos, ingresos e inversiones en un solo sitio. Gratis y sin publicidad.",
+                "Expenses, income and investments in one place. Free and ad-free.",
+              )}
             </p>
             <p className="mt-3 text-sm text-fg-muted">
-              Una app de{" "}
+              {t("Una app de", "An app by")}{" "}
               <a href={legal.ownerUrl} rel="noopener" className="font-display font-bold text-fg">
                 Beneficio<span className="text-brand-fg">Diario</span>
               </a>
@@ -84,34 +86,34 @@ export function SiteFooter({ className }: { className?: string }) {
             </a>
           </div>
 
-          <nav aria-label="Producto">
-            <h2 className={headingClass}>Producto</h2>
+          <nav aria-label={t("Producto", "Product")}>
+            <h2 className={headingClass}>{t("Producto", "Product")}</h2>
             <ul className="mt-3">
               {appLinks.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={linkClass}>
-                    {l.label}
+                    {l.label[lang]}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <nav aria-label="Cuenta">
-            <h2 className={headingClass}>Tu cuenta</h2>
+          <nav aria-label={t("Cuenta", "Account")}>
+            <h2 className={headingClass}>{t("Tu cuenta", "Your account")}</h2>
             <ul className="mt-3">
               {accountLinks.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={linkClass}>
-                    {l.label}
+                    {l.label[lang]}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <nav aria-label="Comunidad">
-            <h2 className={headingClass}>Comunidad</h2>
+          <nav aria-label={t("Comunidad", "Community")}>
+            <h2 className={headingClass}>{t("Comunidad", "Community")}</h2>
             <ul className="mt-3">
               {communityLinks.map((l) => (
                 <li key={l.href}>
@@ -123,13 +125,13 @@ export function SiteFooter({ className }: { className?: string }) {
             </ul>
           </nav>
 
-          <nav aria-label="Información legal">
+          <nav aria-label={t("Información legal", "Legal information")}>
             <h2 className={headingClass}>Legal</h2>
             <ul className="mt-3">
               {legalLinks.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={linkClass}>
-                    {l.label}
+                    {l.label[lang]}
                   </Link>
                 </li>
               ))}
@@ -144,9 +146,10 @@ export function SiteFooter({ className }: { className?: string }) {
           <p className="flex gap-3 text-xs leading-relaxed text-fg-muted">
             <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning-fg" />
             <span>
-              {site.name} es una herramienta de registro y consulta de {legal.ownerName}, con fines informativos. No es
-              asesoramiento financiero, de inversión ni fiscal: toda inversión conlleva riesgo y puedes perder parte o
-              la totalidad de tu capital.
+              {t(
+                `${site.name} es una herramienta de registro y consulta de ${legal.ownerName}, con fines informativos. No es asesoramiento financiero, de inversión ni fiscal: toda inversión conlleva riesgo y puedes perder parte o la totalidad de tu capital.`,
+                `${site.name} is a recording and tracking tool by ${legal.ownerName}, for information purposes only. It is not financial, investment or tax advice: all investments carry risk and you may lose some or all of your capital.`,
+              )}
             </span>
           </p>
         </div>
@@ -154,7 +157,7 @@ export function SiteFooter({ className }: { className?: string }) {
         <div className="mt-6 flex flex-col gap-3 border-t border-line pt-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
           <SignatureLine />
           <p>
-            Contacto:{" "}
+            {t("Contacto:", "Contact:")}{" "}
             <a href={`mailto:${legal.email}`} className="break-all hover:text-brand-fg">
               {legal.email}
             </a>

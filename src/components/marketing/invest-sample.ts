@@ -6,6 +6,7 @@
 export interface SampleAsset {
   id: string;
   name: string;
+  nameEn: string;
   ticker: string;
   kind: string;
   /** Precio de compra de ejemplo, en céntimos de euro por unidad. */
@@ -20,6 +21,7 @@ export const SAMPLE_ASSETS: readonly SampleAsset[] = [
   {
     id: "btc",
     name: "Bitcoin",
+    nameEn: "Bitcoin",
     ticker: "BTC",
     kind: "Criptomoneda",
     buyPriceCents: 4_000_000,
@@ -29,6 +31,7 @@ export const SAMPLE_ASSETS: readonly SampleAsset[] = [
   {
     id: "eth",
     name: "Ethereum",
+    nameEn: "Ethereum",
     ticker: "ETH",
     kind: "Criptomoneda",
     buyPriceCents: 320_000,
@@ -38,6 +41,7 @@ export const SAMPLE_ASSETS: readonly SampleAsset[] = [
   {
     id: "world",
     name: "ETF MSCI World",
+    nameEn: "MSCI World ETF",
     ticker: "IWDA",
     kind: "ETF",
     buyPriceCents: 8_000,
@@ -73,7 +77,7 @@ export function simulateHolding(investedCents: number, asset: Pick<SampleAsset, 
 }
 
 /** Formato de unidades: hasta 8 decimales para cripto, sin ceros sobrantes. */
-export function formatUnits(units: number, ticker: string): string {
+export function formatUnits(units: number, ticker: string, locale: string = "es-ES"): string {
   const digits = units >= 100 ? 2 : units >= 1 ? 4 : 8;
-  return `${new Intl.NumberFormat("es-ES", { maximumFractionDigits: digits, useGrouping: true }).format(units)} ${ticker}`;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits, useGrouping: true }).format(units)} ${ticker}`;
 }

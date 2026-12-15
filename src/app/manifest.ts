@@ -1,14 +1,17 @@
 import type { MetadataRoute } from "next";
-import { routes, site } from "@/lib/site";
+import { routes, site, siteText } from "@/lib/site";
+import { getI18n } from "@/server/i18n";
 
 /** Manifiesto de la aplicación web instalable (PWA). Iconos: `npm run icons`. */
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const { t, lang, locale } = await getI18n();
+  const text = siteText(lang);
   return {
     id: "/",
-    name: `${site.name} · ${site.tagline}`,
+    name: `${site.name} · ${text.tagline}`,
     short_name: site.name,
-    description: site.description,
-    lang: site.language,
+    description: text.description,
+    lang: locale,
     dir: "ltr",
     start_url: `${routes.app}?source=pwa`,
     scope: "/",
@@ -29,23 +32,23 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Escanear ticket",
-        short_name: "Escanear",
-        description: "Haz una foto a un ticket y añade el gasto",
+        name: t("Escanear ticket", "Scan receipt"),
+        short_name: t("Escanear", "Scan"),
+        description: t("Haz una foto a un ticket y añade el gasto", "Take a photo of a receipt and add the expense"),
         url: routes.scan,
         icons: [{ src: "/icons/shortcut-scan-96.png", sizes: "96x96", type: "image/png" }],
       },
       {
-        name: "Añadir gasto",
-        short_name: "Gasto",
-        description: "Apunta un gasto nuevo",
+        name: t("Añadir gasto", "Add expense"),
+        short_name: t("Gasto", "Expense"),
+        description: t("Apunta un gasto nuevo", "Record a new expense"),
         url: `${routes.transactions}?nuevo=gasto`,
         icons: [{ src: "/icons/shortcut-add-96.png", sizes: "96x96", type: "image/png" }],
       },
       {
-        name: "Inversiones",
-        short_name: "Inversiones",
-        description: "Mira cómo van tus inversiones",
+        name: t("Inversiones", "Investments"),
+        short_name: t("Inversiones", "Investments"),
+        description: t("Mira cómo van tus inversiones", "See how your investments are doing"),
         url: routes.investments,
         icons: [{ src: "/icons/shortcut-invest-96.png", sizes: "96x96", type: "image/png" }],
       },

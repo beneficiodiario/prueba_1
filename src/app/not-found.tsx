@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getI18n } from "@/server/i18n";
 import { buttonClasses } from "@/components/ui";
 import { sectionIds } from "@/components/marketing/content";
 import { Backdrop } from "@/components/marketing/hero";
 import { PublicShell } from "@/components/marketing/public-shell";
 import { routes, site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Página no encontrada",
-  description: `Esta dirección no existe en ${site.name}.`,
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: t("Página no encontrada", "Page not found"),
+    description: t(`Esta dirección no existe en ${site.name}.`, `This address doesn't exist on ${site.name}.`),
+    robots: { index: false, follow: true },
+  };
+}
 
 /** Un río que pierde su cauce: el trazo fluye y se deshace en gotas. */
 function LostRiver() {
@@ -64,7 +68,8 @@ function LostRiver() {
   );
 }
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { t } = await getI18n();
   return (
     <PublicShell>
       <section aria-labelledby="nf-title" className="relative isolate overflow-hidden">
@@ -75,24 +80,23 @@ export default function NotFound() {
           </p>
           <LostRiver />
           <h1 id="nf-title" className="mt-6 font-display text-4xl font-extrabold tracking-[-0.04em] text-fg sm:text-5xl">
-            El río se ha salido de su cauce
+            {t("El río se ha salido de su cauce", "The river has burst its banks")}
           </h1>
           <p className="mt-4 max-w-lg text-lg leading-relaxed text-fg-muted">
-            La página que buscas no existe o ha cambiado de sitio. Tus datos siguen donde los dejaste; solo hay que volver
-            a la corriente.
+            {t("La página que buscas no existe o ha cambiado de sitio. Tus datos siguen donde los dejaste; solo hay que volver a la corriente.", "The page you're looking for doesn't exist or has moved. Your data is right where you left it; you just need to get back into the flow.")}
           </p>
           <div className="mt-8 flex w-full flex-col justify-center gap-3 min-[420px]:w-auto min-[420px]:flex-row">
             <Link href={routes.home} className={buttonClasses({ size: "lg" })}>
-              Volver al inicio
+              {t("Volver al inicio", "Back to home")}
             </Link>
             <Link href={routes.app} className={buttonClasses({ size: "lg", variant: "secondary" })}>
-              Abrir la app
+              {t("Abrir la app", "Open the app")}
             </Link>
           </div>
           <p className="mt-6 text-[15px] text-fg-muted">
-            ¿Tienes una duda?{" "}
+            {t("¿Tienes una duda?", "Got a question?")}{" "}
             <Link href={`${routes.home}#${sectionIds.faq}`} className="font-medium text-brand-fg underline underline-offset-4">
-              Consulta las preguntas frecuentes
+              {t("Consulta las preguntas frecuentes", "See the frequently asked questions")}
             </Link>
           </p>
         </div>

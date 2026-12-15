@@ -8,10 +8,14 @@ import {
   loadMovementsData,
 } from "@/features/transactions/queries";
 import { monthKey, todayISO } from "@/lib/dates";
+import { getI18n } from "@/server/i18n";
 import { getUserSettings } from "@/server/settings";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Presupuestos" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("Presupuestos", "Budgets") };
+}
 
 export default async function BudgetsPage({
   searchParams,
@@ -19,6 +23,8 @@ export default async function BudgetsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireUser();
+  // Antes de los servicios: ordenan los presupuestos por el nombre en el idioma activo.
+  await getI18n();
   const sp = await searchParams;
   const currentMonth = monthKey(todayISO());
   const requested = firstParam(sp.mes);

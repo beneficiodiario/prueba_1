@@ -6,36 +6,44 @@
  * - `image`: la imagen promocional (en /public/links o una URL https).
  * - `reward`: lo que gana quien se registra con tu enlace. Cambia con cada promoción:
  *   revísalo junto con `reviewedAt` cada vez que lo actualices.
+ * - `en`: los mismos textos en inglés; cámbialos a la vez que los españoles.
  * Nada de esto es asesoramiento financiero: la página lo dice siempre.
  */
 
+import { translator, type Lang } from "@/lib/i18n";
+
 export type LinkCategory = "banco" | "inversion" | "cripto";
 
-export interface InterestLink {
+/** Textos de la ficha que cambian con el idioma. */
+export interface LinkTexts {
+  /** Una línea bajo el nombre. */
+  tagline: string;
+  whatIs: string;
+  benefits: string[];
+  conditions: string[];
+  reward: string;
+  watchOut: string[];
+}
+
+export interface InterestLink extends LinkTexts {
   slug: string;
   name: string;
   category: LinkCategory;
-  /** Una línea bajo el nombre. */
-  tagline: string;
   image: string;
   /** Color de acento de la tarjeta (hex), solo decorativo. */
   accent: string;
   url: string;
   /** Código de invitación para copiar, si la entidad lo usa. */
   code?: string;
-  whatIs: string;
-  benefits: string[];
-  conditions: string[];
-  reward: string;
-  watchOut: string[];
+  en: LinkTexts;
   /** Fecha (ISO) de la última revisión de condiciones y premio. */
   reviewedAt: string;
 }
 
-export const LINK_CATEGORIES: Record<LinkCategory, string> = {
-  banco: "Banco",
-  inversion: "Inversión",
-  cripto: "Cripto",
+export const LINK_CATEGORIES: Record<LinkCategory, Record<Lang, string>> = {
+  banco: { es: "Banco", en: "Bank" },
+  inversion: { es: "Inversión", en: "Investing" },
+  cripto: { es: "Cripto", en: "Crypto" },
 };
 
 export const INTEREST_LINKS: InterestLink[] = [
@@ -61,6 +69,26 @@ export const INTEREST_LINKS: InterestLink[] = [
     ],
     reward: "Bonificación por invitación según la promoción vigente. Consulta las condiciones exactas al registrarte con el enlace.",
     watchOut: ["Invertir en fondos conlleva riesgo de pérdida.", "La remuneración de la cuenta puede cambiar o tener requisitos."],
+    en: {
+      tagline: "Index funds and an interest-bearing account in one Spanish app",
+      whatIs:
+        "MyInvestor is a Spanish neobank that combines a bank account with low-cost investing: index funds, indexed pension plans, automated portfolios (robo-advisor) and a broker for stocks and ETFs.",
+      benefits: [
+        "Access to index funds with low fees and no high minimums.",
+        "Account and card with no maintenance fees.",
+        "Switch between funds without paying tax (under Spanish fund taxation).",
+      ],
+      conditions: [
+        "You must be an adult and a tax resident in Spain.",
+        "100% online sign-up with a Spanish DNI or NIE.",
+        "Deposits are covered by the Spanish Deposit Guarantee Fund up to €100,000 per account holder.",
+      ],
+      reward: "A referral bonus depending on the current promotion. Check the exact terms when you sign up with the link.",
+      watchOut: [
+        "Investing in funds carries a risk of loss.",
+        "The interest paid on the account may change or have requirements.",
+      ],
+    },
     reviewedAt: "2026-12-12",
   },
   {
@@ -85,6 +113,23 @@ export const INTEREST_LINKS: InterestLink[] = [
     ],
     reward: "Premio por invitación según la campaña vigente. Revisa los requisitos (nómina, recibos, permanencia) antes de registrarte.",
     watchOut: ["Algunas promociones exigen domiciliar nómina o mantener saldo durante un tiempo."],
+    en: {
+      tagline: "Santander Group’s 100% digital bank",
+      whatIs:
+        "Openbank is Santander Group’s digital bank. It offers a current account, cards, loans, mortgages and investing (broker and robo-advisor) from the app, with no branches.",
+      benefits: [
+        "Account and debit card with no maintenance fees.",
+        "Backed by a major banking group.",
+        "Everything from your phone: instant transfers, Bizum and virtual cards.",
+      ],
+      conditions: [
+        "You must be an adult with a Spanish DNI or NIE.",
+        "Online sign-up with identity verification.",
+        "Spanish Deposit Guarantee Fund cover up to €100,000 per account holder.",
+      ],
+      reward: "A referral reward depending on the current campaign. Check the requirements (salary, direct debits, minimum stay) before signing up.",
+      watchOut: ["Some promotions require you to have your salary paid in or keep a balance for a certain time."],
+    },
     reviewedAt: "2026-12-12",
   },
   {
@@ -112,6 +157,26 @@ export const INTEREST_LINKS: InterestLink[] = [
       "Nadie de Ledger te pedirá nunca tu frase de recuperación. Si alguien lo hace, es una estafa.",
       "Velora solo lee saldos con direcciones públicas: jamás escribas tu frase en ninguna app.",
     ],
+    en: {
+      tagline: "A hardware wallet to keep your crypto offline",
+      whatIs:
+        "Ledger makes physical wallets (hardware wallets) that keep your crypto private keys inside a secure chip, with no internet connection. You sign every transaction on the device itself.",
+      benefits: [
+        "Your keys never leave the device: a virus on your computer can’t steal them.",
+        "Works with Bitcoin, Ethereum, Solana and thousands of tokens.",
+        "It’s what we recommend if you keep more on exchanges than you’d be willing to lose.",
+      ],
+      conditions: [
+        "It’s a purchase: the price of the device depends on the model.",
+        "Buy ONLY from the official shop or authorised resellers.",
+        "You need to write your recovery phrase down on paper and keep it safe.",
+      ],
+      reward: "A discount or gift with the link, depending on Ledger’s current promotion.",
+      watchOut: [
+        "No one from Ledger will ever ask for your recovery phrase. If someone does, it’s a scam.",
+        "Velora only reads balances using public addresses: never type your phrase into any app.",
+      ],
+    },
     reviewedAt: "2026-12-12",
   },
   {
@@ -136,9 +201,31 @@ export const INTEREST_LINKS: InterestLink[] = [
     ],
     reward: "Recompensa por invitación según la campaña vigente (suele ser una acción o un importe tras la primera operación).",
     watchOut: ["La declaración de la renta en España la haces tú: guarda los informes fiscales anuales."],
+    en: {
+      tagline: "European broker and bank with automatic investment plans",
+      whatIs:
+        "Trade Republic is a German broker and bank with a banking licence. You can buy stocks, ETFs, bonds and crypto, set up regular investment plans and have an interest-bearing account with a card.",
+      benefits: [
+        "ETF and stock investment plans from €1, with no purchase fee on the plans.",
+        "Interest on uninvested cash at the current rate.",
+        "A card with round-ups and cashback paid as an investment (terms apply).",
+      ],
+      conditions: [
+        "You must be an adult living in a country where it operates (Spain included).",
+        "Online sign-up with identity verification.",
+        "Cash protected by the German Deposit Guarantee Scheme up to €100,000.",
+      ],
+      reward: "A referral reward depending on the current campaign (usually a share or a cash amount after your first trade).",
+      watchOut: ["In Spain you file your own tax return: keep the annual tax reports."],
+    },
     reviewedAt: "2026-12-12",
   },
 ];
+
+/** Textos de la ficha en el idioma pedido. */
+export function linkTexts(link: InterestLink, lang: Lang = "es"): LinkTexts {
+  return translator(lang)<LinkTexts>(link, link.en);
+}
 
 export function findInterestLink(slug: string): InterestLink | undefined {
   return INTEREST_LINKS.find((l) => l.slug === slug);

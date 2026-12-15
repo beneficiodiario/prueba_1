@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bitcoin, Building2, ChartCandlestick, Gem, Landmark, PiggyBank, type LucideIcon } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { IconTile } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatTimeAgo } from "@/lib/dates";
@@ -67,34 +68,39 @@ export function AssetLogo({
 
 /** Punto en directo + "Actualizado hace …" (se actualiza solo). */
 export function LiveIndicator({ asOf, stale, validating }: { asOf: number; stale: boolean; validating?: boolean }) {
+  const { t, locale } = useI18n();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 15_000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(timer);
   }, []);
   return (
     <span className="inline-flex items-center gap-2 text-[13px] text-fg-muted" aria-live="polite">
       <span aria-hidden className={cn("live-dot", stale && "bg-warning! before:hidden")} />
       {stale
-        ? "Precios no actualizados: mostramos el último dato"
+        ? t("Precios no actualizados: mostramos el último dato", "Prices are out of date: showing the latest we have")
         : validating
-          ? "Actualizando…"
-          : `Actualizado ${formatTimeAgo(asOf, now)}`}
+          ? t("Actualizando…", "Updating…")
+          : `${t("Actualizado", "Updated")} ${formatTimeAgo(asOf, now, locale)}`}
     </span>
   );
 }
 
 /** Nota discreta sobre la fuente de los precios. */
 export function MarketDisclaimer({ className }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <p className={cn("px-1 text-xs leading-relaxed text-fg-subtle", className)}>
-      Precios de fuentes públicas de mercado (CoinGecko, Yahoo Finance, BCE); pueden llevar retraso. Esta información no es
-      asesoramiento financiero.
+      {t(
+        "Precios de fuentes públicas de mercado (CoinGecko, Yahoo Finance, BCE); pueden llevar retraso. Esta información no es asesoramiento financiero.",
+        "Prices come from public market sources (CoinGecko, Yahoo Finance, ECB) and may be delayed. This information is not financial advice.",
+      )}
     </p>
   );
 }
 
 export function PnlPill({ cents, ratio, currency }: { cents: number; ratio: number | null; currency: string }) {
+  const { locale } = useI18n();
   const dir = cents === 0 ? 0 : cents > 0 ? 1 : -1;
   return (
     <span
@@ -103,7 +109,7 @@ export function PnlPill({ cents, ratio, currency }: { cents: number; ratio: numb
         dir === 0 ? "bg-surface-sunken text-fg-muted" : dir > 0 ? "bg-success/12 text-success-fg" : "bg-danger/12 text-danger-fg",
       )}
     >
-      {ratio !== null && Number.isFinite(ratio) ? formatPercent(ratio, { digits: 1 }) : formatMoney(cents, currency, { signed: true })}
+      {ratio !== null && Number.isFinite(ratio) ? formatPercent(ratio, { digits: 1, locale }) : formatMoney(cents, currency, { signed: true, locale })}
     </span>
   );
 }

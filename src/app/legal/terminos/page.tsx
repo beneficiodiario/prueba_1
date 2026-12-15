@@ -4,16 +4,11 @@ import { LegalDocument, LegalEmail, OwnerLink, P, UL, type LegalSection } from "
 import { marketDataSources, retention } from "@/components/legal/legal-data";
 import { legal, routes, site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
+import { getI18n } from "@/server/i18n";
+import * as en from "./content-en";
 
 const title = "Términos y condiciones";
 const description = `Condiciones de uso de ${site.name}: cuenta, uso aceptable, tus contenidos, perfil e invitaciones, datos de mercado sin garantía, ausencia de asesoramiento financiero y wallets en solo lectura.`;
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: routes.legal.terms },
-  ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.legal.terms, type: "article" }),
-};
 
 const sections: LegalSection[] = [
   {
@@ -364,18 +359,35 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function TerminosPage() {
-  return (
-    <LegalDocument
-      title={title}
-      path={routes.legal.terms}
-      intro={
-        <p>
-          Las reglas del juego, en claro: qué ofrece {site.name}, qué esperamos de ti y qué no hacemos. Entre otras cosas: no
-          damos consejos de inversión y no podemos tocar tus criptomonedas.
-        </p>
-      }
-      sections={sections}
-    />
-  );
+const intro = (
+  <p>
+    Las reglas del juego, en claro: qué ofrece {site.name}, qué esperamos de ti y qué no hacemos. Entre otras cosas: no
+    damos consejos de inversión y no podemos tocar tus criptomonedas.
+  </p>
+);
+
+/** Cada idioma es un documento completo; el inglés, traducción de cortesía, está en `content-en.tsx`. */
+const es = { title, description, intro, sections };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getI18n();
+  const doc = t(es, en);
+  return {
+    title: doc.title,
+    description: doc.description,
+    alternates: { canonical: routes.legal.terms },
+    ...socialMeta({
+      title: `${doc.title} · ${site.name}`,
+      description: doc.description,
+      path: routes.legal.terms,
+      type: "article",
+      lang,
+    }),
+  };
+}
+
+export default async function TerminosPage() {
+  const { t, lang } = await getI18n();
+  const doc = t(es, en);
+  return <LegalDocument lang={lang} title={doc.title} path={routes.legal.terms} intro={doc.intro} sections={doc.sections} />;
 }

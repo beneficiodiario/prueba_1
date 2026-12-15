@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import {
   areaPath,
@@ -37,7 +38,7 @@ export interface AreaChartProps {
   className?: string;
 }
 
-const defaultFormat = (n: number) => new Intl.NumberFormat("es-ES").format(n);
+const defaultFormat = (locale: string) => (n: number) => new Intl.NumberFormat(locale).format(n);
 const EASE = [0.16, 1, 0.3, 1] as const;
 const PAD_X = 8;
 const PAD_TOP = 16;
@@ -48,13 +49,15 @@ export function AreaChart({
   height = 220,
   color = "var(--brand-500)",
   negativeColor = "var(--danger)",
-  formatValue = defaultFormat,
+  formatValue: formatValueProp,
   showAxis = true,
   showGrid = true,
   baseline,
   ariaLabel,
   className,
 }: AreaChartProps) {
+  const { t, locale } = useI18n();
+  const formatValue = formatValueProp ?? defaultFormat(locale);
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -145,7 +148,10 @@ export function AreaChart({
       ) : (
         <>
           <p className="sr-only">
-            {`${n} puntos, de ${data[0].label} a ${data[n - 1].label}. Mínimo ${formatValue(min)}, máximo ${formatValue(max)}. Usa las flechas para recorrerlos.`}
+            {t(
+              `${n} puntos, de ${data[0].label} a ${data[n - 1].label}. Mínimo ${formatValue(min)}, máximo ${formatValue(max)}. Usa las flechas para recorrerlos.`,
+              `${n} points, from ${data[0].label} to ${data[n - 1].label}. Low ${formatValue(min)}, high ${formatValue(max)}. Use the arrow keys to move through them.`,
+            )}
           </p>
           <p className="sr-only" aria-live="polite">
             {activeDatum ? `${activeDatum.label}: ${formatValue(activeDatum.value)}` : ""}

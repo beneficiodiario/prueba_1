@@ -5,9 +5,13 @@ import { firstParam, resolvePeriod } from "@/features/transactions/period";
 import { loadMovementsPage } from "@/features/transactions/page-data";
 import { toTransactionDTO } from "@/features/transactions/types";
 import { monthKey, todayISO } from "@/lib/dates";
+import { getI18n } from "@/server/i18n";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Movimientos" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("Movimientos", "Transactions") };
+}
 
 const PAGE_SIZE = 50;
 const MAX_PAGES = 20; // listTransactions devuelve como mucho 1000 filas
@@ -18,9 +22,10 @@ export default async function MovementsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireUser();
+  const { lang } = await getI18n();
   const sp = await searchParams;
   const today = todayISO();
-  const period = resolvePeriod({ periodo: firstParam(sp.periodo), mes: firstParam(sp.mes) }, today);
+  const period = resolvePeriod({ periodo: firstParam(sp.periodo), mes: firstParam(sp.mes) }, today, lang);
 
   const tipo = firstParam(sp.tipo);
   const kindFilter: KindFilter = tipo === "gastos" || tipo === "ingresos" ? tipo : "todos";

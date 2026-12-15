@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Circle } from "lucide-react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { passwordStrength } from "./password";
 
@@ -9,7 +10,8 @@ const TEXT_TONES = ["text-fg-subtle", "text-danger-fg", "text-warning-fg", "text
 
 /** Indicador de fortaleza en vivo + pistas. Solo la longitud mínima es obligatoria. */
 export function StrengthMeter({ password, id }: { password: string; id?: string }) {
-  const s = passwordStrength(password);
+  const { t, lang } = useI18n();
+  const s = passwordStrength(password, lang);
   const empty = password.length === 0;
   return (
     <div id={id} className="flex flex-col gap-2">
@@ -26,7 +28,7 @@ export function StrengthMeter({ password, id }: { password: string; id?: string 
           ))}
         </div>
         <span className={cn("min-w-24 text-right text-xs font-medium", empty ? "text-fg-subtle" : TEXT_TONES[s.score])}>
-          {empty ? "Sin escribir" : s.label}
+          {empty ? t("Sin escribir", "Empty") : s.label}
         </span>
       </div>
       <ul className="flex flex-col gap-1 text-[13px]">
@@ -38,7 +40,7 @@ export function StrengthMeter({ password, id }: { password: string; id?: string 
             {hint.met ? <Check aria-hidden className="size-3.5" /> : <Circle aria-hidden className="size-3" />}
             <span>
               {hint.label}
-              <span className="sr-only">{hint.met ? " (cumplido)" : " (pendiente)"}</span>
+              <span className="sr-only">{hint.met ? t(" (cumplido)", " (met)") : t(" (pendiente)", " (not met)")}</span>
             </span>
           </li>
         ))}

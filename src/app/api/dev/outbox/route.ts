@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tr } from "@/server/i18n";
 import { extractAccessCode } from "@/features/auth/outbox";
 import { ApiError, handleApi, parseOrThrow, readJsonBody } from "@/server/api";
 import { emailHash, isDemoOutboxEnabled, readDemoOutbox } from "@/server/mailer";
@@ -13,7 +14,7 @@ const bodySchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .pipe(z.email({ error: "Escribe un correo electrónico válido." }).max(254)),
+    .pipe(z.email({ error: () => tr("Escribe un correo electrónico válido.", "Enter a valid email address.") }).max(254)),
 });
 
 /** IP del cliente solo para el límite de uso (en modo demo, que es local, no hace falta más precisión). */
@@ -29,7 +30,7 @@ const readOutbox = handleApi(async (request: Request) => {
   await assertRateLimit(`outbox:e:${emailHash(email)}`, { limit: 10, windowMs: 60_000 });
 
   const code = extractAccessCode(await readDemoOutbox(email));
-  if (!code) throw new ApiError(404, "Aún no hay ningún código para este correo. Pide uno con «Enviar código».");
+  if (!code) throw new ApiError(404, tr("Aún no hay ningún código para este correo. Pide uno con «Enviar código».", "There's no code for this email yet. Request one with “Send code”."));
   return Response.json({ code }, { headers: NO_STORE });
 });
 

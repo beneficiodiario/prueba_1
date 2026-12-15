@@ -1,4 +1,5 @@
-import { legal, site, social } from "@/lib/site";
+import { LOCALES, type Lang } from "@/lib/i18n";
+import { legal, ownerDescriptionFor, site, siteText, social } from "@/lib/site";
 import type { FaqItem } from "./content";
 
 /** Datos estructurados schema.org. Sin valoraciones ni reseñas inventadas. */
@@ -7,21 +8,21 @@ const publisherId = `${legal.ownerUrl}/#organization`;
 const siteId = `${site.url}/#website`;
 const appId = `${site.url}/#app`;
 
-export function websiteJsonLd() {
+export function websiteJsonLd(lang: Lang = "es") {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": siteId,
     name: site.name,
     url: `${site.url}/`,
-    description: site.description,
-    inLanguage: site.locale,
+    description: siteText(lang).description,
+    inLanguage: LOCALES[lang],
     publisher: { "@id": publisherId },
   };
 }
 
 /** Quién publica la app: BeneficioDiario, con su web y su único canal de contacto (el correo). */
-export function organizationJsonLd() {
+export function organizationJsonLd(lang: Lang = "es") {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -30,7 +31,7 @@ export function organizationJsonLd() {
     url: legal.ownerUrl,
     logo: `${site.url}/brand/logo-bd.png`,
     sameAs: [social.telegram, social.instagram, social.youtube],
-    description: `${legal.ownerName}, ${legal.ownerDescription}.`,
+    description: `${legal.ownerName}, ${ownerDescriptionFor(lang)}.`,
     email: legal.email,
     contactPoint: {
       "@type": "ContactPoint",
@@ -41,18 +42,38 @@ export function organizationJsonLd() {
   };
 }
 
-export function softwareApplicationJsonLd() {
+const FEATURES_ES = [
+  "Acceso con un código enviado por correo, sin contraseña obligatoria",
+  "Registro de gastos e ingresos",
+  "Lectura de tickets por foto en el propio dispositivo",
+  "Presupuestos y categorías",
+  "Valor actual de criptomonedas, acciones y ETF",
+  "Consulta de wallets en modo solo lectura",
+  "Exportación de datos en JSON y CSV",
+];
+
+const FEATURES_EN = [
+  "Sign in with a code sent by email, no password required",
+  "Expense and income tracking",
+  "Receipt reading from a photo, on the device itself",
+  "Budgets and categories",
+  "Current value of cryptocurrencies, shares and ETFs",
+  "Read-only wallet balances",
+  "Data export as JSON and CSV",
+];
+
+export function softwareApplicationJsonLd(lang: Lang = "es") {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "@id": appId,
     name: site.name,
     url: `${site.url}/`,
-    description: site.description,
+    description: siteText(lang).description,
     image: `${site.url}/icons/icon-512.png`,
     applicationCategory: "FinanceApplication",
     operatingSystem: "iOS, Android, Web",
-    inLanguage: site.locale,
+    inLanguage: LOCALES[lang],
     isAccessibleForFree: true,
     publisher: { "@id": publisherId },
     offers: {
@@ -60,15 +81,7 @@ export function softwareApplicationJsonLd() {
       price: "0",
       priceCurrency: "EUR",
     },
-    featureList: [
-      "Acceso con un código enviado por correo, sin contraseña obligatoria",
-      "Registro de gastos e ingresos",
-      "Lectura de tickets por foto en el propio dispositivo",
-      "Presupuestos y categorías",
-      "Valor actual de criptomonedas, acciones y ETF",
-      "Consulta de wallets en modo solo lectura",
-      "Exportación de datos en JSON y CSV",
-    ],
+    featureList: lang === "en" ? FEATURES_EN : FEATURES_ES,
   };
 }
 
