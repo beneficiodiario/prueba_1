@@ -19,6 +19,7 @@ test("la intro de Velora sale al llegar desde beneficiodiario.com y se quita sol
   const intro = page.locator(".velora-intro");
   await page.goto("/", { referer: "https://beneficiodiario.com/", waitUntil: "commit" });
   await expect(intro).toBeVisible();
+  await expect(intro).toContainText("By BeneficioDiario");
   await expect(intro).toBeHidden({ timeout: 5_000 });
   // Al recargar no se repite, y entrando directamente no aparece.
   await page.reload();

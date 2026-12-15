@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { legal } from "@/lib/site";
 import { LETTERS, MARK_BOX, MARK_GRADIENTS, V_FOLD, V_LEFT, V_RIGHT, WAVE } from "./velora-geometry";
 
 /**
@@ -92,6 +93,9 @@ export function VeloraIntro() {
             <path d={d} fill="#fff" fillRule="evenodd" />
           </svg>
         ))}
+        <p className="velora-intro-by">
+          By <strong>{legal.ownerName}</strong>
+        </p>
         <span className="velora-intro-bar" />
       </div>
     </div>
