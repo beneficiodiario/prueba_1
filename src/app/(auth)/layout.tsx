@@ -78,7 +78,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             Tu dinero, en un solo flujo.
           </h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-white/80">
-            Apunta gastos en segundos, escanea tus tickets y sigue tus inversiones y wallets en tiempo real. Todo en
+            Apunta gastos en segundos, escanea tus tickets y sigue tus inversiones y wallets. Todo en
             un mismo sitio, sin hojas de cálculo.
           </p>
         </div>

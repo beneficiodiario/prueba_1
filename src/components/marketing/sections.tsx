@@ -20,6 +20,7 @@ import { cn } from "@/lib/cn";
 import { LegalEmail } from "@/components/legal/legal-document";
 import { walletNetworks } from "@/components/legal/legal-data";
 import { routes, site } from "@/lib/site";
+import { guides } from "./guides";
 import { faq, pillars, privacyPoints, sectionIds, steps } from "./content";
 import { InvestDemo } from "./invest-demo";
 import { ReceiptDemo } from "./receipt-demo";
@@ -113,6 +114,25 @@ export function Features() {
             );
           })}
         </div>
+
+        <nav aria-labelledby="guias-title" className="mt-24 border-t border-line pt-10">
+          <h3 id="guias-title" className="font-display text-2xl font-bold tracking-tight text-fg">
+            Mira cada función con detalle
+          </h3>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+            {guides.map((guide) => (
+              <li key={guide.path}>
+                <Link
+                  href={guide.path}
+                  className="block h-full rounded-card border border-line bg-surface p-5 transition-colors duration-300 hover:border-brand-500"
+                >
+                  <span className="font-display text-lg font-semibold text-fg">{guide.label}</span>
+                  <span className="mt-1.5 block text-[15px] leading-relaxed text-fg-muted">{guide.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
   );

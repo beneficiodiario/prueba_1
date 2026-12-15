@@ -21,7 +21,7 @@ export const site = {
   name: "Velora",
   tagline: "Tus gastos e inversiones, en un solo flujo",
   description:
-    "Velora es la aplicación de BeneficioDiario para controlar gastos, ingresos e inversiones: escanea tickets con la cámara, sigue en tiempo real el valor de tus criptomonedas, acciones y ETF, y consulta el saldo de tus wallets en modo solo lectura.",
+    "Velora es la aplicación de BeneficioDiario para controlar gastos, ingresos e inversiones: escanea tickets con la cámara, consulta cuánto valen tus criptomonedas, acciones y ETF y mira el saldo de tus wallets en modo solo lectura.",
   url: resolveSiteUrl(),
   locale: "es-ES",
   language: "es",
@@ -89,6 +89,13 @@ export const routes = {
   links: "/app/links",
   settings: "/app/ajustes",
   profile: "/app/perfil",
+  /** Páginas públicas que explican cada función (contenido en `marketing/guides.ts`). */
+  guides: {
+    expenses: "/control-de-gastos",
+    receipts: "/escanear-tickets",
+    investments: "/seguimiento-de-inversiones",
+    splits: "/dividir-gastos",
+  },
   legal: {
     privacy: "/legal/privacidad",
     terms: "/legal/terminos",

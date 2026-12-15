@@ -10,6 +10,7 @@ import {
 } from "@/components/legal/legal-data";
 import { legal, routes, site } from "@/lib/site";
 import { faq, pillars, privacyPoints, sectionIds, steps } from "./content";
+import { guides } from "./guides";
 
 /** Textos para modelos de lenguaje según la convención llms.txt (https://llmstxt.org). */
 
@@ -37,6 +38,10 @@ export function buildLlmsTxt(): string {
     `- [Página principal](${abs(routes.home)}): qué hace ${site.name} y para quién es.`,
     ...pillars.map((p) => `- [${p.title}](${abs(routes.home)}#${sectionIds.features}): ${p.summary}`),
     `- [Empezar](${abs(routes.login)}): acceso gratuito con un código de 6 cifras enviado por correo; la cuenta se crea la primera vez y la contraseña es opcional.`,
+    "",
+    "## Funciones en detalle",
+    "",
+    ...guides.map((guide) => `- [${guide.label}](${abs(guide.path)}): ${guide.description}`),
     "",
     "## Cómo funciona",
     "",
@@ -150,6 +155,24 @@ export function buildLlmsFullTxt(): string {
     "",
     "No es asesoramiento financiero. Los precios pueden llegar con retraso o contener errores.",
     "",
+    "## Funciones en detalle",
+    "",
+    ...guides.flatMap((guide) => [
+      `### ${guide.heading}`,
+      "",
+      `Página: ${abs(guide.path)} (actualizada el ${guide.updated})`,
+      "",
+      guide.intro,
+      "",
+      ...guide.sections.flatMap((section) => [
+        `#### ${section.title}`,
+        "",
+        ...(section.paragraphs ?? []).flatMap((text) => [text, ""]),
+        ...(section.steps ? [...section.steps.map((text, i) => `${i + 1}. ${text}`), ""] : []),
+        ...(section.list ? [...section.list.map((text) => `- ${text}`), ""] : []),
+      ]),
+      ...guide.faq.flatMap((item) => [`#### ${item.question}`, "", item.answer, ""]),
+    ]),
     "## Preguntas frecuentes",
     "",
     ...faq.flatMap((f) => [`### ${f.question}`, "", f.answer, ""]),

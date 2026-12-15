@@ -1,5 +1,6 @@
 import { legal, site, social } from "@/lib/site";
 import type { FaqItem } from "./content";
+import type { Guide } from "./guides";
 
 /** Datos estructurados schema.org. Sin valoraciones ni reseñas inventadas. */
 
@@ -67,8 +68,26 @@ export function softwareApplicationJsonLd() {
       "Presupuestos y categorías",
       "Valor actual de criptomonedas, acciones y ETF",
       "Consulta de wallets en modo solo lectura",
+      "Reparto de gastos entre varias personas",
       "Exportación de datos en JSON y CSV",
     ],
+  };
+}
+
+/** Página que explica una función de la app. */
+export function guideJsonLd(guide: Guide) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${site.url}${guide.path}`,
+    url: `${site.url}${guide.path}`,
+    name: guide.title,
+    description: guide.description,
+    inLanguage: site.locale,
+    dateModified: guide.updated,
+    isPartOf: { "@id": siteId },
+    about: { "@id": appId },
+    publisher: { "@id": publisherId },
   };
 }
 

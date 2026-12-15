@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Logo, OwnerMark } from "@/components/brand/logo";
+import { guides } from "@/components/marketing/guides";
 import { cn } from "@/lib/cn";
 import { legal, routes, site, social } from "@/lib/site";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
@@ -18,11 +19,11 @@ export const legalLinks = [
 ] as const;
 
 const appLinks = [
-  { href: "/#funciones", label: "Qué hace" },
+  ...guides.map((guide) => ({ href: guide.path, label: guide.label })),
   { href: "/#como-funciona", label: "Cómo funciona" },
   { href: "/#privacidad", label: "Privacidad y seguridad" },
   { href: "/#preguntas", label: "Preguntas frecuentes" },
-] as const;
+];
 
 const accountLinks = [
   { href: routes.register, label: "Crear cuenta" },
