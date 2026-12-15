@@ -41,6 +41,10 @@ export const INDEXABLE_ROUTES = [
     alternates: { es: '/', en: '/en' }, image: SITE.logo,
     jsonLd: homeJsonLd({ lang, faqs, url: PAGES.home[lang].path }),
   })),
+  ...['es', 'en'].map(lang => ({ ...PAGES.velora[lang], lang,
+    alternates: { es: PAGES.velora.es.path, en: PAGES.velora.en.path }, image: SITE.logo,
+    jsonLd: documentJsonLd({ ...PAGES.velora[lang], label: 'Velora', lang }),
+  })),
   ...['es', 'en'].map(newsMeta),
   ...blogPosts.flatMap(post => ['es', 'en'].filter(lang => post.content?.[lang]).map(lang => ({
     ...articleMeta(post, lang), lastmod: post.modifiedAt || articleDate(post),

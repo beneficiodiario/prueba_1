@@ -27,6 +27,18 @@ export const PAGES = {
       path: '/en',
     },
   },
+  velora: {
+    es: {
+      title: 'Velora, la app de BeneficioDiario · Todas tus finanzas en una sola app',
+      description: 'Banco, broker, cripto y efectivo en un mismo sitio. Abre Velora en el navegador, sin instalar nada. Android y iPhone, próximamente.',
+      path: '/velora',
+    },
+    en: {
+      title: 'Velora, the BeneficioDiario app · All your finances in one app',
+      description: 'Bank, broker, crypto and cash in one place. Open Velora in your browser with nothing to install. Android and iPhone coming soon.',
+      path: '/en/velora',
+    },
+  },
 }
 
 export const faqs = [

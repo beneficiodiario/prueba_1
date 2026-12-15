@@ -9,6 +9,7 @@ Este archivo es una ayuda de navegación, no un mecanismo de posicionamiento ni 
 ## Contenidos públicos
 
 - [BeneficioDiario · Airdrops cripto, perp DEX e inversión rentable en España](https://beneficiodiario.com/): Los mejores proyectos cripto para generar ingresos: perp DEX (RISEx, TxFlow, Onchain.cc), VOID Network y GRVT. Guías de airdrops, trading descentralizado, estrategia delta neutral e inversión inteligente. Web referente en español.
+- [Velora, la app de BeneficioDiario · Todas tus finanzas en una sola app](https://beneficiodiario.com/velora): Banco, broker, cripto y efectivo en un mismo sitio. Abre Velora en el navegador, sin instalar nada. Android y iPhone, próximamente.
 - [Noticias cripto y bolsa del día · BeneficioDiario](https://beneficiodiario.com/noticias): Las noticias más destacadas del día de criptomonedas, bolsa y mercados financieros, seleccionadas por BeneficioDiario y actualizadas automáticamente cada día.
 - [Estrategia delta neutral: cómo farmear puntos en TxFlow y RISEx sin exposición al mercado](https://beneficiodiario.com/blog/estrategia-delta-neutral-txflow-risex): Dos perp DEX nuevos con programas de puntos activos. Combínalos con posiciones opuestas y acumula actividad en los dos sin depender de si el mercado sube o baja.
 - [KAST lanza el USD Cashback: dinero real de vuelta en cada compra](https://beneficiodiario.com/blog/kast-usd-cashback-dinero-real): KAST acaba de activar el cashback en dólares reales. Ya no son puntos ni tokens: es USD directo a tu saldo cada vez que usas la tarjeta.

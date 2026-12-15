@@ -4,6 +4,8 @@
 //  Cambia solo los valores entre comillas; no toques los nombres.
 // ════════════════════════════════════════════════════════════════
 
+import { SITE } from './data/seo'
+
 // ── 1) ANALÍTICA ───────────────────────────────────────────────
 // Vercel Web Analytics se integra en ConsentProvider. Actívalo en el panel
 // del proyecto Vercel; solo se carga al aceptar la categoría de analítica.
@@ -50,3 +52,12 @@ export const BEEHIIV_FORM_ID = '5729e3fe-2866-4dc3-9cb7-10c7694b174d'
 // Dejar todos los campos vacíos oculta los botones de redes bajo la noticia.
 // (Antes se usaba para la comunidad de Abstract, retirada de la web.)
 export const ABSTRACT_COMMUNITY = {}
+
+// ── 5) APP VELORA (página /velora) ─────────────────────────────────
+// Pega aquí los tres enlaces. El que esté vacío se muestra como
+// "Próximamente" y no se puede pulsar.
+export const APP_LINKS = {
+  web:     SITE.appUrl, // PWA, se abre en el navegador
+  android: '', // Google Play o descarga directa de la APK
+  ios:     '', // App Store o TestFlight
+}

@@ -6,7 +6,7 @@
 //  Las marcas vienen de Simple Icons; la interfaz, de Feather.
 // ════════════════════════════════════════════════════════════════
 
-export { SiYoutube, SiTelegram, SiX, SiInstagram } from 'react-icons/si'
+export { SiYoutube, SiTelegram, SiX, SiInstagram, SiAndroid, SiApple } from 'react-icons/si'
 
 export {
   FiSearch,        // Descubre
@@ -38,6 +38,7 @@ export {
   FiBell,
   FiDollarSign,
   FiPieChart,
+  FiGlobe,
 } from 'react-icons/fi'
 
 /** Bandera de España como SVG: los emojis 🇪🇸/🇬🇧 no se pintan en Windows. */

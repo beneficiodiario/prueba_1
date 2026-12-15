@@ -239,6 +239,49 @@
   .shine:hover::after,
   .shine:focus-visible::after { transform: translateX(120%) rotate(24deg); }
 
+  /* ── Velora: el logo se compone y da paso a los accesos ──
+     Los selectores por id apuntan a las piezas de assets/velora.svg.
+     --velora-elapsed descuenta lo ya visto en el HTML prerenderizado.
+     La sombra solo se funde: mover su desenfoque sale caro. */
+  .velora-tile {
+    width: clamp(8.5rem, 22vw, 11rem);
+    margin: 0 auto 1.75rem;
+    border-radius: 26%;
+    box-shadow: 0 20px 44px -14px rgb(var(--brand-800) / 0.55);
+  }
+  .velora-tile svg { display: block; width: 100%; height: auto; }
+
+  /* Cada pieza solo declara variables: así el orden y la especificidad
+     de los ids no pisan la regla que monta la animación. */
+  .velora-tile  { --anim: velora-tile; }
+  #onda         { --anim: velora-wave;  --at: 150ms; --dur: 900ms; }
+  #v-izquierda  { --anim: velora-down;  --at: 350ms; }
+  #v-derecha    { --anim: velora-arrow; --at: 700ms; --dur: 650ms; }
+  #sombra       { --anim: velora-fade;  --at: 800ms; }
+  #letra-v      { --anim: velora-rise;  --at: 1100ms; }
+  #letra-e      { --anim: velora-rise;  --at: 1145ms; }
+  #letra-l      { --anim: velora-rise;  --at: 1190ms; }
+  #letra-o      { --anim: velora-rise;  --at: 1235ms; }
+  #letra-r      { --anim: velora-rise;  --at: 1280ms; }
+  #letra-a      { --anim: velora-rise;  --at: 1325ms; }
+  .velora-link  { --anim: velora-link;  --at: calc(1500ms + var(--i) * 70ms); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .velora-intro:not([data-skipped]) :is(
+      .velora-tile, .velora-link, #onda, #sombra, #v-izquierda, #v-derecha, #wordmark > path
+    ) {
+      animation: var(--anim) var(--dur, 500ms) var(--ease-out-expo) backwards;
+      animation-delay: calc(var(--at, 0ms) - var(--velora-elapsed, 0ms));
+    }
+  }
+  @keyframes velora-fade  { from { opacity: 0; } }
+  @keyframes velora-tile  { from { opacity: 0; transform: scale(0.94); } }
+  @keyframes velora-wave  { from { opacity: 0; transform: translateY(160px); } }
+  @keyframes velora-down  { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes velora-arrow { from { clip-path: inset(100% 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes velora-rise  { from { opacity: 0; transform: translateY(44px); } }
+  @keyframes velora-link  { from { opacity: 0; transform: translateY(10px); } }
+
   /* Contenedor de página */
   .container-page { width: 100%; margin-inline: auto; padding-inline: 1.25rem; }
   @media (min-width: 640px) { .container-page { padding-inline: 2rem; } }

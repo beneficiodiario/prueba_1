@@ -51,10 +51,10 @@ export const articleJsonLd = ({ title, description, image, date, url, lang }) =>
 export const documentJsonLd = page => ({
   '@context': 'https://schema.org', '@graph': [publisher, {
     '@type': page.kind === 'about' ? 'AboutPage' : page.kind === 'contact' ? 'ContactPage' : 'WebPage',
-    name: page.title, description: page.description, url: absoluteUrl(page.path), inLanguage: 'es',
+    name: page.title, description: page.description, url: absoluteUrl(page.path), inLanguage: page.lang || 'es',
     dateModified: page.updated, isAccessibleForFree: true, isPartOf: { '@id': `${SITE.url}/#website` },
     publisher: { '@id': publisher['@id'] },
-  }, breadcrumb(page.label, page.path)],
+  }, breadcrumb(page.label, page.path, page.lang)],
 })
 
 export const newsJsonLd = ({ title, description, label, items, url, lang }) => ({
