@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useCallback, useSyncExternalStore } from "react";
+import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 
 export type ThemePreference = "light" | "dark" | "system";
@@ -71,12 +72,13 @@ export function useTheme(): { preference: ThemePreference; isDark: boolean; setT
 /** Botón redondo que alterna claro/oscuro. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { isDark, setTheme } = useTheme();
+  const { t } = useI18n();
   return (
     <button
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
-      title={isDark ? "Tema claro" : "Tema oscuro"}
+      aria-label={isDark ? t("Cambiar a tema claro", "Switch to light theme") : t("Cambiar a tema oscuro", "Switch to dark theme")}
+      title={isDark ? t("Tema claro", "Light theme") : t("Tema oscuro", "Dark theme")}
       className={cn(
         "relative inline-flex size-11 items-center justify-center rounded-full text-fg-muted",
         "transition-[background-color,color,transform] duration-200 hover:bg-surface-sunken hover:text-fg active:scale-90",

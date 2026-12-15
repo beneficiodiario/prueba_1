@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { LanguageToggle } from "@/components/i18n/language-switch";
 import { ThemeToggle } from "@/components/shell/theme";
 import { buttonClasses } from "@/components/ui";
 import { useSession } from "@/lib/auth-client";
@@ -118,6 +119,7 @@ export function SiteHeader() {
             </ul>
           </nav>
 
+          <LanguageToggle />
           <ThemeToggle />
           <div className="hidden sm:block">
             <AuthActions />

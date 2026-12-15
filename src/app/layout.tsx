@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Inter_Tight, JetBrains_Mono, Outfit } from "next/font/google";
 import "./globals.css";
 import { INTRO_SCRIPT } from "@/components/brand/velora-intro";
+import { I18nProvider } from "@/components/i18n/provider";
 import { CookieConsent } from "@/components/legal/cookie-consent";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toast";
 import { legal, site, social } from "@/lib/site";
+import { getLang } from "@/server/i18n";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -75,10 +77,11 @@ export const viewport: Viewport = {
  */
 const themeScript = `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const lang = await getLang();
   return (
     <html
-      lang={site.language}
+      lang={lang}
       className={`${outfit.variable} ${interTight.variable} ${jetbrains.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -86,10 +89,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript + INTRO_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg font-body">
-        {children}
-        <CookieConsent />
-        <PwaProvider />
-        <Toaster />
+        <I18nProvider lang={lang}>
+          {children}
+          <CookieConsent />
+          <PwaProvider />
+          <Toaster />
+        </I18nProvider>
       </body>
     </html>
   );

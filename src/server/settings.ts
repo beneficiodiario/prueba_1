@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { SETTINGS_KEY, kv, userKey } from "@/lib/db";
 import type { UserSettings } from "@/lib/db/schema";
+import { LOCALES } from "@/lib/i18n";
 import { SUPPORTED_CURRENCIES } from "@/lib/money";
 
 const currencyCodes = SUPPORTED_CURRENCIES.map((c) => c.code) as [string, ...string[]];
@@ -19,7 +20,7 @@ function defaults(userId: string): UserSettings {
   return {
     userId,
     baseCurrency: "EUR",
-    locale: "es-ES",
+    locale: LOCALES.es,
     aiOcrConsent: false,
     onboardingDone: false,
     createdAt: now,

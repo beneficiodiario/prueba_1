@@ -3,25 +3,34 @@
  * (céntimos) para evitar errores de coma flotante.
  */
 
+import type { Lang } from "./i18n";
+
 export const SUPPORTED_CURRENCIES = [
-  { code: "EUR", name: "Euro", symbol: "€" },
-  { code: "USD", name: "Dólar estadounidense", symbol: "$" },
-  { code: "GBP", name: "Libra esterlina", symbol: "£" },
-  { code: "CHF", name: "Franco suizo", symbol: "CHF" },
-  { code: "MXN", name: "Peso mexicano", symbol: "$" },
-  { code: "ARS", name: "Peso argentino", symbol: "$" },
-  { code: "COP", name: "Peso colombiano", symbol: "$" },
-  { code: "CLP", name: "Peso chileno", symbol: "$" },
-  { code: "PEN", name: "Sol peruano", symbol: "S/" },
-  { code: "BRL", name: "Real brasileño", symbol: "R$" },
-  { code: "JPY", name: "Yen japonés", symbol: "¥" },
-  { code: "CAD", name: "Dólar canadiense", symbol: "$" },
-  { code: "AUD", name: "Dólar australiano", symbol: "$" },
-  { code: "SEK", name: "Corona sueca", symbol: "kr" },
-  { code: "NOK", name: "Corona noruega", symbol: "kr" },
-  { code: "DKK", name: "Corona danesa", symbol: "kr" },
-  { code: "PLN", name: "Esloti polaco", symbol: "zł" },
+  { code: "EUR", name: "Euro", nameEn: "Euro", symbol: "€" },
+  { code: "USD", name: "Dólar estadounidense", nameEn: "US dollar", symbol: "$" },
+  { code: "GBP", name: "Libra esterlina", nameEn: "Pound sterling", symbol: "£" },
+  { code: "CHF", name: "Franco suizo", nameEn: "Swiss franc", symbol: "CHF" },
+  { code: "MXN", name: "Peso mexicano", nameEn: "Mexican peso", symbol: "$" },
+  { code: "ARS", name: "Peso argentino", nameEn: "Argentine peso", symbol: "$" },
+  { code: "COP", name: "Peso colombiano", nameEn: "Colombian peso", symbol: "$" },
+  { code: "CLP", name: "Peso chileno", nameEn: "Chilean peso", symbol: "$" },
+  { code: "PEN", name: "Sol peruano", nameEn: "Peruvian sol", symbol: "S/" },
+  { code: "BRL", name: "Real brasileño", nameEn: "Brazilian real", symbol: "R$" },
+  { code: "JPY", name: "Yen japonés", nameEn: "Japanese yen", symbol: "¥" },
+  { code: "CAD", name: "Dólar canadiense", nameEn: "Canadian dollar", symbol: "$" },
+  { code: "AUD", name: "Dólar australiano", nameEn: "Australian dollar", symbol: "$" },
+  { code: "SEK", name: "Corona sueca", nameEn: "Swedish krona", symbol: "kr" },
+  { code: "NOK", name: "Corona noruega", nameEn: "Norwegian krone", symbol: "kr" },
+  { code: "DKK", name: "Corona danesa", nameEn: "Danish krone", symbol: "kr" },
+  { code: "PLN", name: "Esloti polaco", nameEn: "Polish zloty", symbol: "zł" },
 ] as const;
+
+/** Nombre de la moneda en el idioma pedido (el propio código si no está en la lista). */
+export function currencyName(code: string, lang: Lang = "es"): string {
+  const found = SUPPORTED_CURRENCIES.find((c) => c.code === code);
+  if (!found) return code;
+  return lang === "en" ? found.nameEn : found.name;
+}
 
 export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number]["code"] | (string & {});
 

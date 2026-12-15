@@ -5,6 +5,8 @@
  * y se combinan con estas mediante `mergeCategories`.
  */
 
+import type { Lang } from "./i18n";
+
 export type CategoryKind = "expense" | "income";
 
 export interface Category {
@@ -95,3 +97,55 @@ export const PAYMENT_METHODS = [
   { id: "direct_debit", name: "Domiciliación" },
   { id: "other", name: "Otro" },
 ] as const;
+
+// ── Nombres en inglés ────────────────────────────────────────────────────────
+// En la base de datos solo se guarda el `id`: el nombre se traduce al mostrarlo.
+// Las categorías que crea la persona se quedan como las escribió.
+
+const CATEGORY_NAMES_EN: Readonly<Record<string, string>> = {
+  "supermercado": "Groceries",
+  "restaurantes": "Restaurants and bars",
+  "transporte": "Transport",
+  "combustible": "Fuel",
+  "vivienda": "Housing",
+  "suministros": "Utilities and internet",
+  "salud": "Health and pharmacy",
+  "ocio": "Leisure and culture",
+  "compras": "Shopping",
+  "suscripciones": "Subscriptions",
+  "viajes": "Travel",
+  "educacion": "Education",
+  "seguros": "Insurance",
+  "impuestos": "Taxes and fees",
+  "mascotas": "Pets",
+  "regalos": "Gifts and donations",
+  "otros-gastos": "Other expenses",
+  "nomina": "Salary",
+  "autonomo": "Self-employment",
+  "rendimientos": "Investment income",
+  "alquileres": "Rental income",
+  "reembolsos": "Refunds",
+  "regalos-recibidos": "Gifts received",
+  "otros-ingresos": "Other income",
+};
+
+const PAYMENT_NAMES_EN: Readonly<Record<string, string>> = {
+  "card": "Card",
+  "cash": "Cash",
+  "bizum": "Bizum",
+  "transfer": "Bank transfer",
+  "direct_debit": "Direct debit",
+  "other": "Other",
+};
+
+/** Nombre de una categoría en el idioma pedido. */
+export function categoryName(category: Pick<Category, "id" | "name" | "custom">, lang: Lang): string {
+  return lang === "en" && !category.custom ? (CATEGORY_NAMES_EN[category.id] ?? category.name) : category.name;
+}
+
+/** Nombre de un método de pago en el idioma pedido; null si no existe. */
+export function paymentMethodName(id: string, lang: Lang): string | null {
+  const found = PAYMENT_METHODS.find((m) => m.id === id);
+  if (!found) return null;
+  return lang === "en" ? (PAYMENT_NAMES_EN[id] ?? found.name) : found.name;
+}

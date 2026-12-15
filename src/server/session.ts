@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { routes } from "@/lib/site";
 import { ApiError } from "./api";
+import { tr } from "./i18n";
 
 export interface SessionUser {
   id: string;
@@ -40,6 +41,6 @@ export async function requireUser(): Promise<SessionUser> {
 /** Para Route Handlers: lanza ApiError(401) si no hay sesión (úsalo dentro de `handleApi`). */
 export async function requireApiUser(): Promise<SessionUser> {
   const user = await getCurrentUser();
-  if (!user) throw new ApiError(401, "Inicia sesión para continuar.");
+  if (!user) throw new ApiError(401, tr("Inicia sesión para continuar.", "Sign in to continue."));
   return user;
 }

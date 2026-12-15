@@ -3,6 +3,7 @@
  * sin zona horaria) para que un gasto del día 3 siga siendo del día 3 en cualquier huso.
  */
 
+import { langFromLocale, translator, type Lang } from "./i18n";
 import { DEFAULT_LOCALE } from "./money";
 
 export type ISODate = string; // "YYYY-MM-DD"
@@ -112,6 +113,20 @@ export const PERIOD_LABELS: Record<PeriodKey, string> = {
   all: "Todo",
 };
 
+const PERIOD_LABELS_EN: Record<PeriodKey, string> = {
+  "this-month": "This month",
+  "last-month": "Last month",
+  "last-30": "Last 30 days",
+  "last-90": "Last 90 days",
+  "this-year": "This year",
+  "last-12": "Last 12 months",
+  all: "All time",
+};
+
+export function periodLabels(lang: Lang): Record<PeriodKey, string> {
+  return lang === "en" ? PERIOD_LABELS_EN : PERIOD_LABELS;
+}
+
 /** Rango [from, to] inclusivo para un periodo predefinido. */
 export function periodRange(period: PeriodKey, today: ISODate = todayISO()): { from: ISODate; to: ISODate } {
   switch (period) {
@@ -154,9 +169,10 @@ export function formatDate(iso: ISODate, style: DateStyle = "medium", locale: st
 /** "Hoy", "Ayer" o fecha corta: para agrupar listas de movimientos. */
 export function formatRelativeDay(iso: ISODate, today: ISODate = todayISO(), locale: string = DEFAULT_LOCALE): string {
   const diff = daysBetween(iso, today);
-  if (diff === 0) return "Hoy";
-  if (diff === 1) return "Ayer";
-  if (diff === -1) return "Mañana";
+  const t = translator(langFromLocale(locale));
+  if (diff === 0) return t("Hoy", "Today");
+  if (diff === 1) return t("Ayer", "Yesterday");
+  if (diff === -1) return t("Mañana", "Tomorrow");
   const sameYear = iso.slice(0, 4) === today.slice(0, 4);
   const d = parseISODate(iso);
   return new Intl.DateTimeFormat(locale, {
@@ -172,7 +188,7 @@ export function formatTimeAgo(timestampMs: number, now: number = Date.now(), loc
   const seconds = Math.round((timestampMs - now) / 1000);
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const abs = Math.abs(seconds);
-  if (abs < 45) return "ahora mismo";
+  if (abs < 45) return translator(langFromLocale(locale))("ahora mismo", "just now");
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
   if (abs < 86_400) return rtf.format(Math.round(seconds / 3600), "hour");
   if (abs < 2_592_000) return rtf.format(Math.round(seconds / 86_400), "day");
