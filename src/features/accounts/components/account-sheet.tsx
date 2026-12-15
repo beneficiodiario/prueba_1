@@ -20,12 +20,14 @@ export interface AccountSheetProps {
   baseCurrency: string;
   /** Cuántas cuentas hay ya (para el color inicial y para saber si es la primera). */
   count: number;
+  /** Con cuántas personas está compartida (se avisa al eliminarla). */
+  sharedWith?: number;
   /** Tras eliminarla (el extracto tiene que salir de una página que ya no existe). */
   onDeleted?: () => void;
 }
 
 /** Hoja para crear o editar una cuenta. Móntala con una `key` nueva en cada apertura. */
-export function AccountSheet({ open, onClose, account, baseCurrency, count, onDeleted }: AccountSheetProps) {
+export function AccountSheet({ open, onClose, account, baseCurrency, count, sharedWith = 0, onDeleted }: AccountSheetProps) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -207,7 +209,11 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, onDe
         onConfirm={remove}
         loading={deleting}
         title={t("¿Eliminar esta cuenta?", "Delete this account?")}
-        description={t("Sus movimientos no se borran: se quedan en Movimientos, sin cuenta. No se puede deshacer.", "Its transactions aren't deleted: they stay in Transactions, with no account. This can't be undone.")}
+        description={
+          sharedWith > 0
+            ? t("Las personas con las que la compartes dejarán de verla. Sus movimientos se quedan en tus Movimientos, sin cuenta. No se puede deshacer.", "The people you share it with will lose access. Its transactions stay in your Transactions, with no account. This can't be undone.")
+            : t("Sus movimientos no se borran: se quedan en Movimientos, sin cuenta. No se puede deshacer.", "Its transactions aren't deleted: they stay in Transactions, with no account. This can't be undone.")
+        }
         confirmLabel={t("Eliminar", "Delete")}
         tone="danger"
       />

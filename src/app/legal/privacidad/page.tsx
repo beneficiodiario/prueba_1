@@ -86,6 +86,10 @@ const sections: LegalSection[] = [
             tú; la aplicación no se conecta a tu banco ni te pide ningún número de cuenta.
           </li>
           <li>
+            Si compartes una cuenta: con quién, con el nombre que esa persona eligió al unirse, y quién ha apuntado cada
+            movimiento. Si te unes a la de otra persona, cuál es y quién te invitó.
+          </li>
+          <li>
             Operaciones de inversión: activo (por ejemplo, su símbolo de cotización), cantidad, precio, comisiones y
             fecha.
           </li>
@@ -264,6 +268,11 @@ const sections: LegalSection[] = [
               "Ejecución del contrato (art. 6.1.b) e interés legítimo en evitar abusos (art. 6.1.f)",
             ],
             [
+              "Compartir una cuenta con las personas a las que tú envíes el enlace de invitación. Opcional.",
+              "Nombre de la cuenta, saldo y movimientos de esa cuenta, y el nombre de quienes participan",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
               "Consultar precios de mercado y tipos de cambio.",
               "Símbolos de los activos y divisas (ningún dato tuyo)",
               "Ejecución del contrato (art. 6.1.b)",
@@ -305,6 +314,13 @@ const sections: LegalSection[] = [
     title: "Destinatarios y encargados del tratamiento",
     content: (
       <>
+        <P>
+          <strong>Si compartes una cuenta</strong>, las personas que se unan con tu enlace ven su nombre, su saldo, todos
+          sus movimientos (también los anteriores a la invitación, con sus notas) y el nombre de quienes participan, y
+          pueden añadir, editar y borrar movimientos en ella. No ven tus otras cuentas, tus tickets, tus inversiones ni tu
+          correo. El enlace sirve una sola vez, caduca a los 7 días y puedes anularlo; a una persona que ya está dentro
+          puedes quitarla cuando quieras.
+        </P>
         <P>
           No cedemos tus datos a terceros salvo obligación legal. Para prestar el servicio intervienen los siguientes
           proveedores, que tratan los datos por nuestra cuenta como encargados del tratamiento (art. 28 RGPD) según sus
@@ -401,6 +417,11 @@ const sections: LegalSection[] = [
             las dos cuentas: quien te invitó deja de contarte y las personas a las que invitaste dejan de constar como
             invitadas por ti. Los marcos que otras personas ya hayan conseguido gracias a ello se conservan, sin ningún
             dato tuyo.
+          </li>
+          <li>
+            <strong>Cuentas compartidas</strong>: la cuenta pertenece a quien la creó. Si la elimina, o borra su cuenta de
+            usuario, desaparece para todas las personas. Si sales tú o borras tu cuenta de usuario, se elimina tu nombre
+            de ella, pero los movimientos que apuntaste se quedan, porque forman parte de sus cuentas.
           </li>
           <li>
             <strong>Códigos de acceso</strong>: caducan a los {retention.accessCodeMinutes} minutos y solo sirven una vez.

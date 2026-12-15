@@ -2,6 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { kv, type KVOp } from "@/lib/kv";
 import type {
+  AccountInvite,
+  AccountMember,
   Asset,
   Budget,
   CollectionCard,
@@ -9,6 +11,7 @@ import type {
   MoneyAccount,
   MoneyTransfer,
   RecurringExpense,
+  SharedAccountLink,
   SplitExpense,
   InvestmentOp,
   Receipt,
@@ -21,7 +24,9 @@ import type {
  * Base de datos de la aplicación sobre Upstash Redis.
  *
  * Los datos de cada usuario viven en sus propias claves, así que una consulta
- * nunca puede tocar los de otra persona:
+ * nunca puede tocar los de otra persona. La única excepción son las cuentas compartidas:
+ * quien se une lee y escribe en los datos del titular, siempre a través de
+ * `src/features/accounts/sharing.ts`, que comprueba la membresía y se limita a esa cuenta.
  *
  *   u:<userId>:tx        hash  id → movimiento          (tables.transactions)
  *   u:<userId>:cat       hash  id → categoría propia     (tables.categories)
@@ -36,6 +41,9 @@ import type {
  *   u:<userId>:crd       hash  id → carta de colección   (tables.cards)
  *   u:<userId>:acc       hash  id → cuenta de dinero     (tables.accounts)
  *   u:<userId>:trf       hash  id → traspaso             (tables.transfers)
+ *   u:<userId>:mbr       hash  id → persona con acceso a una cuenta suya  (tables.accountMembers)
+ *   u:<userId>:inv       hash  id → invitación pendiente a una cuenta     (tables.accountInvites)
+ *   u:<userId>:shm       hash  id → cuenta ajena a la que se ha unido     (tables.sharedWithMe)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
  *   u:<userId>:imgs      hash      fichero → bytes que ocupa la foto guardada (base64)
@@ -49,7 +57,8 @@ import type {
  * `stats:img:bytes` (bytes de fotos guardadas en toda la instalación),
  * `stats:avatar:bytes` (bytes de fotos de perfil), `profile:handle:<dirección>` y
  * `profile:ref:<código>` (dirección pública y código de invitación → id; se sueltan al
- * cambiarlos y al borrar la cuenta).
+ * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
+ * e invitación; caduca solo).
  *
  * No hay SQL: cada tabla se lee entera (`all`) y se filtra, ordena y agrega en
  * memoria. Un usuario tiene como mucho unos miles de filas, así que es una sola
@@ -157,6 +166,9 @@ export const tables = {
   cards: defineUserTable<CollectionCard>("crd"),
   accounts: defineUserTable<MoneyAccount>("acc"),
   transfers: defineUserTable<MoneyTransfer>("trf"),
+  accountMembers: defineUserTable<AccountMember>("mbr"),
+  accountInvites: defineUserTable<AccountInvite>("inv"),
+  sharedWithMe: defineUserTable<SharedAccountLink>("shm"),
 } as const;
 
 /** Claves del usuario que no son tablas. */

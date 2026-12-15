@@ -10,6 +10,7 @@ import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { MOVEMENTS_LOCK_SCOPE, loadTransactions } from "@/server/transactions";
 import { computeBalances, type AccountBalance } from "./calc";
+import { revokeAccountOps } from "./sharing-store";
 
 /**
  * Cuentas de dinero y traspasos. Todo lo que escribe va bajo el cerrojo de movimientos, el mismo
@@ -168,7 +169,8 @@ export async function saveAccount(userId: string, id: string | null, input: unkn
 
 /**
  * Elimina una cuenta. Sus movimientos se conservan sin cuenta, y los traspasos con otras cuentas
- * también (para no descuadrarlas), sin el lado eliminado. La cuenta se borra al final: si algo
+ * también (para no descuadrarlas), sin el lado eliminado. Si estaba compartida, quienes se
+ * habían unido pierden el acceso y el enlace pendiente deja de valer. La cuenta se borra al final: si algo
  * falla a medias, sigue existiendo y repetir el borrado termina el trabajo.
  */
 export async function deleteAccount(userId: string, id: unknown): Promise<{ unlinked: number }> {
@@ -199,6 +201,7 @@ export async function deleteAccount(userId: string, id: unknown): Promise<{ unli
 
       const heir = account.isDefault ? accounts.find((a) => a.id !== accountId) : undefined;
       await kv.atomic([
+        ...(await revokeAccountOps(userId, accountId)),
         ...(heir ? [tables.accounts.putOp(userId, { ...heir, isDefault: true, updatedAt: now })] : []),
         tables.accounts.deleteOp(userId, accountId),
       ]);

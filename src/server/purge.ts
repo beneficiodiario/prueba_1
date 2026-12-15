@@ -1,5 +1,6 @@
 import "server-only";
 import { IMAGE_INDEX_KEY, USER_KEY_NAMES, kv, releaseUserLocks, takeOverUserLocks, userKey } from "@/lib/db";
+import { purgeSharingTraces } from "@/features/accounts/sharing-store";
 import { purgeProfileTraces } from "@/features/profile/server/lifecycle";
 import { deleteUserFiles } from "./storage";
 
@@ -14,7 +15,8 @@ import { deleteUserFiles } from "./storage";
  *     falla en vez de dejar claves sin dueño. Caducan solos.
  *  2. Lo que el perfil tiene fuera de `u:<id>:*` (`purgeProfileTraces`): su dirección pública,
  *     su código de invitación, su rastro en quien le invitó y en quienes invitó, y los bytes
- *     de su foto de perfil. Después, las fotos de tickets (y sus bytes vuelven al contador global).
+ *     de su foto de perfil. También las cuentas compartidas (`purgeSharingTraces`): quienes se
+ *     unieron a las suyas pierden el acceso y sale de aquellas a las que se unió. Después, las fotos de tickets (y sus bytes vuelven al contador global).
  *  3. Todas las tablas y preferencias, de golpe, en una operación atómica.
  *  4. Un barrido final de `u:<userId>:*` (`sweepUserData`), por si alguna escritura que ya
  *     estaba en marcha llegó después o queda alguna clave que no esté en la lista.
@@ -30,6 +32,7 @@ export async function purgeUserData(userId: string): Promise<void> {
   try {
     // Antes que las claves propias: hay que leer el perfil para soltar lo que tiene fuera.
     await purgeProfileTraces(userId);
+    await purgeSharingTraces(userId);
     await deleteUserFiles(userId);
     await kv.atomic(USER_KEY_NAMES.map((name) => ({ op: "del" as const, key: userKey(userId, name) })));
     await sweepUserData(userId);

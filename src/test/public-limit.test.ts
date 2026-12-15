@@ -27,11 +27,11 @@ describe("IP del visitante (mismo criterio que el acceso)", () => {
 
 describe("límite por IP de las páginas públicas (en memoria)", () => {
   it("cubre perfil, invitación, sus imágenes y la foto pública; no el resto", () => {
-    for (const path of ["/u/ana", "/u/ana/opengraph-image", "/u/ana/twitter-image", "/r/abcdefgh", "/r/abcdefgh/opengraph-image", "/api/public/avatar/ana"]) {
+    for (const path of ["/u/ana", "/u/ana/opengraph-image", "/u/ana/twitter-image", "/r/abcdefgh", "/r/abcdefgh/opengraph-image", "/unirse/abc", "/api/public/avatar/ana"]) {
       expect(isPublicLimitedPath(path)).toBe(true);
     }
     for (const path of ["/", "/app", "/login", "/api/profile/avatar", "/registro"]) expect(isPublicLimitedPath(path)).toBe(false);
-    expect(config.matcher).toEqual(expect.arrayContaining(["/app/:path*", "/u/:path*", "/r/:path*", "/api/public/:path*"]));
+    expect(config.matcher).toEqual(expect.arrayContaining(["/app/:path*", "/u/:path*", "/r/:path*", "/unirse/:path*", "/api/public/:path*"]));
   });
 
   it(`${PUBLIC_HITS_PER_MINUTE} por minuto e IP; después 429 hasta que pasa la ventana`, () => {

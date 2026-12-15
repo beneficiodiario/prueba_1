@@ -1,6 +1,6 @@
 /**
  * Límite por IP de las páginas públicas sin sesión (`/u/*`, `/r/*` con sus imágenes para
- * compartir, y `/api/public/*`). Vive EN MEMORIA de cada instancia: no gasta ninguna orden de
+ * compartir, `/unirse/*` y `/api/public/*`). Vive EN MEMORIA de cada instancia: no gasta ninguna orden de
  * Redis, que es justo lo que protege (y la CPU de pintar páginas e imágenes). Lo aplica
  * `src/proxy.ts` antes de llegar a la página. Módulo puro (sin "server-only": vale en el proxy).
  *
@@ -16,7 +16,7 @@ const buckets = new Map<string, { count: number; resetAt: number }>();
 
 /** Rutas a las que se aplica. */
 export function isPublicLimitedPath(pathname: string): boolean {
-  return pathname.startsWith("/u/") || pathname.startsWith("/r/") || pathname.startsWith("/api/public/");
+  return pathname.startsWith("/u/") || pathname.startsWith("/r/") || pathname.startsWith("/unirse/") || pathname.startsWith("/api/public/");
 }
 
 /** Cuenta una petición de esa IP. `ok: false` si pasa del límite (con los segundos que faltan). */
