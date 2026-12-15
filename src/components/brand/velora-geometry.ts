@@ -31,6 +31,33 @@ export const LETTERS = [
   { id: "a", d: "M798.4 816L848 720.4C851.2 714.4 854.6 708.4 863.7 708.4C872.6 708.4 876.5 714.4 879.6 720.4L930.8 816L913.8 816C904.4 816 901.8 815.2 897.5 807.5L864.1 743.8L831.3 807.5C827.2 815.2 823.7 816 814.7 816Z" },
 ] as const;
 
+export interface BrandGradient {
+  id: string;
+  type: "linear" | "radial";
+  /** Lineal: x1, y1, x2, y2. Radial: cx, cy, r. */
+  at: readonly number[];
+  /** Posición, color y opacidad (1 si falta). */
+  stops: readonly (readonly [offset: number, color: string, opacity?: number])[];
+}
+
+/** Degradados del símbolo a color (fondo oscuro). */
+export const MARK_GRADIENTS: readonly BrandGradient[] = [
+  {
+    id: "izq-g",
+    type: "linear",
+    at: [291, 360, 403, 610],
+    stops: [[0, "#fdfdfd"], [0.25, "#effbfc"], [0.41, "#d8f8f8"], [0.53, "#c0f6f5"], [0.63, "#9eeeee"], [0.8, "#6aeae8"], [0.9, "#38dcda"], [1, "#14d6d7"]],
+  },
+  {
+    id: "der-g",
+    type: "linear",
+    at: [424, 613, 844, 219],
+    stops: [[0, "#f1f8fd"], [0.12, "#dcf3fa"], [0.3, "#b7f1f9"], [0.42, "#9cf2f3"], [0.6, "#73f1ed"], [0.8, "#54ede4"], [1, "#66f7e8"]],
+  },
+  { id: "der-azul", type: "radial", at: [655, 560, 195], stops: [[0, "#2fbdf8", 0.95], [0.35, "#2fbdf8", 0.68], [0.7, "#2fbdf8", 0.19], [1, "#2fbdf8", 0]] },
+  { id: "der-turquesa", type: "radial", at: [715, 425, 120], stops: [[0, "#22d0de", 0.75], [0.35, "#22d0de", 0.54], [0.7, "#22d0de", 0.15], [1, "#22d0de", 0]] },
+];
+
 /** Caja (x, y, ancho, alto) del símbolo y del nombre dentro de la rejilla. */
 export const MARK_BOX = [182.7, 207.5, 669.3, 434.9] as const;
 export const WORD_BOX = [96.5, 708.4, 834.3, 110.3] as const;

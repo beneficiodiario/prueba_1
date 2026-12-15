@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight, JetBrains_Mono, Outfit } from "next/font/google";
 import "./globals.css";
+import { INTRO_SCRIPT } from "@/components/brand/velora-intro";
 import { CookieConsent } from "@/components/legal/cookie-consent";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toast";
@@ -82,7 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + INTRO_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg font-body">
         {children}

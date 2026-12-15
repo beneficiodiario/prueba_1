@@ -456,6 +456,80 @@
   }
 }
 
+/* ── Intro de Velora (components/brand/velora-intro.tsx): 2 s en total ── */
+.velora-intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 46% 48%, rgb(0 48 95 / 0.6), transparent),
+    linear-gradient(135deg, #14d0ca 0%, #059fbc 36%, #006aab 72%, #00529f 100%);
+  animation: velora-out 0.25s ease-in 1.75s both;
+}
+[data-velora-intro] .velora-intro {
+  display: grid;
+}
+.velora-intro-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #012a67;
+  fill-opacity: 0.82;
+  animation: velora-wave 0.9s var(--ease-out-expo) both;
+}
+.velora-intro-logo {
+  position: relative;
+  width: min(62vw, 340px);
+}
+.velora-intro-logo svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.velora-intro-left {
+  animation: velora-down 0.5s var(--ease-out-quart) 0.1s both;
+}
+.velora-intro-right {
+  animation: velora-arrow 0.6s var(--ease-out-quart) 0.45s both;
+}
+.velora-intro-letter {
+  animation: velora-letter 0.45s var(--ease-out-expo) both;
+}
+.velora-intro-bar {
+  display: block;
+  height: 3px;
+  margin: 28px auto 0;
+  width: 46%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fff, #66f7e8);
+  transform-origin: left;
+  animation: velora-bar 1.65s var(--ease-in-out) 0.1s both;
+}
+@keyframes velora-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes velora-wave {
+  from { transform: translateY(40%); }
+}
+@keyframes velora-down {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes velora-arrow {
+  from { clip-path: inset(100% 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes velora-letter {
+  from { opacity: 0; transform: translateY(44px); }
+}
+@keyframes velora-bar {
+  from { transform: scaleX(0); }
+}
+
 /* Respeto a "reducir movimiento" */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

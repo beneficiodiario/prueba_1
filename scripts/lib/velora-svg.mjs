@@ -5,6 +5,7 @@
 import {
   LETTERS,
   MARK_BOX,
+  MARK_GRADIENTS,
   TILE,
   V_FOLD,
   V_LEFT,
@@ -32,13 +33,11 @@ const BACKGROUND_DEFS = [
   radial("onda-base", [520, 1060, 330], "#016cab", 0.6),
 ].join("");
 
-const LEFT_STOPS = [[0, "#fdfdfd"], [0.25, "#effbfc"], [0.41, "#d8f8f8"], [0.53, "#c0f6f5"], [0.63, "#9eeeee"], [0.8, "#6aeae8"], [0.9, "#38dcda"], [1, "#14d6d7"]];
-const MARK_DEFS = [
-  linear("izq-g", [291, 360, 403, 610], LEFT_STOPS),
-  linear("der-g", [424, 613, 844, 219], [[0, "#f1f8fd"], [0.12, "#dcf3fa"], [0.3, "#b7f1f9"], [0.42, "#9cf2f3"], [0.6, "#73f1ed"], [0.8, "#54ede4"], [1, "#66f7e8"]]),
-  radial("der-azul", [655, 560, 195], "#2fbdf8", 0.95),
-  radial("der-turquesa", [715, 425, 120], "#22d0de", 0.75),
-].join("");
+const MARK_DEFS = MARK_GRADIENTS.map(({ id, type, at, stops: list }) =>
+  type === "linear"
+    ? linear(id, at, list)
+    : `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${at[0]}" cy="${at[1]}" r="${at[2]}">${stops(list)}</radialGradient>`,
+).join("");
 
 /** Fondo a sangre de 1024×1024 en dos capas: degradado y onda. */
 const background = () =>

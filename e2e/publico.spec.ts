@@ -15,6 +15,18 @@ test("la portada explica el producto y lleva al registro", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+test("la intro de Velora sale al llegar desde beneficiodiario.com y se quita sola", async ({ page }) => {
+  const intro = page.locator(".velora-intro");
+  await page.goto("/", { referer: "https://beneficiodiario.com/", waitUntil: "commit" });
+  await expect(intro).toBeVisible();
+  await expect(intro).toBeHidden({ timeout: 5_000 });
+  // Al recargar no se repite, y entrando directamente no aparece.
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveAttribute("data-velora-intro");
+  await page.goto("/", { referer: "https://otra-web.com/" });
+  await expect(intro).toBeHidden();
+});
+
 test("el aviso de cookies informa y se puede cerrar", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Entendido" })).toBeVisible();
