@@ -6,8 +6,8 @@ import { FiMenu, FiX, FiSun, FiMoon, FiSmartphone, FlagES, FlagGB } from './ui/i
 import { ease, duration, revealInitial } from '../lib/motion'
 
 const APP_CTA = {
-  es: { label: 'App', title: 'Abrir Velora, la app de BeneficioDiario', badge: 'Nueva' },
-  en: { label: 'App', title: 'Open Velora, the BeneficioDiario app', badge: 'New' },
+  es: { label: 'App', title: 'Abrir Velora, la app de BeneficioDiario', open: 'Abrir Velora', badge: 'Nueva' },
+  en: { label: 'App', title: 'Open Velora, the BeneficioDiario app', open: 'Open Velora', badge: 'New' },
 }
 
 // El orden debe coincidir con el orden visual de las secciones en la
@@ -204,6 +204,14 @@ export default function Navbar({ lang, setLang, topOffset = 0 }) {
 
         {/* Controles móviles */}
         <div className="md:hidden flex items-center gap-2">
+          <a
+            href={SITE.appUrl}
+            title={APP_CTA[lang].title}
+            className="inline-flex items-center gap-1.5 min-h-[44px] rounded-pill bg-brand-500 text-white px-3.5 font-display font-bold text-[13px] shadow-e1"
+          >
+            <FiSmartphone size={14} aria-hidden="true" />
+            {APP_CTA[lang].label}
+          </a>
           <Toggle
             compact
             on={isEN}
@@ -273,6 +281,15 @@ export default function Navbar({ lang, setLang, topOffset = 0 }) {
                   {l.label}
                 </motion.a>
               ))}
+              <motion.a
+                href={SITE.appUrl}
+                onClick={() => setOpen(false)}
+                variants={{ hidden: { opacity: 0, x: -12 }, visible: { opacity: 1, x: 0 } }}
+                className="mt-3 inline-flex items-center justify-center gap-2 min-h-[48px] rounded-pill bg-brand-500 text-white font-display font-bold text-[15px]"
+              >
+                <FiSmartphone size={16} aria-hidden="true" />
+                {APP_CTA[lang].open}
+              </motion.a>
             </motion.div>
           </motion.div>
         )}
