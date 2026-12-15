@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import type { ReactNode } from "react";
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
 
@@ -13,73 +14,104 @@ async function outfit(weight: 500 | 800) {
   return { name: "Outfit", data, weight, style: "normal" as const };
 }
 
-/**
- * Imagen para compartir en redes (1200×630): logo de BeneficioDiario, nombre en dos tonos y
- * la tipografía Outfit de la marca. Se genera con ficheros propios, sin peticiones externas.
- */
-export async function renderOgImage(): Promise<ImageResponse> {
-  const [logo, regular, heavy] = await Promise.all([
-    readFile(path.join(process.cwd(), "public", "brand", "logo-bd.png")),
+async function brandImage(file: string, type: "png" | "jpeg") {
+  const data = await readFile(path.join(process.cwd(), "public", "brand", file));
+  return `data:image/${type};base64,${data.toString("base64")}`;
+}
+
+/** Fuentes y piezas del logo para las imágenes de compartir: ficheros propios, sin peticiones externas. */
+export async function loadOgAssets() {
+  const [background, mark, wordmark, regular, heavy] = await Promise.all([
+    brandImage("og-background.jpg", "jpeg"),
+    brandImage("og-mark.png", "png"),
+    brandImage("og-wordmark.png", "png"),
     outfit(500),
     outfit(800),
   ]);
-  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
-  const [first, second] = site.nameParts;
+  return { images: { background, mark, wordmark }, fonts: [regular, heavy] };
+}
 
+type OgImages = Awaited<ReturnType<typeof loadOgAssets>>["images"];
+
+/**
+ * Marco común de las imágenes para compartir: fondo de marca, nombre arriba, contenido y pie.
+ * `hero` enseña el símbolo en grande a la derecha; sin él, va pequeño junto al nombre.
+ */
+export function OgFrame({
+  images,
+  footer,
+  hero = false,
+  children,
+}: {
+  images: OgImages;
+  footer: string;
+  hero?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        position: "relative",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: "60px 72px",
+        color: "#ffffff",
+        fontFamily: "Outfit",
+        backgroundColor: "#00529f",
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- dentro de ImageResponse */}
+      <img src={images.background} width={1200} height={630} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
+      {hero && (
+        // eslint-disable-next-line @next/next/no-img-element -- dentro de ImageResponse
+        <img src={images.mark} width={430} height={283} alt="" style={{ position: "absolute", right: 64, top: 165 }} />
+      )}
+      <div style={{ display: "flex", alignItems: "center", gap: 22, height: 64 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- dentro de ImageResponse */}
+        {!hero && <img src={images.mark} width={97} height={64} alt="" />}
+        {/* eslint-disable-next-line @next/next/no-img-element -- dentro de ImageResponse */}
+        <img src={images.wordmark} width={300} height={42} alt="" />
+      </div>
+      {children}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            padding: "14px 30px",
+            borderRadius: 999,
+            color: "#012a6c",
+            backgroundColor: "#ffffff",
+            fontSize: 28,
+            fontWeight: 800,
+          }}
+        >
+          {footer}
+        </div>
+        <div style={{ display: "flex", fontSize: 26, fontWeight: 500, color: "#e0f7fa" }}>Una app de BeneficioDiario</div>
+      </div>
+    </div>
+  );
+}
+
+/** Imagen para compartir la app en redes (1200×630). */
+export async function renderOgImage(): Promise<ImageResponse> {
+  const { images, fonts } = await loadOgAssets();
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "64px 80px",
-          color: "#0f172a",
-          fontFamily: "Outfit",
-          backgroundColor: "#ffffff",
-          backgroundImage: "linear-gradient(135deg, #ffffff 0%, #ffffff 45%, #ecfeff 100%)",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- dentro de ImageResponse */}
-          <img src={logoSrc} width={118} height={86} alt="" />
-          <div style={{ display: "flex", fontSize: 66, fontWeight: 800, letterSpacing: -2 }}>
-            <span>{first}</span>
-            <span style={{ color: "#0077b6" }}>{second}</span>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 22, maxWidth: 1000 }}>
-          <div style={{ display: "flex", fontSize: 78, fontWeight: 800, lineHeight: 1.04, letterSpacing: -3 }}>
+      <OgFrame images={images} footer="Gratis y sin publicidad" hero>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 600 }}>
+          <div style={{ display: "flex", fontSize: 66, fontWeight: 800, lineHeight: 1.06, letterSpacing: -2 }}>
             {site.tagline}
           </div>
-          <div style={{ display: "flex", fontSize: 32, fontWeight: 500, color: "#475569" }}>
-            Escanea tickets · Inversiones a precio de hoy · Wallets en solo lectura
+          <div style={{ display: "flex", fontSize: 29, fontWeight: 500, lineHeight: 1.3, color: "#e0f7fa" }}>
+            Tickets, inversiones a precio de hoy y wallets en solo lectura
           </div>
         </div>
-
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div
-            style={{
-              display: "flex",
-              padding: "14px 30px",
-              borderRadius: 999,
-              color: "#ffffff",
-              fontSize: 28,
-              fontWeight: 800,
-              backgroundImage: "linear-gradient(135deg, #0077b6 0%, #005f92 100%)",
-            }}
-          >
-            Gratis y sin publicidad
-          </div>
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: "#475569" }}>
-            Una app de BeneficioDiario
-          </div>
-        </div>
-      </div>
+      </OgFrame>
     ),
-    { ...ogSize, fonts: [regular, heavy] },
+    { ...ogSize, fonts },
   );
 }

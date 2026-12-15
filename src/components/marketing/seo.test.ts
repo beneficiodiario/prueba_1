@@ -219,7 +219,7 @@ describe("JSON-LD", () => {
     for (const absent of ["example.com", "taxID", "vatID", "address", "telephone", "legalName"]) expect(json).not.toContain(absent);
   });
 
-  it("SoftwareApplication ControlDiario lo publica BeneficioDiario, es gratis y no inventa valoraciones", () => {
+  it("SoftwareApplication Velora lo publica BeneficioDiario, es gratis y no inventa valoraciones", () => {
     const app = softwareApplicationJsonLd();
     expect(app.name).toBe(site.name);
     expect(app.publisher).toEqual({ "@id": organizationJsonLd()["@id"] });

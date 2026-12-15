@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# ControlDiario · imagen de producción (Node 24, usuario sin privilegios).
+# Velora · imagen de producción (Node 24, usuario sin privilegios).
 # Vía secundaria: el despliegue principal es Vercel (ver docs/despliegue.md).
 #
 #   docker build -t caudal --build-arg NEXT_PUBLIC_APP_URL=https://caudal.tudominio.com .

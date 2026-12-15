@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import { Logo, OwnerMark } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 import { legal, routes, site, social } from "@/lib/site";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
@@ -44,7 +44,7 @@ const headingClass = "font-display text-xs font-bold uppercase tracking-[0.1em] 
 export function SignatureLine({ className }: { className?: string }) {
   return (
     <p className={cn("flex items-center gap-2", className)}>
-      <LogoMark size={18} />
+      <OwnerMark size={18} />
       <span>
         © {new Date().getFullYear()} {legal.ownerName}. Todos los derechos reservados.
       </span>

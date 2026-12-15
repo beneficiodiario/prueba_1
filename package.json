@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "npm run build && playwright test",
-    "icons": "node scripts/generate-icons.mjs",
+    "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-icons.mjs",
     "cap:sync": "node mobile/prepare-shell.mjs && cap sync",
     "cap:android": "cap open android",
     "cap:ios": "cap open ios"

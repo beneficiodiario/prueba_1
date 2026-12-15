@@ -2,9 +2,9 @@ import type { CapacitorConfig } from "@capacitor/cli";
 import { PRODUCTION_URL, site } from "./src/lib/site";
 
 /**
- * Apps nativas de ControlDiario (Android e iOS) con Capacitor.
+ * Apps nativas de Velora (Android e iOS) con Capacitor.
  *
- * ControlDiario se renderiza en el servidor (sesión, base de datos, API), así que no
+ * Velora se renderiza en el servidor (sesión, base de datos, API), así que no
  * se puede exportar como ficheros estáticos: la app nativa es una "carcasa"
  * fina que carga la web desplegada por HTTPS (`server.url`). Por defecto, la de producción
  * (app.beneficiodiario.com); el inicio de sesión es el código de 6 cifras por correo, que

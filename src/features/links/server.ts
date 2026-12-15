@@ -141,7 +141,7 @@ export async function startPurchase(user: SessionUser, input: unknown): Promise<
   const session = await createCheckout({
     purchaseId: purchase.id,
     amountCents: purchase.amountCents,
-    productName: data.kind === "take" ? "Link destacado en ControlDiario" : "Protección de link (30 días)",
+    productName: data.kind === "take" ? "Link destacado en Velora" : "Protección de link (30 días)",
     description: data.kind === "take" ? "Tu link en «Links de interés» hasta que alguien pague más o hasta el 31 de diciembre." : "Nadie podrá quitar tu link durante 30 días (como mucho hasta el 31 de diciembre).",
     successUrl: `${back}?pago=ok`,
     cancelUrl: `${back}?pago=cancelado`,

@@ -18,12 +18,10 @@ function resolveSiteUrl(): string {
 }
 
 export const site = {
-  name: "ControlDiario",
-  /** El nombre en dos partes, como el de BeneficioDiario: la segunda va en color de marca. */
-  nameParts: ["Control", "Diario"],
+  name: "Velora",
   tagline: "Tus gastos e inversiones, en un solo flujo",
   description:
-    "ControlDiario es la aplicación de BeneficioDiario para controlar gastos, ingresos e inversiones: escanea tickets con la cámara, sigue en tiempo real el valor de tus criptomonedas, acciones y ETF, y consulta el saldo de tus wallets en modo solo lectura.",
+    "Velora es la aplicación de BeneficioDiario para controlar gastos, ingresos e inversiones: escanea tickets con la cámara, sigue en tiempo real el valor de tus criptomonedas, acciones y ETF, y consulta el saldo de tus wallets en modo solo lectura.",
   url: resolveSiteUrl(),
   locale: "es-ES",
   language: "es",

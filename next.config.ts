@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: Object.fromEntries(
     ["/u/**", "/r/**"].map((routes) => [
       routes,
-      ["./node_modules/@fontsource/outfit/files/outfit-latin-{500,800}-normal.woff", "./public/brand/logo-bd.png"],
+      ["./node_modules/@fontsource/outfit/files/outfit-latin-{500,800}-normal.woff", "./public/brand/og-*"],
     ]),
   ),
   experimental: {

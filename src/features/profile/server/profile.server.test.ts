@@ -552,7 +552,7 @@ describe("baja y exportación", () => {
     const json = buildExportJson(await collectUserData(userId), {
       generatedAt: new Date(),
       baseUrl: "https://app.example.test",
-      appName: "ControlDiario",
+      appName: "Velora",
     });
     expect(json.profile).toMatchObject({
       displayName: "Ana Pérez",

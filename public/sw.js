@@ -1,5 +1,5 @@
 /*
- * Service worker de ControlDiario.
+ * Service worker de Velora.
  *
  * Privacidad primero: esta app muestra datos financieros privados, así que
  * NUNCA se guardan en caché páginas HTML, respuestas RSC, llamadas a /api,
@@ -15,10 +15,10 @@
 var CACHE_PREFIX = "controldiario-";
 /**
  * Súbela al cambiar algo que no lleva versión en la URL y se sirve desde caché
- * para siempre: los ficheros de /tesseract/ (al actualizar tesseract.js) o /icons/.
+ * para siempre: los ficheros de /tesseract/ (al actualizar tesseract.js), /icons/ o /brand/.
  * Al activarse, el SW nuevo borra las cachés de la versión anterior.
  */
-var CACHE_VERSION = "v1";
+var CACHE_VERSION = "v2";
 
 /** Cachés y su tamaño máximo (entradas). Las más antiguas se descartan primero. */
 var CACHE_LIMITS = {
