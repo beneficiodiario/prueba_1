@@ -70,7 +70,10 @@ test("robots, sitemap, llms.txt y manifest están publicados", async ({ request 
   const sitemapText = await sitemap.text();
   expect(sitemapText).toContain("<urlset");
   expect(sitemapText).toContain("/legal/privacidad");
-  expect(sitemapText).not.toContain("/app");
+  // Se miran las rutas, no el texto: el propio dominio (https://app.…) ya contiene "/app".
+  const paths = [...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => new URL(loc ?? "").pathname);
+  expect(paths).toContain("/");
+  expect(paths.filter((path) => /^\/(app|api|dev)(\/|$)/.test(path))).toEqual([]);
 
   const llms = await request.get("/llms.txt");
   expect(llms.status()).toBe(200);
