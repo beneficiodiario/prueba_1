@@ -2,7 +2,8 @@ import { SITE, PAGES, faqs } from './seo.js'
 import { LEGAL_PAGES } from './legalPages.js'
 import { INFORMATION_PAGES } from './informationPages.js'
 import { blogPosts } from './content.js'
-import { articleDate, articleJsonLd, documentJsonLd, homeJsonLd } from '../lib/structuredData.js'
+import { articleDate, articleJsonLd, documentJsonLd, homeJsonLd, newsJsonLd } from '../lib/structuredData.js'
+import news from './news.json' with { type: 'json' }
 
 export const DOCUMENT_PAGES = [...INFORMATION_PAGES, ...LEGAL_PAGES]
 export const documentTitle = title => title.includes(SITE.name) ? title : `${title} · ${SITE.name}`
@@ -20,13 +21,19 @@ const NEWS_META = {
   es: {
     title: 'Noticias cripto y bolsa del día · BeneficioDiario',
     description: 'Las noticias más destacadas del día de criptomonedas, bolsa y mercados financieros, seleccionadas por BeneficioDiario y actualizadas automáticamente cada día.',
-    path: '/noticias',
+    path: '/noticias', label: 'Noticias del día',
   },
   en: {
     title: 'Daily crypto and stocks news · BeneficioDiario',
     description: 'The top crypto, stocks and financial market stories of the day, curated by BeneficioDiario and updated automatically every day.',
-    path: '/en/news',
+    path: '/en/news', label: 'Daily news',
   },
+}
+
+export const newsMeta = lang => {
+  const { label, ...meta } = NEWS_META[lang]
+  return { ...meta, lang, alternates: { es: '/noticias', en: '/en/news' }, image: SITE.logo,
+    jsonLd: newsJsonLd({ ...meta, label, items: news.items || [], url: meta.path, lang }) }
 }
 
 export const INDEXABLE_ROUTES = [
@@ -34,9 +41,7 @@ export const INDEXABLE_ROUTES = [
     alternates: { es: '/', en: '/en' }, image: SITE.logo,
     jsonLd: homeJsonLd({ lang, faqs, url: PAGES.home[lang].path }),
   })),
-  ...['es', 'en'].map(lang => ({ ...NEWS_META[lang], lang,
-    alternates: { es: '/noticias', en: '/en/news' }, image: SITE.logo, jsonLd: null,
-  })),
+  ...['es', 'en'].map(newsMeta),
   ...blogPosts.flatMap(post => ['es', 'en'].filter(lang => post.content?.[lang]).map(lang => ({
     ...articleMeta(post, lang), lastmod: post.modifiedAt || articleDate(post),
   }))),

@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
 import { useSeo } from '../lib/seo'
-import { SITE } from '../data/seo'
-import { absoluteUrl } from '../lib/structuredData'
+import { newsMeta } from '../data/routes'
 import { Section, SectionHeader } from '../components/ui/Section'
 import { Card, Badge } from '../components/ui/Card'
 import PageHeader from '../components/PageHeader'
@@ -20,8 +19,6 @@ import newsData from '../data/news.json'
 
 const T = {
   es: {
-    pageTitle: 'Noticias cripto y bolsa · BeneficioDiario',
-    pageDesc: 'Las noticias más destacadas del día de criptomonedas, bolsa y mercados financieros, seleccionadas por BeneficioDiario. Actualizadas automáticamente cada día.',
     eyebrow: 'Noticias del día',
     title: 'Lo que mueve hoy a cripto y a bolsa',
     sub: 'Resumen diario de las noticias más relevantes de criptomonedas, mercados tradicionales y los proyectos que seguimos. Actualizado automáticamente.',
@@ -33,8 +30,6 @@ const T = {
     disclaimer: 'Resúmenes editoriales con enlace a la fuente original. No es asesoramiento financiero: contrasta antes de operar.',
   },
   en: {
-    pageTitle: 'Crypto and stocks news · BeneficioDiario',
-    pageDesc: 'The top crypto, stocks and financial market stories of the day, curated by BeneficioDiario. Updated automatically every day.',
     eyebrow: 'Daily news',
     title: 'What moves crypto and stocks today',
     sub: 'Daily summary of the most relevant stories from crypto, traditional markets and the projects we follow. Updated automatically.',
@@ -69,59 +64,8 @@ function timeAgo(iso, lang) {
   return formatDate(iso, lang)
 }
 
-function newsListJsonLd({ lang, items, url }) {
-  const siteUrl = SITE.url
-  const path = url || (lang === 'en' ? '/en/news' : '/noticias')
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'CollectionPage',
-        '@id': absoluteUrl(path),
-        name: T[lang].pageTitle,
-        description: T[lang].pageDesc,
-        inLanguage: lang,
-        url: absoluteUrl(path),
-        isAccessibleForFree: true,
-        publisher: { '@type': 'Organization', name: SITE.name, url: siteUrl, logo: absoluteUrl(SITE.logo) },
-      },
-      {
-        '@type': 'ItemList',
-        itemListElement: items.map((item, idx) => ({
-          '@type': 'ListItem',
-          position: idx + 1,
-          item: {
-            '@type': 'NewsArticle',
-            headline: item.title?.[lang] || item.title?.es,
-            description: item.summary?.[lang] || item.summary?.es,
-            datePublished: item.publishedAt,
-            dateModified: item.publishedAt,
-            inLanguage: lang,
-            isAccessibleForFree: true,
-            author: {
-              '@type': 'Organization',
-              name: item.source?.name || SITE.name,
-              url: item.source?.url || siteUrl,
-            },
-            publisher: { '@type': 'Organization', name: SITE.name, url: siteUrl },
-            mainEntityOfPage: item.source?.url || absoluteUrl(path),
-          },
-        })),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: lang === 'en' ? 'Home' : 'Inicio', item: absoluteUrl(lang === 'en' ? '/en' : '/') },
-          { '@type': 'ListItem', position: 2, name: T[lang].eyebrow, item: absoluteUrl(path) },
-        ],
-      },
-    ],
-  }
-}
-
 export default function NewsPage({ lang = 'es' }) {
   const t = T[lang] || T.es
-  const path = lang === 'en' ? '/en/news' : '/noticias'
   const items = useMemo(() => newsData?.items || [], [])
   const [filter, setFilter] = useState('all')
 
@@ -130,15 +74,7 @@ export default function NewsPage({ lang = 'es' }) {
     return items.filter(n => n.category === filter)
   }, [items, filter])
 
-  useSeo({
-    title: t.pageTitle,
-    description: t.pageDesc,
-    path,
-    lang,
-    image: SITE.logo,
-    alternates: { es: '/noticias', en: '/en/news' },
-    jsonLd: newsListJsonLd({ lang, items, url: path }),
-  })
+  useSeo(newsMeta(lang))
 
   return (
     <div className="min-h-screen bg-bg text-fg transition-colors duration-slow">
@@ -151,6 +87,7 @@ export default function NewsPage({ lang = 'es' }) {
       <main id="contenido">
         <Section tone="base" width="content">
           <SectionHeader
+            as="h1"
             eyebrow={t.eyebrow}
             eyebrowIcon={FiRadio}
             title={t.title}
@@ -229,9 +166,9 @@ export default function NewsPage({ lang = 'es' }) {
                           )}
                         </div>
 
-                        <h3 className="font-display font-bold text-lg sm:text-xl text-fg mb-3 text-balance">
+                        <h2 className="font-display font-bold text-lg sm:text-xl text-fg mb-3 text-balance">
                           {title}
-                        </h3>
+                        </h2>
 
                         <p className="font-body text-sm text-fg-muted mb-5 flex-1 line-clamp-3">
                           {summary}
