@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T22:38:48.680Z",
+  "updatedAt": "2026-12-15T03:15:23.017Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "bitcoin-lucha-por-evitar-la-racha-de-caidas-semanales-mas-la",
+      "id": "el-hashrate-de-bitcoin-rompe-un-record-y-acumula-133-dias-de",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Bitcoin lucha por evitar la racha de caídas semanales más larga de su historia",
-        "en": "Bitcoin lucha por evitar la racha de caídas semanales más larga de su historia"
+        "es": "El hashrate de Bitcoin rompe un récord y acumula 133 días de caída",
+        "en": "El hashrate de Bitcoin rompe un récord y acumula 133 días de caída"
       },
       "summary": {
-        "es": "Mientras los desarrolladores buscan soluciones a la amenaza cuántica, la Reserva Federal estadounidense le complica el panorama a BTC. La nota Bitcoin lucha por evitar la racha de caídas semanales más larga de su historia se publicó primero en CriptoNoticias…",
-        "en": "Mientras los desarrolladores buscan soluciones a la amenaza cuántica, la Reserva Federal estadounidense le complica el panorama a BTC. La nota Bitcoin lucha por evitar la racha de caídas semanales más larga de su historia se publicó primero en CriptoNoticias…"
+        "es": "El deterioro de la rentabilidad obliga a apagar equipos y empuja a algunos mineros a buscar negocios en la inteligencia artificial. La nota El hashrate de Bitcoin rompe un récord y acumula 133 días de caída se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "El deterioro de la rentabilidad obliga a apagar equipos y empuja a algunos mineros a buscar negocios en la inteligencia artificial. La nota El hashrate de Bitcoin rompe un récord y acumula 133 días de caída se publicó primero en CriptoNoticias - Noticias de…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/bitcoin-evitar-racha-caidas-semanales-larga-historia/"
+        "url": "https://www.criptonoticias.com/mineria/hashrate-bitcoin-rompe-record-acumula-133-dias-caida/"
       },
-      "publishedAt": "2026-12-13T12:31:30.000Z",
+      "publishedAt": "2026-12-14T22:37:41.000Z",
       "tags": []
     },
     {
-      "id": "taiwan-crece-como-china-en-los-80-gracias-a-la-ia-la-pregunt",
-      "category": "ai",
-      "importance": "high",
-      "title": {
-        "es": "Taiwán crece como China en los 80 gracias a la IA. La pregunta es cuánto durará",
-        "en": "Taiwán crece como China en los 80 gracias a la IA. La pregunta es cuánto durará"
-      },
-      "summary": {
-        "es": "El boom de la IA va por barrios, aún no tenemos muy claro quién gana con los centros de datos, pero si hay un lugar que se está viendo beneficiado por esta industria, ese es Taiwán: según su oficina de estadística (DGBAS), en 2026 crecerán hasta el 13,28 %,…",
-        "en": "El boom de la IA va por barrios, aún no tenemos muy claro quién gana con los centros de datos, pero si hay un lugar que se está viendo beneficiado por esta industria, ese es Taiwán: según su oficina de estadística (DGBAS), en 2026 crecerán hasta el 13,28 %,…"
-      },
-      "source": {
-        "name": "Xataka",
-        "url": "https://www.xataka.com/empresas-y-economia/taiwan-crece-como-china-80-gracias-a-ia-pregunta-cuanto-durara"
-      },
-      "publishedAt": "2026-12-13T12:00:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "hackers-criptografos-y-negocios-quien-gana-si-se-restringe-l",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Hackers, criptógrafos y negocios: ¿quién gana si se restringe la IA?",
-        "en": "Hackers, criptógrafos y negocios: ¿quién gana si se restringe la IA?"
-      },
-      "summary": {
-        "es": "OpenAI y Anthropic restringen la IA para proteger Internet. Más de 200 criptógrafos advierten que podrían conseguir el efecto contrario. La nota Hackers, criptógrafos y negocios: ¿quién gana si se restringe la IA? se publicó primero en CriptoNoticias -…",
-        "en": "OpenAI y Anthropic restringen la IA para proteger Internet. Más de 200 criptógrafos advierten que podrían conseguir el efecto contrario. La nota Hackers, criptógrafos y negocios: ¿quién gana si se restringe la IA? se publicó primero en CriptoNoticias -…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/hackers-criptografos-negocios-openai-anthropic-ia-restriccion-carta/"
-      },
-      "publishedAt": "2026-12-13T14:37:11.000Z",
-      "tags": []
-    },
-    {
-      "id": "inscriben-una-inteligencia-artificial-en-bitcoin-para-proteg",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Inscriben una inteligencia artificial en Bitcoin para protegerla de la censura",
-        "en": "Inscriben una inteligencia artificial en Bitcoin para protegerla de la censura"
-      },
-      "summary": {
-        "es": "El modelo de lenguaje, denominado Brok, puede ejecutarse sin depender de los servidores de una empresa de inteligencia artificial. La nota Inscriben una inteligencia artificial en Bitcoin para protegerla de la censura se publicó primero en CriptoNoticias -…",
-        "en": "El modelo de lenguaje, denominado Brok, puede ejecutarse sin depender de los servidores de una empresa de inteligencia artificial. La nota Inscriben una inteligencia artificial en Bitcoin para protegerla de la censura se publicó primero en CriptoNoticias -…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/inscriben-inteligencia-artificial-bitcoin-protegerla-censura/"
-      },
-      "publishedAt": "2026-12-13T18:18:11.000Z",
-      "tags": []
-    },
-    {
-      "id": "entre-cientos-y-miles-de-millones-de-dolares-ya-sabemos-el-c",
-      "category": "ai",
-      "importance": "high",
-      "title": {
-        "es": "\"Entre cientos y miles de millones de dólares\": ya sabemos el coste estimado de Anthropic para romper el cifrado ECC",
-        "en": "\"Entre cientos y miles de millones de dólares\": ya sabemos el coste estimado de Anthropic para romper el cifrado ECC"
-      },
-      "summary": {
-        "es": "Cuando la NSA lanzó la semana pasada una inusual alerta pública y nueve gigantes tecnológicos (de Google y Apple a Microsoft, Meta o Cloudflare) pidieron en bloque migrar cuanto antes al cifrado poscuántico, muchos nos quedamos pensando que nos faltaba por…",
-        "en": "Cuando la NSA lanzó la semana pasada una inusual alerta pública y nueve gigantes tecnológicos (de Google y Apple a Microsoft, Meta o Cloudflare) pidieron en bloque migrar cuanto antes al cifrado poscuántico, muchos nos quedamos pensando que nos faltaba por…"
-      },
-      "source": {
-        "name": "Xataka",
-        "url": "https://www.xataka.com/empresas-y-economia/cientos-miles-millones-dolares-sabemos-coste-estimado-anthropic-para-romper-cifrado-ecc"
-      },
-      "publishedAt": "2026-12-10T09:52:21.000Z",
-      "tags": []
-    },
-    {
-      "id": "presidente-xi-jinping-llega-a-miami-para-participar-de-cumbr",
+      "id": "putin-asegura-que-la-guerra-de-ucrania-no-es-una-invasion-il",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Presidente Xi Jinping llega a Miami para participar de cumbre del G20",
-        "en": "Presidente Xi Jinping llega a Miami para participar de cumbre del G20"
+        "es": "Putin asegura que la guerra de Ucrania \"no es una invasión ilegal\" en una desafiante intervención en la cumbre del G-20",
+        "en": "Putin asegura que la guerra de Ucrania \"no es una invasión ilegal\" en una desafiante intervención en la cumbre del G-20"
       },
       "summary": {
-        "es": "El mandatario chino tiene en su agenda, entre otras citas, una cena con Donald Trump y un discurso como parte del encuentro internacional.",
-        "en": "El mandatario chino tiene en su agenda, entre otras citas, una cena con Donald Trump y un discurso como parte del encuentro internacional."
+        "es": "El presidente Vladimir Putin negó que Rusia hubiera invadido Ucrania, en una desafiante intervención durante la cumbre del G-20, organizada por Trump en su complejo de golf en Florida.",
+        "en": "El presidente Vladimir Putin negó que Rusia hubiera invadido Ucrania, en una desafiante intervención durante la cumbre del G-20, organizada por Trump en su complejo de golf en Florida."
+      },
+      "source": {
+        "name": "BBC Mundo",
+        "url": "https://www.bbc.com/mundo/articles/c6z0kzvm27dyo?at_medium=RSS&amp;at_campaign=rss"
+      },
+      "publishedAt": "2026-12-14T22:15:43.000Z",
+      "tags": []
+    },
+    {
+      "id": "es-una-tecnologia-muy-poderosa-pero-puede-que-nos-mate-y-les",
+      "category": "ai",
+      "importance": "high",
+      "title": {
+        "es": "\"Es una tecnología muy poderosa, pero puede que nos mate y les quite el trabajo\", los expertos en IA discrepan con Altman y Amodei",
+        "en": "\"Es una tecnología muy poderosa, pero puede que nos mate y les quite el trabajo\", los expertos en IA discrepan con Altman y Amodei"
+      },
+      "summary": {
+        "es": "Aunque por sus declaraciones pueda parecer que los CEO de los grandes laboratorios de la IA inventaron la tecnología que les ha hecho millonarios, en realidad son prácticamente unos recién llegados, si se les compara con investigadores que llevan en este…",
+        "en": "Aunque por sus declaraciones pueda parecer que los CEO de los grandes laboratorios de la IA inventaron la tecnología que les ha hecho millonarios, en realidad son prácticamente unos recién llegados, si se les compara con investigadores que llevan en este…"
+      },
+      "source": {
+        "name": "Xataka",
+        "url": "https://www.xataka.com/robotica-e-ia/tecnologia-muy-poderosa-puede-que-nos-mate-les-quite-trabajo-expertos-ia-discrepan-altman-amodei"
+      },
+      "publishedAt": "2026-12-14T19:10:20.000Z",
+      "tags": []
+    },
+    {
+      "id": "china-se-esta-quedando-con-el-video-con-ia-y-ni-el-enfado-de",
+      "category": "ai",
+      "importance": "high",
+      "title": {
+        "es": "China se está quedando con el vídeo con IA. Y ni el enfado de Hollywood lo ha podido frenar",
+        "en": "China se está quedando con el vídeo con IA. Y ni el enfado de Hollywood lo ha podido frenar"
+      },
+      "summary": {
+        "es": "En Magnific, la antigua Freepik, 93 de cada 100 vídeos hechos con IA salen ya de un modelo asiático. Hace un año eran 87. Lo cuenta en su informe sobre Hollywood e IA, que compara los datos de octubre de 2026 con el mismo mes del año anterior. Tras de ese…",
+        "en": "En Magnific, la antigua Freepik, 93 de cada 100 vídeos hechos con IA salen ya de un modelo asiático. Hace un año eran 87. Lo cuenta en su informe sobre Hollywood e IA, que compara los datos de octubre de 2026 con el mismo mes del año anterior. Tras de ese…"
+      },
+      "source": {
+        "name": "Xataka",
+        "url": "https://www.xataka.com/robotica-e-ia/china-se-esta-quedando-video-ia-enfado-hollywood-ha-podido-frenar"
+      },
+      "publishedAt": "2026-12-14T18:01:19.000Z",
+      "tags": []
+    },
+    {
+      "id": "marcar-en-vez-de-congelar-la-alternativa-para-proteger-los-b",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Marcar en vez de congelar: la alternativa para proteger los BTC vulnerables a la cuántica",
+        "en": "Marcar en vez de congelar: la alternativa para proteger los BTC vulnerables a la cuántica"
+      },
+      "summary": {
+        "es": "La idea podría cambiar las reglas del mercado: no todos los bitcoin tendrían las mismas condiciones para ser aceptados. La nota Marcar en vez de congelar: la alternativa para proteger los BTC vulnerables a la cuántica se publicó primero en CriptoNoticias -…",
+        "en": "La idea podría cambiar las reglas del mercado: no todos los bitcoin tendrían las mismas condiciones para ser aceptados. La nota Marcar en vez de congelar: la alternativa para proteger los BTC vulnerables a la cuántica se publicó primero en CriptoNoticias -…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tecnologia/marcar-vez-congelar-alternativa-proteger-btc-vulnerables-cuantica/"
+      },
+      "publishedAt": "2026-12-14T23:17:26.000Z",
+      "tags": []
+    },
+    {
+      "id": "ciudadela-interior-xii-el-ladron-no-era-cuantico",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Ciudadela Interior XII: el ladrón no era cuántico",
+        "en": "Ciudadela Interior XII: el ladrón no era cuántico"
+      },
+      "summary": {
+        "es": "Mientras el mercado temía a la computación cuántica, un fallo de aleatoriedad en el líder de las hardware wallets dejaba camino libre al robo. La nota Ciudadela Interior XII: el ladrón no era cuántico se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "Mientras el mercado temía a la computación cuántica, un fallo de aleatoriedad en el líder de las hardware wallets dejaba camino libre al robo. La nota Ciudadela Interior XII: el ladrón no era cuántico se publicó primero en CriptoNoticias - Noticias de…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/opinion/ciudadela-interior-xii-ladron-no-era-cuantico/"
+      },
+      "publishedAt": "2026-12-14T22:00:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "ucrania-muerte-de-civiles-alcanza-los-mayores-niveles-desde-",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Ucrania: muerte de civiles alcanza los mayores niveles desde 2022",
+        "en": "Ucrania: muerte de civiles alcanza los mayores niveles desde 2022"
+      },
+      "summary": {
+        "es": "El alto comisionado de la ONU para los derechos humanos criticó a Rusia por el uso masivo de armas contra la población y llamó a Moscú a poner fin a la guerra.",
+        "en": "El alto comisionado de la ONU para los derechos humanos criticó a Rusia por el uso masivo de armas contra la población y llamó a Moscú a poner fin a la guerra."
       },
       "source": {
         "name": "DW Español",
-        "url": "https://www.dw.com/es/presidente-xi-jinping-llega-a-miami-para-participar-de-cumbre-del-g20/a-80214008?maca=spa-rss-sp-all-1122-rdf"
+        "url": "https://www.dw.com/es/ucrania-muerte-de-civiles-alcanza-los-mayores-niveles-desde-2022/a-80223908?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-13T20:04:00.000Z",
+      "publishedAt": "2026-12-14T17:58:00.000Z",
       "tags": []
     },
     {
-      "id": "las-acciones-chinas-son-una-ganga-o-una-trampa-de-valor-ener",
+      "id": "deutsche-bank-y-bofa-revelan-hacia-donde-se-dirige-el-mercad",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "¿Las acciones chinas son una ganga o una trampa de valor? Enero trae dos pruebas",
-        "en": "¿Las acciones chinas son una ganga o una trampa de valor? Enero trae dos pruebas"
+        "es": "Deutsche Bank y BofA revelan hacia dónde se dirige el mercado de acciones de Estados Unidos en 2027",
+        "en": "Deutsche Bank y BofA revelan hacia dónde se dirige el mercado de acciones de Estados Unidos en 2027"
       },
       "summary": {
-        "es": "Shanghái apenas se movió mientras que el S&P 500 cayó un 7,8%, reduciendo la brecha récord de acciones de China con Estados Unidos sin un rally. El post ¿Las acciones chinas son una ganga o una trampa de valor? Enero trae dos pruebas fue visto por primera…",
-        "en": "Shanghái apenas se movió mientras que el S&P 500 cayó un 7,8%, reduciendo la brecha récord de acciones de China con Estados Unidos sin un rally. El post ¿Las acciones chinas son una ganga o una trampa de valor? Enero trae dos pruebas fue visto por primera…"
+        "es": "Los objetivos del S&P 500 para 2027 en Wall Street van desde 7,800 hasta 9,000. Mira por qué Bank of America es el banco más cauteloso. El post Deutsche Bank y BofA revelan hacia dónde se dirige el mercado de acciones de Estados Unidos en 2027 fue visto por…",
+        "en": "Los objetivos del S&P 500 para 2027 en Wall Street van desde 7,800 hasta 9,000. Mira por qué Bank of America es el banco más cauteloso. El post Deutsche Bank y BofA revelan hacia dónde se dirige el mercado de acciones de Estados Unidos en 2027 fue visto por…"
       },
       "source": {
         "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/china-record-bursatil-permanece-estancado/"
+        "url": "https://es.beincrypto.com/objetivos-sp-500-wall-street-2027/"
       },
-      "publishedAt": "2026-12-13T09:38:35.000Z",
-      "tags": []
-    },
-    {
-      "id": "cathie-wood-sigue-vendiendo-nvidia-mientras-la-accion-devuel",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "Cathie Wood sigue vendiendo Nvidia mientras la acción devuelve su rally del 31% impulsado por Huang",
-        "en": "Cathie Wood sigue vendiendo Nvidia mientras la acción devuelve su rally del 31% impulsado por Huang"
-      },
-      "summary": {
-        "es": "ARK de Cathie Wood vendió $6.9M más en Nvidia mientras la acción devolvía su rally del 31%. Su venta de noviembre superó el valor de hoy por $16M. El post Cathie Wood sigue vendiendo Nvidia mientras la acción devuelve su rally del 31% impulsado por Huang fue…",
-        "en": "ARK de Cathie Wood vendió $6.9M más en Nvidia mientras la acción devolvía su rally del 31%. Su venta de noviembre superó el valor de hoy por $16M. El post Cathie Wood sigue vendiendo Nvidia mientras la acción devuelve su rally del 31% impulsado por Huang fue…"
-      },
-      "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/cathie-wood-ark-venta-nvidia-ida-y-vuelta/"
-      },
-      "publishedAt": "2026-12-13T21:29:15.000Z",
+      "publishedAt": "2026-12-14T23:00:00.000Z",
       "tags": []
     }
   ]
