@@ -443,8 +443,8 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
               label="Enlace de tu perfil"
               url={publicLink}
               what="tu perfil"
-              shareTitle={`${profile.displayName} en ControlDiario`}
-              shareText="Mira mi perfil en ControlDiario."
+              shareTitle={`${profile.displayName} en Velora`}
+              shareText="Mira mi perfil en Velora."
             />
           )}
         </Card>
@@ -545,8 +545,8 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
             label="Tu enlace de invitación"
             url={inviteUrl(origin, profile.referralCode)}
             what="invitación"
-            shareTitle="Te invito a ControlDiario"
-            shareText="Te invito a ControlDiario: gastos, tickets e inversiones en un solo sitio. Es gratis."
+            shareTitle="Te invito a Velora"
+            shareText="Te invito a Velora: gastos, tickets e inversiones en un solo sitio. Es gratis."
           />
         </Card>
       </section>

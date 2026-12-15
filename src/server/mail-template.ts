@@ -2,12 +2,13 @@ import "server-only";
 import { PRODUCTION_URL, legal, site, social } from "@/lib/site";
 
 /**
- * Plantilla de los correos de ControlDiario: logo de BeneficioDiario, contenido y firma.
+ * Plantilla de los correos de Velora: logo de la app, contenido y firma de BeneficioDiario.
  * HTML de tablas y estilos en línea (lo que entienden los clientes de correo). Las imágenes
  * se cargan siempre del dominio publicado: en un correo no sirve una dirección local.
  */
 
-const LOGO_URL = `${PRODUCTION_URL}/brand/logo-bd-email.png`;
+const LOGO_URL = `${PRODUCTION_URL}/brand/velora-email.png`;
+const OWNER_LOGO_URL = `${PRODUCTION_URL}/brand/logo-bd-email.png`;
 const FONT_TITLE = "'Outfit','Inter Tight',-apple-system,'Segoe UI',Arial,sans-serif";
 const FONT_BODY = "'Inter Tight',-apple-system,'Segoe UI',Arial,sans-serif";
 
@@ -16,7 +17,7 @@ export function escapeHtml(value: string): string {
 }
 
 const wordmark = (size: number) =>
-  `<span style="font-family:${FONT_TITLE};font-size:${size}px;font-weight:700;color:#0f172a">${site.nameParts[0]}<span style="color:#0077b6">${site.nameParts[1]}</span></span>`;
+  `<span style="font-family:${FONT_TITLE};font-size:${size}px;font-weight:700;color:#0f172a">${escapeHtml(site.name)}</span>`;
 
 const link = (href: string, label: string) => `<a href="${href}" style="color:#0077b6;text-decoration:none">${label}</a>`;
 
@@ -49,14 +50,14 @@ export function mailHtml(preheader: string, content: string): string {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:24px">
 <tr><td style="padding:28px 32px 4px">
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td style="padding-right:12px"><img src="${LOGO_URL}" width="48" height="35" alt="${escapeHtml(legal.ownerName)}" style="display:block;border:0"></td>
+    <td style="padding-right:12px"><img src="${LOGO_URL}" width="44" height="44" alt="" style="display:block;border:0"></td>
     <td>${wordmark(22)}</td>
   </tr></table>
 </td></tr>
 <tr><td style="padding:16px 32px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${content}</table></td></tr>
 <tr><td style="padding:20px 32px 28px;border-top:1px solid #e2e8f0;font-size:12px;line-height:20px;color:#64748b">
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td style="padding-right:10px"><img src="${LOGO_URL}" width="28" height="20" alt="" style="display:block;border:0"></td>
+    <td style="padding-right:10px"><img src="${OWNER_LOGO_URL}" width="28" height="20" alt="" style="display:block;border:0"></td>
     <td style="font-family:${FONT_TITLE};font-size:15px;font-weight:700;color:#0f172a">Beneficio<span style="color:#0077b6">Diario</span></td>
   </tr></table>
   <div style="padding-top:10px">${escapeHtml(site.name)} es una app de ${link(legal.ownerUrl, legal.ownerName)}.</div>

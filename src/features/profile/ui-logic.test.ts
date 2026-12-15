@@ -138,8 +138,8 @@ describe("enlaces y referidos", () => {
 
   it("cuenta invitaciones sin nombres", () => {
     expect(invitedLabel(0)).toMatch(/Aún no/);
-    expect(invitedLabel(1)).toBe("1 persona invitada por ti ya usa ControlDiario.");
-    expect(invitedLabel(4)).toBe("4 personas invitadas por ti ya usan ControlDiario.");
+    expect(invitedLabel(1)).toBe("1 persona invitada por ti ya usa Velora.");
+    expect(invitedLabel(4)).toBe("4 personas invitadas por ti ya usan Velora.");
   });
 
   it("el enlace de denuncia va al correo de contacto con el perfil", () => {

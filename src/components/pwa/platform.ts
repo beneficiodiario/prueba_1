@@ -14,7 +14,7 @@ export interface PlatformInfo {
   iosSafari: boolean;
   /** Navegador integrado de otra app (Instagram, Facebook, TikTok…): no permite instalar. */
   inAppBrowser: boolean;
-  /** Dentro de la app nativa de ControlDiario (Capacitor). */
+  /** Dentro de la app nativa de Velora (Capacitor). */
   nativeShell: boolean;
   mobile: boolean;
 }

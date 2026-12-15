@@ -359,7 +359,7 @@ export function buildTransactionsCsv(
   return CSV_BOM + lines.join(CSV_EOL) + CSV_EOL;
 }
 
-/** "controldiario-datos-2026-12-02.json" */
+/** "velora-datos-2026-12-02.json" */
 export function exportFilename(appName: string, kind: "datos" | "movimientos", isoDate: string, ext: "json" | "csv"): string {
   const slug =
     appName

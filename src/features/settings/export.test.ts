@@ -153,7 +153,7 @@ describe("CSV: escapado y fórmulas", () => {
   });
 
   it("genera el nombre de fichero a partir del nombre de la app", () => {
-    expect(exportFilename(site.name, "datos", "2026-12-02", "json")).toBe("controldiario-datos-2026-12-02.json");
+    expect(exportFilename(site.name, "datos", "2026-12-02", "json")).toBe("velora-datos-2026-12-02.json");
     expect(exportFilename("Mi Aplicación", "movimientos", "2026-01-05", "csv")).toBe("mi-aplicacion-movimientos-2026-01-05.csv");
   });
 });
@@ -273,7 +273,7 @@ describe("exportación JSON (con base de datos)", () => {
       appName: site.name,
     });
 
-    expect(json.format).toBe("controldiario-export");
+    expect(json.format).toBe("velora-export");
     expect(json.generatedAt).toBe("2026-12-02T09:00:00.000Z");
     expect(json.account).toMatchObject({ id: ana, name: "Ana" });
     // Las marcas de tiempo (números en la base de datos) se exportan como texto ISO.

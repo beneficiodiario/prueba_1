@@ -201,8 +201,8 @@ export function withReferral(href: string, code: string | null): string {
 
 export function invitedLabel(count: number): string {
   if (count <= 0) return "Aún no hay nadie que haya empezado a usar la app con tu invitación.";
-  if (count === 1) return "1 persona invitada por ti ya usa ControlDiario.";
-  return `${count} personas invitadas por ti ya usan ControlDiario.`;
+  if (count === 1) return "1 persona invitada por ti ya usa Velora.";
+  return `${count} personas invitadas por ti ya usan Velora.`;
 }
 
 /**

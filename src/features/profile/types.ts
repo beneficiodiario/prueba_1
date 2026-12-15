@@ -4,10 +4,10 @@ import type { FrameId, FrameState, MetricId, Metrics } from "./catalog";
 export const HANDLE_RE = /^[a-z0-9](?:[a-z0-9._-]{1,18}[a-z0-9])$/;
 export const RESERVED_HANDLES: readonly string[] = [
   "admin", "administrador", "soporte", "ayuda", "api", "app", "login", "registro", "legal", "perfil",
-  "beneficiodiario", "controldiario", "oficial", "root", "sistema", "contacto",
+  "beneficiodiario", "controldiario", "velora", "oficial", "root", "sistema", "contacto",
 ];
 /** Marcas que nadie puede usar como nombre ni dirección (ni con puntos o guiones entre medias). */
-export const RESERVED_BRANDS: readonly string[] = ["beneficiodiario", "controldiario"];
+export const RESERVED_BRANDS: readonly string[] = ["beneficiodiario", "controldiario", "velora"];
 
 /**
  * Dirección reservada: una de la lista, una que quitando `.`, `_` y `-` da una de la lista

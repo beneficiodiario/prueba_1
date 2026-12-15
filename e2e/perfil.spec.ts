@@ -70,7 +70,7 @@ test.describe("perfil: foto, marco, perfil público e invitación", () => {
 
       // La invitación lleva al registro con el código.
       await visitor.goto(invitePath);
-      await expect(visitor.getByRole("heading", { level: 1, name: new RegExp(`${publicName} te invita a ControlDiario`) })).toBeVisible();
+      await expect(visitor.getByRole("heading", { level: 1, name: new RegExp(`${publicName} te invita a Velora`) })).toBeVisible();
       await visitor.getByRole("link", { name: "Crear mi cuenta gratis" }).click();
       await visitor.waitForURL(`**/registro?ref=${code}`);
       await expect(visitor.getByRole("heading", { name: "Crea tu cuenta" })).toBeVisible();

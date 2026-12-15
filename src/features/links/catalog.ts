@@ -110,7 +110,7 @@ export const INTEREST_LINKS: InterestLink[] = [
     reward: "Descuento o regalo con el enlace según la promoción vigente de Ledger.",
     watchOut: [
       "Nadie de Ledger te pedirá nunca tu frase de recuperación. Si alguien lo hace, es una estafa.",
-      "ControlDiario solo lee saldos con direcciones públicas: jamás escribas tu frase en ninguna app.",
+      "Velora solo lee saldos con direcciones públicas: jamás escribas tu frase en ninguna app.",
     ],
     reviewedAt: "2026-12-12",
   },

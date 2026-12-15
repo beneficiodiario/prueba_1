@@ -38,28 +38,8 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
       </head>
       <body>
         <main>
-          <svg width="64" height="64" viewBox="0 0 40 40" aria-hidden="true">
-            <defs>
-              <linearGradient id="ge-g" x1="4" y1="3" x2="36" y2="37" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#22d3ee" />
-                <stop offset="0.55" stopColor="#00b4d8" />
-                <stop offset="1" stopColor="#0077b6" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M20 1.5c7.4 0 12.6 1.3 15.4 4.1S39.5 12.6 39.5 20s-1.3 11.6-4.1 14.4S27.4 38.5 20 38.5 7.4 37.2 4.6 34.4.5 27.4.5 20 1.8 8.4 4.6 5.6 12.6 1.5 20 1.5Z"
-              fill="url(#ge-g)"
-            />
-            <path d="M9.5 16.2c3.5-3.2 7-3.2 10.5 0s7 3.2 10.5 0" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" fill="none" />
-            <path
-              d="M9.5 24.4c3.5-3.2 7-3.2 10.5 0s7 3.2 10.5 0"
-              stroke="#fff"
-              strokeOpacity="0.68"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              fill="none"
-            />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element -- sin layout ni optimizador: fichero estático propio */}
+          <img src="/brand/velora-icon.svg" width="64" height="64" alt="" />
           <h1>Algo ha fallado</h1>
           <p>
             {site.name} no ha podido cargar esta página. Tus datos están a salvo: no se ha perdido nada. Vuelve a intentarlo
