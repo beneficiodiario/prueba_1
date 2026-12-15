@@ -39,7 +39,8 @@ for (const page of [...INDEXABLE_ROUTES, NOT_FOUND_META]) {
     ...Object.entries(page.alternates ? { ...page.alternates, 'x-default': page.alternates.es } : {}).map(([lang, path]) => `<link rel="alternate" hreflang="${lang}" href="${esc(absoluteUrl(path))}" />`),
     ...(page.jsonLd ? [`<script type="application/ld+json">${JSON.stringify(page.jsonLd).replaceAll('<', '\\u003c')}</script>`] : []),
   ].join('\n    ')
-  const body = await renderPage(page.path)
+  // React emite por bloques y deja un carácter nulo cuando una letra de varios bytes cae en el límite.
+  const body = (await renderPage(page.path)).replaceAll('\0', '')
   const html = template.replace(/<html lang="[^"]+">/, `<html lang="${page.lang}">`)
     .replace('</head>', `${head}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`)

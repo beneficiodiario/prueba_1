@@ -25,6 +25,7 @@ test('Cada URL indexable sirve su propio contenido completo y un solo conjunto d
     assert.ok(html.includes(`<html lang="${page.lang}">`), page.path)
     assert.ok(!html.includes('data-msg=') && !html.includes('data-stck='), `Error SSR: ${page.path}`)
     assert.ok(!html.includes('noindex'), page.path)
+    assert.ok(!html.includes('\0'), `Carácter nulo: ${page.path}`)
     assert.ok(!html.includes('googletagmanager.com/gtag') && !html.includes('<script async src="https://pagead2.'), page.path)
     const title = html.match(/<title>(.*?)<\/title>/)[1]
     assert.ok(!titles.has(title), `Título duplicado: ${page.path}`)
