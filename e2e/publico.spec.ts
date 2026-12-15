@@ -50,6 +50,17 @@ for (const [path, title] of [
   });
 }
 
+for (const path of ["/control-de-gastos", "/escanear-tickets", "/seguimiento-de-inversiones", "/dividir-gastos"]) {
+  test(`página de función ${path}`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${path}$`));
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+}
+
 test("una dirección que no existe muestra la página 404 propia", async ({ page }) => {
   const response = await page.goto("/esta-pagina-no-existe");
   expect(response?.status()).toBe(404);

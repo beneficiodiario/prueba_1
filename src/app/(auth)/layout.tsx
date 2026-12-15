@@ -82,7 +82,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
             {t("Tu dinero, en un solo flujo.", "Your money, in a single flow.")}
           </h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-white/80">
-            {t("Apunta gastos en segundos, escanea tus tickets y sigue tus inversiones y wallets en tiempo real. Todo en un mismo sitio, sin hojas de cálculo.", "Log expenses in seconds, scan your receipts and follow your investments and wallets in real time. All in one place, no spreadsheets.")}
+            {t("Apunta gastos en segundos, escanea tus tickets y sigue tus inversiones y wallets. Todo en un mismo sitio, sin hojas de cálculo.", "Log expenses in seconds, scan your receipts and follow your investments and wallets. All in one place, no spreadsheets.")}
           </p>
         </div>
         <FlowWave intensity={0.85} className="relative h-[38%] min-h-56 w-full" />

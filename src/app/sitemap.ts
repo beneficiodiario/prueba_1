@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
+import { guides } from "@/components/marketing/guides";
 import { legal, routes, site } from "@/lib/site";
+
+/** Última vez que cambió el contenido de la portada. Cámbiala al editarla, no en cada despliegue. */
+const HOME_UPDATED = "2026-12-15";
 
 /**
  * Todas las URL públicas e indexables. Ni la zona privada (/app) ni las pantallas
@@ -7,11 +11,16 @@ import { legal, routes, site } from "@/lib/site";
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const legalDate = new Date(`${legal.lastUpdated}T00:00:00Z`);
-  const now = new Date();
   const url = (path: string) => (path === routes.home ? `${site.url}/` : `${site.url}${path}`);
 
   return [
-    { url: url(routes.home), lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: url(routes.home), lastModified: new Date(HOME_UPDATED), changeFrequency: "weekly", priority: 1 },
+    ...guides.map((guide) => ({
+      url: url(guide.path),
+      lastModified: new Date(guide.updated),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     { url: url(routes.legal.privacy), lastModified: legalDate, changeFrequency: "yearly", priority: 0.4 },
     { url: url(routes.legal.terms), lastModified: legalDate, changeFrequency: "yearly", priority: 0.4 },
     { url: url(routes.legal.cookies), lastModified: legalDate, changeFrequency: "yearly", priority: 0.3 },

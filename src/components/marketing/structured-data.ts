@@ -1,6 +1,7 @@
 import { LOCALES, type Lang } from "@/lib/i18n";
 import { legal, ownerDescriptionFor, site, siteText, social } from "@/lib/site";
 import type { FaqItem } from "./content";
+import type { Guide } from "./guides";
 
 /** Datos estructurados schema.org. Sin valoraciones ni reseñas inventadas. */
 
@@ -49,6 +50,7 @@ const FEATURES_ES = [
   "Presupuestos y categorías",
   "Valor actual de criptomonedas, acciones y ETF",
   "Consulta de wallets en modo solo lectura",
+  "Reparto de gastos entre varias personas",
   "Exportación de datos en JSON y CSV",
 ];
 
@@ -59,6 +61,7 @@ const FEATURES_EN = [
   "Budgets and categories",
   "Current value of cryptocurrencies, shares and ETFs",
   "Read-only wallet balances",
+  "Bill splitting between several people",
   "Data export as JSON and CSV",
 ];
 
@@ -82,6 +85,23 @@ export function softwareApplicationJsonLd(lang: Lang = "es") {
       priceCurrency: "EUR",
     },
     featureList: lang === "en" ? FEATURES_EN : FEATURES_ES,
+  };
+}
+
+/** Página que explica una función de la app. */
+export function guideJsonLd(guide: Guide, lang: Lang = "es") {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${site.url}${guide.path}`,
+    url: `${site.url}${guide.path}`,
+    name: guide.title,
+    description: guide.description,
+    inLanguage: LOCALES[lang],
+    dateModified: guide.updated,
+    isPartOf: { "@id": siteId },
+    about: { "@id": appId },
+    publisher: { "@id": publisherId },
   };
 }
 

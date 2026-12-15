@@ -23,6 +23,7 @@ import { translator, type Lang } from "@/lib/i18n";
 import { routes, site } from "@/lib/site";
 import { sectionIds } from "./content";
 import { landingContent } from "./content-i18n";
+import { guidesFor } from "./guides";
 import { InvestDemo } from "./invest-demo";
 import { ReceiptDemo } from "./receipt-demo";
 import { Reveal } from "./reveal";
@@ -141,6 +142,25 @@ export function Features({ lang }: { lang: Lang }) {
             );
           })}
         </div>
+
+        <nav aria-labelledby="guias-title" className="mt-24 border-t border-line pt-10">
+          <h3 id="guias-title" className="font-display text-2xl font-bold tracking-tight text-fg">
+            {t("Mira cada función con detalle", "See each feature in detail")}
+          </h3>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+            {guidesFor(lang).map((guide) => (
+              <li key={guide.path}>
+                <Link
+                  href={guide.path}
+                  className="block h-full rounded-card border border-line bg-surface p-5 transition-colors duration-300 hover:border-brand-500"
+                >
+                  <span className="font-display text-lg font-semibold text-fg">{guide.label}</span>
+                  <span className="mt-1.5 block text-[15px] leading-relaxed text-fg-muted">{guide.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
   );

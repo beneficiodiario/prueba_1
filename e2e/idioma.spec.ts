@@ -12,6 +12,8 @@ test.describe("visitante", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/expenses/i);
     await page.goto("/legal/privacidad");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/privacy/i);
+    await page.goto("/control-de-gastos");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/track your expenses/i);
   });
 
   test("/en y /es entran con el idioma ya puesto", async ({ page }) => {

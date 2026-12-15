@@ -4,6 +4,7 @@ import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Logo, OwnerMark } from "@/components/brand/logo";
 import { useI18n } from "@/components/i18n/provider";
+import { guideLinks } from "@/components/marketing/guide-links";
 import { cn } from "@/lib/cn";
 import { legal, routes, site, social } from "@/lib/site";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
@@ -15,7 +16,7 @@ import { legalLinks } from "./legal-links";
  */
 
 const appLinks = [
-  { href: "/#funciones", label: { es: "Qué hace", en: "What it does" } },
+  ...guideLinks,
   { href: "/#como-funciona", label: { es: "Cómo funciona", en: "How it works" } },
   { href: "/#privacidad", label: { es: "Privacidad y seguridad", en: "Privacy and security" } },
   { href: "/#preguntas", label: { es: "Preguntas frecuentes", en: "FAQ" } },

@@ -5,11 +5,12 @@ import AvisoLegalPage from "@/app/legal/aviso-legal/page";
 import CookiesPage from "@/app/legal/cookies/page";
 import PrivacidadPage from "@/app/legal/privacidad/page";
 import TerminosPage from "@/app/legal/terminos/page";
+import GuidePage from "@/app/(marketing)/[guia]/page";
 import HomePage from "@/app/(marketing)/page";
 import { I18nProvider } from "@/components/i18n/provider";
 import { landingContent } from "@/components/marketing/content-i18n";
 import type { Lang } from "@/lib/i18n";
-import { legal } from "@/lib/site";
+import { legal, routes } from "@/lib/site";
 import { legalDataFor } from "./legal-data-i18n";
 import { SiteFooter } from "./site-footer";
 
@@ -28,6 +29,7 @@ const pages: Record<string, () => ReactElement | Promise<ReactElement>> = {
   cookies: () => CookiesPage(),
   términos: () => TerminosPage(),
   pie: () => <SiteFooter />,
+  ...Object.fromEntries(Object.values(routes.guides).map((path) => [path, () => GuidePage({ params: Promise.resolve({ guia: path.slice(1) }) })])),
 };
 
 async function render(name: string, lang: Lang): Promise<string> {
@@ -42,6 +44,7 @@ describe("versión inglesa", () => {
     const markup = (await render(name, "en"))
       .replaceAll("Agencia Española de Protección de Datos", "")
       // Rutas y anclas: no se traducen.
+      .replace(/\/(?:control-de-gastos|escanear-tickets|seguimiento-de-inversiones|dividir-gastos)/g, "")
       .replace(/\b(?:href|id|aria-labelledby|aria-describedby)="[^"]*"/g, "");
     expect(markup).not.toMatch(/[áéíóúñ¿¡«»]/i);
     expect(markup).not.toMatch(/\b(?:el|los|las|del|una|para|con|sin|gastos|cuenta|datos|hoy|Cerrar|Entrar)\b/);
