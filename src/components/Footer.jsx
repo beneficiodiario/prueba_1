@@ -3,6 +3,7 @@ import { Button } from './ui/Button'
 import { SiYoutube, FiAlertTriangle } from './ui/icons'
 import { YOUTUBE_URL } from '../data/content'
 import { LEGAL_LINKS } from '../data/legalPages'
+import { SITE } from '../data/seo'
 import { useConsent } from '../lib/ConsentContext'
 
 const YOUTUBE_HANDLE = '@beneficiodiario_com'
@@ -46,7 +47,7 @@ export default function Footer({ lang = 'es' }) {
       title: c.content,
       links: [
         { label: lang === 'en' ? 'Daily news' : 'Noticias del día', href: lang === 'en' ? '/en/news' : '/noticias' },
-        { label: lang === 'en' ? 'Mobile app (waitlist)' : 'App móvil (waitlist)', href: lang === 'en' ? '/en/app' : '/app' },
+        { label: lang === 'en' ? 'Velora app' : 'App Velora', href: SITE.appUrl },
         { label: 'Blog', href: `${home}#blog` },
         { label: lang === 'en' ? 'Passive income (ES)' : 'Ingresos pasivos', href: '/ingresos-pasivos' },
         { label: lang === 'en' ? 'Crypto guide (ES)' : 'Guía de criptomonedas', href: '/criptomonedas' },

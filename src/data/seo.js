@@ -1,5 +1,7 @@
 // ── Site metadata (SEO) ──
 export const SITE = {
+  /** Velora, la app. /app y /en/app redirigen aquí (vercel.json). */
+  appUrl: 'https://app.beneficiodiario.com/',
   name: 'Beneficio Diario',
   alternateName: 'BeneficioDiario',
   url: 'https://beneficiodiario.com',

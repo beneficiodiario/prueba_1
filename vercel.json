@@ -6,7 +6,9 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/:path*", "has": [{ "type": "host", "value": "www.beneficiodiario.com" }], "destination": "https://beneficiodiario.com/:path*", "permanent": true }
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.beneficiodiario.com" }], "destination": "https://beneficiodiario.com/:path*", "permanent": true },
+    { "source": "/app", "destination": "https://app.beneficiodiario.com/", "permanent": false },
+    { "source": "/en/app", "destination": "https://app.beneficiodiario.com/", "permanent": false }
   ],
   "headers": [
     {

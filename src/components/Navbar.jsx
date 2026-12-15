@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { SITE } from '../data/seo'
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react'
 import { useTheme } from '../lib/theme'
 import { FiMenu, FiX, FiSun, FiMoon, FiSmartphone, FlagES, FlagGB } from './ui/icons'
 import { ease, duration, revealInitial } from '../lib/motion'
 
 const APP_CTA = {
-  es: { label: 'App', title: 'Nueva app móvil — waitlist', badge: 'Nueva' },
-  en: { label: 'App', title: 'New mobile app — waitlist', badge: 'New' },
+  es: { label: 'App', title: 'Abrir Velora, la app de BeneficioDiario', badge: 'Nueva' },
+  en: { label: 'App', title: 'Open Velora, the BeneficioDiario app', badge: 'New' },
 }
 
 // El orden debe coincidir con el orden visual de las secciones en la
@@ -175,8 +175,8 @@ export default function Navbar({ lang, setLang, topOffset = 0 }) {
         </div>
 
         <div className="hidden md:flex items-center gap-3 shrink-0">
-          <Link
-            to={isEN ? '/en/app' : '/app'}
+          <a
+            href={SITE.appUrl}
             title={APP_CTA[lang].title}
             className="relative inline-flex items-center gap-1.5 rounded-pill bg-brand-500 text-white px-3.5 py-1.5 font-display font-bold text-[12px] shadow-e1 hover:shadow-e2 hover:-translate-y-0.5 transition-all"
           >
@@ -185,7 +185,7 @@ export default function Navbar({ lang, setLang, topOffset = 0 }) {
             <span className="absolute -top-1 -right-1 rounded-full bg-warning text-[9px] font-bold text-white px-1.5 py-0.5 leading-none">
               {APP_CTA[lang].badge}
             </span>
-          </Link>
+          </a>
           <Toggle
             on={isEN}
             onChange={() => setLang(isEN ? 'es' : 'en')}
