@@ -158,7 +158,7 @@ export function ReceiptDemo() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="skeleton h-3 w-24"
+                        className="skeleton h-3 w-24" style={inView ? undefined : { animationPlayState: "paused" }}
                       />
                     )}
                   </AnimatePresence>

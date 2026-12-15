@@ -12,8 +12,8 @@ export function Backdrop({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 -z-10 overflow-hidden ${className}`}>
       <div className="grid-bg mask-radial absolute inset-0" />
-      <div className="animate-blob absolute -top-32 -left-24 size-[420px] bg-brand-400/30 blur-[100px] sm:size-[560px] dark:bg-brand-500/20" />
-      <div className="animate-blob absolute top-[30%] -right-32 size-[380px] bg-brand-700/25 blur-[110px] [animation-delay:-6s] sm:size-[520px] dark:bg-brand-700/30" />
+      <div className="orb animate-blob absolute -top-56 -left-52 size-[640px] text-brand-400/40 sm:size-[840px] dark:text-brand-500/28" />
+      <div className="orb animate-blob absolute top-[12%] -right-60 size-[600px] text-brand-700/34 [animation-delay:-6s] sm:size-[800px] dark:text-brand-700/42" />
     </div>
   );
 }

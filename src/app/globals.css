@@ -239,9 +239,9 @@
     50% { transform: translateY(var(--scan-travel, 220px)); opacity: 1; }
   }
   @keyframes blob {
-    0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
-    33% { border-radius: 58% 42% 38% 62% / 55% 60% 40% 45%; }
-    66% { border-radius: 36% 64% 55% 45% / 62% 38% 62% 38%; }
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    33% { transform: translate3d(3%, 4%, 0); }
+    66% { transform: translate3d(-3%, 2%, 0); }
   }
 }
 
@@ -378,6 +378,12 @@
   background-image: linear-gradient(to right bottom, var(--brand-500), var(--brand-700));
 }
 
+/* Halo de color (en `currentColor`). Es un degradado y no un blur(): el desenfoque de una capa
+   grande que cambia en cada fotograma mantenía ocupado el ordenador sin parar. */
+@utility orb {
+  background: radial-gradient(closest-side, currentColor, color-mix(in srgb, currentColor 55%, transparent) 40%, color-mix(in srgb, currentColor 14%, transparent) 72%, transparent);
+  will-change: transform;
+}
 @utility text-gradient {
   /* Parada central en brand-600 (3,39:1 en claro) en vez de brand-500 (2,46:1): texto grande ≥ 3:1. */
   background-image: linear-gradient(100deg, var(--brand-fg), var(--brand-600) 45%, var(--brand-fg));
@@ -385,7 +391,8 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: text-gradient-pan 7s ease-in-out infinite;
+  /* Una sola pasada: repinta el texto en cada fotograma, así que no puede ser infinita. */
+  animation: text-gradient-pan 7s ease-in-out;
 }
 
 /* Brillo que barre la tarjeta al pasar el cursor */
@@ -472,6 +479,10 @@
 [data-velora-intro] .velora-intro {
   display: grid;
 }
+/* Mientras se construye el logo no se pinta la portada que hay debajo. */
+[data-velora-intro="construyendo"] body > :not(.velora-intro) {
+  content-visibility: hidden;
+}
 .velora-intro-wave {
   position: absolute;
   inset: 0;
@@ -485,18 +496,44 @@
   position: relative;
   width: min(62vw, 340px);
 }
-.velora-intro-logo svg {
+.velora-intro-logo::before {
+  content: "";
   display: block;
+  padding-top: calc(100% * 636 / 860);
+}
+.velora-intro-mark,
+.velora-intro-window,
+.velora-intro-window svg,
+.velora-intro-letter {
+  position: absolute;
+}
+.velora-intro-window,
+.velora-intro-window svg {
+  inset: 0;
   width: 100%;
-  overflow: visible;
+  height: 100%;
 }
-.velora-intro-left {
-  animation: velora-down 0.5s var(--ease-out-quart) 0.1s both;
+.velora-intro-window {
+  overflow: hidden;
+  --x: 0%;
+  --y: -100%;
+  animation: velora-window 0.5s var(--ease-out-quart) 0.1s both;
 }
-.velora-intro-right {
-  animation: velora-arrow 0.6s var(--ease-out-quart) 0.45s both;
+.velora-intro-window svg {
+  animation: velora-drawing 0.5s var(--ease-out-quart) 0.1s both;
+}
+.velora-intro-window[data-from="corner"] {
+  --x: -100%;
+  --y: 100%;
+}
+.velora-intro-window[data-from="corner"],
+.velora-intro-window[data-from="corner"] svg {
+  animation-duration: 0.6s;
+  animation-delay: 0.45s;
 }
 .velora-intro-letter {
+  inset: 0 0 auto;
+  width: 100%;
   animation: velora-letter 0.45s var(--ease-out-expo) both;
 }
 .velora-intro-bar {
@@ -515,16 +552,14 @@
 @keyframes velora-wave {
   from { transform: translateY(40%); }
 }
-@keyframes velora-down {
-  from { clip-path: inset(0 0 100% 0); }
-  to { clip-path: inset(0); }
+@keyframes velora-window {
+  from { transform: translate(var(--x), var(--y)); }
 }
-@keyframes velora-arrow {
-  from { clip-path: inset(100% 100% 0 0); }
-  to { clip-path: inset(0); }
+@keyframes velora-drawing {
+  from { transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)); }
 }
 @keyframes velora-letter {
-  from { opacity: 0; transform: translateY(44px); }
+  from { opacity: 0; transform: translateY(6%); }
 }
 @keyframes velora-bar {
   from { transform: scaleX(0); }

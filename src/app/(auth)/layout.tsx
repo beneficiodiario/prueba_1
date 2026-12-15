@@ -70,7 +70,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-brand-400/25 blur-3xl animate-blob"
+          className="pointer-events-none orb absolute -right-40 -top-40 size-[512px] text-brand-400/32 animate-blob"
         />
         <div className="relative z-10 flex flex-1 flex-col justify-center px-12 xl:px-16">
           <p className="font-display text-base font-semibold text-brand-200">{site.name} · una app de BeneficioDiario</p>

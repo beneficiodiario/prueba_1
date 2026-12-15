@@ -173,7 +173,7 @@ export function PrivacySection() {
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="relative isolate overflow-hidden rounded-[36px] bg-[#07111f] px-5 py-12 text-white shadow-e4 ring-1 ring-white/10 sm:rounded-[44px] sm:px-10 sm:py-16 lg:px-14">
           <FlowWave className="absolute inset-x-0 bottom-0 -z-10 h-40 opacity-50" intensity={0.5} />
-          <div aria-hidden className="absolute -top-24 right-0 -z-10 size-[420px] rounded-full bg-brand-500/20 blur-[120px]" />
+          <div aria-hidden className="orb absolute -top-52 -right-32 -z-10 size-[680px] text-brand-500/26" />
           <div className="max-w-2xl">
             <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-white/10 text-cyan-300 ring-1 ring-white/15">
               <ShieldCheck aria-hidden className="size-7" />

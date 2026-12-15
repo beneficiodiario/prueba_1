@@ -4,8 +4,8 @@ import { LETTERS, WORD_BOX } from "./velora-geometry";
 
 /** Icono de Velora (símbolo sobre el fondo de marca: se lee igual en claro y en oscuro). */
 export const LOGO_SRC = "/brand/velora-icon.svg";
-/** Símbolo "bd" de BeneficioDiario, el titular (el mismo fichero que usa beneficiodiario.com). */
-export const OWNER_LOGO_SRC = "/brand/logo-bd.png";
+/** Símbolo "bd" de BeneficioDiario, el titular, a 128 px: se muestra pequeño (el original es logo-bd.png). */
+export const OWNER_LOGO_SRC = "/brand/logo-bd-mini.webp";
 
 interface MarkProps {
   size?: number;
