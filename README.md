@@ -244,7 +244,7 @@ src/
   features/            Lógica por funcionalidad (auth, transactions, receipts, investments, settings…)
   lib/                 Compartido: site.ts (marca, rutas, legal), kv/ (almacén), db/ (tablas), auth, dinero, fechas
   server/              Solo servidor: mailer, storage, sesión, API, mercado, cadenas
-public/                sw.js, offline.html, icons/, tesseract/ (motor OCR)
+public/                offline.html, icons/, tesseract/ (motor OCR)
 mobile/                Carcasa de Capacitor (www/, assets/, shell/)
 android/, ios/         Proyectos nativos generados por Capacitor
 scripts/               generate-icons.mjs, tesseract-assets.mjs
@@ -297,5 +297,5 @@ Los textos de `/legal/*` están completos: titular BeneficioDiario (portal onlin
 - **Empezar de cero en local**: con el almacén en fichero, para el servidor y borra `data/`. Con Upstash y `KV_PREFIX=caudal:local`, los datos locales son solo las claves `caudal:local:*` de la base.
 - **«Falta la conexión con la base de datos»** o error de configuración en Vercel: el almacén no está conectado a este proyecto o falta el prefijo `BD_DB`. Reconéctalo y redespliega.
 - **La cámara no se abre**: exige https (o `localhost`) y el permiso del navegador.
-- **Tras desplegar se ve una versión antigua**: la app avisa con «Hay una versión nueva» y un botón **Actualizar**.
-- **Al actualizar `tesseract.js`**: sube `CACHE_VERSION` en `public/sw.js`; los ficheros de `public/tesseract/` no llevan versión en el nombre y las apps instaladas seguirían con el motor anterior.
+- **Tras desplegar se ve una versión antigua**: la app avisa con «Hay una versión nueva» y un botón **Actualizar** en cada despliegue (`/sw.js` lleva dentro el commit). El aviso es de la web: la APK no se actualiza sola.
+- **Al actualizar `tesseract.js`**: sube `CACHE_VERSION` en `src/components/pwa/sw.js`; los ficheros de `public/tesseract/` no llevan versión en el nombre y las apps instaladas seguirían con el motor anterior.

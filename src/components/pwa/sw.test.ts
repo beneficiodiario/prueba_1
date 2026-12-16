@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
+import { stampServiceWorker } from "./sw-source";
 
 /**
- * Carga la parte pura de public/sw.js (entre los marcadores @classify) en un
+ * Carga la parte pura de src/components/pwa/sw.js (entre los marcadores @classify) en un
  * contexto aislado y prueba la regla "nunca guardar datos privados".
  */
 type Kind = "bypass" | "navigate" | "static" | "ocr";
@@ -22,12 +23,12 @@ interface SwPolicy {
   CACHE_LIMITS: Record<string, number>;
 }
 
-const source = readFileSync(path.resolve(process.cwd(), "public/sw.js"), "utf8");
+const source = readFileSync(path.resolve(process.cwd(), "src/components/pwa/sw.js"), "utf8");
 
 function loadPolicy(): SwPolicy {
   const start = source.indexOf("/* @classify:start");
   const end = source.indexOf("/* @classify:end */");
-  if (start === -1 || end === -1) throw new Error("Faltan los marcadores @classify en public/sw.js");
+  if (start === -1 || end === -1) throw new Error("Faltan los marcadores @classify en src/components/pwa/sw.js");
   const code = source.slice(start, end);
   const sandbox: Record<string, unknown> = { URL };
   vm.createContext(sandbox);
@@ -156,5 +157,15 @@ describe("sw.js · versiones de caché", () => {
     expect(source).not.toMatch(/importScripts\s*\(/);
     expect(source).not.toMatch(/\beval\s*\(/);
     expect(source).not.toMatch(/new Function/);
+  });
+});
+
+describe("sw.js · aviso de versión nueva", () => {
+  it("cambia con cada despliegue y no toca el código", () => {
+    const a = stampServiceWorker(source, "aaa111");
+    expect(a).not.toBe(stampServiceWorker(source, "bbb222"));
+    expect(a.endsWith(source)).toBe(true);
+    expect(stampServiceWorker(source, "aaa111")).toBe(a);
+    expect(stampServiceWorker(source, undefined)).toBe(stampServiceWorker(source, " "));
   });
 });

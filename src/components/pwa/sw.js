@@ -44,7 +44,7 @@ function classifyRequest(req) {
   var url;
   try {
     url = new URL(req.url);
-  } catch (e) {
+  } catch {
     return "bypass";
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return "bypass";
@@ -165,7 +165,7 @@ async function cacheFirst(event, kind) {
 async function networkOnlyNavigation(event) {
   try {
     return await fetch(event.request);
-  } catch (e) {
+  } catch {
     var offline = await caches.match(OFFLINE_URL, { cacheName: cacheName("shell") });
     return offline || Response.error();
   }
