@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T02:49:35.583Z",
+  "updatedAt": "2026-12-16T17:48:22.126Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "skydive-de-openai-es-la-demo-de-ia-mas-impresionante-del-ano",
+      "id": "el-cofundador-de-anthropic-asegura-que-ha-comenzado-la-singu",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Skydive de OpenAI es la demo de IA más impresionante del año. También es una de las más caras de usar",
-        "en": "Skydive de OpenAI es la demo de IA más impresionante del año. También es una de las más caras de usar"
+        "es": "El cofundador de Anthropic asegura que ha comenzado la \"singularidad\", la etapa en la que los seres humanos ya no pueden seguir el ritmo…",
+        "en": "El cofundador de Anthropic asegura que ha comenzado la \"singularidad\", la etapa en la que los seres humanos ya no pueden seguir el ritmo…"
       },
       "summary": {
-        "es": "La presentación de Skydive, la nueva herramienta de OpenAI para controlar el ordenador mediante la voz, ha dado bastante de qué hablar. Es una de esas demostraciones que te dejan con la boca abierta, pues en el vídeo promocional de la herramienta veíamos a…",
-        "en": "La presentación de Skydive, la nueva herramienta de OpenAI para controlar el ordenador mediante la voz, ha dado bastante de qué hablar. Es una de esas demostraciones que te dejan con la boca abierta, pues en el vídeo promocional de la herramienta veíamos a…"
+        "es": "La singularidad es ese momento en el que la tecnología se vuelve más inteligente que las personas, y estas dejan de poder seguirle el ritmo. Se trata de una situación hipotética, pero Jack Clark, cofundador de Anthropic, cree que ya hemos entrado en esa…",
+        "en": "La singularidad es ese momento en el que la tecnología se vuelve más inteligente que las personas, y estas dejan de poder seguirle el ritmo. Se trata de una situación hipotética, pero Jack Clark, cofundador de Anthropic, cree que ya hemos entrado en esa…"
       },
       "source": {
-        "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/skydive-openai-demo-ia-impresionante-ano-tambien-caras-usar"
+        "name": "Genbeta",
+        "url": "https://www.genbeta.com/inteligencia-artificial/cofundador-anthropic-asegura-que-ha-comenzado-singularidad-etapa-que-seres-humanos-no-pueden-seguir-ritmo-ia"
       },
-      "publishedAt": "2026-12-15T12:09:00.000Z",
+      "publishedAt": "2026-12-16T11:01:58.000Z",
       "tags": []
     },
     {
-      "id": "openai-todavia-no-ha-mostrado-su-primer-dispositivo-su-objet",
+      "id": "hay-ofertas-de-empleo-con-trampa-y-luego-esta-la-de-viajar-a",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "OpenAI todavía no ha mostrado su primer dispositivo. Su objetivo, según Kuo: alcanzar los diez millones de unidades",
-        "en": "OpenAI todavía no ha mostrado su primer dispositivo. Su objetivo, según Kuo: alcanzar los diez millones de unidades"
+        "es": "Hay ofertas de empleo con trampa y luego está la de viajar a Rusia para arreglar tuberías y acabar en una guerra",
+        "en": "Hay ofertas de empleo con trampa y luego está la de viajar a Rusia para arreglar tuberías y acabar en una guerra"
       },
       "summary": {
-        "es": "Que una tecnología tenga éxito no significa necesariamente que cualquier dispositivo construido alrededor de ella vaya a tenerlo. Lo hemos visto con el Humane AI Pin, aquel dispositivo que proyectaba información sobre la palma de nuestra mano y prometía…",
-        "en": "Que una tecnología tenga éxito no significa necesariamente que cualquier dispositivo construido alrededor de ella vaya a tenerlo. Lo hemos visto con el Humane AI Pin, aquel dispositivo que proyectaba información sobre la palma de nuestra mano y prometía…"
+        "es": "Una oferta de trabajo en Facebook, un sueldo difícil de rechazar y un billete de avión a Rusia. Una investigación conjunta de tres de las mayores compañías tecnológicas de Estados Unidos ha destapado una operación que utilizaba inteligencia artificial para…",
+        "en": "Una oferta de trabajo en Facebook, un sueldo difícil de rechazar y un billete de avión a Rusia. Una investigación conjunta de tres de las mayores compañías tecnológicas de Estados Unidos ha destapado una operación que utilizaba inteligencia artificial para…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/openai-todavia-no-ha-mostrado-su-primer-dispositivo-su-objetivo-kuo-alcanzar-diez-millones-unidades"
+        "url": "https://www.xataka.com/robotica-e-ia/rusia-ha-encontrado-forma-conseguir-soldados-anunciar-puestos-soldado-ofrecer-trabajo-fontanero-sueldo-2-500-euros-mensuales"
       },
-      "publishedAt": "2026-12-15T21:02:00.000Z",
+      "publishedAt": "2026-12-16T10:13:00.000Z",
       "tags": []
     },
     {
-      "id": "solana-avanza-contra-la-cuantica-pero-sin-demanda-no-hay-vid",
+      "id": "que-mal-esta-envejeciendo-el-principio-de-not-your-keys-not-",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Solana avanza contra la cuántica, pero sin demanda no hay vida",
-        "en": "Solana avanza contra la cuántica, pero sin demanda no hay vida"
+        "es": "Qué mal está envejeciendo el principio de «not your keys, not your coins»",
+        "en": "Qué mal está envejeciendo el principio de «not your keys, not your coins»"
       },
       "summary": {
-        "es": "Solana acelera sus preparativos para resistir amenazas cuánticas, pero el interés de los inversores sigue disperso. La nota Solana avanza contra la cuántica, pero sin demanda no hay vida se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y…",
-        "en": "Solana acelera sus preparativos para resistir amenazas cuánticas, pero el interés de los inversores sigue disperso. La nota Solana avanza contra la cuántica, pero sin demanda no hay vida se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y…"
+        "es": "Algunos exchanges ya compensan las pérdidas por hackeos, mientras los usuarios de hardware wallets enfrentan un escenario diferente. La nota Qué mal está envejeciendo el principio de «not your keys, not your coins» se publicó primero en CriptoNoticias -…",
+        "en": "Algunos exchanges ya compensan las pérdidas por hackeos, mientras los usuarios de hardware wallets enfrentan un escenario diferente. La nota Qué mal está envejeciendo el principio de «not your keys, not your coins» se publicó primero en CriptoNoticias -…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/solana-avanza-contra-cuantica-pero-sin-demanda-no/"
+        "url": "https://www.criptonoticias.com/opinion/mal-esta-envejeciendo-principio-not-your-keys-not/"
       },
-      "publishedAt": "2026-12-15T20:13:00.000Z",
+      "publishedAt": "2026-12-16T17:31:01.000Z",
       "tags": []
     },
     {
-      "id": "etf-de-bitcoin-conservan-usd-50-000-millones-en-entradas-pes",
+      "id": "la-ue-amplia-la-presion-sobre-las-redes-cripto-que-ayudan-a-",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "ETF de Bitcoin conservan USD $50.000 millones en entradas pese a la caída del 65%",
-        "en": "ETF de Bitcoin conservan USD $50.000 millones en entradas pese a la caída del 65%"
+        "es": "La UE amplía la presión sobre las redes cripto que ayudan a Rusia",
+        "en": "La UE amplía la presión sobre las redes cripto que ayudan a Rusia"
       },
       "summary": {
-        "es": "Los ETF de Bitcoin al contado en Estados Unidos mantienen cerca de USD $50.000 millones en entradas netas desde su lanzamiento, aunque BTC acumula una caída del 65% desde su máximo. Las salidas recientes, las pérdidas de algunos tenedores y la advertencia de…",
-        "en": "Los ETF de Bitcoin al contado en Estados Unidos mantienen cerca de USD $50.000 millones en entradas netas desde su lanzamiento, aunque BTC acumula una caída del 65% desde su máximo. Las salidas recientes, las pérdidas de algunos tenedores y la advertencia de…"
+        "es": "La propuesta de sanciones abre un nuevo frente de cumplimiento: seguir las rutas financieras también cuando pasan por plataformas de terceros países. La nota La UE amplía la presión sobre las redes cripto que ayudan a Rusia se publicó primero en…",
+        "en": "La propuesta de sanciones abre un nuevo frente de cumplimiento: seguir las rutas financieras también cuando pasan por plataformas de terceros países. La nota La UE amplía la presión sobre las redes cripto que ayudan a Rusia se publicó primero en…"
       },
       "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/estados-unidos/etf-de-bitcoin-conservan-usd-50-000-millones-en-entradas-pese-a-la-caida-del-65/"
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/regulacion/ue-amplia-presion-sobre-redes-cripto-ayudan-rusia/"
       },
-      "publishedAt": "2026-12-16T02:29:43.000Z",
+      "publishedAt": "2026-12-16T16:57:51.000Z",
       "tags": []
     },
     {
-      "id": "la-ia-construye-piezas-clave-de-yang-mills-pero-el-problema-",
+      "id": "coinbase-lanza-tokens-de-11-etf-de-blackrock-incluido-el-de-",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Coinbase lanza tokens de 11 ETF de BlackRock, incluido el de bitcoin",
+        "en": "Coinbase lanza tokens de 11 ETF de BlackRock, incluido el de bitcoin"
+      },
+      "summary": {
+        "es": "La medida elimina las restricciones de horario de las bolsas tradicionales y permite negociar activos bursátiles las 24 horas en protocolos DeFi. La nota Coinbase lanza tokens de 11 ETF de BlackRock, incluido el de bitcoin se publicó primero en…",
+        "en": "La medida elimina las restricciones de horario de las bolsas tradicionales y permite negociar activos bursátiles las 24 horas en protocolos DeFi. La nota Coinbase lanza tokens de 11 ETF de BlackRock, incluido el de bitcoin se publicó primero en…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/mercados/coinbase-lanza-tokens-11-etf-blackrock-incluido-bitcoin/"
+      },
+      "publishedAt": "2026-12-16T16:56:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-accion-de-nvidia-atrapada-entre-la-oferta-de-trump-sobre-",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "La IA construye piezas clave de Yang-Mills, pero el problema del milenio sigue abierto",
-        "en": "La IA construye piezas clave de Yang-Mills, pero el problema del milenio sigue abierto"
+        "es": "La acción de Nvidia atrapada entre la oferta de Trump sobre chips para China y la suspensión de sus propios envíos",
+        "en": "La acción de Nvidia atrapada entre la oferta de Trump sobre chips para China y la suspensión de sus propios envíos"
       },
       "summary": {
-        "es": "Modelos de OpenAI y Anthropic ayudaron a construir pruebas parciales del campo de Yang-Mills, una teoría ligada a la fuerza que mantiene unidos los protones. Los resultados ofrecen sustento a décadas de trabajo sobre teoría cuántica de campos, pero no…",
-        "en": "Modelos de OpenAI y Anthropic ayudaron a construir pruebas parciales del campo de Yang-Mills, una teoría ligada a la fuerza que mantiene unidos los protones. Los resultados ofrecen sustento a décadas de trabajo sobre teoría cuántica de campos, pero no…"
+        "es": "Trump ofreció a Xi más chips estadounidenses el día que Nvidia pausó las ventas a China. Esto es lo que significa el conflicto para la acción de Nvidia. El post La acción de Nvidia atrapada entre la oferta de Trump sobre chips para China y la suspensión de…",
+        "en": "Trump ofreció a Xi más chips estadounidenses el día que Nvidia pausó las ventas a China. Esto es lo que significa el conflicto para la acción de Nvidia. El post La acción de Nvidia atrapada entre la oferta de Trump sobre chips para China y la suspensión de…"
       },
       "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/educacion-verticales/la-ia-construye-piezas-clave-de-yang-mills-pero-el-problema-del-milenio-sigue-abierto/"
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/nvidia-acciones-trump-china-suspension-chips/"
       },
-      "publishedAt": "2026-12-16T02:09:38.000Z",
+      "publishedAt": "2026-12-16T13:18:59.000Z",
       "tags": []
     },
     {
-      "id": "circle-pone-fecha-a-su-plan-para-proteger-sus-claves-contra-",
-      "category": "crypto",
+      "id": "el-rally-del-yuan-del-4-esta-en-riesgo-ya-que-el-rendimiento",
+      "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Circle pone fecha a su plan para proteger sus claves contra la computación cuántica",
-        "en": "Circle pone fecha a su plan para proteger sus claves contra la computación cuántica"
+        "es": "El rally del yuan del 4% está en riesgo, ya que el rendimiento de los bonos de China cae a un tercio del de Estados Unidos",
+        "en": "El rally del yuan del 4% está en riesgo, ya que el rendimiento de los bonos de China cae a un tercio del de Estados Unidos"
       },
       "summary": {
-        "es": "El plan abarca mucho más que la stablecoin: también incluye EURC, una red propia y servicios de custodia y transferencias. La nota Circle pone fecha a su plan para proteger sus claves contra la computación cuántica se publicó primero en CriptoNoticias -…",
-        "en": "El plan abarca mucho más que la stablecoin: también incluye EURC, una red propia y servicios de custodia y transferencias. La nota Circle pone fecha a su plan para proteger sus claves contra la computación cuántica se publicó primero en CriptoNoticias -…"
+        "es": "El rendimiento de los bonos de China alcanzó un mínimo histórico por debajo del 1,5% mientras la Fed sube las tasas. Mira por qué eso pone en riesgo el rally del yuan en 2026. El post El rally del yuan del 4% está en riesgo, ya que el rendimiento de los…",
+        "en": "El rendimiento de los bonos de China alcanzó un mínimo histórico por debajo del 1,5% mientras la Fed sube las tasas. Mira por qué eso pone en riesgo el rally del yuan en 2026. El post El rally del yuan del 4% está en riesgo, ya que el rendimiento de los…"
       },
       "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/circle-pone-fecha-plan-proteger-claves-cuantica/"
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/rendimiento-bonos-china-minimo-historico-yuan/"
       },
-      "publishedAt": "2026-12-16T01:04:41.000Z",
+      "publishedAt": "2026-12-16T11:58:59.000Z",
       "tags": []
     },
     {
-      "id": "declaracion-final-del-g20-evita-menciones-a-la-guerra-en-ucr",
+      "id": "ucrania-busca-soldados-las-medidas-para-movilizar-a-mas-homb",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Declaración final del G20 evita menciones a la guerra en Ucrania",
-        "en": "Declaración final del G20 evita menciones a la guerra en Ucrania"
+        "es": "Ucrania busca soldados: las medidas para movilizar a más hombres",
+        "en": "Ucrania busca soldados: las medidas para movilizar a más hombres"
       },
       "summary": {
-        "es": "El encuentro optó por un documento con referencias a la inteligencia artificial y a los hidrocarburos. La omisión de la crisis climática causó la molestia de Brasil.",
-        "en": "El encuentro optó por un documento con referencias a la inteligencia artificial y a los hidrocarburos. La omisión de la crisis climática causó la molestia de Brasil."
+        "es": "Hasta ahora, los trabajadores aptos para el servicio militar en Ucrania podían solicitar un aplazamiento, pero el Gobierno ha endurecido los criterios. Decenas de miles de hombres podrían verse afectados.",
+        "en": "Hasta ahora, los trabajadores aptos para el servicio militar en Ucrania podían solicitar un aplazamiento, pero el Gobierno ha endurecido los criterios. Decenas de miles de hombres podrían verse afectados."
       },
       "source": {
         "name": "DW Español",
-        "url": "https://www.dw.com/es/declaración-final-del-g20-evita-menciones-a-la-guerra-en-ucrania/a-80234789?maca=spa-rss-sp-all-1122-rdf"
+        "url": "https://www.dw.com/es/ucrania-busca-soldados-las-medidas-para-movilizar-a-más-hombres/a-80242197?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-15T21:59:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "rusia-y-ucrania-concretan-primera-fase-de-intercambio-de-pri",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Rusia y Ucrania concretan primera fase de intercambio de prisioneros",
-        "en": "Rusia y Ucrania concretan primera fase de intercambio de prisioneros"
-      },
-      "summary": {
-        "es": "Se espera que 1.702 soldados de cada bando regresen a sus hogares. Esta jornada se realizó el canje de 500 de ellos en territorio de Bielorrusia.",
-        "en": "Se espera que 1.702 soldados de cada bando regresen a sus hogares. Esta jornada se realizó el canje de 500 de ellos en territorio de Bielorrusia."
-      },
-      "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/rusia-y-ucrania-concretan-primera-fase-de-intercambio-de-prisioneros/a-80234527?maca=spa-rss-sp-all-1122-rdf"
-      },
-      "publishedAt": "2026-12-15T19:20:00.000Z",
+      "publishedAt": "2026-12-16T17:18:00.000Z",
       "tags": []
     }
   ]
