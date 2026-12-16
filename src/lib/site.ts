@@ -102,6 +102,11 @@ export const routes = {
   investments: "/app/inversiones",
   wallets: "/app/carteras",
   accounts: "/app/cuentas",
+  /** Cuentas de otra persona a las que se ha unido (`/app/cuentas/compartida/<id>`). */
+  sharedAccounts: "/app/cuentas/compartida",
+  /** Invitación a una cuenta: la página pública del enlace y la de aceptar, ya con sesión. */
+  accountInvite: "/unirse",
+  acceptAccountInvite: "/app/unirse",
   recurring: "/app/recurrentes",
   splits: "/app/dividir",
   collection: "/app/coleccion",
@@ -122,3 +127,6 @@ export const routes = {
     notice: "/legal/aviso-legal",
   },
 } as const;
+
+/** Enlace que se envía para compartir una cuenta. */
+export const accountInviteUrl = (origin: string, token: string) => `${origin}${routes.accountInvite}/${encodeURIComponent(token)}`;

@@ -63,6 +63,7 @@ const en: LegalData = {
     "your active sessions",
     "expenses and income, categories and budgets",
     "the money accounts you create (name, type, currency and balance) and the transfers between them",
+    "the accounts you share: with whom (the name they chose when joining), who added each transaction, which accounts of other people you have joined, and unused invite links, as a hash, until they are used or expire",
     "investment trades",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",

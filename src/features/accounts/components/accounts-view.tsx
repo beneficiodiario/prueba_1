@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, ChevronRight, Landmark, Plus } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Landmark, Plus, Users } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -10,8 +10,10 @@ import { formatMoney } from "@/lib/money";
 import { routes } from "@/lib/site";
 import { accountKind } from "../calc";
 import type { AccountWithBalance } from "../service";
+import type { SharedAccountSummary } from "../sharing";
 import { AccountSheet } from "./account-sheet";
 import { AccountTile } from "./account-tile";
+import { SharedAccountsList } from "./shared-accounts-list";
 import { TransferSheet } from "./transfer-sheet";
 
 export interface AccountsViewProps {
@@ -19,9 +21,13 @@ export interface AccountsViewProps {
   totalCents: number;
   approximate: boolean;
   baseCurrency: string;
+  /** Ids de las cuentas propias que ya ve alguien más. */
+  sharedIds: string[];
+  /** Cuentas de otras personas a las que se ha unido. No suman en el total. */
+  shared: SharedAccountSummary[];
 }
 
-export function AccountsView({ accounts, totalCents, approximate, baseCurrency }: AccountsViewProps) {
+export function AccountsView({ accounts, totalCents, approximate, baseCurrency, sharedIds, shared }: AccountsViewProps) {
   const { t, locale, lang } = useI18n();
   const [sheet, setSheet] = useState<{ open: "account" | "transfer" | null; key: number }>({ open: null, key: 0 });
   const show = (open: "account" | "transfer") => setSheet((s) => ({ open, key: s.key + 1 }));
@@ -82,6 +88,7 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency }
                       <span className="flex items-center gap-2">
                         <span className="truncate font-semibold text-fg">{account.name}</span>
                         {account.isDefault && <Badge size="sm">{t("Principal", "Main")}</Badge>}
+                        {sharedIds.includes(account.id) && <Users aria-label={t("Compartida", "Shared")} className="size-4 shrink-0 text-brand-fg" />}
                       </span>
                       <span className="block text-sm text-fg-muted">
                         {accountKind(account.kind).label[lang]}
@@ -105,6 +112,8 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency }
           </ul>
         </div>
       )}
+
+      <SharedAccountsList accounts={shared} className="mt-8" />
 
       <AccountSheet
         key={`account-${sheet.key}`}

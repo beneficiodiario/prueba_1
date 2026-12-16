@@ -186,9 +186,20 @@ node scripts/moderar-perfil.mjs direccion --ocultar --prefix caudal --dry-run
 
 ---
 
+## Cuentas compartidas
+
+Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para que otra persona vea esa cuenta, y solo esa, y apunte gastos e ingresos en ella.
+
+- La cuenta y sus movimientos no se mueven ni se duplican: siguen en los datos de su titular. Quien se une recibe una membresía (`mbr`, en los datos del titular, que es la que manda) y un puntero (`shm`, en los suyos).
+- `src/features/accounts/sharing.ts` es la **única** puerta a datos de otra persona. Comprueba la membresía bajo el cerrojo del titular y nunca devuelve nombres de otras cuentas, categorías propias que la cuenta no usa, tickets ni ids de usuario. Si añades algo a esa pantalla, pásalo por ahí y amplía el test de fugas de `sharing.test.ts`.
+- El enlace vale una vez, caduca a los 7 días y solo se guarda su hash. Uno pendiente por cuenta, 5 personas por cuenta y 20 cuentas ajenas por persona.
+- El saldo de una cuenta ajena no suma en los totales, presupuestos ni gráficos de quien se une.
+
+---
+
 ## Arquitectura
 
-- **Redis, sin SQL.** Todo vive en Upstash Redis. Cada usuario tiene sus propias claves (`u:<userId>:tx`, `:cat`, `:bud`, `:rcp`, `:ast`, `:ops`, `:wal`, `:wbal`, `:settings`, y las fotos en `:img:<fichero>` con su índice `:imgs`): hashes `id → fila`, de modo que una consulta nunca puede tocar datos de otra persona. Hay claves globales para cuentas y sesiones (`ba:*`), caché de precios (`pc:*`), límites de uso (`rl:*`), cerrojos (`lock:*`), el contador de espacio de fotos (`stats:img:bytes`) y el buzón del modo demo (`outbox:*`). Todas llevan delante `KV_PREFIX`.
+- **Redis, sin SQL.** Todo vive en Upstash Redis. Cada usuario tiene sus propias claves (`u:<userId>:tx`, `:cat`, `:bud`, `:rcp`, `:ast`, `:ops`, `:wal`, `:wbal`, `:settings`, y las fotos en `:img:<fichero>` con su índice `:imgs`): hashes `id → fila`, de modo que una consulta nunca puede tocar datos de otra persona (salvo en una cuenta compartida, a través de `src/features/accounts/sharing.ts`). Hay claves globales para cuentas y sesiones (`ba:*`), caché de precios (`pc:*`), límites de uso (`rl:*`), cerrojos (`lock:*`), el contador de espacio de fotos (`stats:img:bytes`) y el buzón del modo demo (`outbox:*`). Todas llevan delante `KV_PREFIX`.
 - **Por qué no SQL.** Un usuario tiene como mucho unos miles de filas: cada tabla se lee entera de una vez (una sola orden a Redis) y se filtra, ordena y agrega en memoria. Evita migraciones y un servicio más, y encaja con el almacén gratuito de Vercel. Detalle de claves y API: `src/lib/db/index.ts`; capa de almacenamiento y drivers: `src/lib/kv/`.
 - **Drivers del almacén.** `upstash` (producción), `file` (local, `./data/kv.json`) y `memory` (tests).
 - **Tests.** `npm test` ejecuta Vitest con el almacén **en memoria**: no tocan ninguna base de datos. `npm run e2e` compila la app y la ejecuta con Playwright (Microsoft Edge del sistema) en el puerto 3100, con su propio almacén en fichero (`./data/e2e/kv.json`) y el modo demo: tampoco toca Upstash, aunque `.env.local` tenga las credenciales. Pruebas contra la base real de Upstash (solo cuando quieras comprobar la conexión):
@@ -263,7 +274,7 @@ npm run cap:ios       # solo en un Mac
 
 ## Seguridad y privacidad
 
-- Cada consulta filtra por el usuario de la sesión; nunca por ids que lleguen del navegador.
+- Cada consulta filtra por el usuario de la sesión; nunca por ids que lleguen del navegador. Única excepción, las cuentas compartidas (ver [Cuentas compartidas](#cuentas-compartidas)).
 - Sesiones en cookies `HttpOnly` y `Secure` (en https); códigos de acceso guardados con hash, caducan a los 10 minutos y mueren a los 5 fallos; límite de uso por IP en Redis, común a todas las funciones.
 - Topes contra el abuso: 5 correos cada 15 minutos y 12 al día por dirección y conexión, 30 al día por conexión y 280 al día en total; 120 tickets con foto y 20 MB por persona, 150 MB de fotos en total; una sola cuenta por correo aunque dos altas lleguen a la vez.
 - El modo demo («Ver mi código») solo existe en local: nunca en Vercel, ni con correo real, ni en un servidor con dirección pública o con la base de datos en la nube en modo producción.

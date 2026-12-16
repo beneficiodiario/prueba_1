@@ -101,7 +101,7 @@ export function DataSection(props: DataSectionProps) {
           <div className="min-w-0 flex-1">
             <h3 className="text-[15px] font-semibold text-fg">{t("Eliminar mi cuenta", "Delete my account")}</h3>
             <p className="mt-1 text-sm leading-relaxed text-fg-muted">
-              {t("Borra tu cuenta y todos tus datos para siempre. No se puede deshacer.", "Deletes your account and all your data for good. This can't be undone.")}
+              {t("Borra tu cuenta y todos tus datos para siempre. Si compartes alguna cuenta de dinero, quienes se unieron dejarán de verla. No se puede deshacer.", "Deletes your account and all your data for good. If you share a money account, the people who joined will lose access. This can't be undone.")}
             </p>
           </div>
         </div>

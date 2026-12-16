@@ -139,7 +139,7 @@ const en: LandingContent = {
     {
       question: "Who can see my data?",
       answer:
-        "Only you, when signed in. Every query is limited to your account, and access codes and passwords (if you create one) are stored protected with a hash, never as readable text. We do not share your transactions with anyone.",
+        "Only you, when signed in, and the people you invite to a shared account, who see that account and nothing else. Access codes and passwords (if you create one) are stored protected with a hash, never as readable text. We do not share your transactions with anyone.",
     },
   ],
 };

@@ -23,6 +23,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Las invitaciones a una cuenta compartida se abren en la app y no en el navegador.
+                 Android lo permite si la firma de la APK está en public/.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="app.beneficiodiario.com"
+                    android:pathPrefix="/unirse/" />
+            </intent-filter>
+
         </activity>
 
         <provider

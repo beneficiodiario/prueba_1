@@ -75,6 +75,10 @@ export const sections: LegalSection[] = [
             Accounts you create to divide up your money: name, type, currency, balance and transfers between them. You enter
             them yourself; the application does not connect to your bank or ask you for any account number.
           </li>
+          <li>
+            If you share an account: with whom, under the name that person chose when joining, and who added each
+            transaction. If you join someone else&apos;s, which one it is and who invited you.
+          </li>
           <li>Investment trades: asset (for example, its ticker symbol), quantity, price, fees and date.</li>
           <li>
             Read-only wallets: network, public address or extended public key (xpub), the label you give it, its declared
@@ -242,6 +246,11 @@ export const sections: LegalSection[] = [
               "Consent (art. 6(1)(a)), which you withdraw by making the profile private",
             ],
             [
+              "Share an account with the people you send the invite link to. Optional.",
+              "Name, balance and transactions of that account, and the names of those taking part",
+              "Performance of the contract (art. 6(1)(b))",
+            ],
+            [
               "Invitations: count the people who join with your code and prevent abuse (new accounts only, once per account).",
               "Invite code and link between the two accounts",
               "Performance of the contract (art. 6(1)(b)) and legitimate interest in preventing abuse (art. 6(1)(f))",
@@ -287,6 +296,13 @@ export const sections: LegalSection[] = [
     title: "Recipients and data processors",
     content: (
       <>
+        <P>
+          <strong>If you share an account</strong>, the people who join with your link see its name, its balance, all of its
+          transactions (including those from before the invitation, with their notes) and the names of those taking part, and
+          they can add, edit and delete transactions in it. They do not see your other accounts, your receipts, your
+          investments or your email address. The link works only once, expires after 7 days and can be cancelled; you can
+          remove someone who has already joined whenever you like.
+        </P>
         <P>
           We do not disclose your data to third parties except where legally required. The following providers are involved in
           delivering the service; they process the data on our behalf as data processors (art. 28 GDPR) under their terms of
@@ -380,6 +396,11 @@ export const sections: LegalSection[] = [
             disappears from both accounts: whoever invited you no longer counts you, and the people you invited are no longer
             recorded as invited by you. Frames that other people have already unlocked thanks to it are kept, without any of
             your data.
+          </li>
+          <li>
+            <strong>Shared accounts</strong>: the account belongs to whoever created it. If they delete it, or delete their
+            user account, it disappears for everyone. If you leave or delete your user account, your name is removed from it,
+            but the transactions you added stay, because they are part of its records.
           </li>
           <li>
             <strong>Access codes</strong>: they expire after {retention.accessCodeMinutes} minutes and can only be used once.

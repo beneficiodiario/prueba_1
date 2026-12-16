@@ -22,6 +22,7 @@ import {
 } from "@/components/ui";
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
+import { createSharedTransactionAction, deleteSharedTransactionAction, updateSharedTransactionAction } from "@/features/accounts/sharing-actions";
 import { PAYMENT_METHODS, categoryName, findCategory, paymentMethodName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { addDays, todayISO } from "@/lib/dates";
@@ -47,6 +48,11 @@ export interface TransactionFormSheetProps {
   defaultAccountId?: string | null;
   /** Moneda base del usuario: la moneda por defecto del formulario. */
   baseCurrency: string;
+  /**
+   * Cuenta compartida (de otra persona) en la que se apunta. La cuenta y la moneda son fijas
+   * (`baseCurrency` es la de la cuenta) y borrar no se puede deshacer.
+   */
+  sharedAccountId?: string;
   /** Tras guardar (además de `router.refresh()`). */
   onSaved?: (transaction: TransactionDTO) => void;
   /** Tras borrar (además de `router.refresh()` y el aviso con "Deshacer"). */
@@ -81,6 +87,7 @@ function TransactionFormSheetInner({
   accounts = [],
   defaultAccountId,
   baseCurrency,
+  sharedAccountId,
   onSaved,
   onDeleted,
 }: TransactionFormSheetProps) {
@@ -169,9 +176,13 @@ function TransactionFormSheetInner({
       taxCents: taxIncluded ? taxCents : null,
     };
     startTransition(async () => {
-      const result = transaction
-        ? await updateTransactionAction(transaction.id, input)
-        : await createTransactionAction(input);
+      const result = sharedAccountId
+        ? transaction
+          ? await updateSharedTransactionAction(sharedAccountId, transaction.id, input)
+          : await createSharedTransactionAction(sharedAccountId, input)
+        : transaction
+          ? await updateTransactionAction(transaction.id, input)
+          : await createTransactionAction(input);
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         if (result.fieldErrors && ("currency" in result.fieldErrors || "note" in result.fieldErrors || "taxCents" in result.fieldErrors)) {
@@ -194,6 +205,19 @@ function TransactionFormSheetInner({
   async function confirmDelete() {
     if (!transaction) return;
     setDeleting(true);
+    if (sharedAccountId) {
+      const removed = await deleteSharedTransactionAction(sharedAccountId, transaction.id);
+      setDeleting(false);
+      if (!removed.ok) {
+        toast.error(removed.error);
+        return;
+      }
+      setConfirmOpen(false);
+      onClose();
+      router.refresh();
+      toast.success(t("Movimiento eliminado", "Transaction deleted"));
+      return;
+    }
     const result = await deleteTransactionAction(transaction.id);
     setDeleting(false);
     if (!result.ok) {
@@ -412,8 +436,8 @@ function TransactionFormSheetInner({
                   className="overflow-hidden"
                 >
                   <div className="flex flex-col gap-4 px-4 pb-4 pt-1">
-                    <Field label={t("Moneda", "Currency")} error={errors.currency} hint={accountId ? t("Es la de la cuenta elegida.", "Set by the account you chose.") : undefined}>
-                      <Select value={currency} disabled={accountId !== null} onChange={(e) => setCurrency(e.target.value)} className="bg-surface">
+                    <Field label={t("Moneda", "Currency")} error={errors.currency} hint={accountId || sharedAccountId ? t("Es la de la cuenta.", "Set by the account.") : undefined}>
+                      <Select value={currency} disabled={accountId !== null || sharedAccountId !== undefined} onChange={(e) => setCurrency(e.target.value)} className="bg-surface">
                         {currencies.map((c) => (
                           <option key={c.code} value={c.code}>
                             {c.code} · {c.name}
@@ -506,7 +530,11 @@ function TransactionFormSheetInner({
         onConfirm={confirmDelete}
         loading={deleting}
         title={t("¿Eliminar este movimiento?", "Delete this transaction?")}
-        description={t("Desaparecerá de tus totales. Podrás deshacerlo durante unos segundos.", "It will disappear from your totals. You'll have a few seconds to undo it.")}
+        description={
+          sharedAccountId
+            ? t("Desaparecerá para todas las personas de la cuenta. No se puede deshacer.", "It will disappear for everyone on the account. This can't be undone.")
+            : t("Desaparecerá de tus totales. Podrás deshacerlo durante unos segundos.", "It will disappear from your totals. You'll have a few seconds to undo it.")
+        }
         confirmLabel={t("Eliminar", "Delete")}
       />
 
