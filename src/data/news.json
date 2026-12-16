@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T03:15:23.017Z",
+  "updatedAt": "2026-12-16T02:49:35.583Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "el-hashrate-de-bitcoin-rompe-un-record-y-acumula-133-dias-de",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "El hashrate de Bitcoin rompe un récord y acumula 133 días de caída",
-        "en": "El hashrate de Bitcoin rompe un récord y acumula 133 días de caída"
-      },
-      "summary": {
-        "es": "El deterioro de la rentabilidad obliga a apagar equipos y empuja a algunos mineros a buscar negocios en la inteligencia artificial. La nota El hashrate de Bitcoin rompe un récord y acumula 133 días de caída se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "El deterioro de la rentabilidad obliga a apagar equipos y empuja a algunos mineros a buscar negocios en la inteligencia artificial. La nota El hashrate de Bitcoin rompe un récord y acumula 133 días de caída se publicó primero en CriptoNoticias - Noticias de…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mineria/hashrate-bitcoin-rompe-record-acumula-133-dias-caida/"
-      },
-      "publishedAt": "2026-12-14T22:37:41.000Z",
-      "tags": []
-    },
-    {
-      "id": "putin-asegura-que-la-guerra-de-ucrania-no-es-una-invasion-il",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Putin asegura que la guerra de Ucrania \"no es una invasión ilegal\" en una desafiante intervención en la cumbre del G-20",
-        "en": "Putin asegura que la guerra de Ucrania \"no es una invasión ilegal\" en una desafiante intervención en la cumbre del G-20"
-      },
-      "summary": {
-        "es": "El presidente Vladimir Putin negó que Rusia hubiera invadido Ucrania, en una desafiante intervención durante la cumbre del G-20, organizada por Trump en su complejo de golf en Florida.",
-        "en": "El presidente Vladimir Putin negó que Rusia hubiera invadido Ucrania, en una desafiante intervención durante la cumbre del G-20, organizada por Trump en su complejo de golf en Florida."
-      },
-      "source": {
-        "name": "BBC Mundo",
-        "url": "https://www.bbc.com/mundo/articles/c6z0kzvm27dyo?at_medium=RSS&amp;at_campaign=rss"
-      },
-      "publishedAt": "2026-12-14T22:15:43.000Z",
-      "tags": []
-    },
-    {
-      "id": "es-una-tecnologia-muy-poderosa-pero-puede-que-nos-mate-y-les",
+      "id": "skydive-de-openai-es-la-demo-de-ia-mas-impresionante-del-ano",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "\"Es una tecnología muy poderosa, pero puede que nos mate y les quite el trabajo\", los expertos en IA discrepan con Altman y Amodei",
-        "en": "\"Es una tecnología muy poderosa, pero puede que nos mate y les quite el trabajo\", los expertos en IA discrepan con Altman y Amodei"
+        "es": "Skydive de OpenAI es la demo de IA más impresionante del año. También es una de las más caras de usar",
+        "en": "Skydive de OpenAI es la demo de IA más impresionante del año. También es una de las más caras de usar"
       },
       "summary": {
-        "es": "Aunque por sus declaraciones pueda parecer que los CEO de los grandes laboratorios de la IA inventaron la tecnología que les ha hecho millonarios, en realidad son prácticamente unos recién llegados, si se les compara con investigadores que llevan en este…",
-        "en": "Aunque por sus declaraciones pueda parecer que los CEO de los grandes laboratorios de la IA inventaron la tecnología que les ha hecho millonarios, en realidad son prácticamente unos recién llegados, si se les compara con investigadores que llevan en este…"
+        "es": "La presentación de Skydive, la nueva herramienta de OpenAI para controlar el ordenador mediante la voz, ha dado bastante de qué hablar. Es una de esas demostraciones que te dejan con la boca abierta, pues en el vídeo promocional de la herramienta veíamos a…",
+        "en": "La presentación de Skydive, la nueva herramienta de OpenAI para controlar el ordenador mediante la voz, ha dado bastante de qué hablar. Es una de esas demostraciones que te dejan con la boca abierta, pues en el vídeo promocional de la herramienta veíamos a…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/tecnologia-muy-poderosa-puede-que-nos-mate-les-quite-trabajo-expertos-ia-discrepan-altman-amodei"
+        "url": "https://www.xataka.com/robotica-e-ia/skydive-openai-demo-ia-impresionante-ano-tambien-caras-usar"
       },
-      "publishedAt": "2026-12-14T19:10:20.000Z",
+      "publishedAt": "2026-12-15T12:09:00.000Z",
       "tags": []
     },
     {
-      "id": "china-se-esta-quedando-con-el-video-con-ia-y-ni-el-enfado-de",
+      "id": "openai-todavia-no-ha-mostrado-su-primer-dispositivo-su-objet",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "China se está quedando con el vídeo con IA. Y ni el enfado de Hollywood lo ha podido frenar",
-        "en": "China se está quedando con el vídeo con IA. Y ni el enfado de Hollywood lo ha podido frenar"
+        "es": "OpenAI todavía no ha mostrado su primer dispositivo. Su objetivo, según Kuo: alcanzar los diez millones de unidades",
+        "en": "OpenAI todavía no ha mostrado su primer dispositivo. Su objetivo, según Kuo: alcanzar los diez millones de unidades"
       },
       "summary": {
-        "es": "En Magnific, la antigua Freepik, 93 de cada 100 vídeos hechos con IA salen ya de un modelo asiático. Hace un año eran 87. Lo cuenta en su informe sobre Hollywood e IA, que compara los datos de octubre de 2026 con el mismo mes del año anterior. Tras de ese…",
-        "en": "En Magnific, la antigua Freepik, 93 de cada 100 vídeos hechos con IA salen ya de un modelo asiático. Hace un año eran 87. Lo cuenta en su informe sobre Hollywood e IA, que compara los datos de octubre de 2026 con el mismo mes del año anterior. Tras de ese…"
+        "es": "Que una tecnología tenga éxito no significa necesariamente que cualquier dispositivo construido alrededor de ella vaya a tenerlo. Lo hemos visto con el Humane AI Pin, aquel dispositivo que proyectaba información sobre la palma de nuestra mano y prometía…",
+        "en": "Que una tecnología tenga éxito no significa necesariamente que cualquier dispositivo construido alrededor de ella vaya a tenerlo. Lo hemos visto con el Humane AI Pin, aquel dispositivo que proyectaba información sobre la palma de nuestra mano y prometía…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/china-se-esta-quedando-video-ia-enfado-hollywood-ha-podido-frenar"
+        "url": "https://www.xataka.com/robotica-e-ia/openai-todavia-no-ha-mostrado-su-primer-dispositivo-su-objetivo-kuo-alcanzar-diez-millones-unidades"
       },
-      "publishedAt": "2026-12-14T18:01:19.000Z",
+      "publishedAt": "2026-12-15T21:02:00.000Z",
       "tags": []
     },
     {
-      "id": "marcar-en-vez-de-congelar-la-alternativa-para-proteger-los-b",
+      "id": "solana-avanza-contra-la-cuantica-pero-sin-demanda-no-hay-vid",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Marcar en vez de congelar: la alternativa para proteger los BTC vulnerables a la cuántica",
-        "en": "Marcar en vez de congelar: la alternativa para proteger los BTC vulnerables a la cuántica"
+        "es": "Solana avanza contra la cuántica, pero sin demanda no hay vida",
+        "en": "Solana avanza contra la cuántica, pero sin demanda no hay vida"
       },
       "summary": {
-        "es": "La idea podría cambiar las reglas del mercado: no todos los bitcoin tendrían las mismas condiciones para ser aceptados. La nota Marcar en vez de congelar: la alternativa para proteger los BTC vulnerables a la cuántica se publicó primero en CriptoNoticias -…",
-        "en": "La idea podría cambiar las reglas del mercado: no todos los bitcoin tendrían las mismas condiciones para ser aceptados. La nota Marcar en vez de congelar: la alternativa para proteger los BTC vulnerables a la cuántica se publicó primero en CriptoNoticias -…"
+        "es": "Solana acelera sus preparativos para resistir amenazas cuánticas, pero el interés de los inversores sigue disperso. La nota Solana avanza contra la cuántica, pero sin demanda no hay vida se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y…",
+        "en": "Solana acelera sus preparativos para resistir amenazas cuánticas, pero el interés de los inversores sigue disperso. La nota Solana avanza contra la cuántica, pero sin demanda no hay vida se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/marcar-vez-congelar-alternativa-proteger-btc-vulnerables-cuantica/"
+        "url": "https://www.criptonoticias.com/mercados/solana-avanza-contra-cuantica-pero-sin-demanda-no/"
       },
-      "publishedAt": "2026-12-14T23:17:26.000Z",
+      "publishedAt": "2026-12-15T20:13:00.000Z",
       "tags": []
     },
     {
-      "id": "ciudadela-interior-xii-el-ladron-no-era-cuantico",
+      "id": "etf-de-bitcoin-conservan-usd-50-000-millones-en-entradas-pes",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Ciudadela Interior XII: el ladrón no era cuántico",
-        "en": "Ciudadela Interior XII: el ladrón no era cuántico"
+        "es": "ETF de Bitcoin conservan USD $50.000 millones en entradas pese a la caída del 65%",
+        "en": "ETF de Bitcoin conservan USD $50.000 millones en entradas pese a la caída del 65%"
       },
       "summary": {
-        "es": "Mientras el mercado temía a la computación cuántica, un fallo de aleatoriedad en el líder de las hardware wallets dejaba camino libre al robo. La nota Ciudadela Interior XII: el ladrón no era cuántico se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "Mientras el mercado temía a la computación cuántica, un fallo de aleatoriedad en el líder de las hardware wallets dejaba camino libre al robo. La nota Ciudadela Interior XII: el ladrón no era cuántico se publicó primero en CriptoNoticias - Noticias de…"
+        "es": "Los ETF de Bitcoin al contado en Estados Unidos mantienen cerca de USD $50.000 millones en entradas netas desde su lanzamiento, aunque BTC acumula una caída del 65% desde su máximo. Las salidas recientes, las pérdidas de algunos tenedores y la advertencia de…",
+        "en": "Los ETF de Bitcoin al contado en Estados Unidos mantienen cerca de USD $50.000 millones en entradas netas desde su lanzamiento, aunque BTC acumula una caída del 65% desde su máximo. Las salidas recientes, las pérdidas de algunos tenedores y la advertencia de…"
       },
       "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/opinion/ciudadela-interior-xii-ladron-no-era-cuantico/"
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/estados-unidos/etf-de-bitcoin-conservan-usd-50-000-millones-en-entradas-pese-a-la-caida-del-65/"
       },
-      "publishedAt": "2026-12-14T22:00:00.000Z",
+      "publishedAt": "2026-12-16T02:29:43.000Z",
       "tags": []
     },
     {
-      "id": "ucrania-muerte-de-civiles-alcanza-los-mayores-niveles-desde-",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Ucrania: muerte de civiles alcanza los mayores niveles desde 2022",
-        "en": "Ucrania: muerte de civiles alcanza los mayores niveles desde 2022"
-      },
-      "summary": {
-        "es": "El alto comisionado de la ONU para los derechos humanos criticó a Rusia por el uso masivo de armas contra la población y llamó a Moscú a poner fin a la guerra.",
-        "en": "El alto comisionado de la ONU para los derechos humanos criticó a Rusia por el uso masivo de armas contra la población y llamó a Moscú a poner fin a la guerra."
-      },
-      "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/ucrania-muerte-de-civiles-alcanza-los-mayores-niveles-desde-2022/a-80223908?maca=spa-rss-sp-all-1122-rdf"
-      },
-      "publishedAt": "2026-12-14T17:58:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "deutsche-bank-y-bofa-revelan-hacia-donde-se-dirige-el-mercad",
+      "id": "la-ia-construye-piezas-clave-de-yang-mills-pero-el-problema-",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Deutsche Bank y BofA revelan hacia dónde se dirige el mercado de acciones de Estados Unidos en 2027",
-        "en": "Deutsche Bank y BofA revelan hacia dónde se dirige el mercado de acciones de Estados Unidos en 2027"
+        "es": "La IA construye piezas clave de Yang-Mills, pero el problema del milenio sigue abierto",
+        "en": "La IA construye piezas clave de Yang-Mills, pero el problema del milenio sigue abierto"
       },
       "summary": {
-        "es": "Los objetivos del S&P 500 para 2027 en Wall Street van desde 7,800 hasta 9,000. Mira por qué Bank of America es el banco más cauteloso. El post Deutsche Bank y BofA revelan hacia dónde se dirige el mercado de acciones de Estados Unidos en 2027 fue visto por…",
-        "en": "Los objetivos del S&P 500 para 2027 en Wall Street van desde 7,800 hasta 9,000. Mira por qué Bank of America es el banco más cauteloso. El post Deutsche Bank y BofA revelan hacia dónde se dirige el mercado de acciones de Estados Unidos en 2027 fue visto por…"
+        "es": "Modelos de OpenAI y Anthropic ayudaron a construir pruebas parciales del campo de Yang-Mills, una teoría ligada a la fuerza que mantiene unidos los protones. Los resultados ofrecen sustento a décadas de trabajo sobre teoría cuántica de campos, pero no…",
+        "en": "Modelos de OpenAI y Anthropic ayudaron a construir pruebas parciales del campo de Yang-Mills, una teoría ligada a la fuerza que mantiene unidos los protones. Los resultados ofrecen sustento a décadas de trabajo sobre teoría cuántica de campos, pero no…"
       },
       "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/objetivos-sp-500-wall-street-2027/"
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/educacion-verticales/la-ia-construye-piezas-clave-de-yang-mills-pero-el-problema-del-milenio-sigue-abierto/"
       },
-      "publishedAt": "2026-12-14T23:00:00.000Z",
+      "publishedAt": "2026-12-16T02:09:38.000Z",
+      "tags": []
+    },
+    {
+      "id": "circle-pone-fecha-a-su-plan-para-proteger-sus-claves-contra-",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Circle pone fecha a su plan para proteger sus claves contra la computación cuántica",
+        "en": "Circle pone fecha a su plan para proteger sus claves contra la computación cuántica"
+      },
+      "summary": {
+        "es": "El plan abarca mucho más que la stablecoin: también incluye EURC, una red propia y servicios de custodia y transferencias. La nota Circle pone fecha a su plan para proteger sus claves contra la computación cuántica se publicó primero en CriptoNoticias -…",
+        "en": "El plan abarca mucho más que la stablecoin: también incluye EURC, una red propia y servicios de custodia y transferencias. La nota Circle pone fecha a su plan para proteger sus claves contra la computación cuántica se publicó primero en CriptoNoticias -…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tecnologia/circle-pone-fecha-plan-proteger-claves-cuantica/"
+      },
+      "publishedAt": "2026-12-16T01:04:41.000Z",
+      "tags": []
+    },
+    {
+      "id": "declaracion-final-del-g20-evita-menciones-a-la-guerra-en-ucr",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Declaración final del G20 evita menciones a la guerra en Ucrania",
+        "en": "Declaración final del G20 evita menciones a la guerra en Ucrania"
+      },
+      "summary": {
+        "es": "El encuentro optó por un documento con referencias a la inteligencia artificial y a los hidrocarburos. La omisión de la crisis climática causó la molestia de Brasil.",
+        "en": "El encuentro optó por un documento con referencias a la inteligencia artificial y a los hidrocarburos. La omisión de la crisis climática causó la molestia de Brasil."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/declaración-final-del-g20-evita-menciones-a-la-guerra-en-ucrania/a-80234789?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-15T21:59:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "rusia-y-ucrania-concretan-primera-fase-de-intercambio-de-pri",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Rusia y Ucrania concretan primera fase de intercambio de prisioneros",
+        "en": "Rusia y Ucrania concretan primera fase de intercambio de prisioneros"
+      },
+      "summary": {
+        "es": "Se espera que 1.702 soldados de cada bando regresen a sus hogares. Esta jornada se realizó el canje de 500 de ellos en territorio de Bielorrusia.",
+        "en": "Se espera que 1.702 soldados de cada bando regresen a sus hogares. Esta jornada se realizó el canje de 500 de ellos en territorio de Bielorrusia."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/rusia-y-ucrania-concretan-primera-fase-de-intercambio-de-prisioneros/a-80234527?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-15T19:20:00.000Z",
       "tags": []
     }
   ]
