@@ -210,7 +210,8 @@ export const guidesEn: readonly Guide[] = [
           "Enter the description, the total and the date.",
           "Add the names, up to 30 people. You can include yourself or leave yourself out.",
           "Split it equally or enter by hand what each person owes.",
-          "Tick off people as they pay you. You see what you've collected, what's still pending and the total you're owed.",
+          "Save it: the total is added to your transactions as an expense.",
+          "Tick off people as they pay you. Each payment is added as income and you see what you've collected, what's still pending and the total you're owed.",
         ],
       },
       {
@@ -231,7 +232,6 @@ export const guidesEn: readonly Guide[] = [
           "It's designed for expenses you've paid yourself. It doesn't settle balances between several people who pay.",
           "There are no groups: on a trip, each expense is split separately.",
           "It doesn't send reminders or collect money for you. You settle up by Bizum, bank transfer or in cash.",
-          "The split isn't added to your expenses. If you want it to count, add the transaction separately.",
         ],
       },
     ],

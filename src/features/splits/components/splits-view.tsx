@@ -19,24 +19,31 @@ import {
   PageHeader,
   ProgressBar,
   SegmentedControl,
+  Select,
   Sheet,
   Switch,
   toast,
 } from "@/components/ui";
+import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
+import { AccountSelect } from "@/features/accounts/components/account-select";
+import { FALLBACK_CATEGORY, categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import type { SplitExpense } from "@/lib/db/schema";
 import { formatDate, type ISODate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { deleteSplitAction, saveSplitAction, setPaidAction } from "../actions";
+import { deleteSplitAction, recordSplitAction, saveSplitAction, setPaidAction } from "../actions";
 import { balance, equalShares, summarizeSplits } from "../calc";
 
 export interface SplitsViewProps {
   splits: SplitExpense[];
+  /** Categorías de gasto. */
+  categories: Category[];
+  accounts: AccountOption[];
   currency: string;
   today: ISODate;
 }
 
-export function SplitsView({ splits, currency, today }: SplitsViewProps) {
+export function SplitsView({ splits, categories, accounts, currency, today }: SplitsViewProps) {
   const { t, locale } = useI18n();
   const [editing, setEditing] = useState<{ open: boolean; split: SplitExpense | null; key: number }>({ open: false, split: null, key: 0 });
   const open = (split: SplitExpense | null) => setEditing((e) => ({ open: true, split, key: e.key + 1 }));
@@ -108,7 +115,9 @@ export function SplitsView({ splits, currency, today }: SplitsViewProps) {
         key={editing.key}
         open={editing.open}
         split={editing.split}
-        currency={currency}
+        categories={categories}
+        accounts={accounts}
+        baseCurrency={currency}
         today={today}
         onClose={() => setEditing((e) => ({ ...e, open: false }))}
       />
@@ -132,6 +141,23 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
       toast.error(result.error);
       return;
     }
+    const person = result.data.participants.find((p) => p.id === participantId);
+    if (person?.paymentTxId) {
+      const amount = formatMoney(person.shareCents, split.currency, { locale });
+      toast.success(t(`Ingreso de ${amount} apuntado en Movimientos`, `${amount} added to Transactions as income`));
+    }
+    router.refresh();
+  }
+
+  async function record() {
+    setBusy(split.id);
+    const result = await recordSplitAction(split.id);
+    setBusy(null);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success(t("Apuntado en Movimientos", "Added to Transactions"));
     router.refresh();
   }
 
@@ -159,6 +185,15 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
             {t("Cobrado", "Collected")} {formatMoney(b.collectedCents, split.currency, { locale })} {t("de", "of")}{" "}
             {formatMoney(othersTotal, split.currency, { locale })}
           </p>
+        </div>
+      )}
+
+      {!split.expenseTxId && (
+        <div className="flex items-center justify-between gap-3 px-4 pb-3 sm:px-5">
+          <p className="min-w-0 text-sm text-fg-muted">{t("Este gasto no está en Movimientos.", "This expense isn't in Transactions.")}</p>
+          <Button variant="secondary" size="sm" loading={busy === split.id} onClick={record} className="shrink-0">
+            {t("Apuntarlo", "Add it")}
+          </Button>
         </div>
       )}
 
@@ -213,19 +248,26 @@ const draftKey = () => `p${++draftSeq}`;
 function SplitSheet({
   open,
   split,
-  currency,
+  categories,
+  accounts: allAccounts,
+  baseCurrency,
   today,
   onClose,
 }: {
   open: boolean;
   split: SplitExpense | null;
-  currency: string;
+  categories: Category[];
+  accounts: AccountOption[];
+  baseCurrency: string;
   today: ISODate;
   onClose: () => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, lang, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
+  // Un reparto conserva su moneda aunque luego se cambie la principal.
+  const currency = split?.currency ?? baseCurrency;
+  const accounts = allAccounts.filter((a) => a.currency === currency);
   const me = split?.participants.find((p) => p.isMe);
   const [title, setTitle] = useState(split?.title ?? "");
   const [totalCents, setTotalCents] = useState<number | null>(split?.totalCents ?? null);
@@ -240,6 +282,10 @@ function SplitSheet({
           { key: draftKey(), name: "", shareCents: null },
           { key: draftKey(), name: "", shareCents: null },
         ],
+  );
+  const [categoryId, setCategoryId] = useState(() => categories.find((c) => c.id === split?.categoryId)?.id ?? FALLBACK_CATEGORY.expense);
+  const [account, setAccount] = useState<AccountOption | null>(
+    () => (split?.accountId === undefined ? defaultAccount(accounts) : accounts.find((a) => a.id === split.accountId)) ?? null,
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, startTransition] = useTransition();
@@ -263,6 +309,8 @@ function SplitSheet({
         includeMe,
         myShareCents: myShare ?? 0,
         people: people.map((p) => ({ id: p.id, name: p.name, shareCents: p.shareCents ?? 0 })),
+        categoryId,
+        accountId: account?.id ?? null,
         note: null,
       });
       if (!result.ok) {
@@ -270,7 +318,7 @@ function SplitSheet({
         toast.error(result.error);
         return;
       }
-      toast.success(split ? t("Reparto actualizado", "Split updated") : t("Gasto dividido", "Bill split"));
+      toast.success(split ? t("Reparto actualizado", "Split updated") : t("Gasto dividido y apuntado en Movimientos", "Bill split and added to Transactions"));
       onClose();
       router.refresh();
     });
@@ -320,6 +368,24 @@ function SplitSheet({
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </Field>
           </div>
+          <Field label={t("Categoría del gasto", "Expense category")} error={errors.categoryId}>
+            <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {categoryName(c, lang)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {accounts.length > 0 && (
+            <Field
+              label={t("Cuenta", "Account")}
+              hint={t("De aquí sale el total y aquí entra lo que te paguen.", "The total comes out of here, and what people pay you goes in.")}
+              error={errors.accountId}
+            >
+              <AccountSelect accounts={accounts} value={account?.id ?? null} onChange={setAccount} />
+            </Field>
+          )}
 
           <SegmentedControl
             ariaLabel={t("Cómo se reparte", "How to split it")}
@@ -430,6 +496,7 @@ function SplitSheet({
         onClose={() => setConfirm(false)}
         onConfirm={remove}
         title={t("¿Eliminar este reparto?", "Delete this split?")}
+        description={t("También se borran de Movimientos el gasto y los ingresos que apuntó.", "The expense and income it added to Transactions are deleted too.")}
         confirmLabel={t("Eliminar", "Delete")}
         tone="danger"
       />
