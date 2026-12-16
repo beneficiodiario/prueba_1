@@ -14,7 +14,7 @@ Hay dos formas de tener Velora como app. Las dos usan el mismo código y el mism
 
 ## 1. PWA
 
-Ya está lista: manifiesto (`src/app/manifest.ts`), iconos (`public/icons`), service worker (`public/sw.js`) y página sin conexión (`public/offline.html`).
+Ya está lista: manifiesto (`src/app/manifest.ts`), iconos (`public/icons`), service worker (`src/components/pwa/sw.js`) y página sin conexión (`public/offline.html`).
 
 - **iPhone/iPad**: Safari → **Compartir** → **Añadir a pantalla de inicio** → **Añadir**. (En iOS solo Safari muestra estos pasos dentro de la app.)
 - **Android**: Chrome muestra la tarjeta **Instala Velora en tu móvil** unos segundos después de entrar en la app, o menú ⋮ → **Instalar aplicación**.
