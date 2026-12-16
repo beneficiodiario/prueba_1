@@ -238,7 +238,8 @@ export const guides: readonly Guide[] = [
           "Escribe el concepto, el total y la fecha.",
           "Añade los nombres, hasta 30 personas. Puedes incluirte o dejarte fuera.",
           "Reparte a partes iguales o pon a mano lo que toca a cada uno.",
-          "Marca quién te va pagando. Ves lo cobrado, lo que falta por cobrar y el total que te deben.",
+          "Guarda: el total se apunta como gasto en tus movimientos.",
+          "Marca quién te va pagando. Cada pago se apunta como ingreso y ves lo cobrado, lo que falta por cobrar y el total que te deben.",
         ],
       },
       {
@@ -259,7 +260,6 @@ export const guides: readonly Guide[] = [
           "Está pensada para gastos que has pagado tú. No lleva cuentas cruzadas entre varias personas que pagan.",
           "No hay grupos: en un viaje, cada gasto se reparte por separado.",
           "No envía recordatorios ni cobra por ti. El pago lo hacéis por Bizum, transferencia o en efectivo.",
-          "El reparto no se apunta en tus gastos. Si quieres que cuente, añade el movimiento aparte.",
         ],
       },
     ],

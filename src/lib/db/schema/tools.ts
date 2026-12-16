@@ -42,6 +42,8 @@ export interface SplitParticipant {
   paid: boolean;
   paidAt: number | null;
   isMe: boolean;
+  /** Ingreso apuntado en Movimientos al marcar que pagó. Puede apuntar a uno que ya se borró allí. */
+  paymentTxId?: string | null;
 }
 
 /** Gasto compartido: una cena, un viaje… y quién ha pagado ya su parte. */
@@ -55,6 +57,11 @@ export interface SplitExpense {
   mode: "equal" | "custom";
   participants: SplitParticipant[];
   note: string | null;
+  /** Categoría y cuenta del gasto en Movimientos. Faltan en los repartos anteriores a que se apuntaran. */
+  categoryId?: string;
+  accountId?: string | null;
+  /** Gasto apuntado en Movimientos por el total. Puede apuntar a uno que ya se borró allí. */
+  expenseTxId?: string | null;
   createdAt: number;
   updatedAt: number;
 }
