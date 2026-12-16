@@ -1,5 +1,5 @@
 import "server-only";
-import { getAccountsOverview, type AccountsOverview } from "@/features/accounts/service";
+import { getAccountsHistory, getAccountsOverview, type AccountsOverview } from "@/features/accounts/service";
 import type { Transaction } from "@/lib/db/schema";
 import type { Category } from "@/lib/categories";
 import { monthKey, periodRange } from "@/lib/dates";
@@ -17,6 +17,7 @@ import {
   type MonthlyPoint,
   type MovementsData,
 } from "@/features/transactions/queries";
+import { historyDates, type HistoryPoint } from "./net-worth";
 
 export interface DashboardMovementBlocks {
   cashflow: Promise<CashflowSummary>;
@@ -27,6 +28,8 @@ export interface DashboardMovementBlocks {
   totalCount: Promise<number>;
   budgets: Promise<BudgetWithProgress[]>;
   accounts: Promise<AccountsOverview>;
+  /** Saldo total de las cuentas en el tiempo. `firstDates`: inicio de lo que no son cuentas (inversiones). */
+  accountsHistory: (overview: AccountsOverview, firstDates: readonly (string | null)[]) => Promise<HistoryPoint[]>;
 }
 
 /**
@@ -53,6 +56,13 @@ export function startDashboardMovements(userId: string): (currency: string, toda
       totalCount: withData((d) => d.transactions.length),
       budgets: withData((d) => getBudgetsWithProgress(userId, monthKey(today), currency, d)),
       accounts: withData((d) => getAccountsOverview(userId, currency, d.transactions)),
+      accountsHistory: (overview, firstDates) =>
+        withData((d) => {
+          const ids = new Set(overview.accounts.map((a) => a.id));
+          const linked = d.transactions.filter((tx) => tx.accountId && ids.has(tx.accountId));
+          const dates = historyDates([...firstDates, ...linked.map((tx) => tx.date), ...overview.transfers.map((x) => x.date)], today);
+          return getAccountsHistory(overview, linked, currency, dates);
+        }),
     };
   };
 }

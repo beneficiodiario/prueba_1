@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestUser, setupTestDb, tables } from "@/test/db";
 import { CHART_COLORS } from "@/components/charts/palette";
 import { addDays, todayISO } from "@/lib/dates";
+import { loadTransactions } from "@/server/transactions";
 import { payRecurring, saveRecurring } from "@/features/recurring/service";
 import { loadMovementsPage, NO_ACCOUNT } from "@/features/transactions/page-data";
 import {
@@ -14,7 +15,7 @@ import {
 vi.mock("@/server/market", () => ({ getFxRate: vi.fn(async () => 0.5) }));
 
 import { buildLedger, computeBalances } from "./calc";
-import { createTransfer, deleteAccount, deleteTransfer, getAccountsOverview, listAccounts, saveAccount } from "./service";
+import { createTransfer, deleteAccount, deleteTransfer, getAccountsHistory, getAccountsOverview, listAccounts, saveAccount } from "./service";
 
 beforeAll(async () => {
   await setupTestDb();
@@ -216,5 +217,21 @@ describe("recurrentes y filtro de movimientos", () => {
     expect(await load(a.id)).toEqual([a.id, 1, 100]);
     expect(await load(NO_ACCOUNT)).toEqual([NO_ACCOUNT, 1, 40]);
     expect(await load("no-existe")).toEqual([null, 2, 140]);
+  });
+});
+
+describe("historial de saldos", () => {
+  it("parte del saldo inicial, aplica cada movimiento en su fecha y acaba en el saldo de hoy", async () => {
+    const userId = await createTestUser();
+    const main = await saveAccount(userId, null, account("Principal", 1_000));
+    const usd = await saveAccount(userId, null, account("Dólares", 400, { currency: "USD" }));
+    await createTransactionForUser(userId, expense(main.id, 300, { date: addDays(today, -10) }));
+    await createTransactionForUser(userId, expense(null, 999, { date: addDays(today, -10) }));
+    const overview = await getAccountsOverview(userId, "EUR");
+    const history = await getAccountsHistory(overview, await loadTransactions(userId), "EUR", [addDays(today, -11), addDays(today, -10), today]);
+    // 0,5 € por dólar: 200 de la cuenta en USD en todas las fechas.
+    expect(usd.currency).toBe("USD");
+    expect(history.map((p) => p.valueCents)).toEqual([1_200, 900, 900]);
+    expect(history.at(-1)?.valueCents).toBe(overview.totalCents);
   });
 });
