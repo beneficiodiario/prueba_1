@@ -7,7 +7,9 @@ import { colorAt } from "@/components/charts";
 import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/ui";
 import { CashflowBars, CategoryDonut } from "@/features/dashboard/charts";
 import { DashboardHero, type HeroCell } from "@/features/dashboard/hero";
+import { HomePager } from "@/features/dashboard/home-pager";
 import { startDashboardMovements } from "@/features/dashboard/movements";
+import { NetWorthPanel } from "@/features/dashboard/net-worth-panel";
 import { SharedAccountsList } from "@/features/accounts/components/shared-accounts-list";
 import type { AccountsOverview } from "@/features/accounts/service";
 import { listSharedAccounts } from "@/features/accounts/sharing";
@@ -135,6 +137,13 @@ export default async function DashboardPage() {
         { label: t("Gastos", "Expenses"), cents: cashflow.expenseCents, href: `${routes.transactions}?tipo=gastos` },
       ];
 
+  const totalCents = portfolio.valueCents + wallets.totalCents + accountsTotalCents;
+  // Sin todas las partes no hay curva: un hueco parecería una pérdida.
+  const accountsHistory =
+    hasWealth && accountsOrNull && !loadFailed
+      ? await safe(m.accountsHistory(accountsOrNull, portfolio.positions.map((p) => p.firstDate)), null)
+      : null;
+
   // Un saldo de wallet leído hace un rato no es un fallo: se refresca en segundo plano para la próxima visita.
   const walletsNeedAttention = hasWallets && (wallets.needsAttention ?? wallets.stale);
   if (hasWallets && wallets.stale && !walletsNeedAttention) {
@@ -229,7 +238,86 @@ export default async function DashboardPage() {
     },
   ];
 
-  return (
+  const netWorthView = (
+    <div className="flex flex-col gap-5 pt-1">
+      <NetWorthPanel
+        totalCents={totalCents}
+        walletsCents={wallets.totalCents}
+        currency={currency}
+        today={today}
+        accountsHistory={accountsHistory}
+        hasInvestments={hasInvestments}
+        live={hasAssets && !pricesStale && !loadFailed}
+        note={hasWealth || loadFailed ? heroNote : undefined}
+      />
+      {!hasWealth && !loadFailed ? (
+        <InlineEmpty
+          text={t("Añade una cuenta, una inversión o una cartera y aquí verás cómo evoluciona todo tu dinero.", "Add an account, an investment or a wallet and you'll see how all your money changes over time here.")}
+          href={routes.accounts}
+          cta={t("Añadir una cuenta", "Add an account")}
+        />
+      ) : null}
+
+      {donutSegments.length > 0 ? (
+        <Link href={routes.transactions} className="block">
+          <Card interactive padding="md" className="flex items-center gap-4">
+            <span className="pointer-events-none shrink-0">
+              <CategoryDonut segments={donutSegments} totalCents={cashflow.expenseCents} currency={currency} compact />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm text-fg-muted">{t(`Gastos de ${monthName(today, locale)}`, `${monthName(today, locale)} expenses`)}</span>
+              <span className="money block text-xl font-bold text-fg [overflow-wrap:anywhere]">
+                {formatMoney(cashflow.expenseCents, currency, { locale, trimZeros: true })}
+              </span>
+              <span className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">
+                {donutSegments.map((s) => (
+                  <span key={s.id} className="flex min-w-0 items-center gap-1.5 text-xs text-fg-muted">
+                    <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: s.color }} />
+                    <span className="truncate">{s.label}</span>
+                  </span>
+                ))}
+              </span>
+            </span>
+          </Card>
+        </Link>
+      ) : null}
+
+      {recent.length > 0 || topPositions.length > 0 ? (
+        <Card padding="none" className="overflow-hidden">
+          <ul className="flex flex-col divide-y divide-line">
+            {recent.slice(0, 3).map((tx) => (
+              <li key={tx.id}>
+                <TransactionRow
+                  transaction={toTransactionDTO(tx)}
+                  category={findCategory(tx.categoryId, categories, tx.kind)}
+                  href={`${routes.transactions}?editar=${encodeURIComponent(tx.id)}`}
+                  showDate
+                  lang={lang}
+                />
+              </li>
+            ))}
+            {topPositions.slice(0, 2).map((position) => (
+              <li key={position.assetId}>
+                <Link
+                  href={`${routes.investments}/${encodeURIComponent(position.assetId)}`}
+                  className="flex min-h-[64px] items-center gap-3 px-4 py-2.5 transition-colors active:bg-surface-sunken"
+                >
+                  <AssetLogo logoUrl={position.logoUrl} kind={position.kind} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-medium text-fg">{position.name}</span>
+                    <span className="money mt-0.5 block text-sm text-fg-muted">{formatMoney(position.valueCents, currency, { locale })}</span>
+                  </span>
+                  <Delta ratio={position.pnlRatio} size="sm" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+    </div>
+  );
+
+  const homeView = (
     <div className="flex flex-col gap-6 lg:gap-8">
       <header className="flex flex-col gap-0.5">
         <h1 className="text-[28px] font-extrabold leading-tight sm:text-4xl">
@@ -246,7 +334,7 @@ export default async function DashboardPage() {
               ? t("Inversiones y carteras, a precio de hoy", "Investments and wallets, at today's prices")
               : t(`Balance de ${monthName(today, locale, true)}`, `${monthName(today, locale, true)} balance`)
         }
-        valueCents={hasWealth ? portfolio.valueCents + wallets.totalCents + accountsTotalCents : cashflow.netCents}
+        valueCents={hasWealth ? totalCents : cashflow.netCents}
         currency={currency}
         deltaRatio={hasInvestments ? portfolio.pnlRatio : null}
         deltaCents={hasInvestments ? portfolio.pnlCents : null}
@@ -257,7 +345,7 @@ export default async function DashboardPage() {
       />
 
       {/* Accesos rápidos */}
-      <nav aria-label={t("Acciones rápidas", "Quick actions")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <nav data-no-swipe aria-label={t("Acciones rápidas", "Quick actions")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <QuickLink href={routes.scan} icon={<ScanLine className="size-[18px]" />} label={t("Escanear ticket", "Scan receipt")} primary />
         <QuickLink
           href={`${routes.transactions}?nuevo=gasto`}
@@ -497,6 +585,8 @@ export default async function DashboardPage() {
       </section>
     </div>
   );
+
+  return <HomePager home={homeView} netWorth={netWorthView} />;
 }
 
 interface ToolTile {

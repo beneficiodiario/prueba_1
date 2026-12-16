@@ -121,6 +121,23 @@ export async function getAccountsOverview(
   return { accounts, transfers, totalCents, approximate: fx.approximate };
 }
 
+/** Suma de los saldos en la moneda base en cada fecha (a los tipos de cambio de hoy). */
+export async function getAccountsHistory(
+  { accounts, transfers }: Pick<AccountsOverview, "accounts" | "transfers">,
+  transactions: readonly Transaction[],
+  baseCurrency: string,
+  dates: readonly string[],
+): Promise<{ date: string; valueCents: number }[]> {
+  const fx = createFxConverter(baseCurrency);
+  return Promise.all(
+    dates.map(async (date) => {
+      const balances = computeBalances(accounts, transactions, transfers, date);
+      const converted = await Promise.all(accounts.map((a) => fx.convert(balances.get(a.id)?.balanceCents ?? 0, a.currency)));
+      return { date, valueCents: converted.reduce((sum, cents) => sum + cents, 0) };
+    }),
+  );
+}
+
 /** Saldo inicial con el que el saldo de hoy de la cuenta pasa a ser `targetCents` (cuadrar con el banco). */
 async function openingForBalance(userId: string, account: MoneyAccount, targetCents: number): Promise<number> {
   const [transactions, transfers] = await Promise.all([loadTransactions(userId), tables.transfers.all(userId)]);

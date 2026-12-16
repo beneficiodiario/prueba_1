@@ -42,27 +42,30 @@ export function CategoryDonut({
   segments,
   totalCents,
   currency,
+  compact = false,
 }: {
   segments: DonutSegment[];
   totalCents: number;
   currency: string;
+  /** Anillo pequeño, sin el total dentro (para ponerlo al lado). */
+  compact?: boolean;
 }) {
   const { t, locale } = useI18n();
   return (
     <DonutChart
       segments={segments}
-      size={168}
-      thickness={22}
+      size={compact ? 92 : 168}
+      thickness={compact ? 12 : 22}
       formatValue={(n) => formatMoney(Math.round(n), currency, { locale })}
       ariaLabel={t("Gasto del mes por categoría", "This month's spending by category")}
-      centerLabel={
+      centerLabel={compact ? null : (
         <span className="flex flex-col items-center leading-tight">
           <span className="text-xs text-fg-subtle">{t("Gastado", "Spent")}</span>
           <span className="money text-lg font-bold text-fg">
             {formatMoney(totalCents, currency, { locale, trimZeros: true, compact: totalCents >= 10_000_000 })}
           </span>
         </span>
-      }
+      )}
     />
   );
 }
