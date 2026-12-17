@@ -94,7 +94,7 @@ function Toggle({ on, onChange, label, offIcon, onIcon, compact = false }) {
   )
 }
 
-export default function Navbar({ lang, setLang, topOffset = 0 }) {
+export default function Navbar({ lang, setLang }) {
   const { dark, toggle } = useTheme()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -129,8 +129,7 @@ export default function Navbar({ lang, setLang, topOffset = 0 }) {
       initial={{ y: -72 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: ease.out }}
-      style={{ top: topOffset }}
-      className={`fixed inset-x-0 z-nav transition-[background-color,border-color,box-shadow] duration-slow ${
+      className={`fixed top-0 inset-x-0 z-nav transition-[background-color,border-color,box-shadow] duration-slow ${
         scrolled
           ? 'bg-bg/85 backdrop-blur-xl border-b border-line shadow-e1'
           : 'bg-transparent border-b border-transparent'

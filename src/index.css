@@ -407,6 +407,13 @@
 }
 
 /* ════════════════════════════════════════════════════════════════
+   PUBLICIDAD — si AdSense no tiene anuncio para el hueco, desaparece
+   entero, con su etiqueta. data-ad-status lo pone AdSense.
+   ════════════════════════════════════════════════════════════════ */
+ins.adsbygoogle[data-ad-status='unfilled'],
+.partner-slot:has(ins.adsbygoogle[data-ad-status='unfilled']) { display: none !important; }
+
+/* ════════════════════════════════════════════════════════════════
    ACCESIBILIDAD — quien pide menos movimiento, recibe menos movimiento
    ════════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {

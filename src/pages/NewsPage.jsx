@@ -13,32 +13,30 @@ import newsData from '../data/news.json'
 // ════════════════════════════════════════════════════════════════
 //  /noticias — listado completo de noticias cripto + bolsa.
 //  Los datos los actualiza un GitHub Action diario (ver
-//  scripts/update-news.mjs). Esta página es la "cebolla" SEO: cada
-//  noticia tiene su propio NewsArticle en el JSON-LD ItemList.
+//  scripts/update-news.mjs). Solo enseña el titular y el enlace al medio:
+//  el texto es suyo. Por eso la página va con noindex y sin anuncios.
 // ════════════════════════════════════════════════════════════════
 
 const T = {
   es: {
-    eyebrow: 'Noticias del día',
+    eyebrow: 'Titulares del día',
     title: 'Lo que mueve hoy a cripto y a bolsa',
-    sub: 'Resumen diario de las noticias más relevantes de criptomonedas, mercados tradicionales y los proyectos que seguimos. Actualizado automáticamente.',
+    sub: 'Titulares de otros medios sobre criptomonedas, mercados e inteligencia artificial. Se recogen automáticamente cada día y enlazan a la noticia original.',
     filters: { all: 'Todas', crypto: 'Cripto', stocks: 'Bolsa', ai: 'IA', world: 'Mundo' },
     read: 'Leer en',
-    moreOnBlog: 'Ver análisis en el blog →',
     updated: 'Actualizado',
     none: 'No hay noticias publicadas por ahora. Vuelve mañana por la mañana — se actualiza cada día.',
-    disclaimer: 'Resúmenes editoriales con enlace a la fuente original. No es asesoramiento financiero: contrasta antes de operar.',
+    disclaimer: 'Los titulares pertenecen a cada medio y no los hemos verificado. No es asesoramiento financiero: contrasta antes de operar.',
   },
   en: {
-    eyebrow: 'Daily news',
+    eyebrow: 'Daily headlines',
     title: 'What moves crypto and stocks today',
-    sub: 'Daily summary of the most relevant stories from crypto, traditional markets and the projects we follow. Updated automatically.',
+    sub: 'Headlines from other media on crypto, markets and artificial intelligence. Collected automatically every day, with a link to the original story.',
     filters: { all: 'All', crypto: 'Crypto', stocks: 'Stocks', ai: 'AI', world: 'World' },
     read: 'Read on',
-    moreOnBlog: 'See analysis on the blog →',
     updated: 'Updated',
     none: 'No news published yet. Check back tomorrow morning — updated every day.',
-    disclaimer: 'Editorial summaries with a link to the original source. Not financial advice: verify before trading.',
+    disclaimer: 'Headlines belong to each publisher and we have not verified them. Not financial advice: check before trading.',
   },
 }
 
@@ -132,7 +130,6 @@ export default function NewsPage({ lang = 'es' }) {
             >
               {filtered.map((item) => {
                 const title = item.title?.[lang] || item.title?.es
-                const summary = item.summary?.[lang] || item.summary?.es
                 const url = item.source?.url
                 const tone = item.category === 'crypto'
                   ? 'warning'
@@ -166,13 +163,9 @@ export default function NewsPage({ lang = 'es' }) {
                           )}
                         </div>
 
-                        <h2 className="font-display font-bold text-lg sm:text-xl text-fg mb-3 text-balance">
+                        <h2 className="font-display font-bold text-lg sm:text-xl text-fg mb-5 flex-1 text-balance">
                           {title}
                         </h2>
-
-                        <p className="font-body text-sm text-fg-muted mb-5 flex-1 line-clamp-3">
-                          {summary}
-                        </p>
 
                         <div className="flex items-center justify-between gap-3 mt-auto pt-4 border-t border-line">
                           <span className="inline-flex items-center gap-1.5 font-body text-[11px] text-fg-subtle">

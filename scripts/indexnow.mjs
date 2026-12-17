@@ -3,8 +3,6 @@
 // La clave es pública a propósito: demuestra que el dominio es nuestro porque se sirve en /<clave>.txt.
 const KEY = 'b7792823997e339d84fea9f6aba8d58b'
 const DAYS = 3
-// Estas cambian a diario con las noticias y no llevan <lastmod>.
-const ALWAYS = ['/noticias', '/en/news']
 
 const [origin, flag] = process.argv.slice(2)
 const { host } = new URL(origin)
@@ -23,7 +21,7 @@ const since = Date.now() - DAYS * 24 * 60 * 60 * 1000
 const urlList = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].flatMap(([, entry]) => {
   const loc = entry.match(/<loc>(.*?)<\/loc>/)[1].trim()
   const lastmod = entry.match(/<lastmod>(.*?)<\/lastmod>/)?.[1]
-  const changed = ALWAYS.includes(new URL(loc).pathname) || (lastmod && Date.parse(lastmod) >= since)
+  const changed = lastmod && Date.parse(lastmod) >= since
   return flag === '--all' || changed ? [loc] : []
 })
 

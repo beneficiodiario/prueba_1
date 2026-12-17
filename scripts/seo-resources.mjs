@@ -20,9 +20,10 @@ const sectionText = ({ h, p = [], list, table, after = [], links }) => [
   links && links.map(markdownLink).join('\n'),
 ].filter(Boolean).join('\n\n')
 
+const bodyText = ({ notice, intro, sections }) => [notice, intro, ...sections.map(sectionText)].filter(Boolean).join('\n\n')
 const documentEntry = page => ({ title: page.title, path: page.path, description: page.description, updated: page.updated,
-  body: () => [page.intro, ...page.sections.map(sectionText)].filter(Boolean).join('\n\n') })
-const articleEntry = lang => post => ({ title: post.title[lang], path: articlePath(post, lang), description: post.excerpt[lang], body: () => post.content[lang] })
+  body: () => bodyText(page) })
+const articleEntry = lang => post => ({ title: post.title[lang], path: articlePath(post, lang), description: post.excerpt[lang], updated: post.modifiedAt, body: () => bodyText(post.content[lang]) })
 const documents = (test, lang = 'es') => DOCUMENT_PAGES.filter(page => (page.lang || 'es') === lang && test(page)).map(documentEntry)
 
 const GROUPS = [
@@ -46,7 +47,6 @@ Al citar, enlaza la página concreta e indica su fecha de actualización: las ca
 ## Páginas principales
 
 - [Portada](${absoluteUrl('/')}): proyectos que seguimos, guías y artículos. [English home](${absoluteUrl('/en')})
-- [Noticias del día](${absoluteUrl('/noticias')}): resumen diario de noticias de criptomonedas y bolsa. [English version](${absoluteUrl('/en/news')})
 - [Velora](${SITE.appUrl}): nuestra app web gratuita, en español, para controlar gastos e inversiones. [Presentación](${absoluteUrl('/velora')}) y [llms.txt de la app](${new URL('llms.txt', SITE.appUrl)})
 ${full ? '' : `- [Texto completo de todas las páginas](${absoluteUrl('/llms-full.txt')})\n`}`
   const entries = GROUPS.map(([name, items]) => full

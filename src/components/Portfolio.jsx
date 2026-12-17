@@ -7,35 +7,32 @@ import { FiTrendingUp, FiTrendingDown, FiRefreshCw } from './ui/icons'
 import { cryptoPortfolio } from '../data/content'
 import { fadeLeft, stagger, viewport, revealInitial } from '../lib/motion'
 
-// Precios de respaldo por si CoinGecko no responde. Alineados con los
-// valores "actuales (mayo 2026)" del artículo top-5-criptos-2020.
-const FALLBACK = {
-  BTC: { price: 95000, ytd: -26.3 },
-  ETH: { price: 1800,  ytd: -33.8 },
-  SOL: { price: 145,   ytd: -56.8 },
-  BNB: { price: 595,   ytd: -11.4 },
-  XRP: { price: 2.10,  ytd: -44.2 },
-}
+// Precios de respaldo por si CoinGecko no responde: cierre del 16-12-2026 en
+// Binance, los mismos que usa el artículo top-5-criptos-2020.
+const FALLBACK = { BTC: 44038.03, ETH: 1360.46, SOL: 54.21, BNB: 430.38, XRP: 0.7336 }
+// Apertura del 1 de enero de 2026, para calcular la variación del año.
+const YEAR_START = { BTC: 87648.21, ETH: 2971.65, SOL: 124.64, BNB: 864.31, XRP: 1.8424 }
+const YEAR = 2026
 
 const COINGECKO_IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', BNB: 'binancecoin', XRP: 'ripple' }
 
 const T = {
   eyebrow: { es: 'Portfolio cripto', en: 'Crypto portfolio' },
-  title:   { es: 'Top 5 · compradas en 2020', en: 'Top 5 · bought in 2020' },
+  title:   { es: 'Cinco criptos desde 2020', en: 'Five cryptos since 2020' },
   sub: {
-    es: 'Las 5 criptomonedas con mayor capitalización en las que invertimos en 2020. Rendimiento YTD 2026 y ROI acumulado.',
-    en: 'The 5 largest market cap cryptos we invested in during 2020. YTD 2026 performance and total ROI.',
+    es: 'Cómo han evolucionado BTC, ETH, SOL, BNB y XRP desde 2020 y en lo que va de 2026.',
+    en: 'How BTC, ETH, SOL, BNB and XRP have performed since 2020 and so far in 2026.',
   },
   disclaimer: {
-    es: 'YTD desde el 1 de enero de 2026. ROI calculado sobre el precio estimado de 2020. Datos orientativos, no asesoramiento financiero.',
-    en: 'YTD from January 1, 2026. ROI calculated on the estimated 2020 price. Indicative data, not financial advice.',
+    es: 'Precios de partida: apertura en Binance del 1 de enero de 2020 (SOL, 11 de agosto de 2020) y del 1 de enero de 2026. Son cinco monedas que han sobrevivido: muchas otras de 2020 casi desaparecieron. Resultados pasados, no asesoramiento financiero.',
+    en: 'Starting prices: Binance open on 1 January 2020 (SOL, 11 August 2020) and on 1 January 2026. These five coins survived: many others from 2020 all but disappeared. Past results, not financial advice.',
   },
   price:   { es: 'Precio actual', en: 'Current price' },
   since:   { es: 'Desde 2020', en: 'Since 2020' },
-  bought:  { es: 'Compra 2020', en: 'Buy 2020' },
+  bought:  { es: 'Precio 2020', en: '2020 price' },
   refresh: { es: 'Actualizar precios', en: 'Refresh prices' },
   updated: { es: 'Actualizado ahora', en: 'Updated just now' },
-  recent:  { es: 'Datos recientes', en: 'Recent data' },
+  recent:  { es: 'Precios del 16 dic 2026', en: 'Prices of 16 Dec 2026' },
   loading: { es: 'Actualizando…', en: 'Updating…' },
   up:      { es: 'sube', en: 'up' },
   down:    { es: 'baja', en: 'down' },
@@ -44,16 +41,13 @@ const T = {
 const fmtPrice = (n) =>
   n >= 1 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : n.toFixed(4)
 
-function CoinRow({ coin, data, lang }) {
+function CoinRow({ coin, price, lang }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.4 })
 
-  const price = data?.price || 0
-  const ytd   = data?.ytd || 0
+  const ytd   = (price / YEAR_START[coin.symbol] - 1) * 100
   const isUp  = ytd >= 0
-  const roi   = price > 0 && coin.buyPrice2020 > 0
-    ? ((price - coin.buyPrice2020) / coin.buyPrice2020) * 100
-    : 0
+  const roi   = (price / coin.buyPrice2020 - 1) * 100
 
   const Trend = isUp ? FiTrendingUp : FiTrendingDown
 
@@ -92,7 +86,7 @@ function CoinRow({ coin, data, lang }) {
               {isUp ? '+' : ''}{ytd.toFixed(1)}%
             </span>
           </div>
-          <div className="font-body text-[10px] text-fg-subtle">YTD 2026</div>
+          <div className="font-body text-[10px] text-fg-subtle">YTD {YEAR}</div>
         </div>
 
         <div className="text-right min-w-[88px] hidden md:block">
@@ -135,7 +129,7 @@ export default function Portfolio({ lang }) {
         Object.fromEntries(
           Object.entries(COINGECKO_IDS).map(([sym, id]) => [
             sym,
-            { price: data[id]?.usd ?? prev[sym].price, ytd: FALLBACK[sym].ytd },
+            data[id]?.usd ?? prev[sym],
           ]),
         ),
       )
@@ -186,7 +180,7 @@ export default function Portfolio({ lang }) {
         className="flex flex-col gap-3 list-none"
       >
         {cryptoPortfolio.map((coin) => (
-          <CoinRow key={coin.symbol} coin={coin} data={prices[coin.symbol]} lang={lang} />
+          <CoinRow key={coin.symbol} coin={coin} price={prices[coin.symbol]} lang={lang} />
         ))}
       </motion.ul>
 

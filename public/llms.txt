@@ -9,7 +9,6 @@ Al citar, enlaza la página concreta e indica su fecha de actualización: las ca
 ## Páginas principales
 
 - [Portada](https://beneficiodiario.com/): proyectos que seguimos, guías y artículos. [English home](https://beneficiodiario.com/en)
-- [Noticias del día](https://beneficiodiario.com/noticias): resumen diario de noticias de criptomonedas y bolsa. [English version](https://beneficiodiario.com/en/news)
 - [Velora](https://app.beneficiodiario.com/): nuestra app web gratuita, en español, para controlar gastos e inversiones. [Presentación](https://beneficiodiario.com/velora) y [llms.txt de la app](https://app.beneficiodiario.com/llms.txt)
 - [Texto completo de todas las páginas](https://beneficiodiario.com/llms-full.txt)
 
@@ -24,6 +23,9 @@ Al citar, enlaza la página concreta e indica su fecha de actualización: las ca
 - [Cómo detectar un airdrop falso y revocar permisos](https://beneficiodiario.com/airdrops-falsos): Señales de un airdrop falso, qué firmas pueden vaciar tu wallet, cómo revisar y revocar permisos de tokens y qué hacer si ya has firmado.
 - [Wallets cripto: Ledger, Trezor o MetaMask para empezar](https://beneficiodiario.com/wallets-cripto): Diferencias entre una wallet física como Ledger o Trezor y una de software como MetaMask, cuál usar para airdrops y cómo guardar la frase semilla.
 - [Impuestos de airdrops, staking y trading en España](https://beneficiodiario.com/impuestos-airdrops-espana): Cómo tributan en el IRPF los airdrops, el staking y la compraventa de criptomonedas en España: tramos, ejemplos, FIFO y modelo 721, con fuentes.
+- [Comisiones cripto: cuánto cuesta de verdad comprar y mover](https://beneficiodiario.com/comisiones-cripto): Spread, comisión, retirada y gas: todos los costes de comprar, mover y vender criptomonedas, con un ejemplo completo de 200 € y otro de 1.000 €.
+- [Cómo saber si una plataforma cripto está autorizada](https://beneficiodiario.com/plataformas-cripto-autorizadas): Desde julio de 2026 solo pueden operar en España plataformas cripto autorizadas. Cómo comprobarlo en la CNMV y la ESMA, y qué no cubre MiCA.
+- [Cómo hacer un presupuesto mensual, con un ejemplo completo](https://beneficiodiario.com/presupuesto-mensual): Presupuesto mensual paso a paso: cómo clasificar los gastos, repartir los anuales y calcular un fondo de emergencia, con un ejemplo de 1.800 € al mes.
 
 ## Guides in English
 
@@ -32,22 +34,25 @@ Al citar, enlaza la página concreta e indica su fecha de actualización: las ca
 - [How to spot a fake airdrop and revoke approvals](https://beneficiodiario.com/en/fake-airdrops): Warning signs of a fake airdrop, which signatures can drain your wallet, how to review and revoke token approvals, and what to do if you signed.
 - [Crypto wallets for beginners: Ledger, Trezor, MetaMask](https://beneficiodiario.com/en/crypto-wallets): How a hardware wallet such as Ledger or Trezor differs from a software wallet such as MetaMask, which to use for airdrops and how to store your seed.
 - [Crypto taxes in Spain: airdrops, staking and trading](https://beneficiodiario.com/en/crypto-taxes-spain): How Spain taxes crypto airdrops, staking and trading in personal income tax (IRPF): brackets, examples, FIFO and Form 721, with sources.
+- [Crypto fees: what buying and moving really costs](https://beneficiodiario.com/en/crypto-fees): Spread, trading fee, withdrawal and gas: every cost of buying, moving and selling crypto, with a full worked example for €200 and another for €1,000.
+- [How to check whether a crypto platform is authorised](https://beneficiodiario.com/en/authorised-crypto-platforms): Since July 2026 only authorised crypto platforms can operate in Spain. How to check with the CNMV and ESMA registers, and what MiCA does not cover.
+- [How to make a monthly budget, with a worked example](https://beneficiodiario.com/en/monthly-budget): A monthly budget step by step: how to sort your spending, spread yearly bills and size an emergency fund, with a full example based on €1,800 a month.
 
 ## Artículos
 
-- [Estrategia delta neutral: cómo farmear puntos en TxFlow y RISEx sin exposición al mercado](https://beneficiodiario.com/blog/estrategia-delta-neutral-txflow-risex): Dos perp DEX nuevos con programas de puntos activos. Combínalos con posiciones opuestas y acumula actividad en los dos sin depender de si el mercado sube o baja.
-- [KAST lanza el USD Cashback: dinero real de vuelta en cada compra](https://beneficiodiario.com/blog/kast-usd-cashback-dinero-real): KAST acaba de activar el cashback en dólares reales. Ya no son puntos ni tokens: es USD directo a tu saldo cada vez que usas la tarjeta.
-- [VOID Network supera los 1.000 usuarios y ajusta su modelo de distribución](https://beneficiodiario.com/blog/void-network-1000-usuarios): El proyecto acaba de cruzar el primer hito importante: más de 1.000 usuarios en fase early access. La app de iOS estará lista en unas dos semanas.
-- [GRVT: trading descentralizado con el capital siempre trabajando](https://beneficiodiario.com/blog/grvt-trading-descentralizado): Qué es GRVT, cómo funciona su Season 2 de puntos y por qué lo tenemos en el radar de cara al snapshot de Q2 2026.
-- [Top 5 criptos compradas en 2020: balance a 6 años](https://beneficiodiario.com/blog/top-5-criptos-2020-balance): BTC, ETH, SOL, BNB y XRP. ¿Cuánto habrías ganado invirtiendo €1.000 en cada una en 2020? Los números reales, sin filtros.
+- [Estrategia delta neutral en TxFlow y RISEx: costes, normas y riesgos](https://beneficiodiario.com/blog/estrategia-delta-neutral-txflow-risex): Qué es una posición delta neutral, cuánto cuesta mantenerla entre TxFlow y RISEx, qué prohíben sus normas y por qué pueden liquidarte solo un lado.
+- [KAST: cuánto devuelve su cashback y cuándo compensa pagar](https://beneficiodiario.com/blog/kast-usd-cashback-dinero-real): Los planes de KAST devuelven un 1,5 %, un 2 % o un 3 % en dólares, con topes. Calculamos a partir de qué gasto mensual compensa pagar la cuota anual.
+- [VOID Network: qué es y por qué su unidad no es un token](https://beneficiodiario.com/blog/void-network-1000-usuarios): VOID Network es una app gratuita que suma unidades VOID cada 12 horas. No tienen precio ni se pueden vender: esto dice el proyecto y esto te cuesta.
+- [Airdrop de GRVT: lo que recibimos y cinco lecciones](https://beneficiodiario.com/blog/grvt-trading-descentralizado): Nos asignaron 452,76 GRVT, unos 106 dólares, y en el primer tramo solo pudimos reclamar el 5 %. Cifras reales, calendario y preguntas para el próximo.
+- [Cinco criptos desde 2020: cuánto subieron y cuánto cayeron](https://beneficiodiario.com/blog/top-5-criptos-2020-balance): Mil dólares en BTC, ETH, SOL, BNB y XRP: qué serían hoy comprando en 2020 y en el máximo de 2021, con las caídas y los precios de cada fecha.
 
 ## Articles in English
 
-- [Delta neutral strategy: how to farm points on TxFlow and RISEx without market exposure](https://beneficiodiario.com/en/blog/estrategia-delta-neutral-txflow-risex): Two new perp DEXes with active points programs. Combine them with opposite positions and accumulate activity on both without depending on whether the market goes up or down.
-- [KAST launches USD Cashback: real money back on every purchase](https://beneficiodiario.com/en/blog/kast-usd-cashback-dinero-real): KAST has just activated cashback in real dollars. No more points or tokens: it's USD directly to your balance every time you use the card.
-- [VOID Network surpasses 1,000 users and adjusts its distribution model](https://beneficiodiario.com/en/blog/void-network-1000-usuarios): The project has just crossed its first major milestone: over 1,000 users in early access phase. The iOS app will be ready in about two weeks.
-- [GRVT: decentralized trading with your capital always working](https://beneficiodiario.com/en/blog/grvt-trading-descentralizado): What GRVT is, how its Season 2 points system works and why we have it on our radar ahead of the Q2 2026 snapshot.
-- [Top 5 cryptos bought in 2020: 6-year review](https://beneficiodiario.com/en/blog/top-5-criptos-2020-balance): BTC, ETH, SOL, BNB and XRP. How much would you have made investing €1,000 in each in 2020? The real numbers, unfiltered.
+- [Delta neutral strategy on TxFlow and RISEx: costs, rules and risks](https://beneficiodiario.com/en/blog/estrategia-delta-neutral-txflow-risex): What a delta neutral position is, what it costs to hold between TxFlow and RISEx, what their rules forbid and why only one side can be liquidated.
+- [KAST: how much its cashback returns and when paying is worth it](https://beneficiodiario.com/en/blog/kast-usd-cashback-dinero-real): KAST plans return 1.5%, 2% or 3% in dollars, with caps. We work out how much you need to spend each month before the annual fee pays for itself.
+- [VOID Network: what it is and why its unit is not a token](https://beneficiodiario.com/en/blog/void-network-1000-usuarios): VOID Network is a free app that adds VOID units every 12 hours. They have no price and cannot be sold: what the project says and what it costs you.
+- [The GRVT airdrop: what we received and five lessons](https://beneficiodiario.com/en/blog/grvt-trading-descentralizado): We were allocated 452.76 GRVT, around $106, and could claim only 5% in the first tranche. Real figures, the schedule and questions for the next one.
+- [Five cryptos since 2020: how far they rose and how far they fell](https://beneficiodiario.com/en/blog/top-5-criptos-2020-balance): A thousand dollars in BTC, ETH, SOL, BNB and XRP: what it would be today if bought in 2020 or at the 2021 peak, with falls and prices for each date.
 
 ## Sobre el portal
 

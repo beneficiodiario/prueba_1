@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useReducedMotion } from 'motion/react'
 import Lenis from 'lenis'
 import { useSeo, homeJsonLd } from './lib/seo'
 import { PAGES, faqs } from './data/seo'
-import { TOP_BAR_HEIGHT } from './config'
-import { SafeBoundary } from './components/SafeBoundary'
 
 import Navbar from './components/Navbar'
 import NewsTicker from './components/NewsTicker'
@@ -16,7 +14,6 @@ import HowItWorks from './components/HowItWorks'
 import FeaturedProjects from './components/FeaturedProjects'
 import AllProjects from './components/AllProjects'
 import Portfolio from './components/Portfolio'
-import Results from './components/Results'
 import Blog from './components/Blog'
 import FAQ from './components/FAQ'
 import CTA from './components/CTA'
@@ -27,10 +24,6 @@ import Footer from './components/Footer'
 import ScrollProgress from './components/ScrollProgress'
 import BackToTop from './components/BackToTop'
 import LearningGuides from './components/LearningGuides'
-
-// Aparte del arranque: si un bloqueador impide traer este módulo, se
-// pierde la barra de patrocinadores pero la web sigue funcionando.
-const TopPartnerBar = lazy(() => import('./components/TopPartnerBar'))
 
 const SKIP = { es: 'Saltar al contenido principal', en: 'Skip to main content' }
 
@@ -105,7 +98,6 @@ function useCursorGlow(enabled) {
 export default function App({ initialLang = 'es' }) {
   const navigate = useNavigate()
   const reduced = useReducedMotion()
-  const [topAdOpen, setTopAdOpen] = useState(true)
 
   const lang = initialLang
   const setLang = (l) => navigate(l === 'en' ? '/en' : '/')
@@ -127,20 +119,14 @@ export default function App({ initialLang = 'es' }) {
   return (
     <div
       className="relative min-h-screen overflow-x-hidden bg-bg text-fg transition-colors duration-slow"
-      style={{ paddingTop: topAdOpen ? TOP_BAR_HEIGHT : 0 }}
     >
       <a href="#contenido" className="skip-link">{SKIP[lang] || SKIP.es}</a>
 
-      <SafeBoundary name="barra de patrocinadores">
-        <Suspense fallback={null}>
-          <TopPartnerBar lang={lang} open={topAdOpen} onClose={() => setTopAdOpen(false)} />
-        </Suspense>
-      </SafeBoundary>
       <ScrollProgress />
       <div className="noise-overlay" aria-hidden="true" />
       <div ref={cursorRef} className="cursor-glow hidden lg:block" aria-hidden="true" />
 
-      <Navbar lang={lang} setLang={setLang} topOffset={topAdOpen ? TOP_BAR_HEIGHT : 0} />
+      <Navbar lang={lang} setLang={setLang} />
 
       <main id="contenido">
         <NewsTicker lang={lang} />
@@ -152,7 +138,6 @@ export default function App({ initialLang = 'es' }) {
         <FeaturedProjects {...props} />
         <AllProjects {...props} />
         <Portfolio {...props} />
-        <Results {...props} />
         <Blog {...props} />
         <FAQ {...props} />
         <CTA {...props} />

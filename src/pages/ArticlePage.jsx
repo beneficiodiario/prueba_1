@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { useTheme } from '../lib/theme'
-import ArticleContent from '../components/ArticleContent'
+import ArticleSections from '../components/ArticleSections'
 import { PartnerSlotSafe as PartnerSlot } from '../components/PartnerSlotSafe'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Card'
@@ -19,6 +19,7 @@ import { fadeUp, stagger, ease, revealInitial } from '../lib/motion'
 
 const T = {
   home:       { es: 'Inicio', en: 'Home' },
+  updated:    { es: 'Actualizado el', en: 'Updated on' },
   backToSite: { es: 'Volver a BeneficioDiario', en: 'Back to BeneficioDiario' },
   refText:    { es: 'Regístrate con el código de referidos', en: 'Sign up with the referral code' },
   joinText:   { es: 'Únete a través de nuestro enlace', en: 'Join through our link' },
@@ -90,8 +91,12 @@ export default function ArticlePage({ lang = 'es' }) {
   return post ? <PublishedArticle key={`${lang}-${slug}`} post={post} lang={lang} /> : <NotFoundPage />
 }
 
+const updatedOn = (post, lang) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
+  .format(new Date(`${post.modifiedAt}T12:00:00Z`))
+
 function PublishedArticle({ post, lang }) {
   const slug = post.slug
+  const body = post.content[lang]
   const navigate = useNavigate()
   const homeHref = lang === 'en' ? '/en' : '/'
 
@@ -143,7 +148,7 @@ function PublishedArticle({ post, lang }) {
         >
           {post.title[lang] || post.title.es}
         </motion.h1>
-        <p className="font-body text-xs text-fg-muted mb-5">{lang === 'en' ? 'By Sergio Olmo and Javier Rodríguez. Published in its original historical context.' : 'Por Sergio Olmo y Javier Rodríguez. Publicado en su contexto histórico original.'} <Link to="/politica-editorial" className="text-brand-fg underline">{lang === 'en' ? 'Editorial policy (ES)' : 'Política editorial'}</Link></p>
+        <p className="font-body text-xs text-fg-muted mb-5">{lang === 'en' ? 'By Sergio Olmo and Javier Rodríguez.' : 'Por Sergio Olmo y Javier Rodríguez.'} {T.updated[lang]} <time dateTime={post.modifiedAt}>{updatedOn(post, lang)}</time>. <Link to="/politica-editorial" className="text-brand-fg underline">{lang === 'en' ? 'Editorial policy (ES)' : 'Política editorial'}</Link></p>
         <aside className="font-body text-sm text-fg-muted border border-line rounded-xl p-4 mb-7">{lang === 'en' ? 'May contain referral links. Campaigns and terms can change: check official information. No returns are guaranteed.' : 'Puede contener enlaces de referido. Las campañas y condiciones pueden cambiar: consulta la información oficial. No hay rentabilidad garantizada.'} <Link to="/transparencia" className="text-brand-fg underline">{lang === 'en' ? 'Transparency (ES)' : 'Transparencia'}</Link></aside>
 
         <motion.figure variants={fadeUp} className="rounded-card overflow-hidden border border-line mb-8 bg-surface-2">
@@ -164,14 +169,10 @@ function PublishedArticle({ post, lang }) {
         <PartnerSlot slot="banner" lang={lang} className="mb-8" />
 
         <motion.div variants={fadeUp}>
-          <ArticleContent content={post.content?.[lang] || post.content?.es} />
+          <p className="font-body text-sm leading-relaxed text-fg-muted border-l-2 border-brand-500 pl-4 mb-8">{body.notice}</p>
+          <p className="font-body text-lead text-fg-muted mb-10 leading-relaxed">{body.intro}</p>
+          <ArticleSections sections={body.sections} />
         </motion.div>
-
-        {post.extraImage && (
-          <figure className="mt-8 rounded-card overflow-hidden border border-line">
-            <img src={post.extraImage} alt="" loading="lazy" className="w-full object-cover" />
-          </figure>
-        )}
 
         {post.refLink && (
           <motion.aside

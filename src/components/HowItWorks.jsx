@@ -12,32 +12,32 @@ const STEPS = [
     icon: FiSearch,
     title: { es: 'Descubre', en: 'Discover' },
     desc: {
-      es: 'Analizamos el mercado y filtramos proyectos con utilidad real y potencial de rentabilidad. Solo publicamos lo que nosotros mismos usamos.',
-      en: 'We analyze the market and filter projects with real utility and profitability potential. We only publish what we use ourselves.',
+      es: 'Buscamos proyectos y los probamos antes de escribir sobre ellos. Si un enlace es de referido, lo decimos.',
+      en: 'We look for projects and try them before writing about them. If a link is a referral, we say so.',
     },
   },
   {
     icon: FiBarChart2,
     title: { es: 'Analiza', en: 'Analyze' },
     desc: {
-      es: 'Te damos toda la información: métricas, nivel de riesgo, tiempo necesario y contexto de mercado para que decidas con criterio.',
-      en: 'We give you all the information: metrics, risk level, time required and market context so you can decide wisely.',
+      es: 'Explicamos qué es, cuánto cuesta, cuánto tiempo pide y qué puede salir mal, con enlaces a la documentación oficial.',
+      en: 'We explain what it is, what it costs, how much time it takes and what can go wrong, with links to the official documentation.',
     },
   },
   {
     icon: FiZap,
-    title: { es: 'Actúa', en: 'Act' },
+    title: { es: 'Decide', en: 'Decide' },
     desc: {
-      es: 'Con la guía clara, tú decides en qué participar. Cada proyecto tiene sus instrucciones paso a paso para empezar sin complicaciones.',
-      en: 'With clear guidance, you decide what to join. Each project has step-by-step instructions to get started without complications.',
+      es: 'Con esa información decides tú si participas, en cuáles y con cuánto. No hacer nada también es una opción.',
+      en: 'With that information you decide whether to take part, where and with how much. Doing nothing is also an option.',
     },
   },
   {
     icon: FiTrendingUp,
-    title: { es: 'Beneficio', en: 'Profit' },
+    title: { es: 'Mide', en: 'Measure' },
     desc: {
-      es: 'Los resultados llegan con constancia. Comparte tu experiencia con la comunidad y descubre nuevas oportunidades cada semana.',
-      en: 'Results come with consistency. Share your experience with the community and discover new opportunities every week.',
+      es: 'Apunta costes, comisiones y tiempo, no solo lo que cobras. Puede que no ganes nada o que pierdas lo que pongas.',
+      en: 'Write down costs, fees and time, not just what you receive. You may earn nothing or lose what you put in.',
     },
   },
 ]
@@ -46,8 +46,8 @@ const T = {
   eyebrow: { es: 'Proceso', en: 'Process' },
   title:   { es: 'Cómo funciona BeneficioDiario', en: 'How BeneficioDiario works' },
   sub: {
-    es: 'Un proceso transparente para descubrir oportunidades de ingresos reales.',
-    en: 'A transparent process to discover real income opportunities.',
+    es: 'Cuatro pasos para entender un proyecto antes de dedicarle tiempo o dinero.',
+    en: 'Four steps to understand a project before giving it time or money.',
   },
 }
 

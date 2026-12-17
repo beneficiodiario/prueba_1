@@ -45,10 +45,10 @@ export const homeJsonLd = ({ lang, faqs, url }) => ({
   ],
 })
 
-export const articleJsonLd = ({ title, description, image, date, url, lang }) => ({
+export const articleJsonLd = ({ title, description, image, date, modified, url, lang }) => ({
   '@context': 'https://schema.org', '@graph': [publisher, {
     '@type': 'Article', headline: title, description, image: absoluteUrl(image || SITE.logo),
-    datePublished: date, inLanguage: lang, isAccessibleForFree: true,
+    datePublished: date, dateModified: modified, inLanguage: lang, isAccessibleForFree: true,
     author: people(lang),
     publisher: { '@id': publisher['@id'] }, mainEntityOfPage: absoluteUrl(url),
   }, breadcrumb(title, url, lang)],
@@ -69,23 +69,4 @@ export const documentJsonLd = page => ({
     dateModified: page.updated, isAccessibleForFree: true, isPartOf: { '@id': `${SITE.url}/#website` },
     publisher: { '@id': publisher['@id'] },
   }, breadcrumb(page.label, page.path, page.lang)],
-})
-
-export const newsJsonLd = ({ title, description, label, items, url, lang }) => ({
-  '@context': 'https://schema.org', '@graph': [publisher, {
-    '@type': 'CollectionPage', '@id': absoluteUrl(url), name: title, description, url: absoluteUrl(url),
-    inLanguage: lang, isAccessibleForFree: true, publisher: { '@id': publisher['@id'] },
-  }, {
-    '@type': 'ItemList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem', position: index + 1,
-      item: {
-        '@type': 'NewsArticle', headline: item.title?.[lang] || item.title?.es,
-        description: item.summary?.[lang] || item.summary?.es,
-        datePublished: item.publishedAt, dateModified: item.publishedAt, inLanguage: lang, isAccessibleForFree: true,
-        author: { '@type': 'Organization', name: item.source?.name || SITE.name, url: item.source?.url || SITE.url },
-        publisher: { '@id': publisher['@id'] }, mainEntityOfPage: item.source?.url || absoluteUrl(url),
-      },
-    })),
-  }, breadcrumb(label, url, lang)],
 })

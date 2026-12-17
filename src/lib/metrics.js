@@ -1,8 +1,8 @@
 import { track } from '@vercel/analytics'
 import { getConsent } from './consent.js'
-import { INDEXABLE_ROUTES } from '../data/routes.js'
+import { INDEXABLE_ROUTES, UNLISTED_ROUTES } from '../data/routes.js'
 
-const publicPaths = new Set(INDEXABLE_ROUTES.map(page => page.path))
+const publicPaths = new Set([...INDEXABLE_ROUTES, ...UNLISTED_ROUTES].map(page => page.path))
 
 export function sanitizeAnalyticsEvent(event) {
   if (!getConsent()?.analytics) return null

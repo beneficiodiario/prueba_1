@@ -9,14 +9,13 @@ import { fadeUp, stagger, viewport, revealInitial } from '../lib/motion'
 
 const T = {
   eyebrow:  { es: 'Blog', en: 'Blog' },
-  title:    { es: 'Últimas noticias', en: 'Latest news' },
+  title:    { es: 'Últimos artículos', en: 'Latest articles' },
   sub: {
     es: 'Actualizaciones, análisis y noticias sobre los proyectos que seguimos.',
     en: 'Updates, analysis and news about the projects we follow.',
   },
   readMore: { es: 'Leer más', en: 'Read more' },
-  newBadge: { es: 'Nuevo', en: 'New' },
-  weekly:   { es: 'Publicamos contenido nuevo cada semana.', en: 'We publish new content every week.' },
+  weekly:   { es: 'Cada artículo lleva su fecha: los más antiguos se conservan como archivo.', en: 'Every article shows its date: older ones are kept as an archive.' },
   youtube:  { es: 'Ver en YouTube', en: 'Watch on YouTube' },
   code:     { es: 'Código', en: 'Code' },
 }
@@ -46,7 +45,6 @@ function PostCard({ post, lang }) {
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
             <div className="absolute top-4 left-4 flex flex-wrap gap-2">
               <Badge tone="onImage">{tag}</Badge>
-              {readable && <Badge tone="brand" className="!bg-brand-500 !text-white !border-brand-500">{T.newBadge[lang]}</Badge>}
             </div>
           </div>
 
