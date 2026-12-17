@@ -346,18 +346,71 @@ export class MailError extends Error {
   }
 }
 
-let cachedSender: { name: string; email: string } | null = null;
+export interface MailSender {
+  name: string;
+  email: string;
+}
 
-/** Remitente: MAIL_FROM si está; si no, el primer remitente verificado de la cuenta de Brevo. */
-async function brevoSender(): Promise<{ name: string; email: string }> {
+/** Lo que Brevo sabe de los remitentes. `null`: no se ha podido consultar. */
+export interface BrevoSenders {
+  /** Remitentes verificados, en el orden de la cuenta. */
+  active: string[];
+  /** Dominios autenticados (DKIM): sus correos salen firmados. `null`: no se sabe. */
+  domains: string[] | null;
+}
+
+const domainOf = (email: string) => email.slice(email.lastIndexOf("@") + 1).toLowerCase();
+
+/**
+ * Elige el remitente. Brevo responde «aceptado» aunque después descarte el mensaje, así que
+ * nunca se usa una dirección que la cuenta no tenga verificada: sería un código que no llega
+ * sin que nadie se entere.
+ *  1. MAIL_FROM, si está verificado o es de un dominio autenticado (o si no se puede consultar).
+ *  2. Un remitente verificado de un dominio autenticado (llega mejor que uno de Gmail).
+ *  3. El primer remitente verificado.
+ */
+export function pickSender(configured: MailSender | null, known: BrevoSenders | null): MailSender | null {
+  if (!known) return configured;
+  const signed = (email: string) => known.domains?.includes(domainOf(email)) ?? false;
+  if (configured && (!known.domains || signed(configured.email) || known.active.includes(configured.email.toLowerCase()))) return configured;
+  const email = known.active.find(signed) ?? known.active[0];
+  return email ? { name: configured?.name ?? site.name, email } : null;
+}
+
+/** Remitentes verificados y dominios autenticados de la cuenta de Brevo. */
+async function brevoSenders(): Promise<BrevoSenders> {
+  const [senders, domains] = await Promise.all([
+    brevo("/senders", { method: "GET" }) as Promise<{ senders?: { email?: string; active?: boolean }[] } | null>,
+    // Si falla, se sigue sin ese dato (y MAIL_FROM se da por bueno).
+    (brevo("/senders/domains", { method: "GET" }) as Promise<{ domains?: { domain_name?: string; authenticated?: boolean }[] } | null>).catch(() => null),
+  ]);
+  // Sin lista no se sabe qué hay verificado, que no es lo mismo que no haber ninguno.
+  if (!senders?.senders) throw new MailError("Brevo no ha devuelto la lista de remitentes.");
+  return {
+    active: senders.senders.flatMap((s) => (s.active && s.email ? [s.email.toLowerCase()] : [])),
+    domains: domains && (domains.domains ?? []).flatMap((d) => (d.authenticated && d.domain_name ? [d.domain_name.toLowerCase()] : [])),
+  };
+}
+
+/** Se vuelve a preguntar de vez en cuando: así un remitente recién verificado vale sin redesplegar. */
+const SENDER_CACHE_MS = 10 * 60_000;
+let cachedSender: { sender: MailSender; at: number } | null = null;
+
+async function brevoSender(): Promise<MailSender> {
+  if (cachedSender && Date.now() - cachedSender.at < SENDER_CACHE_MS) return cachedSender.sender;
   const configured = parseFrom(process.env.MAIL_FROM);
-  if (configured) return configured;
-  if (cachedSender) return cachedSender;
-  const data = (await brevo("/senders", { method: "GET" })) as { senders?: { name?: string; email?: string; active?: boolean }[] } | null;
-  const sender = data?.senders?.find((s) => s.active && s.email) ?? data?.senders?.find((s) => s.email);
-  if (!sender?.email) throw new MailError("La cuenta de Brevo no tiene ningún remitente verificado.");
-  cachedSender = { name: site.name, email: sender.email };
-  return cachedSender;
+  const known = await brevoSenders().catch((error: unknown) => {
+    // Con MAIL_FROM se puede intentar igual; sin él no hay con qué enviar.
+    if (configured) return null;
+    throw error;
+  });
+  const sender = pickSender(configured, known);
+  if (!sender) throw new MailError("La cuenta de Brevo no tiene ningún remitente verificado.");
+  if (configured && sender.email !== configured.email) {
+    console.warn(`[correo] AVISO: MAIL_FROM no está verificado en Brevo; se envía desde ${sender.email}.`);
+  }
+  if (known) cachedSender = { sender, at: Date.now() };
+  return sender;
 }
 
 /**
@@ -394,7 +447,7 @@ async function deliver(mail: Mail): Promise<{ delivered: boolean; transport: Mai
 
   if (transport === "brevo") {
     const sender = await brevoSender();
-    await brevo("/smtp/email", {
+    const accepted = (await brevo("/smtp/email", {
       method: "POST",
       body: {
         sender,
@@ -403,7 +456,9 @@ async function deliver(mail: Mail): Promise<{ delivered: boolean; transport: Mai
         textContent: mail.text,
         ...(mail.html ? { htmlContent: mail.html } : {}),
       },
-    });
+    })) as { messageId?: string } | null;
+    // Sin destinatario ni contenido: basta para encontrar el envío en los registros de Brevo.
+    console.info(`[correo] aceptado por Brevo: ${accepted?.messageId ?? "sin identificador"}; remitente ${sender.email}`);
     return { delivered: true, transport };
   }
 

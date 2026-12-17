@@ -101,7 +101,7 @@ En Vercel el modo `file` está bloqueado (no hay disco persistente): sin credenc
 | --- | --- | --- | --- |
 | `MAIL_TRANSPORT` | `brevo`, `smtp` o `log`. Por defecto: `brevo` si hay `BREVO_API_KEY`; si no, `smtp` si hay `SMTP_URL`; si no, `log`. | No | `log` |
 | `BREVO_API_KEY` | Clave de API de Brevo (permiso de correo transaccional). Sin ella no hay código por correo: la app ofrece solo correo y contraseña. | **Necesaria para los códigos** | No |
-| `MAIL_FROM` | Remitente (`Velora <correo@dominio>`). Con Brevo, si falta se usa el primer remitente verificado. | Opcional | No |
+| `MAIL_FROM` | Remitente (`Velora <correo@dominio>`). Con Brevo, si falta o no está verificado se usa un remitente verificado de la cuenta. | Opcional | No |
 | `SMTP_URL` | Solo con `MAIL_TRANSPORT=smtp`: `smtp://usuario:clave@servidor:587`. | No | No |
 | `MAIL_DAILY_LIMIT` | Tope de correos reales al día (UTC). Por defecto 280, por debajo de los 300 gratuitos de Brevo. Además (fijo en el código): 5 correos cada 15 minutos y 12 al día por dirección y conexión, 30 al día por dirección en total y 30 al día por conexión. | Solo si amplías Brevo | No |
 | `DEMO_OUTBOX` | Modo demo: el código se muestra en pantalla («Ver mi código»). Encendido por defecto en desarrollo (`npm run dev`) sin correo real; `0` lo apaga. Nunca funciona en Vercel ni con Brevo/SMTP; con `npm start` solo con `1`, una URL de `localhost` y el almacén en fichero (es lo que usan las pruebas e2e). | **No definir** | `1` |
