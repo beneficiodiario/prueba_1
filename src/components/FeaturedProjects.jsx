@@ -5,7 +5,7 @@ import { Card, Badge, StatBox } from './ui/Card'
 import { Button } from './ui/Button'
 import { Tilt3D } from './ui/motion3d'
 import { AirdropResult } from './ui/AirdropResult'
-import { SiYoutube, FiCheck, FiCopy, FiStar, FiArrowUpRight, FiLock } from './ui/icons'
+import { SiYoutube, FiCheck, FiCopy, FiStar, FiArrowUpRight } from './ui/icons'
 import { projects } from '../data/content'
 import { fadeUp, stagger, viewport, duration, ease, revealInitial } from '../lib/motion'
 
@@ -29,7 +29,6 @@ const T = {
   copied:   { es: 'Copiado', en: 'Copied' },
   fallback: { es: 'Ver proyecto', en: 'View project' },
   tutorial: { es: 'Ver tutorial', en: 'Watch tutorial' },
-  soon:     { es: 'Tutorial en preparación', en: 'Tutorial in progress' },
   riskLbl:  { es: 'Riesgo', en: 'Risk' },
   freqLbl:  { es: 'Frecuencia', en: 'Frequency' },
   minLbl:   { es: 'Mínimo', en: 'Minimum' },
@@ -164,7 +163,7 @@ function FeaturedCard({ p, lang }) {
             <FiArrowUpRight size={16} aria-hidden="true" />
           </a>
 
-          {p.videoUrl ? (
+          {p.videoUrl && (
             <a
               href={p.videoUrl}
               target="_blank"
@@ -174,11 +173,6 @@ function FeaturedCard({ p, lang }) {
               <SiYoutube size={15} aria-hidden="true" />
               {T.tutorial[lang]} · {p.title}
             </a>
-          ) : (
-            <p className="mt-2 flex items-center justify-center gap-2 w-full min-h-[48px] rounded-2xl border border-dashed border-line font-display font-semibold text-sm text-fg-subtle">
-              <FiLock size={14} aria-hidden="true" />
-              {T.soon[lang]} · {p.title}
-            </p>
           )}
         </div>
       </Card>
