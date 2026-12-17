@@ -22,7 +22,7 @@ const { walletNetworks } = legalDataFor("en");
 const en: LandingContent = {
   heroCopy: {
     title: "Your expenses and investments, in one flow",
-    lead: `${site.name} logs your expenses by scanning the receipt, tells you what your crypto, shares and ETFs are worth today, and reads your wallet balances without ever asking for a key. Free and ad-free.`,
+    lead: `${site.name} logs your expenses by scanning the receipt, tells you what your crypto, shares and ETFs are worth today, and reads your wallet balances without ever asking for a key. Free, with no trackers.`,
   },
   pillars: [
     {
@@ -59,8 +59,8 @@ const en: LandingContent = {
       body: "Text recognition runs on your device. The photo is only uploaded when you save the expense. AI reading is optional, off by default and only used if you turn it on: the photo is then sent, without metadata, to the AI provider.",
     },
     {
-      title: "No ads, no trackers",
-      body: "No advertising, no third-party analytics and no external scripts. There are only two cookies, both our own: the one that keeps you signed in and the one that remembers your language.",
+      title: "No trackers",
+      body: "No third-party analytics and no external scripts. The ads in the app, one per hour at most, are not chosen using your data and do not pass it on to anyone. There are only two cookies, both our own: the one that keeps you signed in and the one that remembers your language.",
     },
     {
       title: "Photos without location",
@@ -82,7 +82,7 @@ const en: LandingContent = {
   faq: [
     {
       question: "Is it free?",
-      answer: `Yes. ${site.name} is free, shows no ads and does not sell or share your data with advertisers. All you need to use it is an email address.`,
+      answer: `Yes. ${site.name} is free. It is supported by advertising: one ad when you open the app, at most one per hour, which you can close straight away. It does not sell or share your data with advertisers. All you need to use it is an email address.`,
     },
     {
       question: "Do I need a password?",

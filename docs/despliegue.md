@@ -203,4 +203,6 @@ Lo que afirman y debe seguir siendo cierto:
 - **Proveedores nuevos**: si añades otro servicio que reciba datos personales (analítica, otro correo, otro almacén), añádelo a `legal-data.ts` antes de desplegar; la política, la landing y `/llms-full.txt` se actualizan solas.
 - **`public/.well-known/security.txt`**: ya apunta a `beneficiodiarioficial@gmail.com`. Renueva `Expires:` antes del 1 de diciembre de 2027 (el estándar pide como máximo un año).
 
-Si el proyecto cambiara de naturaleza (una empresa detrás, planes de pago, publicidad), los textos habría que rehacerlos: están escritos para un portal sin ánimo comercial.
+- **Publicidad** (`src/features/sponsor`): un anuncio por persona y hora como mucho, el mismo para todo el mundo, marcado como «Publicidad» y sin código de terceros. Qué se anuncia se cambia en `catalog.ts` (lista vacía = sin anuncios). Los anuncios empiezan en `SPONSOR_START_DATE`; hasta entonces cada persona ve una vez el aviso que prometen los Términos. Si publicas más tarde de lo previsto, retrasa la fecha para que siga habiendo unas dos semanas de margen. Para verla en local, pon `SPONSOR_SCREEN=now` en `.env.local`. Meter una red publicitaria (AdSense, AdMob) obliga a rehacer la CSP, el consentimiento y estos textos.
+
+Si el proyecto cambiara de naturaleza (una empresa detrás, planes de pago), los textos habría que rehacerlos: están escritos para un portal sin ánimo comercial.

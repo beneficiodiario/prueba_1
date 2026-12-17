@@ -161,8 +161,8 @@ export function CookieConsent() {
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-fg-muted">
                   {t(
-                    "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Nada de publicidad ni analítica.",
-                    "We only use the ones needed to keep you signed in and remember your settings, such as your language. No advertising and no analytics.",
+                    "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Ninguna es de publicidad ni de analítica.",
+                    "We only use the ones needed to keep you signed in and remember your settings, such as your language. None of them are for advertising or analytics.",
                   )}{" "}
                   <Link
                     href={routes.legal.cookies}

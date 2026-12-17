@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalDocument, LegalEmail, OwnerLink, P, UL, type LegalSection } from "@/components/legal/legal-document";
+import { LegalDocument, LegalEmail, OwnerLink, P, UL, formatLegalDate, type LegalSection } from "@/components/legal/legal-document";
 import { marketDataSources, retention } from "@/components/legal/legal-data";
+import { SPONSOR_START_DATE } from "@/features/sponsor/catalog";
 import { legal, routes, site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
 import { getI18n } from "@/server/i18n";
@@ -57,7 +58,13 @@ const sections: LegalSection[] = [
           bancarias y no puede mover fondos.
         </P>
         <P>
-          El servicio es gratuito y no muestra publicidad. Si en el futuro se ofrecieran funciones de pago, serían
+          El servicio es gratuito y se mantiene con publicidad. Desde el {formatLegalDate(SPONSOR_START_DATE)}, al abrir la
+          aplicación o al usarla puede aparecer un anuncio, como mucho uno cada hora, identificado siempre como «Publicidad» y
+          que puedes cerrar en el momento. El anunciante es responsable de lo que ofrece: un anuncio no es una recomendación
+          nuestra ni asesoramiento financiero.
+        </P>
+        <P>
+          Si en el futuro se ofrecieran funciones de pago, serían
           opcionales, se informaría de su precio antes de contratarlas y nunca se cobraría nada sin tu aceptación
           expresa.
         </P>

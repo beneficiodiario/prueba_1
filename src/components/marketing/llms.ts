@@ -19,7 +19,7 @@ const abs = (path: string) => (path === routes.home ? `${site.url}/` : `${site.u
 function legalLinksMd(): string[] {
   return [
     `- [Política de privacidad](${abs(routes.legal.privacy)}): qué datos se tratan, bases jurídicas, proveedores, plazos y derechos (RGPD y LOPDGDD).`,
-    `- [Política de cookies](${abs(routes.legal.cookies)}): solo dos cookies propias, la de la sesión y la del idioma; sin analítica ni publicidad.`,
+    `- [Política de cookies](${abs(routes.legal.cookies)}): solo dos cookies propias, la de la sesión y la del idioma; ninguna de analítica ni de publicidad.`,
     `- [Términos y condiciones](${abs(routes.legal.terms)}): condiciones de uso; no es asesoramiento financiero; wallets en solo lectura.`,
     `- [Aviso legal](${abs(routes.legal.notice)}): quién ofrece el servicio, cómo contactar y condiciones del sitio web (LSSI-CE).`,
   ];
@@ -29,7 +29,7 @@ export function buildLlmsTxt(): string {
   return [
     `# ${site.name}`,
     "",
-    `> ${site.description} Es gratuita, no muestra anuncios, no usa rastreadores de terceros y está en español e inglés.`,
+    `> ${site.description} Es gratuita, se mantiene con anuncios propios dentro de la app (como mucho uno cada hora), no usa rastreadores de terceros y está en español e inglés.`,
     "",
     `${site.name} es una aplicación web de finanzas personales pensada para el móvil (iPhone y Android, instalable en la pantalla de inicio) y también para ordenador. La publica [${legal.ownerName}](${legal.ownerUrl}), ${legal.ownerDescription}. No es un banco ni un bróker: no custodia dinero, no ejecuta órdenes y no da asesoramiento financiero.`,
     "",
@@ -124,7 +124,7 @@ export function buildLlmsFullTxt(): string {
     "",
     "## Precio",
     "",
-    `${site.name} es gratuito. No tiene anuncios ni vende datos. No hace falta tarjeta para registrarse.`,
+    `${site.name} es gratuito. Se mantiene con un anuncio al abrir la app, como mucho uno cada hora, sin redes publicitarias y sin usar los datos de la persona para elegirlo. No vende datos. No hace falta tarjeta para registrarse.`,
     "",
     "## Plataformas",
     "",
@@ -147,7 +147,7 @@ export function buildLlmsFullTxt(): string {
     `Cookies: solo propias, la que mantiene la sesión y la que recuerda el idioma (${cookieInventory
       .filter((c) => c.type.startsWith("Cookie"))
       .map((c) => c.name)
-      .join(", ")}). Sin analítica ni publicidad.`,
+      .join(", ")}). Ninguna es de analítica ni de publicidad.`,
     "",
     `Derechos: desde Ajustes → Tus datos se puede descargar toda la información en JSON o CSV y borrar la cuenta de forma inmediata e irreversible, fotos incluidas. También por correo a ${legal.email}. Reclamaciones ante la Agencia Española de Protección de Datos (www.aepd.es).`,
     "",

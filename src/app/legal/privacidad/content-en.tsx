@@ -133,6 +133,10 @@ export const sections: LegalSection[] = [
             language even before you sign in.
           </li>
           <li>
+            That you have already seen the notice about ads or an ad, without recording which one, so as not to show you more
+            than one per hour. The mark expires on its own: after an hour for an ad, and on the day ads start for the notice.
+          </li>
+          <li>
             In your browser (not on our servers): the light or dark theme, your choice in the cookie notice and whether you
             have dismissed the invitation to install the app. The details are in the{" "}
             <Link href={routes.legal.cookies}>Cookie policy</Link>.
@@ -266,6 +270,11 @@ export const sections: LegalSection[] = [
               "Performance of the contract (art. 6(1)(b))",
             ],
             [
+              "Not showing you more than one ad per hour.",
+              "The mark that you have already seen one, without recording which",
+              "Legitimate interest in funding the service with advertising without overloading you (art. 6(1)(f))",
+            ],
+            [
               "Protect the account and the service: secure sessions, attempt limits, prevention of fraud and abuse, error diagnosis.",
               "Technical and session data",
               "Legitimate interest in the security of the service and of the accounts (art. 6(1)(f) and recital 49)",
@@ -284,7 +293,9 @@ export const sections: LegalSection[] = [
           that stores your data and that the impact on your privacy is minimal; you can object by writing to <LegalEmail />.
         </P>
         <P>
-          We do not use your data for advertising, we do not sell it and we do not make decisions based solely on automated
+          The ads shown in the application are the same for everyone: we do not choose them using your data, we do not give it
+          to advertisers and they do not load third-party code. If you click one, you leave for the advertiser’s website, which
+          has its own privacy policy. We do not sell your data and we do not make decisions based solely on automated
           processing that produce legal effects concerning you or similarly significantly affect you (art. 22 GDPR). The
           categories suggested when a receipt is read are only suggestions that you confirm or change.
         </P>

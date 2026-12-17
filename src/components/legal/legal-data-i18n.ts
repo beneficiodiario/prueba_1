@@ -67,6 +67,7 @@ const en: LegalData = {
     "investment trades",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",
+    "that you have already seen an ad or the notice about them, without recording which one, so as not to show more than one per hour; it expires on its own",
     "your receipt photos, recompressed and without EXIF metadata or GPS location",
     "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, and your invite code",
     "your profile photo, if you upload one, cropped to 256 × 256 pixels, recompressed and without EXIF metadata or GPS location",
