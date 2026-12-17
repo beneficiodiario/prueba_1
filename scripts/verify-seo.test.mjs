@@ -2,7 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { INDEXABLE_ROUTES } from '../src/data/routes.js'
+import { INDEXABLE_ROUTES, UNLISTED_ROUTES } from '../src/data/routes.js'
+import { blogPosts } from '../src/data/content.js'
+import news from '../src/data/news.json' with { type: 'json' }
+import { ADSENSE } from '../src/config.js'
+import { adsAllowed } from '../src/lib/adRoutes.js'
 import { LEGAL_LINKS } from '../src/data/legalPages.js'
 import { absoluteUrl } from '../src/lib/structuredData.js'
 import { makeSitemap } from './seo-resources.mjs'
@@ -77,7 +81,7 @@ test('Los enlaces internos apuntan a páginas, archivos y anclas realmente exist
       const target = htmlByPath.get(url.pathname)
       if (target) {
         if (url.hash) assert.ok(target.includes(`id="${decodeURIComponent(url.hash.slice(1))}"`), `${path}: ancla rota ${href}`)
-      } else assert.ok(existsSync(resolve('dist', url.pathname.slice(1))), `${path}: enlace roto ${href}`)
+      } else assert.ok(existsSync(resolve('dist', url.pathname.slice(1))) || existsSync(outputPath(url.pathname)), `${path}: enlace roto ${href}`)
     }
   }
 })
@@ -114,7 +118,7 @@ test('HTTP local: páginas públicas 200, URL inexistente 404 y normalización d
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const base = `http://127.0.0.1:${server.address().port}`
   try {
-    for (const page of INDEXABLE_ROUTES) assert.equal((await fetch(`${base}${page.path}`)).status, 200, page.path)
+    for (const page of [...INDEXABLE_ROUTES, ...UNLISTED_ROUTES]) assert.equal((await fetch(`${base}${page.path}`)).status, 200, page.path)
     for (const path of ['/no-existe', '/blog/slug-inexistente', '/en/blog/missing', '/assets/missing.js']) {
       const result = await fetch(`${base}${path}`)
       assert.equal(result.status, 404, path)
@@ -136,6 +140,47 @@ test('Guías: en los dos idiomas, firmadas, con fechas y con títulos que caben 
     assert.deepEqual(article.author.map(author => author.name), AUTHORS.map(author => author.name))
     for (const author of AUTHORS) assert.ok(html.includes(`href="/sobre-beneficio-diario#${author.id}"`), page.path)
     if (page.published) assert.deepEqual(Object.keys(page.alternates), ['es', 'en'])
+  }
+})
+
+test('AdSense: la cuenta se identifica en todas las páginas y no quedan huecos vacíos', () => {
+  const tag = `<meta name="google-adsense-account" content="${ADSENSE.client}"`
+  for (const [path, html] of [...htmlByPath, ...UNLISTED_ROUTES.map(page => [page.path, readFileSync(outputPath(page.path), 'utf8')])]) {
+    assert.ok(html.includes(tag), path)
+    assert.doesNotMatch(html, /Tu anuncio aquí|Your ad here/i, path)
+    if (adsAllowed(path)) assert.doesNotMatch(html, /Próximamente|Coming soon/i, path)
+  }
+  assert.ok(readFileSync('dist/ads.txt', 'utf8').includes(`google.com, ${ADSENSE.client.replace('ca-', '')}, DIRECT, f08c47fec0942fa0`))
+  for (const path of ['/', '/en', '/perp-dex', '/en/blog/top-5-criptos-2020-balance']) assert.ok(adsAllowed(path), path)
+  for (const path of ['/noticias', '/en/news', '/privacidad', '/contacto', '/velora', '/no-existe']) assert.ok(!adsAllowed(path), path)
+})
+
+test('Los titulares de otros medios no se indexan ni copian el texto de la noticia', () => {
+  const xml = readFileSync('dist/sitemap.xml', 'utf8')
+  for (const page of UNLISTED_ROUTES) {
+    const html = readFileSync(outputPath(page.path), 'utf8')
+    assert.ok(html.includes('noindex, follow'), page.path)
+    assert.ok(!html.includes('application/ld+json'), page.path)
+    assert.ok(!xml.includes(`${absoluteUrl(page.path)}<`), page.path)
+    for (const { summary } of news.items) {
+      const text = summary?.[page.lang]
+      if (text) assert.ok(!html.includes(text.slice(0, 60)), `${page.path}: ${text.slice(0, 60)}`)
+    }
+  }
+})
+
+test('Artículos: texto propio suficiente, corrección a la vista y las dos versiones iguales', () => {
+  const words = ({ intro, sections }) => [intro, ...sections.flatMap(s => [s.h, ...s.p || [], ...s.list || [], ...s.after || [], ...(s.table ? s.table.rows.flat() : [])])].join(' ').split(/\s+/).length
+  for (const post of blogPosts) {
+    for (const lang of ['es', 'en']) {
+      const html = htmlByPath.get(`${lang === 'en' ? '/en' : ''}/blog/${post.slug}`)
+      assert.ok(words(post.content[lang]) >= 400, `${post.slug} ${lang}: ${words(post.content[lang])} palabras`)
+      assert.ok(html.includes(`dateTime="${post.modifiedAt}"`) || html.includes(`datetime="${post.modifiedAt}"`), post.slug)
+      assert.ok(post.content[lang].notice && post.excerpt[lang].length >= 110 && post.excerpt[lang].length <= 165, `${post.slug} ${lang}: ${post.excerpt[lang].length}`)
+      assert.ok((post.seoTitle || post.title)[lang].length <= 65, post.slug)
+    }
+    const shape = lang => post.content[lang].sections.map(s => [s.p?.length, s.list?.length, s.table?.rows.length, s.links?.length])
+    assert.deepEqual(shape('es'), shape('en'), post.slug)
   }
 })
 

@@ -3,7 +3,7 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { renderPage } from '../.prerender/prerender.js'
 import { SITE } from '../src/data/seo.js'
-import { INDEXABLE_ROUTES, NOT_FOUND_META } from '../src/data/routes.js'
+import { INDEXABLE_ROUTES, UNLISTED_ROUTES, NOT_FOUND_META } from '../src/data/routes.js'
 import { absoluteUrl } from '../src/lib/structuredData.js'
 import { makeSitemap, makeLlms } from './seo-resources.mjs'
 
@@ -16,7 +16,7 @@ const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
   .replace(/\s*<link rel="(?:canonical|alternate)"[^>]*>/g, '')
   .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
 
-for (const page of [...INDEXABLE_ROUTES, NOT_FOUND_META]) {
+for (const page of [...INDEXABLE_ROUTES, ...UNLISTED_ROUTES, NOT_FOUND_META]) {
   const image = absoluteUrl(page.image || SITE.logo)
   const robots = page.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
   const head = [

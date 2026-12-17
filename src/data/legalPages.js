@@ -1,5 +1,5 @@
 export const LEGAL_UPDATED = '2026-10-26'
-const ANALYTICS_UPDATED = '2026-12-15'
+const UPDATED = { '/privacidad': '2026-12-15', '/cookies': '2026-12-17' }
 export const CONTACT = { name: 'Beneficio Diario', location: 'Barcelona, España', email: 'info@beneficiodiario.com' }
 
 export const LEGAL_PAGES = [
@@ -91,7 +91,7 @@ export const LEGAL_PAGES = [
       ], links: [{ label: 'Cookies de Google Analytics', href: 'https://developers.google.com/analytics/devguides/collection/ga4/cookies-user-id?hl=es' }, { label: 'Tecnologías de Vercel Web Analytics', href: 'https://vercel.com/docs/analytics/privacy-policy' }] },
       { h: 'Publicidad de terceros', p: [
         'Google AdSense y A-ADS solo se cargan con permiso publicitario y espacios configurados. Sus scripts o marcos pueden procesar IP, datos técnicos y sus propios identificadores. El proveedor y la duración de cada tecnología dependen de la campaña servida: consulta sus políticas.',
-        'Esta herramienta de preferencias no sustituye una CMP certificada cuando la red publicitaria la exige. Antes de activar espacios de AdSense en territorios donde Google exige una CMP certificada debe configurarse esa CMP.',
+        'Los anuncios solo aparecen en la portada, los artículos y las guías. Si los aceptas aquí, Google puede mostrarte además su propio mensaje de consentimiento para el Espacio Económico Europeo, el Reino Unido y Suiza. Sin tu permiso en esta web no se carga nada de publicidad.',
       ], links: [{ label: 'Cookies de Google', href: 'https://policies.google.com/technologies/cookies' }, { label: 'Política de A-ADS', href: 'https://a-ads.com/privacy' }] },
       { h: 'Recursos y páginas externas', p: [
         'Los referidos pueden incluir un código de atribución del proveedor. Una vez sales del portal, las tecnologías de ese sitio se rigen por su política. La newsletter de Beehiiv es externa y opcional.',
@@ -176,6 +176,6 @@ export const LEGAL_PAGES = [
       ] },
     ],
   },
-].map(page => ({ ...page, kind: 'legal', updated: ['/privacidad', '/cookies'].includes(page.path) ? ANALYTICS_UPDATED : LEGAL_UPDATED }))
+].map(page => ({ ...page, kind: 'legal', updated: UPDATED[page.path] || LEGAL_UPDATED }))
 
 export const LEGAL_LINKS = LEGAL_PAGES.map(({ path, label }) => ({ path, label }))

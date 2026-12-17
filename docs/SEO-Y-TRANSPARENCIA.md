@@ -59,13 +59,17 @@ Por decisión del titular se publican exclusivamente «Beneficio Diario», Barce
 
 Con esos datos únicamente no puede garantizarse que la identificación del titular y responsable del tratamiento esté completa. El acceso gratuito y sin login no determina una exención, especialmente con publicidad o afiliación. La aplicabilidad y los datos exigibles dependen de la actividad. Referencias: [artículo 10 de la LSSI](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758#a10) y [artículo 13 del RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj/spa).
 
-Los slots de AdSense permanecen vacíos. Antes de activarlos donde Google exige una CMP certificada debe configurarse y validar sus señales. La herramienta propia de preferencias no se presenta como CMP certificada. [Requisitos de AdSense](https://support.google.com/adsense/answer/13554116?hl=en).
+AdSense está configurado (`src/config.js`) y pendiente de la aprobación de Google. Todas las páginas llevan la metaetiqueta `google-adsense-account`, que identifica la cuenta sin cargar código. El script solo se carga con permiso publicitario y al entrar por la portada, un artículo o una guía (`src/lib/adRoutes.js`). Si no hay anuncio, el hueco no se muestra.
+
+`/noticias` y `/en/news` enlazan titulares de otros medios: llevan `noindex`, no están en el sitemap y no cargan anuncios. No hay que volver a publicar ahí los textos de esos medios.
+
+En el Espacio Económico Europeo, el Reino Unido y Suiza el consentimiento para anuncios lo recoge el mensaje de Google activado en AdSense → Privacidad y mensajes. La herramienta propia de preferencias es un paso previo y no se presenta como CMP certificada. [Requisitos de AdSense](https://support.google.com/adsense/answer/13554116?hl=en).
 
 Vercel Analytics no usa cookies de terceros según su documentación, pero eso no hace automáticamente anónimo o exento todo tratamiento. Esta integración aplica consentimiento, elimina consulta y fragmento y limita las rutas transmitidas al inventario público. [Privacidad de Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy).
 
 ## Comprobación
 
-`npm run check` compila y ejecuta seis pruebas de aceptación: contenido y metadatos de todas las URLs, sitemap y traducciones, 404, enlaces y anclas, consentimiento y minimización, y respuestas HTTP locales.
+`npm run check` compila y ejecuta las pruebas de aceptación: contenido y metadatos de todas las URLs, sitemap y traducciones, 404, enlaces y anclas, consentimiento y minimización, y respuestas HTTP locales.
 
 La comprobación en navegador incluye la 404, navegación a guías y reapertura de preferencias. Tras rechazar no se cargan scripts de analítica ni marcos publicitarios; aceptar solo analítica añade el script de Vercel sin anuncios; retirarlo recarga y elimina esas cargas.
 

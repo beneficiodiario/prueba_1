@@ -17,10 +17,10 @@ export function ConsentProvider({ children }) {
   useEffect(() => {
     if (preferences?.advertising) {
       import('./partners').then(({ initAdsense }) => {
-        if (getConsent()?.advertising) initAdsense()
+        if (getConsent()?.advertising) initAdsense(pathname)
       }).catch(() => {})
     }
-  }, [preferences])
+  }, [preferences, pathname])
 
   // Google Analytics 4 — si hay ID configurado y analytics aceptado.
   useEffect(() => {

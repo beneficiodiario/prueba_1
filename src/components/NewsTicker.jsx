@@ -11,7 +11,7 @@ import newsData from '../data/news.json'
 // ════════════════════════════════════════════════════════════════
 
 const T = {
-  live:      { es: 'EN DIRECTO', en: 'LIVE' },
+  live:      { es: 'TITULARES', en: 'HEADLINES' },
   all:       { es: 'Todas', en: 'All' },
   ariaLabel: { es: 'Noticias destacadas del día', en: 'Top news of the day' },
   crypto:    { es: 'Cripto',   en: 'Crypto' },
@@ -53,7 +53,7 @@ export default function NewsTicker({ lang = 'es' }) {
       className="relative z-raised border-y border-line bg-bg-subtle/95 backdrop-blur-md overflow-hidden"
     >
       <div className="relative flex items-stretch h-11 sm:h-12">
-        {/* Indicador EN DIRECTO */}
+        {/* Indicador */}
         <div className="shrink-0 flex items-center gap-1.5 px-3 sm:px-4 bg-danger/10 border-r border-danger/25 text-danger-fg">
           <span className="relative flex w-2 h-2" aria-hidden="true">
             <span className="absolute inline-flex w-full h-full rounded-full bg-danger opacity-60 animate-ping" />

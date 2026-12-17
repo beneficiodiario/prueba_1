@@ -1,4 +1,4 @@
-// Fuentes citadas en las guías. Comprobadas el 15-12-2026.
+// Fuentes citadas en las guías y los artículos. Comprobadas entre el 15 y el 17-12-2026.
 const AEAT_IRPF = 'https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales'
 
 export const SOURCES = {
@@ -12,6 +12,22 @@ export const SOURCES = {
   staking: 'https://www.cuatrecasas.com/es/spain/art/tributacion-del-staking-en-irpf',
   cnmv: 'https://www.cnmv.es/portal/MiCA/Regulacion-Criptoactivos',
   esma: 'https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica',
+  cnmvRegister: 'https://www.cnmv.es/portal/Consultas/Proveedores-Servicios-Criptoactivos.aspx',
+  cnmvWarnings: 'https://www.cnmv.es/portal/Advertencias.aspx',
+  budget: 'https://www.finanzasparatodos.es/como-elaborar-un-presupuesto',
+  ethGas: 'https://ethereum.org/en/developers/docs/gas/',
+  binanceData: 'https://data.binance.vision/?prefix=data/spot/daily/klines/',
+  solanaWiki: 'https://en.wikipedia.org/wiki/Solana_(blockchain_platform)',
+  txflowPoints: 'https://docs.txflow.com/points/how-points-work',
+  txflowTerms: 'https://docs.txflow.com/terms/points-program-terms',
+  txflowFees: 'https://docs.txflow.com/trade/fees',
+  risexPoints: 'https://docs.risechain.com/docs/risex/rewards/points',
+  risexBlog: 'https://blog.risechain.com/rise-points-season-1-ignite-everything-you-need-to-know/',
+  voidNetwork: 'https://voidnetwork.app/',
+  kast: 'https://www.kast.xyz/',
+  kastTerms: 'https://www.kast.xyz/en/legal/rewards-program-terms-and-conditions',
+  grvtTge: 'https://www.kucoin.com/news/flash/grvt-announces-grvt-token-tge-date-and-airdrop-details',
+  grvtAllocation: 'https://cryptorank.io/news/feed/4fedf-grvt-boosts-community-token-allocation-to-28-ahead-of-grvt-token-launch',
   risex: 'https://chainwire.org/2026/07/24/risex-launches-ignite-season-1-points-program-following-3b-in-volume-during-the-early-access-phase/',
   hlFunding: 'https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding',
   hlLiquidations: 'https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations',

@@ -46,7 +46,7 @@ export default function Footer({ lang = 'es' }) {
     {
       title: c.content,
       links: [
-        { label: lang === 'en' ? 'Daily news' : 'Noticias del día', href: lang === 'en' ? '/en/news' : '/noticias' },
+        { label: lang === 'en' ? 'Daily headlines' : 'Titulares del día', href: lang === 'en' ? '/en/news' : '/noticias' },
         { label: lang === 'en' ? 'Velora app' : 'App Velora', href: SITE.appUrl },
         { label: 'Blog', href: `${home}#blog` },
         ...guidesFor(lang).filter(page => page.alternates).map(page => ({ label: page.label, href: page.path })),

@@ -9,7 +9,6 @@ Al citar, enlaza la página concreta e indica su fecha de actualización: las ca
 ## Páginas principales
 
 - [Portada](https://beneficiodiario.com/): proyectos que seguimos, guías y artículos. [English home](https://beneficiodiario.com/en)
-- [Noticias del día](https://beneficiodiario.com/noticias): resumen diario de noticias de criptomonedas y bolsa. [English version](https://beneficiodiario.com/en/news)
 - [Velora](https://app.beneficiodiario.com/): nuestra app web gratuita, en español, para controlar gastos e inversiones. [Presentación](https://beneficiodiario.com/velora) y [llms.txt de la app](https://app.beneficiodiario.com/llms.txt)
 
 ## Preguntas frecuentes
@@ -563,6 +562,206 @@ No hemos encontrado un criterio oficial específico sobre los contratos perpetuo
 - Las direcciones de tus wallets y los identificadores de las transacciones.
 - Las pérdidas pendientes de compensar de años anteriores.
 
+---
+
+# Comisiones cripto: cuánto cuesta de verdad comprar y mover
+
+URL: https://beneficiodiario.com/comisiones-cripto
+Actualizado: 2026-12-17
+
+Comprar criptomonedas cuesta más que la comisión que anuncia la plataforma. Hay que sumar la diferencia de precio entre compra y venta, la retirada, el gas de la red y la comisión de salida. En el ejemplo de esta guía, dar la vuelta completa a 200 € cuesta algo más de 10 €: el precio tiene que subir un 5,5 % solo para quedarte como estabas.
+
+### Los cinco costes que se suman
+
+| Coste | Qué es | Dónde se ve |
+| --- | --- | --- |
+| Comisión | Porcentaje que cobra la plataforma por cada orden | En su página de tarifas |
+| Spread | Diferencia entre el precio al que compras y al que vendes | Casi nunca se anuncia |
+| Deslizamiento | Peor precio cuando tu orden es grande para ese mercado | Al confirmar la orden |
+| Retirada | Cantidad por sacar las monedas a tu wallet | En la pantalla de retirada |
+| Gas | Lo que pagas a la red por cada operación | En tu wallet, antes de firmar |
+
+### Ejemplo: comprar, mover y vender
+
+Usamos tarifas inventadas pero verosímiles: 0,5 % de comisión y 1 % de spread al comprar y al vender, 3 € por retirar a tu wallet y 1,50 € de gas por una operación. El precio de la moneda no cambia en ningún momento:
+
+| Paso | Con 200 € | Con 1.000 € |
+| --- | --- | --- |
+| Compra (1,5 %) | −3,00 € | −15,00 € |
+| Retirada a tu wallet | −3,00 € | −3,00 € |
+| Una operación en la red | −1,50 € | −1,50 € |
+| Venta (1,5 %) | −2,89 € | −14,71 € |
+| Te quedan | 189,61 € | 965,79 € |
+| Coste total | 10,39 € (5,2 %) | 34,21 € (3,4 %) |
+
+Los costes fijos pesan mucho más en cantidades pequeñas. Para recuperar lo que pusiste, el precio tendría que subir un 5,5 % en el primer caso y un 3,5 % en el segundo.
+
+### Cómo ver el spread aunque no lo anuncien
+
+Pide un precio de compra y otro de venta en el mismo momento, sin confirmar ninguno. Si puedes comprar a 101 y vender a 99, el spread es de 2 sobre 100: un 2 %.
+
+Las plataformas que anuncian «cero comisiones» suelen ganar dinero aquí. Compara siempre cuántas monedas recibes por la misma cantidad de euros, no el porcentaje de la publicidad.
+
+### Maker, taker y tipo de orden
+
+En un libro de órdenes, la orden de mercado se ejecuta al momento y paga la comisión taker. La orden limitada espera a tu precio y suele pagar la comisión maker, que es más baja. En TxFlow, por ejemplo, el nivel básico de los perpetuos es un 0,045 % taker y un 0,015 % maker.
+
+La limitada también evita el deslizamiento, pero puede no ejecutarse nunca.
+
+- [TxFlow: tabla de comisiones](https://docs.txflow.com/trade/fees)
+
+### El gas: se paga aunque la operación falle
+
+El gas mide el trabajo que le pides a la red. Su precio sube cuando mucha gente la usa a la vez. En Ethereum, la comisión se paga tanto si la operación sale bien como si falla, porque la red ya ha hecho el trabajo.
+
+Las redes de capa 2 suelen ser más baratas, pero pasar fondos de una red a otra tiene su propio coste. Antes de mover poco dinero, suma la ida y la vuelta.
+
+- [Ethereum: qué es el gas](https://ethereum.org/en/developers/docs/gas/)
+
+### Cómo pagar menos
+
+- Haz pocas operaciones y algo más grandes, en lugar de muchas pequeñas.
+- Usa órdenes limitadas si no tienes prisa.
+- Comprueba la red antes de retirar: la misma moneda puede costar mucho menos por una que por otra. Asegúrate de que el destino la admite.
+- Ten un poco de la moneda nativa para el gas, o no podrás mover nada.
+- Desconfía de cualquier «comisión de desbloqueo» que tengas que pagar para retirar: es una señal clásica de estafa.
+
+- [Guía: cómo detectar un airdrop falso](https://beneficiodiario.com/airdrops-falsos)
+
+### Guarda los justificantes
+
+En el IRPF, las comisiones directamente relacionadas con la compra y la venta se tienen en cuenta para calcular la ganancia. Si no las apuntas, puedes acabar pagando impuestos por un dinero que se llevó la plataforma.
+
+- [Guía: impuestos de las criptomonedas en España](https://beneficiodiario.com/impuestos-airdrops-espana)
+- [AEAT: compra y venta de monedas virtuales](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales/monedas-virtuales/compra-venta-monedas-virtuales-tributacion-inversor.html)
+
+---
+
+# Cómo saber si una plataforma cripto está autorizada
+
+URL: https://beneficiodiario.com/plataformas-cripto-autorizadas
+Actualizado: 2026-12-17
+
+Desde el 1 de julio de 2026, en España solo pueden prestar servicios con criptoactivos las empresas autorizadas por la CNMV o por otra autoridad europea. Se puede comprobar gratis en unos minutos. Pero estar autorizada no significa que no puedas perder dinero ni que alguien te lo devuelva si la empresa quiebra.
+
+### Qué cambió el 1 de julio de 2026
+
+MiCA es el reglamento europeo de mercados de criptoactivos, el 2023/1114. Se aplica desde el 30 de diciembre de 2024, con un periodo transitorio para las empresas que ya operaban. Ese periodo terminó el 1 de julio de 2026.
+
+Hasta entonces podían seguir operando las empresas inscritas en el registro del Banco de España contra el blanqueo de capitales. Haber estado en ese registro no equivale a la autorización que se exige ahora.
+
+- [CNMV: regulación de criptoactivos](https://www.cnmv.es/portal/MiCA/Regulacion-Criptoactivos)
+- [ESMA: reglamento MiCA](https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica)
+
+### Cómo comprobarlo en cinco pasos
+
+- Busca el nombre legal de la empresa en el aviso legal o en las condiciones. La marca no basta: un grupo puede tener varias empresas y solo una autorizada.
+- Búscala en el registro de proveedores de la CNMV.
+- Si no aparece, mira en el registro europeo de la ESMA, que reúne a las autorizadas en otros países y se actualiza cada semana.
+- Comprueba para qué servicios tiene autorización y que la web que usas es la que figura en el registro.
+- Revisa también la lista de entidades que incumplen, en la misma página de la ESMA, y las advertencias de la CNMV.
+
+- [CNMV: registro de proveedores de criptoactivos](https://www.cnmv.es/portal/Consultas/Proveedores-Servicios-Criptoactivos.aspx)
+- [CNMV: advertencias sobre entidades no autorizadas](https://www.cnmv.es/portal/Advertencias.aspx)
+
+### El detalle que más confunde: con qué empresa contratas
+
+Muchas plataformas tienen una empresa en la Unión Europea y otra fuera. La protección de MiCA solo vale si tu contrato es con la europea autorizada. Si al registrarte aceptas las condiciones de una empresa de otro país, la autorización de su hermana europea no te cubre.
+
+Guarda una copia de las condiciones del día en que te registras. Si algún día reclamas, es lo primero que te pedirán.
+
+### Lo que la autorización no te da
+
+| Pregunta | Respuesta |
+| --- | --- |
+| ¿Me devuelven el dinero si baja el precio? | No |
+| ¿Hay un fondo que me indemnice si la empresa quiebra? | No: la CNMV avisa de que no existe para estos proveedores |
+| ¿La autorización avala cada moneda que vende? | No |
+| ¿Cubre los NFT? | En general, no |
+| ¿Cubre los derivados y otros instrumentos financieros? | No: tienen su propia normativa |
+
+### ¿Y los perp DEX y las wallets propias?
+
+Que una plataforma se presente como descentralizada no aclara por sí solo qué normas le tocan. Los contratos perpetuos pueden ser instrumentos financieros, con reglas distintas de MiCA. Si no encuentras una empresa responsable ni una autorización, asume que no tendrás a quién reclamar.
+
+Esto también vale para proyectos que seguimos en este portal: que aparezcan aquí no significa que estén autorizados. Haz la comprobación tú antes de usarlos.
+
+- [Guía: qué es un perp DEX](https://beneficiodiario.com/perp-dex)
+
+### Señales de que no debes seguir
+
+- No hay nombre legal, dirección ni país en la web.
+- Dicen estar «registrados en la CNMV», pero no aparecen en el registro.
+- Te llaman o te escriben sin que lo hayas pedido y te meten prisa.
+- Te piden un pago para poder retirar tu dinero.
+- Prometen una rentabilidad fija o sin riesgo.
+
+---
+
+# Cómo hacer un presupuesto mensual, con un ejemplo completo
+
+URL: https://beneficiodiario.com/presupuesto-mensual
+Actualizado: 2026-12-17
+
+Un presupuesto sirve para saber cuánto dinero puedes ahorrar o arriesgar sin tocar lo que necesitas para vivir. Se hace en tres pasos: apuntar ingresos y gastos, clasificarlos y revisarlo cada mes. Si vas a invertir, este es el paso anterior: el dinero del alquiler no puede estar en criptomonedas.
+
+### Paso 1: apunta lo que entra y lo que sale
+
+Mira los movimientos del banco de los últimos tres meses. Un solo mes engaña: puede faltar el seguro o sobrar una compra rara. Apunta también los pagos en efectivo, que son los que más se olvidan.
+
+Cuenta los ingresos netos, lo que llega a tu cuenta. Si cambian de un mes a otro, usa el más bajo de los últimos seis.
+
+### Paso 2: clasifica los gastos en tres grupos
+
+Es la división que propone Finanzas para Todos, el programa de educación financiera de la CNMV y el Banco de España:
+
+| Grupo | Ejemplos | Qué puedes hacer |
+| --- | --- | --- |
+| Fijos obligatorios | Alquiler o hipoteca, préstamos, comunidad | Difíciles de cambiar a corto plazo |
+| Variables necesarios | Comida, luz, agua, ropa | Se pueden reducir, no eliminar |
+| Discrecionales | Ocio, suscripciones, restaurantes | Los primeros que se recortan |
+
+- [Finanzas para Todos: cómo elaborar un presupuesto](https://www.finanzasparatodos.es/como-elaborar-un-presupuesto)
+
+### Ejemplo: 1.800 € netos al mes
+
+Es un caso inventado para ver las cuentas. Tus cifras serán otras:
+
+| Partida | Al mes | Parte del ingreso |
+| --- | --- | --- |
+| Fijos: alquiler 650, préstamo 125, internet y móvil 45, seguros 30 | 850 € | 47 % |
+| Variables: comida 280, suministros 95, transporte 75 | 450 € | 25 % |
+| Discrecionales: ocio 160, compras 110, suscripciones 30 | 300 € | 17 % |
+| Ahorro | 200 € | 11 % |
+| Total | 1.800 € | 100 % |
+
+Con recortar un 10 % los gastos discrecionales quedan 30 € más al mes, 360 € al año. Es más de lo que suele dar un programa de puntos, y sin riesgo.
+
+### Los gastos que llegan una vez al año
+
+El seguro del coche, la revisión o los regalos rompen muchos presupuestos porque no salen cada mes. Súmalos y divide entre 12. Si son 360 € de seguro, 240 € de taller y 300 € de regalos, tienes 900 € al año: aparta 75 € cada mes y no te pillarán por sorpresa.
+
+### Cuánto guardar para emergencias
+
+Una referencia habitual, que no es una norma oficial, es tener entre tres y seis meses de gastos necesarios. En el ejemplo, los fijos y los variables suman 1.300 €, así que tres meses son 3.900 €. Ahorrando 200 € al mes se tarda unos 20 meses.
+
+Ese dinero debe estar disponible y no depender de un mercado. Una criptomoneda puede caer a la mitad justo cuando lo necesitas.
+
+- [Cuánto han caído las principales criptomonedas desde 2020](https://beneficiodiario.com/blog/top-5-criptos-2020-balance)
+
+### Paso 3: revísalo cada mes
+
+- Compara lo previsto con lo gastado, sin buscar culpables: se trata de ajustar.
+- Aparta el ahorro el día que cobras, no con lo que sobra.
+- Revisa las suscripciones cada tres meses y cancela las que no uses.
+- Si un grupo se pasa tres meses seguidos, el presupuesto está mal, no tú. Cámbialo.
+
+### Con qué llevarlo
+
+Una libreta o una hoja de cálculo bastan. Lo importante es que te cueste poco apuntar. Nosotros hacemos Velora, una app gratuita para registrar gastos, presupuestos y cuentas sin conectar el banco. Como es nuestra, no somos imparciales: prueba lo que te resulte más cómodo.
+
+- [Velora: qué hace](https://beneficiodiario.com/velora)
+
 ## Guides in English
 
 # Perp DEX explained: perpetuals, points and risks
@@ -898,475 +1097,919 @@ We have not found a specific official position on crypto perpetual contracts, or
 - Your wallet addresses and transaction IDs.
 - Unused losses from previous years.
 
+---
+
+# Crypto fees: what buying and moving really costs
+
+URL: https://beneficiodiario.com/en/crypto-fees
+Actualizado: 2026-12-17
+
+Buying crypto costs more than the fee a platform advertises. You have to add the gap between the buying and selling price, the withdrawal, network gas and the exit fee. In this guide’s example, a full round trip with €200 costs just over €10: the price has to rise 5.5% just to leave you where you started.
+
+### The five costs that add up
+
+| Cost | What it is | Where you see it |
+| --- | --- | --- |
+| Trading fee | Percentage the platform charges on each order | On its fee page |
+| Spread | Gap between the price you buy at and the price you sell at | Hardly ever advertised |
+| Slippage | A worse price when your order is large for that market | When confirming the order |
+| Withdrawal | Amount charged to send coins to your wallet | On the withdrawal screen |
+| Gas | What you pay the network for each operation | In your wallet, before signing |
+
+### Example: buy, move and sell
+
+We use made-up but plausible rates: a 0.5% fee and a 1% spread when buying and when selling, €3 to withdraw to your wallet and €1.50 of gas for one operation. The coin’s price does not change at any point:
+
+| Step | With €200 | With €1,000 |
+| --- | --- | --- |
+| Buy (1.5%) | −€3.00 | −€15.00 |
+| Withdraw to your wallet | −€3.00 | −€3.00 |
+| One network operation | −€1.50 | −€1.50 |
+| Sell (1.5%) | −€2.89 | −€14.71 |
+| You are left with | €189.61 | €965.79 |
+| Total cost | €10.39 (5.2%) | €34.21 (3.4%) |
+
+Fixed costs weigh much more on small amounts. To get back what you put in, the price would have to rise 5.5% in the first case and 3.5% in the second.
+
+### How to see the spread even if nobody mentions it
+
+Ask for a buying price and a selling price at the same moment, without confirming either. If you can buy at 101 and sell at 99, the spread is 2 over 100: 2%.
+
+Platforms that advertise “zero fees” usually make their money here. Always compare how many coins you get for the same amount of euros, not the percentage in the advert.
+
+### Maker, taker and order type
+
+In an order book, a market order fills immediately and pays the taker fee. A limit order waits for your price and usually pays the maker fee, which is lower. On TxFlow, for example, the base tier for perpetuals is 0.045% taker and 0.015% maker.
+
+A limit order also avoids slippage, but it may never fill.
+
+- [TxFlow: fee table](https://docs.txflow.com/trade/fees)
+
+### Gas: you pay even if the operation fails
+
+Gas measures the work you ask the network to do. Its price rises when many people use it at once. On Ethereum the fee is paid whether the transaction succeeds or fails, because the network has already done the work.
+
+Layer 2 networks are usually cheaper, but moving funds from one network to another has its own cost. Before moving a small amount, add up the way there and the way back.
+
+- [Ethereum: what gas is](https://ethereum.org/en/developers/docs/gas/)
+
+### How to pay less
+
+- Make fewer, slightly larger operations instead of many small ones.
+- Use limit orders if you are not in a hurry.
+- Check the network before withdrawing: the same coin can cost far less on one than on another. Make sure the destination supports it.
+- Keep a little of the native coin for gas, or you will not be able to move anything.
+- Be wary of any “unlocking fee” you have to pay to withdraw: it is a classic sign of a scam.
+
+- [Guide: how to spot a fake airdrop](https://beneficiodiario.com/en/fake-airdrops)
+
+### Keep your receipts
+
+In Spanish income tax, fees directly related to buying and selling count when you work out the gain. If you do not write them down, you may end up paying tax on money the platform kept.
+
+- [Guide: crypto taxes in Spain](https://beneficiodiario.com/en/crypto-taxes-spain)
+- [Spanish Tax Agency: buying and selling virtual currencies (in Spanish)](https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales/monedas-virtuales/compra-venta-monedas-virtuales-tributacion-inversor.html)
+
+---
+
+# How to check whether a crypto platform is authorised
+
+URL: https://beneficiodiario.com/en/authorised-crypto-platforms
+Actualizado: 2026-12-17
+
+Since 1 July 2026, only companies authorised by the CNMV or by another European authority can provide cryptoasset services in Spain. You can check it for free in a few minutes. But being authorised does not mean you cannot lose money, or that anyone will pay you back if the company goes bankrupt.
+
+### What changed on 1 July 2026
+
+MiCA is the European regulation on markets in cryptoassets, number 2023/1114. It has applied since 30 December 2024, with a transitional period for companies that were already operating. That period ended on 1 July 2026.
+
+Until then, companies listed in the Bank of Spain’s anti-money-laundering register could keep operating. Having been in that register is not the same as the authorisation required now.
+
+- [CNMV: cryptoasset regulation (in Spanish)](https://www.cnmv.es/portal/MiCA/Regulacion-Criptoactivos)
+- [ESMA: MiCA regulation](https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica)
+
+### How to check it in five steps
+
+- Find the company’s legal name in the legal notice or the terms. The brand is not enough: a group can have several companies and only one of them authorised.
+- Look it up in the CNMV’s register of providers.
+- If it is not there, check ESMA’s European register, which lists companies authorised in other countries and is updated weekly.
+- Check which services it is authorised for, and that the website you use is the one in the register.
+- Also check the list of non-compliant entities, on the same ESMA page, and the CNMV’s warnings.
+
+- [CNMV: register of cryptoasset providers (in Spanish)](https://www.cnmv.es/portal/Consultas/Proveedores-Servicios-Criptoactivos.aspx)
+- [CNMV: warnings about unauthorised firms (in Spanish)](https://www.cnmv.es/portal/Advertencias.aspx)
+
+### The detail that confuses people most: which company you sign with
+
+Many platforms have one company in the European Union and another outside it. MiCA protection only applies if your contract is with the authorised European one. If you accept the terms of a company in another country when you sign up, the authorisation of its European sister company does not cover you.
+
+Keep a copy of the terms from the day you sign up. If you ever complain, it is the first thing you will be asked for.
+
+### What authorisation does not give you
+
+| Question | Answer |
+| --- | --- |
+| Do I get my money back if the price falls? | No |
+| Is there a fund that compensates me if the company goes bankrupt? | No: the CNMV warns that none exists for these providers |
+| Does it vouch for every coin the company sells? | No |
+| Does it cover NFTs? | Generally not |
+| Does it cover derivatives and other financial instruments? | No: they have their own rules |
+
+### What about perp DEXes and self-custody wallets?
+
+A platform calling itself decentralised does not by itself settle which rules apply. Perpetual contracts may be financial instruments, with rules other than MiCA. If you cannot find a responsible company or an authorisation, assume there will be nobody to complain to.
+
+This also goes for projects we follow on this portal: appearing here does not mean they are authorised. Run the check yourself before using them.
+
+- [Guide: what a perp DEX is](https://beneficiodiario.com/en/perp-dex)
+
+### Signs that you should stop
+
+- There is no legal name, address or country on the website.
+- They claim to be “registered with the CNMV” but do not appear in the register.
+- They call or message you out of the blue and rush you.
+- They ask for a payment before you can withdraw your money.
+- They promise a fixed or risk-free return.
+
+---
+
+# How to make a monthly budget, with a worked example
+
+URL: https://beneficiodiario.com/en/monthly-budget
+Actualizado: 2026-12-17
+
+A budget tells you how much money you can save or risk without touching what you need to live on. It takes three steps: write down income and spending, sort it, and review it every month. If you are going to invest, this comes first: rent money has no place in crypto.
+
+### Step 1: write down what comes in and what goes out
+
+Go through your bank transactions for the last three months. A single month is misleading: the insurance bill may be missing or there may be one odd purchase. Write down cash payments too, as they are the easiest to forget.
+
+Count net income, the amount that reaches your account. If it changes from month to month, use the lowest of the last six.
+
+### Step 2: sort your spending into three groups
+
+This is the split proposed by Finanzas para Todos, the financial education programme run by the CNMV and the Bank of Spain:
+
+| Group | Examples | What you can do |
+| --- | --- | --- |
+| Fixed and compulsory | Rent or mortgage, loans, community fees | Hard to change in the short term |
+| Variable and necessary | Food, electricity, water, clothing | Can be reduced, not removed |
+| Discretionary | Leisure, subscriptions, restaurants | The first to be cut |
+
+- [Finanzas para Todos: how to draw up a budget (in Spanish)](https://www.finanzasparatodos.es/como-elaborar-un-presupuesto)
+
+### Example: €1,800 net a month
+
+This is a made-up case to show the sums. Your figures will be different:
+
+| Item | Per month | Share of income |
+| --- | --- | --- |
+| Fixed: rent 650, loan 125, internet and mobile 45, insurance 30 | €850 | 47% |
+| Variable: food 280, utilities 95, transport 75 | €450 | 25% |
+| Discretionary: leisure 160, shopping 110, subscriptions 30 | €300 | 17% |
+| Savings | €200 | 11% |
+| Total | €1,800 | 100% |
+
+Cutting discretionary spending by 10% leaves €30 more a month, €360 a year. That is more than a points programme usually pays, and with no risk.
+
+### The bills that come once a year
+
+Car insurance, servicing or presents break many budgets because they do not appear every month. Add them up and divide by 12. If insurance is €360, the garage €240 and presents €300, that is €900 a year: set aside €75 a month and they will not catch you out.
+
+### How much to keep for emergencies
+
+A common rule of thumb, not an official standard, is three to six months of necessary spending. In the example, fixed and variable costs add up to €1,300, so three months is €3,900. Saving €200 a month, it takes about 20 months.
+
+That money should be available and should not depend on a market. A cryptocurrency can halve just when you need it.
+
+- [How far the main cryptocurrencies have fallen since 2020](https://beneficiodiario.com/en/blog/top-5-criptos-2020-balance)
+
+### Step 3: review it every month
+
+- Compare the plan with what you spent, without blaming anyone: the point is to adjust.
+- Set savings aside on payday, not from whatever is left.
+- Review subscriptions every three months and cancel the ones you do not use.
+- If a group goes over three months in a row, the budget is wrong, not you. Change it.
+
+### What to track it with
+
+A notebook or a spreadsheet is enough. What matters is that writing things down is easy. We make Velora, a free app to record spending, budgets and accounts without connecting your bank. As it is ours, we are not impartial: use whatever suits you best.
+
+- [Velora: what it does](https://beneficiodiario.com/en/velora)
+
 ## Artículos
 
-# Estrategia delta neutral: cómo farmear puntos en TxFlow y RISEx sin exposición al mercado
+# Estrategia delta neutral en TxFlow y RISEx: costes, normas y riesgos
 
 URL: https://beneficiodiario.com/blog/estrategia-delta-neutral-txflow-risex
+Actualizado: 2026-12-17
 
-TxFlow y RISEx son dos de los perp DEX más comentados de estas últimas semanas, y los dos tienen un programa activo de puntos. Si estás pensando en participar en los dos a la vez, hay una forma de hacerlo con mucho menos ruido en la cuenta: la estrategia delta neutral.
+Ampliado y corregido el 17 de diciembre de 2026. Hemos añadido costes, precios de liquidación y las normas de cada programa, y retirado el consejo de rotar posiciones para sumar volumen: TxFlow prohíbe el volumen artificial.
 
-¿Qué es ser "delta neutral"?
+Una estrategia delta neutral combina dos posiciones opuestas del mismo tamaño para que la subida o la bajada del precio casi no afecte al conjunto. Por ejemplo, un long en TxFlow y un short en RISEx. Reduce un riesgo, el del precio, y deja otros: liquidación, funding, comisiones y fallos de plataforma. No es una forma de ganar sin riesgo.
 
-En trading, delta mide cuánto cambia el valor de tu posición cuando el precio del activo sube o baja. Una posición long* gana con la subida; una short* al revés. Si mantienes long y short del mismo tamaño a la vez, el efecto se compensa: lo que pierdes por un lado lo recuperas por el otro. Tu "delta" neto queda cerca de cero.
+### Qué significa ser delta neutral
 
-En términos prácticos: el mercado puede moverse arriba o abajo, pero tu cartera apenas se mueve. Lo único que trabaja es la actividad —volumen, interés abierto, comisiones—, es decir, lo que suele contar para los puntos.
+Delta mide cuánto cambia el valor de tu posición cuando se mueve el precio. Un long gana si sube y un short gana si baja. Con los dos del mismo tamaño, lo que pierde uno lo gana el otro y el delta total queda cerca de cero.
 
-¿Por qué TxFlow y RISEx encajan tan bien?
+Ejemplo: tienes un long de 1.000 USDC en ETH y un short de 1.000 USDC en ETH en otra plataforma. Si ETH sube un 10 %, el long gana 100 y el short pierde 100. El conjunto sigue igual, menos los costes.
 
-Son plataformas distintas, cada una con su propio programa:
+### Qué premia cada programa de puntos
 
-· TxFlow es una Layer 1 con libro de órdenes on-chain*. Anuncia un descuento del 5% en comisiones durante los primeros 25 millones de dólares de volumen por referido, y suele tener campañas puntuales de créditos de comisiones.
+TxFlow reparte 1.250.000 puntos a la semana entre quienes operan. Su Season 1 empezó el 12 de octubre de 2026 y debe acabar como tarde en el primer trimestre de 2027. RISEx reparte 200.000 puntos semanales en Ignite, que empezó el 20 de julio de 2026 y cuyo final está previsto como tarde en el segundo trimestre de 2027.
 
-· RISEx es un perp DEX sobre RISE, una Layer 2. Su programa RISE Points Season 1: Ignite reparte puntos cada semana en función del volumen, las comisiones y el interés abierto.
+RISEx tiene en cuenta la actividad, los costes pagados, el volumen, el interés abierto y el tiempo de permanencia, pero no publica los pesos. Los puntos no son dinero y no hay un valor garantizado para ellos en ninguno de los dos.
 
-Como son dos protocolos diferentes, abrir una posición en uno y la contraria en el otro acumula actividad en ambos a la vez, sin que ninguna gane terreno frente a la otra.
+- [TxFlow: cómo funcionan los puntos](https://docs.txflow.com/points/how-points-work)
+- [RISEx: programa de puntos](https://docs.risechain.com/docs/risex/rewards/points)
 
-Cómo se hace, paso a paso
+### Lo que las normas no permiten
 
-1. Fondea la misma cantidad de USDC en cada plataforma. Mejor en redes con comisiones bajas (Base, Arbitrum o la propia L2 de RISE). Mantén algo de margen de seguridad fuera de la posición.
+Las condiciones de TxFlow prohíben operar contigo mismo o con cuentas que controles, crear volumen artificial y usar varias cuentas para multiplicar recompensas. RISEx dice que puntúa más la operativa real que la mecánica o la que imita volumen.
 
-2. Elige un activo con buena liquidez en los dos sitios. BTC y ETH son los más seguros porque tienen libros de órdenes profundos.
+Cubrir una posición en otra plataforma no es lo mismo que operar contra uno mismo dentro de la misma. Aun así, abrir y cerrar sin parar solo para sumar volumen puede considerarse actividad artificial y dejarte sin puntos. Si no abrirías esa posición sin la recompensa, es una mala señal.
 
-3. Abre long* en una plataforma y short* en la otra, del mismo tamaño nominal. Delta neto cercano a cero.
+- [TxFlow: condiciones del programa de puntos](https://docs.txflow.com/terms/points-program-terms)
+- [RISE: explicación de Season 1](https://blog.risechain.com/rise-points-season-1-ignite-everything-you-need-to-know/)
 
-4. Usa apalancamiento* bajo. 2x o 3x como mucho. Estás acumulando actividad, no buscando dirección.
+### Cuánto cuesta: un ejemplo con números
 
-5. Revisa el funding rate*. Equilibra la posición del lado con funding negativo o rota según toque.
+TxFlow cobra un 0,045 % a las órdenes de mercado (taker) y un 0,015 % a las limitadas (maker) en su nivel básico. Supongamos la misma comisión en las dos plataformas, dos posiciones de 1.000 USDC y que abres y cierras una vez por semana:
 
-6. Rota cuando toque. Cerca del snapshot* de una campaña, si una plataforma pide más volumen para subir de rango, cierra la posición y vuelve a abrirla en el otro sentido.
+| Concepto | Cálculo | Coste |
+| --- | --- | --- |
+| Un ciclo, todo taker | 4 × 1.000 × 0,045 % | 1,80 USDC |
+| Un ciclo, todo maker | 4 × 1.000 × 0,015 % | 0,60 USDC |
+| Tres meses, todo taker | 13 × 1,80 | 23,40 USDC |
+| Funding neto en contra, 0,01 % cada 8 h | 1.000 × 0,01 % × 3 × 91 | 27,30 USDC |
 
-Qué riesgos tiene
+Con 1.000 USDC de margen en total, en el peor caso de la tabla habrías pagado unos 50 USDC en tres meses, un 5 % del capital, a cambio de puntos que quizá no valgan nada. Faltan el deslizamiento y el coste de mover fondos entre redes. El funding también puede salir a favor: depende de la diferencia entre las dos plataformas.
 
-· Liquidación*. Un movimiento violento del precio contra tu lado apalancado puede liquidarte antes de que el otro lado compense. Margen de seguridad obligatorio.
-· Funding* desfavorable. Si pagas funding en los dos lados a la vez, estás sangrando saldo todo el rato.
-· Riesgo técnico. Son plataformas nuevas. Pausas, bugs, retrasos en los retiros existen.
-· Reglas de los puntos. Que el programa haga snapshot* "hoy" no significa que premie exactamente lo que hiciste ayer.
+- [TxFlow: comisiones](https://docs.txflow.com/trade/fees)
+- [Guía: funding rate y precio de liquidación](https://beneficiodiario.com/funding-rate-liquidacion)
 
-En resumen
+### El riesgo que más se olvida: que liquiden solo un lado
 
-La delta neutral no es magia: es una forma de aprovechar que dos protocolos premian actividad para posicionarse en los dos sin asumir que el mercado va a ir en una dirección concreta. Requiere disciplina con el apalancamiento, atención al funding y gestión del tamaño de la posición.
+Cada plataforma ve solo su mitad. Si el precio sube con fuerza, el short se liquida aunque tu long esté ganando en otro sitio. A partir de ese momento dejas de estar cubierto. Con margen aislado, un mantenimiento del 1,25 % y sin contar costes, un short aguanta más o menos esto:
 
-Si quieres probarlo, regístrate primero en los dos perp DEX con nuestros enlaces y familiarízate con cada interfaz con cantidades pequeñas antes de montar la posición completa:
+| Apalancamiento | Subida que liquida el short |
+| --- | --- |
+| 2x | 48,1 % |
+| 3x | 31,7 % |
+| 5x | 18,5 % |
+| 10x | 8,6 % |
+
+Son cifras orientativas, calculadas con la fórmula que publica Hyperliquid. La plataforma que uses puede exigir otro margen: mira siempre el precio de liquidación que te enseña antes de confirmar.
+
+- [Hyperliquid: liquidaciones](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations)
+
+### Si decides probarla, paso a paso
+
+- Comprueba que las dos plataformas admiten usuarios de tu país y lee sus condiciones.
+- Reparte el capital a partes iguales y deja dinero libre en cada lado para añadir margen.
+- Elige un activo con mucha liquidez en los dos sitios, como BTC o ETH.
+- Abre las dos posiciones del mismo tamaño y lo más seguidas posible. Entre una y otra estás expuesto al precio.
+- Usa un apalancamiento bajo y pon una alerta bastante antes del precio de liquidación.
+- Revisa el funding de los dos lados a diario y cierra si la suma va en tu contra.
+- Cierra las dos a la vez. Cerrar solo una te deja con una apuesta de dirección.
+
+### Cuándo no tiene sentido
+
+- Si es tu primera operación con perpetuos: aprende antes qué son el margen y la liquidación.
+- Si no puedes mirar la posición cada día.
+- Si el capital es tan pequeño que las comisiones se comen cualquier recompensa razonable.
+- Si necesitas ese dinero. Una plataforma nueva puede fallar o retrasar retiradas.
+
+- [Guía: qué es un perp DEX y qué revisar antes](https://beneficiodiario.com/perp-dex)
+- [Guía: wallets y cuál usar para cada cosa](https://beneficiodiario.com/wallets-cripto)
 
 ---
 
-# KAST lanza el USD Cashback: dinero real de vuelta en cada compra
+# KAST: cuánto devuelve su cashback y cuándo compensa pagar
 
 URL: https://beneficiodiario.com/blog/kast-usd-cashback-dinero-real
+Actualizado: 2026-12-17
 
-ACTUALIZACIÓN (noviembre 2026): KAST ya no forma parte de nuestros proyectos destacados actuales. Mantenemos este artículo como archivo histórico sobre su programa de cashback. La información sobre comisiones y planes puede haber cambiado — consulta la web oficial de KAST antes de usar el enlace.
+Revisado el 17 de diciembre de 2026 con la web y las condiciones oficiales de KAST. Ya no es uno de los proyectos que seguimos; hemos añadido el cálculo de cuándo compensa pagar el plan.
 
-KAST acaba de dar un paso importante: a partir de ahora, cada vez que uses tu tarjeta recibes dólares reales de vuelta de forma automática. Sin puntos que canjear manualmente, sin esperas innecesarias. Gastas y el cashback* llega directo.
+KAST es una tarjeta que devuelve en dólares un porcentaje de lo que gastas. El plan gratuito devuelve un 1,5 % y los de pago, un 2 % o un 3 %, siempre con un tope mensual. Para la mayoría, el gratuito es el único que sale a cuenta: los de pago cuestan 1.000 y 10.000 dólares al año.
 
-Es un cambio relevante respecto al modelo anterior, y merece la pena entender bien cómo funciona para sacarle el máximo partido.
+### Cuánto devuelve cada plan
 
-¿Cómo funciona el cashback según tu plan?
+| Plan | Cuota anual | Cashback | Gasto mensual que cuenta | Máximo al mes |
+| --- | --- | --- | --- | --- |
+| Standard | 0 $ | 1,5 % | Hasta 2.000 $ | 30 $ |
+| Premium | 1.000 $ | 2 % | Hasta 10.000 $ | 200 $ |
+| Private | 10.000 $ | 3 % | Hasta 40.000 $ | 1.200 $ |
 
-KAST tiene tres niveles, y el porcentaje de devolución varía en función del que tengas activo:
+Lo que gastes por encima del límite no genera cashback. Las cifras son las que publica KAST en la fecha de esta revisión y pueden cambiar.
 
-· Plan Standard (gratuito): 1,5% de cashback* en USD sobre los primeros $2.000 de gasto mensual (máximo $30 al mes). Sin puntos adicionales.
+- [KAST: web oficial](https://www.kast.xyz/)
+- [KAST: condiciones del programa de recompensas](https://www.kast.xyz/en/legal/rewards-program-terms-and-conditions)
 
-· Plan Premium ($1.000/año): 2% de cashback* en USD sobre los primeros $10.000 de gasto mensual (máximo $200 al mes) + 1% en KAST Points* sin límite.
+### Cuándo compensa pagar un plan
 
-· Plan Private ($10.000/año): 3% de cashback* en USD sobre los primeros $40.000 de gasto mensual (máximo $1.200 al mes) + 2% en KAST Points* sin límite.
+Para comparar hay que restar la cuota a lo que te devuelven en un año. Con un gasto mensual constante sale esto:
 
-Los límites de cashback se reinician el 1 de cada mes. Si superas el tope, puedes seguir usando la tarjeta con normalidad, simplemente dejarás de acumular cashback hasta el siguiente ciclo.
+| Gasto al mes | Standard | Premium | Private |
+| --- | --- | --- | --- |
+| 500 $ | 90 $ | −880 $ | −9.820 $ |
+| 2.000 $ | 360 $ | −520 $ | −9.280 $ |
+| 5.000 $ | 360 $ | 200 $ | −8.200 $ |
+| 10.000 $ | 360 $ | 1.400 $ | −6.400 $ |
+| 40.000 $ | 360 $ | 1.400 $ | 4.400 $ |
 
-¿Cómo cobras el cashback?
+Premium no supera al plan gratuito hasta unos 5.667 dólares de gasto al mes. Private no supera a Premium hasta unos 31.667. Solo contamos el cashback, no otras ventajas de cada plan.
 
-El USD que vayas generando queda bloqueado durante 14 días. Pasado ese periodo, ve a la sección Rewards dentro de la app y pulsa "Redeem". En ese momento, el saldo pasa directamente a tu cuenta de gasto.
+### Ejemplo: 800 dólares al mes con el plan gratuito
 
-En resumen
+Ochocientos dólares al mes son 9.600 al año. El 1,5 % devuelve 144. Ahora supón que una parte de las compras lleva una comisión del 1 % por cambio de moneda, un porcentaje que ponemos solo como ejemplo:
 
-El nuevo sistema es más directo y más fácil de entender. Sabes exactamente cuánto recibirás, cuándo y cómo canjearlo. Para el día a día, esto marca una diferencia real.
+| Compras con comisión | Cashback | Comisión pagada | Te queda |
+| --- | --- | --- | --- |
+| Ninguna | 144 $ | 0 $ | 144 $ |
+| La mitad | 144 $ | 48 $ | 96 $ |
+| Todas | 144 $ | 96 $ | 48 $ |
 
-Si aún no tienes cuenta, regístrate con el código de referidos y empieza a acumular desde el primer gasto:
+Si cobras y gastas en euros, este dato pesa más que el porcentaje del anuncio. Míralo en las tarifas antes de mover dinero. Compara también con tu tarjeta actual: si ya te devuelve algo, lo que ganas es solo la diferencia.
+
+### Cuándo puedes usar lo que te devuelven
+
+Las condiciones fijan un bloqueo general de 14 días naturales desde que se abona la recompensa, aunque para algunos gastos con tarjeta puede ser menor. Léelas antes de contar con ese dinero: son las que mandan si cambia algo.
+
+### El cashback no es una inversión
+
+Recuperar un 1,5 % de una compra no es ganar un 1,5 %: antes has gastado el 100 %. Si compras algo que no necesitabas para llegar al tope, pierdes dinero.
+
+Además, es una tarjeta ligada a criptoactivos. El saldo no tiene por qué tener la misma protección que un depósito bancario. Mira qué entidad la emite, dónde está y qué pasa con tu dinero si cierra.
+
+### Qué mirar antes de pedir una tarjeta así
+
+- Si está disponible en tu país y qué documentación te piden.
+- La comisión por cambio de moneda: una del 1 % se come dos tercios de un cashback del 1,5 %.
+- Las comisiones por cargar saldo, sacar efectivo o no usar la tarjeta.
+- Qué compras quedan excluidas del cashback.
+- La entidad que custodia el saldo y si está autorizada en la Unión Europea.
+
+- [Guía: cómo comprobar si una plataforma cripto está autorizada](https://beneficiodiario.com/plataformas-cripto-autorizadas)
 
 ---
 
-# VOID Network supera los 1.000 usuarios y ajusta su modelo de distribución
+# VOID Network: qué es y por qué su unidad no es un token
 
 URL: https://beneficiodiario.com/blog/void-network-1000-usuarios
+Actualizado: 2026-12-17
 
-VOID Network acaba de alcanzar un hito relevante: más de 1.000 usuarios activos en plena fase de acceso anticipado. Para un proyecto que todavía no ha salido al público de forma masiva, es una señal de tracción real en una etapa muy temprana.
+Corregido el 17 de diciembre de 2026. El artículo de mayo hablaba de «tokens» y animaba a entrar antes que los demás. La web oficial de VOID dice que su unidad no es un token negociable ni tiene valor monetario directo, así que lo hemos reescrito entero.
 
-¿Qué significa esto para los que ya están dentro?
+VOID Network es una app gratuita en la que entras dos veces al día y acumulas VOID. Según el propio proyecto, VOID es una unidad interna de participación: no tiene precio, no se puede vender ni transferir y no es un activo financiero. Si participas, hazlo por curiosidad y no esperando cobrar.
 
-Significa que sigues siendo de los primeros. Y en este tipo de proyectos, llegar antes que la masa es exactamente donde está la ventaja.
+### Qué dice el proyecto de su propia unidad
 
-¿Qué viene ahora?
+La web oficial es bastante clara. Define VOID como una medida de tu actividad dentro de la red y descarta que sea un activo financiero. También dice que participar no supone ningún proceso de cálculo, es decir, que no es minería.
 
-El equipo ha confirmado que en aproximadamente dos semanas estará lista la app para iPhone (iOS). Una vez disponible en ambas plataformas, arrancará la fase de expansión pública: creadores de contenido, marketing y llegada de nuevos usuarios de forma masiva.
+| Lo que se suele oír | Lo que dice la web oficial |
+| --- | --- |
+| «Estás minando tokens» | No hay procesamiento computacional |
+| «Ya tiene precio» | Sin precio ni cotización de mercado |
+| «Podrás venderlos» | No transferible ni intercambiable |
+| «Tendrá su blockchain» | Posible migración futura, sin fecha |
 
-Este momento, justo antes de ese empujón, es el que más valor tiene para posicionarse. Cuando llegue la ola, los que llevan más tiempo acumulando tokens* y construyendo su red estarán mucho mejor situados.
+- [VOID Network: web oficial](https://voidnetwork.app/)
 
-Con el crecimiento de la red, VOID ha ajustado su modelo de distribución de tokens* para mejorar el equilibrio del sistema y garantizar su sostenibilidad a largo plazo. Es un movimiento normal y esperable en proyectos que están creciendo.
+### Cómo funciona en la práctica
 
-Lo importante
+Creas una cuenta, entras cada 12 horas y pulsas un botón. Hay también una ruleta con unidades extra y códigos de invitación. Funciona en el navegador, en Android a través de Google Play y en el iPhone como aplicación web, añadiéndola a la pantalla de inicio desde Safari.
 
-La app sigue siendo completamente gratuita. Sin pagos, sin compras dentro de la plataforma, sin sorpresas. Solo tiempo y constancia.
+En mayo publicamos que el proyecto había superado los 1.000 usuarios. Es una cifra del propio proyecto que no hemos podido comprobar por otra vía.
 
-Si aún no estás dentro y quieres aprovechar el early access* antes del lanzamiento público:
+### Gratis no significa sin coste
+
+No pide dinero, pero sí otras cosas:
+
+- Tiempo: un minuto dos veces al día son unas 12 horas al año.
+- Datos: los de tu cuenta, tu actividad y las cookies analíticas que aceptes.
+- Contactos: las invitaciones hacen crecer el proyecto a través de tus conocidos.
+- Expectativas: es fácil calcular un valor para algo que no lo tiene.
+
+### Por qué se parece a otras apps de «minar con el móvil»
+
+Estas apps comparten un esquema: una acción diaria muy fácil, un contador que sube y la posibilidad de que algún día se convierta en dinero. Que el contador suba solo demuestra que has entrado.
+
+Para que valga algo harían falta varias cosas que hoy no existen: una red, un token, reglas de conversión y alguien dispuesto a comprarlo.
+
+### Señales para salir
+
+- Te piden dinero, criptomonedas o «gas» para desbloquear tus VOID.
+- Te piden la frase semilla o la clave privada de una wallet.
+- Alguien te ofrece comprar o vender VOID fuera de la app.
+- Solo puedes avanzar invitando a gente que paga.
+
+- [Guía: cómo detectar un airdrop falso](https://beneficiodiario.com/airdrops-falsos)
+
+### Por qué sigue en nuestra lista
+
+Lo seguimos porque participar no cuesta dinero y queremos contar cómo evoluciona. Nuestro enlace es de referido: si te registras con él, podemos recibir ventajas dentro de la app. Tenlo en cuenta al leer este artículo.
+
+- [Cómo nos financiamos](https://beneficiodiario.com/transparencia)
 
 ---
 
-# GRVT: trading descentralizado con el capital siempre trabajando
+# Airdrop de GRVT: lo que recibimos y cinco lecciones
 
 URL: https://beneficiodiario.com/blog/grvt-trading-descentralizado
+Actualizado: 2026-12-17
 
-GRVT (Gravity) no es un exchange más. Es una plataforma que intenta resolver uno de los problemas más grandes del trading descentralizado: que tu capital esté parado mientras no operas.
+Reescrito el 17 de diciembre de 2026. El artículo de abril explicaba cómo sumar puntos en una campaña que ya ha terminado. Ahora contamos en qué quedó, con las cifras de nuestra cuenta.
 
-La idea central es un balance "composable": el mismo dinero que usas para tradear genera rendimiento automáticamente. Sin mover fondos, sin elegir entre operar o ganar intereses. Las dos cosas a la vez.
+GRVT es una plataforma de trading que repartió su token entre quienes habían acumulado puntos. La campaña está cerrada. A nosotros nos asignaron 452,76 GRVT, unos 106 dólares al precio del reparto, y en el primer tramo solo pudimos reclamar el 5 %. Es un buen ejemplo de la distancia entre «airdrop confirmado» y dinero en la cuenta.
 
-¿Qué hace GRVT diferente?
+### Lo que recibimos nosotros
 
-Técnicamente, GRVT funciona sobre ZK Validium (tecnología de zkSync), lo que le permite combinar la velocidad de un exchange centralizado con la seguridad y autocustodia de uno descentralizado. Tus fondos no los controla GRVT, los controlas tú.
+Estas son las cifras del panel de nuestra cuenta. El valor en dólares usa el precio del reparto, unos 0,234 dólares por token, y no el actual:
 
-Los números que respaldan el proyecto son reales:
+| Concepto | GRVT | Valor al reparto |
+| --- | --- | --- |
+| Asignación total | 452,76 | 106 $ |
+| Reclamado el 30 de julio de 2026 (5 %) | 22,64 | 5,30 $ |
+| Tramo previsto para el 30 de noviembre de 2026 (10 %) | 45,28 | 10,60 $ |
+| Resto, en tramos posteriores (85 %) | 384,85 | 90,10 $ |
 
-· TVL actual: ~$65-107M (llegó a superar los $100M en 2026)
-· Interés abierto: ~$484M acumulado
-· Volumen de trading: más de $393.000 millones en volumen acumulado
-· Base de usuarios activos: superó los 10.000 traders en enero 2026
+No es un resultado representativo: cada cuenta recibió una cantidad distinta según su actividad. Tampoco descuenta las comisiones pagadas para conseguir los puntos ni el tiempo dedicado.
 
-Financiación: $33,3M recaudados en total, incluyendo una Serie A de $19M liderada por ZKsync, Further Ventures y 500 Global.
+### Qué se anunció y qué pasó
 
-La Season 2 y el airdrop
+Antes del lanzamiento, el proyecto subió del 12 % al 18 % la parte del suministro reservada a la Season 2, y la de toda la comunidad al 28 %, sobre un total de 1.000 millones de tokens. El lanzamiento se fijó para el 30 de julio de 2026, el mismo día de nuestro primer tramo.
 
-Esto es lo que más nos interesa ahora mismo. GRVT ha confirmado el TGE (lanzamiento del token $GRVT) para después del 30 de junio de 2026, cuando cierra la Season 2.
+Los porcentajes sonaban bien, pero se repartían entre muchos participantes y en varios tramos. Lo que cuenta para una persona es su asignación, su calendario y el precio del día en que puede vender.
 
-Los puntos se acumulan por:
+- [KuCoin News: fecha de lanzamiento y detalles del airdrop](https://www.kucoin.com/news/flash/grvt-announces-grvt-token-tge-date-and-airdrop-details)
+- [CryptoRank: aumento de la parte de la comunidad](https://cryptorank.io/news/feed/4fedf-grvt-boosts-community-token-allocation-to-28-ahead-of-grvt-token-launch)
 
-· Trading en la plataforma (volumen de operaciones)
-· Depósitos mantenidos en la cuenta (TVL)
-· Referidos activos
-· Proveer liquidez como market maker
+### Por qué el calendario importa tanto como la cantidad
 
-La asignación para participantes de la Season 2 ha aumentado del 12% al 18% del supply total de 1.000 millones de tokens. En total, la comunidad recibirá el 28% del supply.
+Cuando un reparto va por tramos, asumes el riesgo del precio mientras esperas. Con nuestra asignación, esto valdría el 95 % que faltaba por cobrar según lo que hiciera el token:
 
-El detalle importante: el volumen en altcoins tiene un multiplicador de 2x respecto a BTC, ETH y SOL. Si tradeas en pares alternativos, acumulas el doble de puntos por el mismo volumen.
+| Precio del token | Valor del 95 % pendiente |
+| --- | --- |
+| Se mantiene | 100,70 $ |
+| Cae un 50 % | 50,35 $ |
+| Cae un 80 % | 20,14 $ |
+| Sube un 50 % | 151,05 $ |
 
-¿Cómo empezar?
+Por eso no sumamos un airdrop como ingreso hasta que se puede vender.
 
-El proceso es sencillo: registro, verificación KYC, depósito de fondos y empezar a operar. No hace falta ser un trader profesional: incluso mantener un balance depositado ya genera puntos por TVL cada semana.
+### Qué es GRVT hoy
 
-Si ya operas perps en otro sitio, aquí básicamente haces lo mismo pero sumando puntos hacia un airdrop confirmado con fecha de cierre clara: 30 de junio de 2026.
+Sigue funcionando como plataforma de contratos perpetuos con autocustodia. Operar ahora ya no da derecho al reparto que describía el artículo original, así que solo tiene sentido valorarla por sus comisiones, su liquidez y su seguridad.
 
-Únete con el código de referidos y suma un 20% extra de puntos:
+- [Guía: qué es un perp DEX](https://beneficiodiario.com/perp-dex)
+
+### Cinco preguntas para el próximo airdrop
+
+- ¿Qué parte se puede vender el primer día?
+- ¿Cuánto he pagado en comisiones y funding para conseguir los puntos?
+- ¿Hay que reclamar en un plazo? Los tokens sin reclamar pueden caducar.
+- ¿Qué documentación piden para cobrar?
+- ¿Cuánto tributa al recibirlo, aunque luego baje de precio?
+
+- [Guía: impuestos de los airdrops en España](https://beneficiodiario.com/impuestos-airdrops-espana)
+- [Guía: airdrops y testnets](https://beneficiodiario.com/airdrops)
 
 ---
 
-# Top 5 criptos compradas en 2020: balance a 6 años
+# Cinco criptos desde 2020: cuánto subieron y cuánto cayeron
 
 URL: https://beneficiodiario.com/blog/top-5-criptos-2020-balance
+Actualizado: 2026-12-17
 
-En enero de 2020, invertir en criptomonedas seguía siendo algo que la mayoría de la gente veía como demasiado arriesgado o demasiado complicado. El mercado todavía cargaba con el estigma del crash de 2018. Y sin embargo, los que entraron ese año con una tesis clara hoy tienen carteras que no se parecen en nada a lo que pusieron.
+Corregido el 17 de diciembre de 2026. La versión de abril daba un precio de Solana en enero de 2020, cuando la red aún no existía, y usaba cotizaciones que ya no son actuales. Hemos rehecho todos los cálculos con precios de Binance.
 
-Vamos con los números reales. ¿Qué habrías ganado invirtiendo €1.000 en cada una de las 5 mayores criptomonedas por capitalización en 2020?
+Si hubieras puesto 1.000 dólares en cada una de estas cinco criptomonedas en 2020, el 16 de diciembre de 2026 tendrías unos 70.900 dólares. Si hubieras puesto lo mismo en noviembre de 2021, te quedarían unos 2.400 de los 5.000. Las monedas son las mismas: cambia el momento de entrada.
 
-Bitcoin (BTC)
+### Desde 2020: qué habría pasado con 1.000 dólares
 
-Precio en enero 2020: ~$9.200
-Precio actual (mayo 2026): ~$95.000
+Tomamos el precio de apertura del 1 de enero de 2020 y el cierre del 16 de diciembre de 2026, los dos en Binance y frente a USDT. Solana es la excepción: la red arrancó en marzo de 2020 y empezó a cotizar en Binance el 11 de agosto de ese año, así que su cálculo parte de ese día.
 
-€1.000 invertidos = 0,1087 BTC
-Valor actual: ~$10.326 = aprox. €9.500
+| Moneda | Precio de partida | 16 dic 2026 | 1.000 $ serían | Variación |
+| --- | --- | --- | --- | --- |
+| BTC | 7.195 $ | 44.038 $ | 6.120 $ | +512 % |
+| ETH | 129 $ | 1.360 $ | 10.533 $ | +953 % |
+| SOL (ago 2020) | 2,85 $ | 54,21 $ | 19.021 $ | +1.802 % |
+| BNB | 13,72 $ | 430 $ | 31.378 $ | +3.038 % |
+| XRP | 0,193 $ | 0,734 $ | 3.804 $ | +280 % |
 
-ROI aproximado: +850%
+El total es de unos 70.900 dólares por cada 5.000. No incluye comisiones, impuestos ni el cambio entre euro y dólar.
 
-Ethereum (ETH)
+- [Binance: histórico público de precios](https://data.binance.vision/?prefix=data/spot/daily/klines/)
+- [Wikipedia: lanzamiento de Solana en marzo de 2020](https://en.wikipedia.org/wiki/Solana_(blockchain_platform))
 
-Precio en enero 2020: ~$130
-Precio actual (mayo 2026): ~$1.800
+### La misma cartera comprada en el máximo de 2021
 
-€1.000 invertidos = 7,69 ETH
-Valor actual: ~$13.842 = aprox. €12.700
+El 8 de noviembre de 2021 Bitcoin marcó su cierre más alto de aquel ciclo. Quien compró ese día las mismas cinco monedas sigue perdiendo dinero más de cinco años después:
 
-ROI aproximado: +1.270%
+| Moneda | Cierre 8 nov 2021 | 16 dic 2026 | 1.000 $ serían | Variación |
+| --- | --- | --- | --- | --- |
+| BTC | 67.526 $ | 44.038 $ | 652 $ | −34,8 % |
+| ETH | 4.808 $ | 1.360 $ | 283 $ | −71,7 % |
+| SOL | 248 $ | 54,21 $ | 218 $ | −78,2 % |
+| BNB | 654 $ | 430 $ | 659 $ | −34,1 % |
+| XRP | 1,28 $ | 0,734 $ | 572 $ | −42,8 % |
 
-Solana (SOL)
+De 5.000 dólares quedarían unos 2.385. Las cinco están en negativo.
 
-Precio en enero 2020: ~$0,50
-Precio actual (mayo 2026): ~$145
+### Cuánto cayeron por el camino
 
-€1.000 invertidos = 2.000 SOL
-Valor actual: ~$290.000 = aprox. €266.000
+El resultado final esconde el trayecto. Esta es la mayor caída desde un máximo hasta el mínimo posterior, con precios de cierre, entre 2020 y hoy:
 
-ROI aproximado: +26.500%
+| Moneda | Caída máxima | Del máximo | Al mínimo |
+| --- | --- | --- | --- |
+| BTC | −76,6 % | nov 2021 | nov 2022 |
+| ETH | −79,3 % | nov 2021 | jun 2022 |
+| SOL | −96,3 % | nov 2021 | dic 2022 |
+| BNB | −70,9 % | may 2021 | jun 2022 |
+| XRP | −83,2 % | abr 2021 | jun 2022 |
 
-Sí, lo has leído bien. SOL era prácticamente desconocida en 2020 y cotizaba a céntimos. Los que entraron entonces y aguantaron tienen una de las mayores ganancias de la historia reciente del mercado.
+Con una caída del 96,3 %, 1.000 dólares se quedan en 37. Para volver al punto de partida hay que multiplicar por 27. Solana lo consiguió en 2025, pero nada obligaba a que ocurriera.
 
-BNB (Binance Coin)
+En lo que va de 2026 las cinco han bajado entre un 50 % y un 60 %.
 
-Precio en enero 2020: ~$13
-Precio actual (mayo 2026): ~$595
+### La trampa de elegir a los ganadores después
 
-€1.000 invertidos = 76,9 BNB
-Valor actual: ~$45.760 = aprox. €42.000
+Esta lista se hizo mirando hacia atrás. En enero de 2020 nadie podía comprar Solana, y junto a estas monedas había muchas otras que hoy apenas se negocian. Un cálculo que solo incluye a las supervivientes siempre sale mejor que la realidad: se llama sesgo de supervivencia.
 
-ROI aproximado: +4.100%
+La pregunta útil no es cuánto habría ganado quien acertó, sino cuánto habría perdido quien eligió cinco monedas al azar y cuánto tiempo habría tenido que aguantar.
 
-XRP
+### Qué sacamos de los números
 
-Precio en enero 2020: ~$0,18
-Precio actual (mayo 2026): ~$2,10
+- La fecha de entrada pesó más que la moneda: la misma cartera multiplica por 14 o pierde la mitad.
+- Solana fue la segunda que más subió y la que más cayó. Una rentabilidad alta sin mirar la caída es medio dato.
+- Repartir entre cinco criptomonedas no protegió en 2022: cayeron todas a la vez.
+- Solo tiene sentido exponer dinero que no necesites y cuya pérdida puedas asumir.
 
-€1.000 invertidos = 5.555 XRP
-Valor actual: ~$11.666 = aprox. €10.700
+### Y al vender, impuestos
 
-ROI aproximado: +970%
+En España la ganancia de una venta tributa en la base del ahorro del IRPF. Si has comprado en varias fechas, se consideran vendidas primero las más antiguas.
 
-El resumen en una tabla
-
-· BTC: +850% → €9.500
-· ETH: +1.270% → €12.700
-· SOL: +26.500% → €266.000
-· BNB: +4.100% → €42.000
-· XRP: +970% → €10.700
-
-Si hubieras repartido €1.000 en cada una (€5.000 en total), hoy tendrías aproximadamente €341.000.
-
-¿Qué aprendemos de esto?
-
-Primero: el tiempo en el mercado bate al timing del mercado. La mayoría de estas ganancias vinieron de simplemente aguantar, no de comprar en el mínimo exacto.
-
-Segundo: la diversificación entre los activos principales no sacrificó rentabilidad. Los cinco subieron de forma brutal.
-
-Tercero: los activos que parecían más arriesgados (SOL, BNB) fueron los que más retorno dieron. El riesgo y la recompensa van de la mano.
-
-Esto no es una promesa de que el mercado repita. Es un ejercicio de perspectiva: ¿estás posicionándote en los proyectos que dentro de 6 años alguien va a querer haber tenido?
+- [Guía: impuestos de airdrops, staking y trading en España](https://beneficiodiario.com/impuestos-airdrops-espana)
+- [Guía: cuánto cuesta de verdad comprar y mover criptomonedas](https://beneficiodiario.com/comisiones-cripto)
 
 ## Articles in English
 
-# Delta neutral strategy: how to farm points on TxFlow and RISEx without market exposure
+# Delta neutral strategy on TxFlow and RISEx: costs, rules and risks
 
 URL: https://beneficiodiario.com/en/blog/estrategia-delta-neutral-txflow-risex
+Actualizado: 2026-12-17
 
-TxFlow and RISEx are two of the most talked-about perp DEXes of the last few weeks, and both have an active points program. If you are thinking of taking part in both at the same time, there is a way to do it with much less noise in the account: the delta neutral strategy.
+Expanded and corrected on 17 December 2026. We have added costs, liquidation prices and each programme’s rules, and removed the advice to rotate positions to build volume: TxFlow prohibits artificial volume.
 
-What does "delta neutral" mean?
+A delta neutral strategy combines two opposite positions of the same size so that price moves barely affect the whole. One example is a long on TxFlow and a short on RISEx. It reduces one risk, price, and leaves others: liquidation, funding, fees and platform failures. It is not a way to earn without risk.
 
-In trading, delta measures how much your position value changes when the asset price moves up or down. A long* position gains with the move up; a short* the other way around. If you hold the same size long and short at the same time, the effect cancels out. Your net "delta" stays close to zero.
+### What delta neutral means
 
-In practical terms: the market can move up or down, but your portfolio barely moves. What is working is the activity — volume, open interest, fees — exactly what usually counts for points.
+Delta measures how much the value of your position changes when the price moves. A long gains when it rises and a short gains when it falls. With both at the same size, what one loses the other gains, and total delta stays close to zero.
 
-Why do TxFlow and RISEx fit so well together?
+Example: you hold a 1,000 USDC long on ETH and a 1,000 USDC short on ETH on another platform. If ETH rises 10%, the long gains 100 and the short loses 100. The whole stays the same, minus costs.
 
-· TxFlow is a Layer 1 with an on-chain* order book. It advertises a 5% fee discount for the first 25 million dollars of volume per referral.
-· RISEx is a perp DEX on RISE, a Layer 2. Its RISE Points Season 1: Ignite program distributes points every week based on volume, fees and open interest.
+### What each points programme rewards
 
-Since they are two separate protocols, opening a position on one and the opposite on the other accumulates activity on both at the same time, with neither gaining ground over the other.
+TxFlow hands out 1,250,000 points a week to traders. Its Season 1 started on 12 October 2026 and will end no later than Q1 2027. RISEx hands out 200,000 points a week in Ignite, which started on 20 July 2026 and is expected to end no later than Q2 2027.
 
-How to do it, step by step
+RISEx looks at activity, costs paid, volume, open interest and holding time, but does not publish the weightings. Points are not money, and neither programme guarantees a value for them.
 
-1. Fund the same amount of USDC on each platform. Use low-fee networks (Base, Arbitrum or RISE own L2).
-2. Pick an asset with good liquidity on both sites. BTC and ETH are the safest.
-3. Open a long* on one platform and a short* on the other, same nominal size. Net delta near zero.
-4. Use low leverage*. 2x or 3x at most.
-5. Watch the funding rate*. Rebalance toward the side with negative funding or rotate when needed.
-6. Rotate when it makes sense. Close to a campaign snapshot*, close the position and reopen it the other way around.
+- [TxFlow: how points work](https://docs.txflow.com/points/how-points-work)
+- [RISEx: points programme](https://docs.risechain.com/docs/risex/rewards/points)
 
-What are the risks?
+### What the rules do not allow
 
-· Liquidation*. A violent price move against your leveraged side can liquidate you before the other side compensates.
-· Unfavorable funding*. If you pay funding on both sides at once, you bleed balance the whole time.
-· Technical risk. These are new platforms. Pauses, bugs, withdrawal delays exist.
-· Points rules. Just because a program snapshots* today does not mean it rewards exactly what you did yesterday.
+TxFlow’s terms prohibit trading with yourself or with accounts you control, creating artificial volume and using several accounts to multiply rewards. RISEx says genuine trading scores higher than mechanical or wash-style activity.
 
-In summary
+Hedging a position on another platform is not the same as trading against yourself on a single one. Even so, opening and closing non-stop just to add volume may be treated as artificial activity and cost you your points. If you would not open that position without the reward, that is a bad sign.
 
-Delta neutral is not magic: it is a way to take advantage of two protocols rewarding activity so you can position in both without betting that the market will move in a specific direction.
+- [TxFlow: points programme terms](https://docs.txflow.com/terms/points-program-terms)
+- [RISE: Season 1 explained](https://blog.risechain.com/rise-points-season-1-ignite-everything-you-need-to-know/)
 
-If you want to try it, sign up on both perp DEXes with our links first and get familiar with each interface using small amounts before building the full position:
+### What it costs: a worked example
+
+TxFlow charges 0.045% on market orders (taker) and 0.015% on limit orders (maker) at its base tier. Let us assume the same fee on both platforms, two positions of 1,000 USDC, and that you open and close once a week:
+
+| Item | Calculation | Cost |
+| --- | --- | --- |
+| One cycle, all taker | 4 × 1,000 × 0.045% | 1.80 USDC |
+| One cycle, all maker | 4 × 1,000 × 0.015% | 0.60 USDC |
+| Three months, all taker | 13 × 1.80 | 23.40 USDC |
+| Net funding against you, 0.01% every 8 h | 1,000 × 0.01% × 3 × 91 | 27.30 USDC |
+
+With 1,000 USDC of margin in total, in the worst case in the table you would have paid about 50 USDC over three months, 5% of your capital, in exchange for points that may be worth nothing. Slippage and the cost of moving funds between networks come on top. Funding can also go in your favour: it depends on the difference between the two platforms.
+
+- [TxFlow: fees](https://docs.txflow.com/trade/fees)
+- [Guide: funding rate and liquidation price](https://beneficiodiario.com/en/funding-rate-liquidation)
+
+### The risk people forget: only one side gets liquidated
+
+Each platform only sees its half. If the price rises sharply, the short is liquidated even though your long is winning elsewhere. From that moment you are no longer hedged. With isolated margin, 1.25% maintenance and before costs, a short can take roughly this:
+
+| Leverage | Rise that liquidates the short |
+| --- | --- |
+| 2x | 48.1% |
+| 3x | 31.7% |
+| 5x | 18.5% |
+| 10x | 8.6% |
+
+These are indicative figures, calculated with the formula published by Hyperliquid. The platform you use may require a different margin: always check the liquidation price it shows before you confirm.
+
+- [Hyperliquid: liquidations](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations)
+
+### If you decide to try it, step by step
+
+- Check that both platforms accept users from your country and read their terms.
+- Split the capital equally and keep spare money on each side to add margin.
+- Pick an asset with deep liquidity on both, such as BTC or ETH.
+- Open both positions at the same size and as close together as you can. In between you are exposed to price.
+- Use low leverage and set an alert well before the liquidation price.
+- Check funding on both sides every day and close if the sum goes against you.
+- Close both at once. Closing only one leaves you with a directional bet.
+
+### When it makes no sense
+
+- If this is your first perpetuals trade: learn what margin and liquidation are first.
+- If you cannot look at the position every day.
+- If your capital is so small that fees eat up any reasonable reward.
+- If you need that money. A new platform can fail or delay withdrawals.
+
+- [Guide: what a perp DEX is and what to check first](https://beneficiodiario.com/en/perp-dex)
+- [Guide: wallets and which one to use for what](https://beneficiodiario.com/en/crypto-wallets)
 
 ---
 
-# KAST launches USD Cashback: real money back on every purchase
+# KAST: how much its cashback returns and when paying is worth it
 
 URL: https://beneficiodiario.com/en/blog/kast-usd-cashback-dinero-real
+Actualizado: 2026-12-17
 
-UPDATE (November 2026): KAST is no longer one of our current featured projects. We keep this article as a historical archive about its cashback program. Fees and plan details may have changed — check KAST's official site before using the link.
+Reviewed on 17 December 2026 against KAST’s website and official terms. It is no longer one of the projects we follow; we have added a calculation of when a paid plan is worth it.
 
-KAST has just taken an important step: from now on, every time you use your card you automatically receive real dollars back. No manual point redemption, no unnecessary waits. You spend and the cashback* arrives directly.
+KAST is a card that returns a percentage of your spending in dollars. The free plan returns 1.5% and the paid ones 2% or 3%, always with a monthly cap. For most people the free one is the only plan that pays off: the paid ones cost $1,000 and $10,000 a year.
 
-This is a relevant change from the previous model, and it's worth understanding how it works to get the most out of it.
+### How much each plan returns
 
-How does cashback work according to your plan?
+| Plan | Annual fee | Cashback | Monthly spending that counts | Monthly maximum |
+| --- | --- | --- | --- | --- |
+| Standard | $0 | 1.5% | Up to $2,000 | $30 |
+| Premium | $1,000 | 2% | Up to $10,000 | $200 |
+| Private | $10,000 | 3% | Up to $40,000 | $1,200 |
 
-KAST has three tiers, and the return percentage varies depending on which one you have active:
+Anything you spend above the limit earns no cashback. These are the figures KAST publishes on the date of this review and they may change.
 
-· Standard Plan (free): 1.5% cashback* in USD on the first $2,000 of monthly spending (maximum $30/month). No additional points.
+- [KAST: official website](https://www.kast.xyz/)
+- [KAST: rewards programme terms](https://www.kast.xyz/en/legal/rewards-program-terms-and-conditions)
 
-· Premium Plan ($1,000/year): 2% cashback* in USD on the first $10,000 of monthly spending (maximum $200/month) + 1% in KAST Points* unlimited.
+### When a paid plan is worth it
 
-· Private Plan ($10,000/year): 3% cashback* in USD on the first $40,000 of monthly spending (maximum $1,200/month) + 2% in KAST Points* unlimited.
+To compare them, subtract the fee from what you get back in a year. With steady monthly spending this is the result:
 
-Cashback limits reset on the 1st of each month. If you exceed the spending cap, you can keep using the card normally, you will simply stop accumulating cashback until the next cycle.
+| Monthly spending | Standard | Premium | Private |
+| --- | --- | --- | --- |
+| $500 | $90 | −$880 | −$9,820 |
+| $2,000 | $360 | −$520 | −$9,280 |
+| $5,000 | $360 | $200 | −$8,200 |
+| $10,000 | $360 | $1,400 | −$6,400 |
+| $40,000 | $360 | $1,400 | $4,400 |
 
-How do you collect the cashback?
+Premium does not beat the free plan until about $5,667 of monthly spending. Private does not beat Premium until about $31,667. We only count cashback, not other perks of each plan.
 
-The USD you generate is locked for 14 days. After that period, go to the Rewards section in the app and tap "Redeem". The balance then goes directly to your spending account.
+### Example: $800 a month on the free plan
 
-In summary
+Eight hundred dollars a month is 9,600 a year. The 1.5% returns 144. Now suppose some of the purchases carry a 1% currency conversion fee, a figure we use only as an example:
 
-The new system is more straightforward and easier to understand. You know exactly how much you will receive, when, and how to redeem it. For everyday use, this makes a real difference.
+| Purchases with the fee | Cashback | Fee paid | You keep |
+| --- | --- | --- | --- |
+| None | $144 | $0 | $144 |
+| Half | $144 | $48 | $96 |
+| All | $144 | $96 | $48 |
 
-If you don't have an account yet, sign up with the referral code and start earning from your first purchase:
+If you earn and spend in euros, this matters more than the percentage in the advert. Check the fee page before moving money. Compare it with your current card too: if that one already gives something back, all you gain is the difference.
+
+### When you can use what you get back
+
+The terms set a general lock of 14 calendar days from the moment the reward is credited, although it may be shorter for some card spending. Read them before you count on that money: they are what applies if anything changes.
+
+### Cashback is not an investment
+
+Getting back 1.5% of a purchase is not earning 1.5%: you spent 100% first. If you buy something you did not need just to reach the cap, you lose money.
+
+It is also a card tied to cryptoassets. The balance does not necessarily have the same protection as a bank deposit. Check which company issues it, where it is based and what happens to your money if it closes.
+
+### What to check before applying for a card like this
+
+- Whether it is available in your country and which documents it asks for.
+- The currency conversion fee: a 1% fee eats two thirds of a 1.5% cashback.
+- Fees for topping up, withdrawing cash or not using the card.
+- Which purchases are excluded from cashback.
+- The company holding the balance and whether it is authorised in the European Union.
+
+- [Guide: how to check whether a crypto platform is authorised](https://beneficiodiario.com/en/authorised-crypto-platforms)
 
 ---
 
-# VOID Network surpasses 1,000 users and adjusts its distribution model
+# VOID Network: what it is and why its unit is not a token
 
 URL: https://beneficiodiario.com/en/blog/void-network-1000-usuarios
+Actualizado: 2026-12-17
 
-VOID Network has just reached a relevant milestone: over 1,000 active users in full early access phase. For a project that has not yet gone public on a massive scale, this is a signal of real traction at a very early stage.
+Corrected on 17 December 2026. The May article talked about “tokens” and encouraged readers to get in before everyone else. VOID’s official website says its unit is not a tradable token and has no direct monetary value, so we have rewritten it completely.
 
-What does this mean for those already inside?
+VOID Network is a free app that you open twice a day to collect VOID. According to the project itself, VOID is an internal participation unit: it has no price, cannot be sold or transferred and is not a financial asset. If you take part, do it out of curiosity, not expecting to get paid.
 
-It means you are still among the first. And in these types of projects, arriving before the masses is exactly where the advantage lies.
+### What the project says about its own unit
 
-What's coming next?
+The official website is quite clear. It defines VOID as a measure of your activity inside the network and rules out that it is a financial asset. It also says that taking part involves no computation, in other words, that it is not mining.
 
-The team has confirmed that in approximately two weeks the app for iPhone (iOS) will be ready. Once available on both platforms, the public expansion phase will begin: content creators, marketing and massive user growth.
+| What you often hear | What the official website says |
+| --- | --- |
+| “You are mining tokens” | There is no computational processing |
+| “It already has a price” | No price or market quote |
+| “You will be able to sell them” | Not transferable or exchangeable |
+| “It will have its own blockchain” | Possible future migration, no date |
 
-This moment, just before that push, is the one with the most positioning value. When the wave arrives, those who have been accumulating tokens* and building their network the longest will be in a much better position.
+- [VOID Network: official website](https://voidnetwork.app/)
 
-With network growth, VOID has adjusted its token* distribution model to improve system balance and ensure long-term sustainability. This is a normal and expected move in growing projects.
+### How it works in practice
 
-The important part
+You create an account, come back every 12 hours and press a button. There is also a wheel with extra units and invitation codes. It runs in the browser, on Android through Google Play and on iPhone as a web app, added to the home screen from Safari.
 
-The app remains completely free. No payments, no in-app purchases, no surprises. Just time and consistency.
+In May we reported that the project had passed 1,000 users. That is the project’s own figure and we have not been able to check it elsewhere.
 
-If you're not inside yet and want to take advantage of the early access* before the public launch:
+### Free does not mean at no cost
+
+It does not ask for money, but it does ask for other things:
+
+- Time: one minute twice a day is about 12 hours a year.
+- Data: your account details, your activity and any analytics cookies you accept.
+- Contacts: invitations grow the project through people you know.
+- Expectations: it is easy to work out a value for something that has none.
+
+### Why it resembles other “mine on your phone” apps
+
+These apps share a pattern: a very easy daily action, a counter that goes up and the possibility that one day it becomes money. A rising counter only proves that you logged in.
+
+For it to be worth something, several things that do not exist today would be needed: a network, a token, conversion rules and someone willing to buy it.
+
+### Signs that it is time to leave
+
+- You are asked for money, crypto or “gas” to unlock your VOID.
+- You are asked for a wallet’s seed phrase or private key.
+- Someone offers to buy or sell VOID outside the app.
+- You can only progress by inviting people who pay.
+
+- [Guide: how to spot a fake airdrop](https://beneficiodiario.com/en/fake-airdrops)
+
+### Why it is still on our list
+
+We follow it because taking part costs no money and we want to report how it develops. Our link is a referral link: if you sign up with it, we may receive benefits inside the app. Bear that in mind when reading this article.
+
+- [How we are funded (in Spanish)](https://beneficiodiario.com/transparencia)
 
 ---
 
-# GRVT: decentralized trading with your capital always working
+# The GRVT airdrop: what we received and five lessons
 
 URL: https://beneficiodiario.com/en/blog/grvt-trading-descentralizado
+Actualizado: 2026-12-17
 
-GRVT (Gravity) is not just another exchange. It's a platform that tries to solve one of the biggest problems in decentralized trading: your capital sitting idle when you're not actively trading.
+Rewritten on 17 December 2026. The April article explained how to collect points in a campaign that has now ended. Here we explain how it turned out, with the figures from our own account.
 
-The core idea is a "composable" balance: the same money you use to trade automatically generates yield. No need to move funds or choose between trading and earning interest. Both happen at the same time.
+GRVT is a trading platform that distributed its token among people who had collected points. The campaign is closed. We were allocated 452.76 GRVT, around $106 at the distribution price, and in the first tranche we could claim only 5%. It is a good example of the distance between a “confirmed airdrop” and money in your account.
 
-What makes GRVT different?
+### What we received
 
-Technically, GRVT runs on ZK Validium (zkSync technology), which allows it to combine the speed of a centralized exchange with the security and self-custody of a decentralized one. Your funds are not controlled by GRVT — you control them.
+These are the figures from our account dashboard. The dollar value uses the distribution price, about $0.234 per token, not the current one:
 
-The numbers backing the project are real:
+| Item | GRVT | Value at distribution |
+| --- | --- | --- |
+| Total allocation | 452.76 | $106 |
+| Claimed on 30 July 2026 (5%) | 22.64 | $5.30 |
+| Tranche scheduled for 30 November 2026 (10%) | 45.28 | $10.60 |
+| Remainder, in later tranches (85%) | 384.85 | $90.10 |
 
-· Current TVL: ~$65-107M (peaked above $100M in 2026)
-· Open interest: ~$484M accumulated
-· Trading volume: over $393 billion in cumulative volume
-· Active user base: surpassed 10,000 traders in January 2026
+This is not a representative result: each account received a different amount depending on its activity. It also does not deduct the fees paid to earn the points or the time spent.
 
-Funding: $33.3M raised in total, including a $19M Series A led by ZKsync, Further Ventures and 500 Global.
+### What was announced and what happened
 
-Season 2 and the airdrop
+Before the launch, the project raised the share of supply reserved for Season 2 from 12% to 18%, and the whole community’s share to 28%, out of a total of 1 billion tokens. The launch was set for 30 July 2026, the same day as our first tranche.
 
-This is what interests us most right now. GRVT has confirmed the TGE (launch of the $GRVT token) for after June 30, 2026, when Season 2 closes.
+The percentages sounded good, but they were split among many participants and over several tranches. What matters to one person is their allocation, their schedule and the price on the day they can sell.
 
-Points are accumulated through:
+- [KuCoin News: launch date and airdrop details](https://www.kucoin.com/news/flash/grvt-announces-grvt-token-tge-date-and-airdrop-details)
+- [CryptoRank: larger community share](https://cryptorank.io/news/feed/4fedf-grvt-boosts-community-token-allocation-to-28-ahead-of-grvt-token-launch)
 
-· Trading on the platform (trade volume)
-· Deposits held in the account (TVL)
-· Active referrals
-· Providing liquidity as a market maker
+### Why the schedule matters as much as the amount
 
-The Season 2 allocation has increased from 12% to 18% of the total supply of 1 billion tokens. In total, the community will receive 28% of the supply.
+When a distribution comes in tranches, you carry the price risk while you wait. With our allocation, this is what the 95% still to be collected would be worth depending on the token:
 
-The important detail: altcoin volume has a 2x multiplier compared to BTC, ETH and SOL. If you trade in alternative pairs, you accumulate double the points for the same volume.
+| Token price | Value of the pending 95% |
+| --- | --- |
+| Stays the same | $100.70 |
+| Falls 50% | $50.35 |
+| Falls 80% | $20.14 |
+| Rises 50% | $151.05 |
 
-How to get started?
+That is why we do not count an airdrop as income until it can be sold.
 
-The process is simple: register, complete KYC, deposit funds and start trading. You don't need to be a professional trader: even keeping a deposited balance already generates TVL points every week.
+### What GRVT is today
 
-If you already trade perps elsewhere, here you basically do the same but accumulate points towards a confirmed airdrop with a clear closing date: June 30, 2026.
+It still runs as a self-custody platform for perpetual contracts. Trading there now no longer gives you a right to the distribution described in the original article, so it only makes sense to judge it on its fees, liquidity and security.
 
-Join with the referral code and earn 20% extra points:
+- [Guide: what a perp DEX is](https://beneficiodiario.com/en/perp-dex)
+
+### Five questions for the next airdrop
+
+- What share can be sold on the first day?
+- How much have I paid in fees and funding to earn the points?
+- Is there a deadline to claim? Unclaimed tokens may expire.
+- Which documents do they ask for before paying out?
+- How much tax is due on receipt, even if the price falls afterwards?
+
+- [Guide: crypto taxes in Spain](https://beneficiodiario.com/en/crypto-taxes-spain)
+- [Guide: how to spot a fake airdrop](https://beneficiodiario.com/en/fake-airdrops)
 
 ---
 
-# Top 5 cryptos bought in 2020: 6-year review
+# Five cryptos since 2020: how far they rose and how far they fell
 
 URL: https://beneficiodiario.com/en/blog/top-5-criptos-2020-balance
+Actualizado: 2026-12-17
 
-In January 2020, investing in cryptocurrencies was still something most people saw as too risky or too complicated. The market still carried the stigma of the 2018 crash. And yet, those who entered that year with a clear thesis today have portfolios that look nothing like what they put in.
+Corrected on 17 December 2026. The April version gave a Solana price for January 2020, before the network existed, and used quotes that are no longer current. We have redone every calculation with Binance prices.
 
-Let's look at the real numbers. What would you have earned investing €1,000 in each of the 5 largest cryptocurrencies by market cap in 2020?
+If you had put $1,000 into each of these five cryptocurrencies in 2020, on 16 December 2026 you would have about $70,900. If you had done the same in November 2021, you would have about $2,400 left out of $5,000. The coins are the same: what changes is the entry date.
 
-Bitcoin (BTC)
+### Since 2020: what $1,000 would have become
 
-Price in January 2020: ~$9,200
-Current price (May 2026): ~$95,000
+We take the opening price on 1 January 2020 and the close on 16 December 2026, both on Binance against USDT. Solana is the exception: the network launched in March 2020 and started trading on Binance on 11 August that year, so its calculation starts on that day.
 
-€1,000 invested = 0.1087 BTC
-Current value: ~$10,326 = approx. €9,500
+| Coin | Starting price | 16 Dec 2026 | $1,000 would be | Change |
+| --- | --- | --- | --- | --- |
+| BTC | $7,195 | $44,038 | $6,120 | +512% |
+| ETH | $129 | $1,360 | $10,533 | +953% |
+| SOL (Aug 2020) | $2.85 | $54.21 | $19,021 | +1,802% |
+| BNB | $13.72 | $430 | $31,378 | +3,038% |
+| XRP | $0.193 | $0.734 | $3,804 | +280% |
 
-Approximate ROI: +850%
+The total is about $70,900 for every $5,000. It does not include fees, taxes or the euro-dollar exchange rate.
 
-Ethereum (ETH)
+- [Binance: public price history](https://data.binance.vision/?prefix=data/spot/daily/klines/)
+- [Wikipedia: Solana’s launch in March 2020](https://en.wikipedia.org/wiki/Solana_(blockchain_platform))
 
-Price in January 2020: ~$130
-Current price (May 2026): ~$1,800
+### The same portfolio bought at the 2021 peak
 
-€1,000 invested = 7.69 ETH
-Current value: ~$13,842 = approx. €12,700
+On 8 November 2021 Bitcoin posted its highest close of that cycle. Anyone who bought the same five coins that day is still losing money more than five years later:
 
-Approximate ROI: +1,270%
+| Coin | Close 8 Nov 2021 | 16 Dec 2026 | $1,000 would be | Change |
+| --- | --- | --- | --- | --- |
+| BTC | $67,526 | $44,038 | $652 | −34.8% |
+| ETH | $4,808 | $1,360 | $283 | −71.7% |
+| SOL | $248 | $54.21 | $218 | −78.2% |
+| BNB | $654 | $430 | $659 | −34.1% |
+| XRP | $1.28 | $0.734 | $572 | −42.8% |
 
-Solana (SOL)
+About $2,385 would be left out of $5,000. All five are in the red.
 
-Price in January 2020: ~$0.50
-Current price (May 2026): ~$145
+### How far they fell along the way
 
-€1,000 invested = 2,000 SOL
-Current value: ~$290,000 = approx. €266,000
+The final result hides the journey. This is the largest fall from a peak to the following low, using closing prices, between 2020 and today:
 
-Approximate ROI: +26,500%
+| Coin | Largest fall | From peak | To low |
+| --- | --- | --- | --- |
+| BTC | −76.6% | Nov 2021 | Nov 2022 |
+| ETH | −79.3% | Nov 2021 | Jun 2022 |
+| SOL | −96.3% | Nov 2021 | Dec 2022 |
+| BNB | −70.9% | May 2021 | Jun 2022 |
+| XRP | −83.2% | Apr 2021 | Jun 2022 |
 
-Yes, you read that right. SOL was practically unknown in 2020 and traded at cents. Those who entered then and held have one of the largest gains in recent market history.
+After a 96.3% fall, $1,000 becomes $37. Getting back to where you started takes a 27-fold rise. Solana managed it in 2025, but nothing guaranteed that it would.
 
-BNB (Binance Coin)
+So far in 2026 all five are down between 50% and 60%.
 
-Price in January 2020: ~$13
-Current price (May 2026): ~$595
+### The trap of picking winners afterwards
 
-€1,000 invested = 76.9 BNB
-Current value: ~$45,760 = approx. €42,000
+This list was made looking backwards. In January 2020 nobody could buy Solana, and alongside these coins there were many others that barely trade today. A calculation that only includes the survivors always looks better than reality: it is called survivorship bias.
 
-Approximate ROI: +4,100%
+The useful question is not how much the person who guessed right would have made, but how much someone who picked five coins at random would have lost and how long they would have had to wait.
 
-XRP
+### What we take from the numbers
 
-Price in January 2020: ~$0.18
-Current price (May 2026): ~$2.10
+- The entry date mattered more than the coin: the same portfolio grows 14-fold or loses half.
+- Solana was the second-best performer and the one that fell the most. A high return without the fall behind it is half the story.
+- Spreading money across five cryptocurrencies gave no protection in 2022: they all fell together.
+- It only makes sense to risk money you do not need and can afford to lose.
 
-€1,000 invested = 5,555 XRP
-Current value: ~$11,666 = approx. €10,700
+### And taxes when you sell
 
-Approximate ROI: +970%
+In Spain the gain on a sale is taxed in the savings base of personal income tax. If you bought on several dates, the oldest units are considered sold first.
 
-Summary
-
-· BTC: +850% → €9,500
-· ETH: +1,270% → €12,700
-· SOL: +26,500% → €266,000
-· BNB: +4,100% → €42,000
-· XRP: +970% → €10,700
-
-If you had split €1,000 into each (€5,000 total), today you would have approximately €341,000.
-
-What do we learn from this?
-
-First: time in the market beats timing the market. Most of these gains came from simply holding, not from buying at the exact bottom.
-
-Second: diversification across the main assets did not sacrifice returns. All five went up massively.
-
-Third: the assets that seemed riskiest (SOL, BNB) were the ones that returned the most. Risk and reward go hand in hand.
-
-This is not a promise that the market will repeat. It's an exercise in perspective: are you positioning yourself in the projects that in 6 years someone will wish they had held?
+- [Guide: crypto taxes in Spain](https://beneficiodiario.com/en/crypto-taxes-spain)
+- [Guide: what buying and moving crypto really costs](https://beneficiodiario.com/en/crypto-fees)
 
 ## Sobre el portal
 
@@ -1588,7 +2231,7 @@ El contenido financiero se dirige a personas adultas. Los terceros pueden exigir
 # Política de cookies y tecnologías similares
 
 URL: https://beneficiodiario.com/cookies
-Actualizado: 2026-12-15
+Actualizado: 2026-12-17
 
 ### Decide por separado
 
@@ -1615,7 +2258,7 @@ Eliminamos consultas y fragmentos de las URL antes de enviar eventos a Vercel. L
 
 Google AdSense y A-ADS solo se cargan con permiso publicitario y espacios configurados. Sus scripts o marcos pueden procesar IP, datos técnicos y sus propios identificadores. El proveedor y la duración de cada tecnología dependen de la campaña servida: consulta sus políticas.
 
-Esta herramienta de preferencias no sustituye una CMP certificada cuando la red publicitaria la exige. Antes de activar espacios de AdSense en territorios donde Google exige una CMP certificada debe configurarse esa CMP.
+Los anuncios solo aparecen en la portada, los artículos y las guías. Si los aceptas aquí, Google puede mostrarte además su propio mensaje de consentimiento para el Espacio Económico Europeo, el Reino Unido y Suiza. Sin tu permiso en esta web no se carga nada de publicidad.
 
 - [Cookies de Google](https://policies.google.com/technologies/cookies)
 - [Política de A-ADS](https://a-ads.com/privacy)

@@ -8,6 +8,7 @@ import { SITE } from '../data/seo'
 import { useConsent } from '../lib/ConsentContext'
 import PageHeader from '../components/PageHeader'
 import Footer from '../components/Footer'
+import ArticleSections, { sectionId } from '../components/ArticleSections'
 
 const T = {
   es: {
@@ -28,28 +29,11 @@ const T = {
   },
 }
 
-const TEXT = 'font-serif text-[17px] leading-[1.8] text-fg-muted'
-const sectionId = (section, index) => section.id || `seccion-${index + 1}`
-
 /** Los autores, enlazados a su ficha. */
 function Byline({ t }) {
   return <>{t.by} {AUTHORS.map((author, index) => <span key={author.id}>
     {index > 0 && ` ${t.and} `}<Link to={`${AUTHORS_PATH}#${author.id}`} rel="author" className="text-fg underline underline-offset-4 hover:text-brand-fg">{author.name}</Link>
   </span>)}</>
-}
-
-/** Tabla con su propio desplazamiento: en el móvil no ensancha la página. */
-function DataTable({ table, label }) {
-  return <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-xl border border-line my-5">
-    <table className="w-full min-w-[30rem] text-left font-body text-sm">
-      <thead className="bg-surface-2 text-fg"><tr>{table.head.map(cell => <th key={cell} scope="col" className="px-4 py-3 font-semibold">{cell}</th>)}</tr></thead>
-      <tbody>{table.rows.map(row => <tr key={row[0]} className="border-t border-line align-top">
-        {row.map((cell, index) => index === 0
-          ? <th key={index} scope="row" className="px-4 py-3 font-semibold text-fg">{cell}</th>
-          : <td key={index} className="px-4 py-3 text-fg-muted">{cell}</td>)}
-      </tr>)}</tbody>
-    </table>
-  </div>
 }
 
 export default function DocumentPage({ page }) {
@@ -77,18 +61,7 @@ export default function DocumentPage({ page }) {
           </p>
           {page.intro && <p className="font-body text-lead text-fg-muted mb-10 leading-relaxed">{page.intro}</p>}
           {page.path === '/cookies' && <button type="button" onClick={openPreferences} className="mb-10 rounded-xl border border-brand-500/40 bg-brand-500/10 px-5 py-3 font-display font-bold text-brand-fg">Configurar privacidad</button>}
-          <div className="space-y-10">
-            {page.sections.map((section, index) => <section key={sectionId(section, index)} id={sectionId(section, index)} className="scroll-mt-28">
-              <h2 className="font-display font-bold text-xl mb-4">{section.h}</h2>
-              {section.p?.map(paragraph => <p key={paragraph} className={`${TEXT} mb-4`}>{paragraph}</p>)}
-              {section.list && <ul className={`${TEXT} list-disc pl-6 space-y-2 mb-4 marker:text-brand-fg`}>{section.list.map(item => <li key={item}>{item}</li>)}</ul>}
-              {section.table && <DataTable table={section.table} label={section.h} />}
-              {section.after?.map(paragraph => <p key={paragraph} className={`${TEXT} mb-4`}>{paragraph}</p>)}
-              {section.links && <ul className="space-y-3 font-body text-sm mt-5">{section.links.map(link => <li key={link.href}>
-                <a href={link.href} rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined} className="text-brand-fg underline underline-offset-4 break-words">{link.label}</a>
-              </li>)}</ul>}
-            </section>)}
-          </div>
+          <ArticleSections sections={page.sections} />
           {isGuide && <aside className="mt-12 rounded-card border border-warning/25 bg-warning/[0.06] p-5 font-body text-sm text-fg-muted leading-relaxed">{t.risk}</aside>}
         </article>
         <aside className="lg:sticky lg:top-28 border-t lg:border-t-0 lg:border-l border-line pt-7 lg:pt-0 lg:pl-7">
