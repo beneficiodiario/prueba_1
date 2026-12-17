@@ -50,7 +50,10 @@ Brevo envía el código de 6 cifras. El plan gratuito permite unos **300 correos
 4. **SMTP y API → Claves de API → Generar una nueva clave** (con permiso de correo transaccional). Cópiala: solo se muestra una vez.
 5. En Vercel, pégala como `BREVO_API_KEY` y redespliega.
 6. En Brevo, **Seguridad → Direcciones IP autorizadas**: deja el bloqueo por IP **desactivado** para la API. Las funciones de Vercel cambian de IP y, si hay lista blanca, Brevo rechazaría los envíos.
-7. `MAIL_FROM` es opcional. Si no lo defines, se usa el primer remitente verificado de la cuenta. Formato: `Velora <beneficiodiarioficial@gmail.com>`.
+7. `MAIL_FROM` es opcional. Si no lo defines, se usa un remitente verificado de la cuenta, con preferencia por los de un dominio autenticado. Si lo defines y Brevo no lo tiene verificado, se ignora y queda un aviso en el registro. Formato: `Velora <info@beneficiodiario.com>`.
+8. **Autentica el dominio** (recomendado): con un remitente de Gmail el correo no puede ir firmado por un dominio propio y es fácil que acabe en spam o rechazado. En Brevo, **Remitentes, dominios e IP dedicadas → Dominios** añade `beneficiodiario.com`, copia en el DNS de IONOS los registros que indique y crea el remitente `info@beneficiodiario.com`. La app lo usa sola en cuanto aparece autenticado (tarda hasta 10 minutos).
+
+Si un código no llega, busca en Vercel → Logs la línea `[correo] aceptado por Brevo: <identificador>; remitente <correo>` y ese envío en Brevo → **Transaccional → Registros**: ahí dice si se entregó, rebotó o se bloqueó. «Aceptado» no significa «entregado».
 
 Al arrancar, el servidor escribe una línea en el registro (Vercel → Logs):
 
@@ -111,7 +114,7 @@ Resumen de lo que hay que tocar a mano. La tabla completa está en el [README](.
 | `BD_DB_KV_REST_API_URL`, `BD_DB_KV_REST_API_TOKEN` | Sí | Las crea la integración (prefijo `BD_DB`). |
 | `BREVO_API_KEY` | Sí, para correos reales | Sin ella nadie recibe el código. |
 | `BETTER_AUTH_SECRET` | Recomendada | Sin ella se deriva del token de la base de datos. |
-| `MAIL_FROM` | No | Por defecto, el primer remitente verificado de Brevo. |
+| `MAIL_FROM` | No | Por defecto, un remitente verificado de Brevo (antes los de un dominio autenticado). |
 | `ANTHROPIC_API_KEY` | No | Lectura de tickets con IA. |
 | `COINGECKO_API_KEY` | No | Más límite de precios. |
 | `MAIL_DAILY_LIMIT` | No | Tope de correos al día (280). Súbelo si amplías el plan de Brevo. |

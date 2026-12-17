@@ -66,6 +66,9 @@ async function lastCode(email: string): Promise<string> {
   return match[1];
 }
 
+/** Correos que se han intentado enviar (sin contar las consultas de remitentes a Brevo). */
+const sends = (mock: { mock: { calls: unknown[][] } }) => mock.mock.calls.filter(([url]) => String(url).endsWith("/smtp/email")).length;
+
 const wrongCode = (code: string, k: number) => String((Number(code) + k) % 1_000_000).padStart(6, "0");
 
 // ── A1 · Topes de envío de correo ────────────────────────────────────────────
@@ -108,13 +111,13 @@ describe("topes de envío de correo", () => {
     try {
       await kv.del(`mail:day:${new Date().toISOString().slice(0, 10)}`);
       for (let i = 0; i < 3; i += 1) await sendCode(`global-${i}@example.test`);
-      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(sends(fetchMock)).toBe(3);
 
       const capped = await errorOf(sendCode("global-3@example.test"));
       expect(capped?.statusCode).toBe(429);
       expect(capped?.body?.code).toBe(MAIL_LIMIT_CODES.daily);
       await expect(sendMail({ to: "global-4@example.test", subject: "x", text: "x" })).rejects.toBeInstanceOf(MailLimitError);
-      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(sends(fetchMock)).toBe(3);
       // Con correo real no hay buzón de demostración.
       expect(await kv.get("outbox:global-0@example.test")).toBeNull();
       const warnings = logs.filter((args) => String(args[0]).includes("tope diario"));
@@ -164,11 +167,11 @@ describe("topes de correo cuando se conoce la conexión (IP)", () => {
     try {
       await kv.del(`mail:day:${new Date().toISOString().slice(0, 10)}`);
       for (let i = 0; i < MAIL_IP_DAILY_LIMIT; i += 1) await sendFrom("203.0.113.77", `inventado-${i}@example.test`);
-      expect(fetchMock).toHaveBeenCalledTimes(MAIL_IP_DAILY_LIMIT);
+      expect(sends(fetchMock)).toBe(MAIL_IP_DAILY_LIMIT);
       const capped = await errorOf(sendFrom("203.0.113.77", "inventado-otro@example.test"));
       expect(capped?.statusCode).toBe(429);
       expect(capped?.body?.code).toBe(MAIL_LIMIT_CODES.ip);
-      expect(fetchMock).toHaveBeenCalledTimes(MAIL_IP_DAILY_LIMIT);
+      expect(sends(fetchMock)).toBe(MAIL_IP_DAILY_LIMIT);
       // El resto del mundo sigue pudiendo pedir su código.
       expect(await errorOf(sendFrom("198.51.100.99", "otra-persona@example.test"))).toBeNull();
     } finally {
@@ -222,7 +225,7 @@ describe("si el correo con el código no sale, la pantalla se entera", () => {
     try {
       await kv.del(`mail:day:${new Date().toISOString().slice(0, 10)}`);
       const failed = await errorOf(sendCode("caido@example.test"));
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(sends(fetchMock)).toBe(1);
       expect(failed?.statusCode).toBe(503);
       expect(failed?.body?.code).toBe(MAIL_SEND_FAILED);
       // El aviso se consume: no contamina la siguiente petición.
