@@ -14,6 +14,7 @@ import HowItWorks from './components/HowItWorks'
 import FeaturedProjects from './components/FeaturedProjects'
 import AllProjects from './components/AllProjects'
 import Portfolio from './components/Portfolio'
+import Results from './components/Results'
 import Blog from './components/Blog'
 import FAQ from './components/FAQ'
 import CTA from './components/CTA'
@@ -138,6 +139,7 @@ export default function App({ initialLang = 'es' }) {
         <FeaturedProjects {...props} />
         <AllProjects {...props} />
         <Portfolio {...props} />
+        <Results {...props} />
         <Blog {...props} />
         <FAQ {...props} />
         <CTA {...props} />
