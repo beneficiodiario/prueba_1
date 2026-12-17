@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T17:48:22.126Z",
+  "updatedAt": "2026-12-17T13:59:16.270Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "el-cofundador-de-anthropic-asegura-que-ha-comenzado-la-singu",
+      "id": "cuatro-fiscales-demandan-a-openai-google-y-meta-porque-sospe",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "El cofundador de Anthropic asegura que ha comenzado la \"singularidad\", la etapa en la que los seres humanos ya no pueden seguir el ritmo…",
-        "en": "El cofundador de Anthropic asegura que ha comenzado la \"singularidad\", la etapa en la que los seres humanos ya no pueden seguir el ritmo…"
+        "es": "Cuatro fiscales demandan a OpenAI, Google y Meta porque sospechan que desarrollan modelos de IA inseguros capaces de coordinar ciberataques",
+        "en": "Cuatro fiscales demandan a OpenAI, Google y Meta porque sospechan que desarrollan modelos de IA inseguros capaces de coordinar ciberataques"
       },
       "summary": {
-        "es": "La singularidad es ese momento en el que la tecnología se vuelve más inteligente que las personas, y estas dejan de poder seguirle el ritmo. Se trata de una situación hipotética, pero Jack Clark, cofundador de Anthropic, cree que ya hemos entrado en esa…",
-        "en": "La singularidad es ese momento en el que la tecnología se vuelve más inteligente que las personas, y estas dejan de poder seguirle el ritmo. Se trata de una situación hipotética, pero Jack Clark, cofundador de Anthropic, cree que ya hemos entrado en esa…"
-      },
-      "source": {
-        "name": "Genbeta",
-        "url": "https://www.genbeta.com/inteligencia-artificial/cofundador-anthropic-asegura-que-ha-comenzado-singularidad-etapa-que-seres-humanos-no-pueden-seguir-ritmo-ia"
-      },
-      "publishedAt": "2026-12-16T11:01:58.000Z",
-      "tags": []
-    },
-    {
-      "id": "hay-ofertas-de-empleo-con-trampa-y-luego-esta-la-de-viajar-a",
-      "category": "ai",
-      "importance": "high",
-      "title": {
-        "es": "Hay ofertas de empleo con trampa y luego está la de viajar a Rusia para arreglar tuberías y acabar en una guerra",
-        "en": "Hay ofertas de empleo con trampa y luego está la de viajar a Rusia para arreglar tuberías y acabar en una guerra"
-      },
-      "summary": {
-        "es": "Una oferta de trabajo en Facebook, un sueldo difícil de rechazar y un billete de avión a Rusia. Una investigación conjunta de tres de las mayores compañías tecnológicas de Estados Unidos ha destapado una operación que utilizaba inteligencia artificial para…",
-        "en": "Una oferta de trabajo en Facebook, un sueldo difícil de rechazar y un billete de avión a Rusia. Una investigación conjunta de tres de las mayores compañías tecnológicas de Estados Unidos ha destapado una operación que utilizaba inteligencia artificial para…"
+        "es": "No sabemos exactamente qué se está cocinando en los laboratorios de inteligencia artificial de vanguardia. Mientras nosotros descubrimos nuevas formas de trabajar con ChatGPT, Claude o Gemini, las compañías que están detrás de estos servicios desarrollan y…",
+        "en": "No sabemos exactamente qué se está cocinando en los laboratorios de inteligencia artificial de vanguardia. Mientras nosotros descubrimos nuevas formas de trabajar con ChatGPT, Claude o Gemini, las compañías que están detrás de estos servicios desarrollan y…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/rusia-ha-encontrado-forma-conseguir-soldados-anunciar-puestos-soldado-ofrecer-trabajo-fontanero-sueldo-2-500-euros-mensuales"
+        "url": "https://www.xataka.com/robotica-e-ia/algunos-modelos-ia-no-han-llegado-al-publico-demanda-alerta-que-eluden-controles-coordinan-ciberataques"
       },
-      "publishedAt": "2026-12-16T10:13:00.000Z",
+      "publishedAt": "2026-12-16T20:30:00.000Z",
       "tags": []
     },
     {
-      "id": "que-mal-esta-envejeciendo-el-principio-de-not-your-keys-not-",
+      "id": "la-inteligencia-artificial-resolvio-un-problema-matematico-d",
+      "category": "ai",
+      "importance": "high",
+      "title": {
+        "es": "La inteligencia artificial resolvió un problema matemático de 170 años",
+        "en": "La inteligencia artificial resolvió un problema matemático de 170 años"
+      },
+      "summary": {
+        "es": "Desde 1859 se conoce el problema (hipótesis) de Riemann. Sabemos cómo se distribuyen en promedio los números primos. Pero, ¿cuál es el error respecto a este promedio? El 20 de noviembre de 2026, el matemático de Anthropic Levent Alpöge ha anunciado que ha…",
+        "en": "Desde 1859 se conoce el problema (hipótesis) de Riemann. Sabemos cómo se distribuyen en promedio los números primos. Pero, ¿cuál es el error respecto a este promedio? El 20 de noviembre de 2026, el matemático de Anthropic Levent Alpöge ha anunciado que ha…"
+      },
+      "source": {
+        "name": "Genbeta",
+        "url": "https://www.genbeta.com/ciencia-1/inteligencia-artificial-resolvio-problema-matematico-170-anos"
+      },
+      "publishedAt": "2026-12-17T12:01:59.000Z",
+      "tags": []
+    },
+    {
+      "id": "zcash-activa-sus-defensas-postcuanticas-mientras-solana-y-et",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Qué mal está envejeciendo el principio de «not your keys, not your coins»",
-        "en": "Qué mal está envejeciendo el principio de «not your keys, not your coins»"
+        "es": "Zcash activa sus defensas postcuánticas mientras Solana y Ethereum preparan las suyas",
+        "en": "Zcash activa sus defensas postcuánticas mientras Solana y Ethereum preparan las suyas"
       },
       "summary": {
-        "es": "Algunos exchanges ya compensan las pérdidas por hackeos, mientras los usuarios de hardware wallets enfrentan un escenario diferente. La nota Qué mal está envejeciendo el principio de «not your keys, not your coins» se publicó primero en CriptoNoticias -…",
-        "en": "Algunos exchanges ya compensan las pérdidas por hackeos, mientras los usuarios de hardware wallets enfrentan un escenario diferente. La nota Qué mal está envejeciendo el principio de «not your keys, not your coins» se publicó primero en CriptoNoticias -…"
+        "es": "La protección de los fondos, la irreversibilidad de las transacciones y la privacidad plantean distintos desafíos en la transición criptográfica. La nota Zcash activa sus defensas postcuánticas mientras Solana y Ethereum preparan las suyas se publicó primero…",
+        "en": "La protección de los fondos, la irreversibilidad de las transacciones y la privacidad plantean distintos desafíos en la transición criptográfica. La nota Zcash activa sus defensas postcuánticas mientras Solana y Ethereum preparan las suyas se publicó primero…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/opinion/mal-esta-envejeciendo-principio-not-your-keys-not/"
+        "url": "https://www.criptonoticias.com/tecnologia/zcash-activa-defensas-postcuanticas-solana-ethereum-preparan/"
       },
-      "publishedAt": "2026-12-16T17:31:01.000Z",
+      "publishedAt": "2026-12-17T09:23:29.000Z",
       "tags": []
     },
     {
-      "id": "la-ue-amplia-la-presion-sobre-las-redes-cripto-que-ayudan-a-",
+      "id": "xrp-ledger-avanza-en-su-defensa-postcuantica-en-pleno-crecim",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "La UE amplía la presión sobre las redes cripto que ayudan a Rusia",
-        "en": "La UE amplía la presión sobre las redes cripto que ayudan a Rusia"
+        "es": "XRP Ledger avanza en su defensa postcuántica en pleno crecimiento de Evernorth y RLUSD",
+        "en": "XRP Ledger avanza en su defensa postcuántica en pleno crecimiento de Evernorth y RLUSD"
       },
       "summary": {
-        "es": "La propuesta de sanciones abre un nuevo frente de cumplimiento: seguir las rutas financieras también cuando pasan por plataformas de terceros países. La nota La UE amplía la presión sobre las redes cripto que ayudan a Rusia se publicó primero en…",
-        "en": "La propuesta de sanciones abre un nuevo frente de cumplimiento: seguir las rutas financieras también cuando pasan por plataformas de terceros países. La nota La UE amplía la presión sobre las redes cripto que ayudan a Rusia se publicó primero en…"
+        "es": "La red prueba cuatro algoritmos resistentes a la computación cuántica, en un ecosistema que concentra inversiones por miles de millones de dólares. La nota XRP Ledger avanza en su defensa postcuántica en pleno crecimiento de Evernorth y RLUSD se publicó…",
+        "en": "La red prueba cuatro algoritmos resistentes a la computación cuántica, en un ecosistema que concentra inversiones por miles de millones de dólares. La nota XRP Ledger avanza en su defensa postcuántica en pleno crecimiento de Evernorth y RLUSD se publicó…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/regulacion/ue-amplia-presion-sobre-redes-cripto-ayudan-rusia/"
+        "url": "https://www.criptonoticias.com/tecnologia/xrp-ledger-defensa-postcuantica-evernorth-rlusd/"
       },
-      "publishedAt": "2026-12-16T16:57:51.000Z",
+      "publishedAt": "2026-12-17T11:43:34.000Z",
       "tags": []
     },
     {
-      "id": "coinbase-lanza-tokens-de-11-etf-de-blackrock-incluido-el-de-",
+      "id": "etf-de-bitcoin-y-ether-acumulan-salidas-por-usd-9-300-millon",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Coinbase lanza tokens de 11 ETF de BlackRock, incluido el de bitcoin",
-        "en": "Coinbase lanza tokens de 11 ETF de BlackRock, incluido el de bitcoin"
+        "es": "ETF de Bitcoin y Ether acumulan salidas por USD $9.300 millones y miran a 2027 con cautela",
+        "en": "ETF de Bitcoin y Ether acumulan salidas por USD $9.300 millones y miran a 2027 con cautela"
       },
       "summary": {
-        "es": "La medida elimina las restricciones de horario de las bolsas tradicionales y permite negociar activos bursátiles las 24 horas en protocolos DeFi. La nota Coinbase lanza tokens de 11 ETF de BlackRock, incluido el de bitcoin se publicó primero en…",
-        "en": "La medida elimina las restricciones de horario de las bolsas tradicionales y permite negociar activos bursátiles las 24 horas en protocolos DeFi. La nota Coinbase lanza tokens de 11 ETF de BlackRock, incluido el de bitcoin se publicó primero en…"
+        "es": "Los ETF al contado de Bitcoin y Ether en Estados Unidos se encaminan a cerrar 2026 con salidas netas por más de USD $9.300 millones. Sin embargo, los fondos de altcoins captaron capital y las opiniones de analistas apuntan a que una eventual recuperación en…",
+        "en": "Los ETF al contado de Bitcoin y Ether en Estados Unidos se encaminan a cerrar 2026 con salidas netas por más de USD $9.300 millones. Sin embargo, los fondos de altcoins captaron capital y las opiniones de analistas apuntan a que una eventual recuperación en…"
       },
       "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/coinbase-lanza-tokens-11-etf-blackrock-incluido-bitcoin/"
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/criptomonedas/etf-de-bitcoin-y-ether-acumulan-salidas-por-usd-9-300-millones-y-miran-a-2027-con-cautela/"
       },
-      "publishedAt": "2026-12-16T16:56:00.000Z",
+      "publishedAt": "2026-12-17T13:52:08.000Z",
       "tags": []
     },
     {
-      "id": "la-accion-de-nvidia-atrapada-entre-la-oferta-de-trump-sobre-",
+      "id": "el-bce-sube-los-tipos-al-2-75-y-deja-abierta-la-puerta-a-mas",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "La acción de Nvidia atrapada entre la oferta de Trump sobre chips para China y la suspensión de sus propios envíos",
-        "en": "La acción de Nvidia atrapada entre la oferta de Trump sobre chips para China y la suspensión de sus propios envíos"
+        "es": "El BCE sube los tipos al 2,75% y deja abierta la puerta a más ajustes",
+        "en": "El BCE sube los tipos al 2,75% y deja abierta la puerta a más ajustes"
       },
       "summary": {
-        "es": "Trump ofreció a Xi más chips estadounidenses el día que Nvidia pausó las ventas a China. Esto es lo que significa el conflicto para la acción de Nvidia. El post La acción de Nvidia atrapada entre la oferta de Trump sobre chips para China y la suspensión de…",
-        "en": "Trump ofreció a Xi más chips estadounidenses el día que Nvidia pausó las ventas a China. Esto es lo que significa el conflicto para la acción de Nvidia. El post La acción de Nvidia atrapada entre la oferta de Trump sobre chips para China y la suspensión de…"
+        "es": "El Banco Central Europeo elevó su tasa de depósito al 2,75% para contener el repunte inflacionario vinculado a la energía. Aunque la decisión estaba prevista, el organismo no cerró la posibilidad de nuevos aumentos y enfrenta dudas sobre la duración del…",
+        "en": "El Banco Central Europeo elevó su tasa de depósito al 2,75% para contener el repunte inflacionario vinculado a la energía. Aunque la decisión estaba prevista, el organismo no cerró la posibilidad de nuevos aumentos y enfrenta dudas sobre la duración del…"
       },
       "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/nvidia-acciones-trump-china-suspension-chips/"
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/europa/el-bce-sube-los-tipos-al-275-y-deja-abierta-la-puerta-a-mas-ajustes/"
       },
-      "publishedAt": "2026-12-16T13:18:59.000Z",
+      "publishedAt": "2026-12-17T13:33:41.000Z",
       "tags": []
     },
     {
-      "id": "el-rally-del-yuan-del-4-esta-en-riesgo-ya-que-el-rendimiento",
+      "id": "el-rally-de-anthropic-reabre-la-via-para-la-salida-a-bolsa-d",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "El rally del yuan del 4% está en riesgo, ya que el rendimiento de los bonos de China cae a un tercio del de Estados Unidos",
-        "en": "El rally del yuan del 4% está en riesgo, ya que el rendimiento de los bonos de China cae a un tercio del de Estados Unidos"
+        "es": "El ‘rally’ de Anthropic reabre la vía para la salida a Bolsa de OpenAI, que debe convencer de su crecimiento",
+        "en": "El ‘rally’ de Anthropic reabre la vía para la salida a Bolsa de OpenAI, que debe convencer de su crecimiento"
       },
       "summary": {
-        "es": "El rendimiento de los bonos de China alcanzó un mínimo histórico por debajo del 1,5% mientras la Fed sube las tasas. Mira por qué eso pone en riesgo el rally del yuan en 2026. El post El rally del yuan del 4% está en riesgo, ya que el rendimiento de los…",
-        "en": "El rendimiento de los bonos de China alcanzó un mínimo histórico por debajo del 1,5% mientras la Fed sube las tasas. Mira por qué eso pone en riesgo el rally del yuan en 2026. El post El rally del yuan del 4% está en riesgo, ya que el rendimiento de los…"
+        "es": "La creadora de Claude supera en capitalización a Meta y Broadcom tras dispararse más de un 60% desde su debut en el mercado",
+        "en": "La creadora de Claude supera en capitalización a Meta y Broadcom tras dispararse más de un 60% desde su debut en el mercado"
       },
       "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/rendimiento-bonos-china-minimo-historico-yuan/"
+        "name": "Cinco Días",
+        "url": "https://elpais.com/economia/2026-12-17/el-rally-de-anthropic-reabre-la-via-para-la-salida-a-bolsa-de-openai-que-debe-convencer-de-su-crecimiento.html"
       },
-      "publishedAt": "2026-12-16T11:58:59.000Z",
+      "publishedAt": "2026-12-17T13:21:06.000Z",
       "tags": []
     },
     {
-      "id": "ucrania-busca-soldados-las-medidas-para-movilizar-a-mas-homb",
+      "id": "colonos-israelies-atacan-una-mezquita-en-cisjordania-y-escri",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Ucrania busca soldados: las medidas para movilizar a más hombres",
-        "en": "Ucrania busca soldados: las medidas para movilizar a más hombres"
+        "es": "Colonos israelíes atacan una mezquita en Cisjordania y escriben en sus paredes la palabra “venganza”",
+        "en": "Colonos israelíes atacan una mezquita en Cisjordania y escriben en sus paredes la palabra “venganza”"
       },
       "summary": {
-        "es": "Hasta ahora, los trabajadores aptos para el servicio militar en Ucrania podían solicitar un aplazamiento, pero el Gobierno ha endurecido los criterios. Decenas de miles de hombres podrían verse afectados.",
-        "en": "Hasta ahora, los trabajadores aptos para el servicio militar en Ucrania podían solicitar un aplazamiento, pero el Gobierno ha endurecido los criterios. Decenas de miles de hombres podrían verse afectados."
+        "es": "El ejército israelí ha condenado la agresión, que se produce después de las perpetradas contra iglesias palestinas a principios de diciembre",
+        "en": "El ejército israelí ha condenado la agresión, que se produce después de las perpetradas contra iglesias palestinas a principios de diciembre"
       },
       "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/ucrania-busca-soldados-las-medidas-para-movilizar-a-más-hombres/a-80242197?maca=spa-rss-sp-all-1122-rdf"
+        "name": "El País Mundo",
+        "url": "https://elpais.com/internacional/2026-12-17/colonos-israelies-atacan-una-mezquita-en-cisjordania-y-escriben-en-sus-paredes-la-palabra-venganza.html"
       },
-      "publishedAt": "2026-12-16T17:18:00.000Z",
+      "publishedAt": "2026-12-17T10:45:52.000Z",
       "tags": []
     }
   ]
