@@ -117,8 +117,8 @@ export default async function PublicProfilePage({ params }: Props) {
             </p>
             <p className="mt-1.5 text-[15px] text-fg-muted">
               {t(
-                "Gratis y sin publicidad. Escanea tickets y sigue tus inversiones en un solo sitio.",
-                "Free and ad-free. Scan receipts and follow your investments in one place.",
+                "Gratis y sin rastreadores. Escanea tickets y sigue tus inversiones en un solo sitio.",
+                "Free, with no trackers. Scan receipts and follow your investments in one place.",
               )}
             </p>
             <div className="mt-5 flex flex-col gap-2 min-[420px]:flex-row min-[420px]:justify-center">

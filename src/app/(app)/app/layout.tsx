@@ -3,6 +3,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { DEFAULT_FRAME } from "@/features/profile/catalog";
 import { getHeaderProfile } from "@/features/profile/server/service";
 import type { HeaderProfile } from "@/features/profile/types";
+import { SponsorScreen } from "@/features/sponsor/components/sponsor-screen";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   return (
     <AppShell user={{ name: user.name, email: user.email, image: user.image }} profile={header}>
       {children}
+      <SponsorScreen />
     </AppShell>
   );
 }

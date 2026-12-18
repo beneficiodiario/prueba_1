@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { LegalEmail, OwnerLink, P, UL, type LegalSection } from "@/components/legal/legal-document";
+import { LegalEmail, OwnerLink, P, UL, formatLegalDate, type LegalSection } from "@/components/legal/legal-document";
 import { legalDataFor } from "@/components/legal/legal-data-i18n";
 import { retention } from "@/components/legal/legal-data";
+import { SPONSOR_START_DATE } from "@/features/sponsor/catalog";
 import { legal, ownerDescriptionFor, routes, site } from "@/lib/site";
 
 /** Traducción de cortesía de `page.tsx`: mismas secciones, en el mismo orden y con los mismos ids. */
@@ -65,7 +66,12 @@ export const sections: LegalSection[] = [
           cannot move funds.
         </P>
         <P>
-          The service is free and shows no advertising. If paid features were offered in the future, they would be optional,
+          The service is free and is supported by advertising. From {formatLegalDate(SPONSOR_START_DATE, "en")}, an ad may appear
+          when you open or use the application, one per hour at most, always labelled “Ad”, and you can close it straight away.
+          The advertiser is responsible for what it offers: an ad is not a recommendation from us or financial advice.
+        </P>
+        <P>
+          If paid features were offered in the future, they would be optional,
           you would be informed of their price before purchasing them and nothing would ever be charged without your express
           acceptance.
         </P>

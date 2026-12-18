@@ -9,7 +9,7 @@ import { getI18n } from "@/server/i18n";
 import * as en from "./content-en";
 
 const title = "Política de cookies";
-const description = `${site.name} solo usa dos cookies propias, una para mantener tu sesión y otra para recordar tu idioma, y almacenamiento local para el resto de tus preferencias, sin analítica ni publicidad. Lista completa, duración y cómo gestionarlas.`;
+const description = `${site.name} solo usa dos cookies propias, una para mantener tu sesión y otra para recordar tu idioma, y almacenamiento local para el resto de tus preferencias, sin cookies de analítica ni de publicidad. Lista completa, duración y cómo gestionarlas.`;
 
 const sections: LegalSection[] = [
   {
@@ -167,7 +167,7 @@ const sections: LegalSection[] = [
 const intro = (
   <p>
     Versión corta: solo usamos lo imprescindible para que puedas iniciar sesión y para recordar tus preferencias.
-    Sin publicidad, sin analítica, sin terceros.
+    Sin cookies de publicidad, de analítica ni de terceros. Los anuncios de la aplicación no guardan nada en tu dispositivo.
   </p>
 );
 

@@ -23,7 +23,7 @@ export const navLinks = [
 
 export const heroCopy = {
   title: "Tus gastos e inversiones, en un solo flujo",
-  lead: `${site.name} apunta tus gastos escaneando el ticket, te dice cuánto valen hoy tus criptomonedas, acciones y ETF y lee el saldo de tus wallets sin pedirte nunca una clave. Gratis y sin anuncios.`,
+  lead: `${site.name} apunta tus gastos escaneando el ticket, te dice cuánto valen hoy tus criptomonedas, acciones y ETF y lee el saldo de tus wallets sin pedirte nunca una clave. Gratis y sin rastreadores.`,
 } as const;
 
 export const pillars = [
@@ -65,8 +65,8 @@ export const privacyPoints = [
     body: "El reconocimiento de texto funciona en tu dispositivo. La foto solo se sube cuando guardas el gasto. La lectura con IA es opcional, viene desactivada y solo se usa si la activas tú: entonces la foto se envía, sin metadatos, al proveedor de IA.",
   },
   {
-    title: "Sin anuncios ni rastreadores",
-    body: "No hay publicidad, ni analítica de terceros, ni scripts externos. Solo hay dos cookies, las dos propias: la que mantiene tu sesión iniciada y la que recuerda tu idioma.",
+    title: "Sin rastreadores",
+    body: "No hay analítica de terceros ni scripts externos. Los anuncios de la app, como mucho uno cada hora, no se eligen con tus datos ni se los dan a nadie. Solo hay dos cookies, las dos propias: la que mantiene tu sesión iniciada y la que recuerda tu idioma.",
   },
   {
     title: "Fotos sin ubicación",
@@ -94,7 +94,7 @@ export interface FaqItem {
 export const faq: readonly FaqItem[] = [
   {
     question: "¿Es gratis?",
-    answer: `Sí. ${site.name} es gratuito, no muestra anuncios y no vende ni comparte tus datos con anunciantes. Para usarlo solo necesitas una dirección de correo.`,
+    answer: `Sí. ${site.name} es gratuito. Se mantiene con publicidad: un anuncio al abrir la app, como mucho uno cada hora, que puedes cerrar en el momento. No vende ni comparte tus datos con anunciantes. Para usarlo solo necesitas una dirección de correo.`,
   },
   {
     question: "¿Necesito contraseña?",

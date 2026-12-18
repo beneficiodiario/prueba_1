@@ -101,7 +101,7 @@ export async function renderOgImage(): Promise<ImageResponse> {
   const { images, fonts } = await loadOgAssets();
   return new ImageResponse(
     (
-      <OgFrame images={images} footer="Gratis y sin publicidad" hero>
+      <OgFrame images={images} footer="Gratis y sin rastreadores" hero>
         <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 600 }}>
           <div style={{ display: "flex", fontSize: 66, fontWeight: 800, lineHeight: 1.06, letterSpacing: -2 }}>
             {site.tagline}
