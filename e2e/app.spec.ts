@@ -85,6 +85,30 @@ test("añadir una inversión en Bitcoin calcula las unidades con el precio de es
   await expect(page.getByRole("link", { name: /Bitcoin/ }).first()).toBeVisible();
 });
 
+test("un ETF de nombre largo no ensancha la pantalla de inversiones", async ({ page }) => {
+  const probe = await page.request.get("/api/market/search?q=VWCE&kind=etf");
+  const reachable = probe.ok() && JSON.stringify(await probe.json()).includes("VWCE.DE");
+  test.skip(!reachable, "Sin conexión con los proveedores de precios");
+
+  await page.goto("/app/inversiones?nueva=1");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name: "ETF y fondos" }).click();
+  await dialog.getByRole("searchbox").fill("VWCE");
+  await dialog.getByRole("button", { name: /VWCE\.DE/ }).first().click();
+  await dialog.locator('input[inputmode="decimal"]').first().fill("500");
+  await expect(dialog.getByText(/Recibiste/)).toBeVisible({ timeout: 45_000 });
+  await dialog.getByRole("button", { name: "Guardar inversión" }).click();
+  await expect(dialog).toBeHidden({ timeout: 45_000 });
+
+  const row = page.getByRole("link", { name: /VWCE\.DE/ }).first();
+  await expect(row).toBeVisible();
+  // Con la página desbordada, el móvil amplía el ancho de la ventana: se mide contra la pantalla.
+  const screen = page.viewportSize()!.width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(screen + 1);
+  const box = (await row.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(screen);
+});
+
 test("una frase semilla se bloquea en el navegador y no se envía", async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (request) => {
