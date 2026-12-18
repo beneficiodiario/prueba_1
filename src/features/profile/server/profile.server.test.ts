@@ -34,6 +34,10 @@ import {
   updateProfile,
 } from "./service";
 
+// Aquí se prueba el comportamiento con los marcos ya lanzados; el de "Próximamente" está en
+// `frames-soon.server.test.ts`.
+vi.mock("../catalog", async (original) => ({ ...(await original<typeof import("../catalog")>()), FRAME_UNLOCKS_OPEN: true }));
+
 const account = { name: "Ana Pérez", email: "ana@example.test" };
 
 beforeAll(async () => {
