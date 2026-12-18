@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T13:59:16.270Z",
+  "updatedAt": "2026-12-18T13:40:08.821Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "cuatro-fiscales-demandan-a-openai-google-y-meta-porque-sospe",
+      "id": "washington-quiere-convertir-la-ia-en-un-nuevo-proyecto-manha",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Cuatro fiscales demandan a OpenAI, Google y Meta porque sospechan que desarrollan modelos de IA inseguros capaces de coordinar ciberataques",
-        "en": "Cuatro fiscales demandan a OpenAI, Google y Meta porque sospechan que desarrollan modelos de IA inseguros capaces de coordinar ciberataques"
+        "es": "Washington quiere convertir la IA en un nuevo Proyecto Manhattan. Su primer gran obstáculo son las personas que la están creando",
+        "en": "Washington quiere convertir la IA en un nuevo Proyecto Manhattan. Su primer gran obstáculo son las personas que la están creando"
       },
       "summary": {
-        "es": "No sabemos exactamente qué se está cocinando en los laboratorios de inteligencia artificial de vanguardia. Mientras nosotros descubrimos nuevas formas de trabajar con ChatGPT, Claude o Gemini, las compañías que están detrás de estos servicios desarrollan y…",
-        "en": "No sabemos exactamente qué se está cocinando en los laboratorios de inteligencia artificial de vanguardia. Mientras nosotros descubrimos nuevas formas de trabajar con ChatGPT, Claude o Gemini, las compañías que están detrás de estos servicios desarrollan y…"
+        "es": "Entre octubre y noviembre de este año ocurrió algo inédito en los servidores de pruebas de San Francisco. Mientras evaluaban modelos que aún no han salido al mercado, equipos de Anthropic, OpenAI y Google dieron con atajos matemáticos inesperados en…",
+        "en": "Entre octubre y noviembre de este año ocurrió algo inédito en los servidores de pruebas de San Francisco. Mientras evaluaban modelos que aún no han salido al mercado, equipos de Anthropic, OpenAI y Google dieron con atajos matemáticos inesperados en…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/algunos-modelos-ia-no-han-llegado-al-publico-demanda-alerta-que-eluden-controles-coordinan-ciberataques"
+        "url": "https://www.xataka.com/robotica-e-ia/washington-quiere-convertir-ia-nuevo-proyecto-manhattan-su-primer-gran-obstaculo-personas-que-estan-creando"
       },
-      "publishedAt": "2026-12-16T20:30:00.000Z",
+      "publishedAt": "2026-12-18T10:01:16.000Z",
       "tags": []
     },
     {
-      "id": "la-inteligencia-artificial-resolvio-un-problema-matematico-d",
+      "id": "claude-ya-puede-escribir-por-ti-en-casi-cualquier-app-o-web-",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "La inteligencia artificial resolvió un problema matemático de 170 años",
-        "en": "La inteligencia artificial resolvió un problema matemático de 170 años"
+        "es": "Claude ya puede escribir por ti en casi cualquier app o web: basta con mantener pulsada una tecla y hablar",
+        "en": "Claude ya puede escribir por ti en casi cualquier app o web: basta con mantener pulsada una tecla y hablar"
       },
       "summary": {
-        "es": "Desde 1859 se conoce el problema (hipótesis) de Riemann. Sabemos cómo se distribuyen en promedio los números primos. Pero, ¿cuál es el error respecto a este promedio? El 20 de noviembre de 2026, el matemático de Anthropic Levent Alpöge ha anunciado que ha…",
-        "en": "Desde 1859 se conoce el problema (hipótesis) de Riemann. Sabemos cómo se distribuyen en promedio los números primos. Pero, ¿cuál es el error respecto a este promedio? El 20 de noviembre de 2026, el matemático de Anthropic Levent Alpöge ha anunciado que ha…"
+        "es": "Anthropic presentó este jueves ‘quick write’, una función para su app de escritorio que convierte la voz en texto dentro de casi cualquier otro programa o web que estés viendo en el momento. Todavía está en beta, pero ya está disponible para Mac, Windows,…",
+        "en": "Anthropic presentó este jueves ‘quick write’, una función para su app de escritorio que convierte la voz en texto dentro de casi cualquier otro programa o web que estés viendo en el momento. Todavía está en beta, pero ya está disponible para Mac, Windows,…"
       },
       "source": {
-        "name": "Genbeta",
-        "url": "https://www.genbeta.com/ciencia-1/inteligencia-artificial-resolvio-problema-matematico-170-anos"
+        "name": "Xataka",
+        "url": "https://www.xataka.com/robotica-e-ia/claude-puede-escribir-ti-casi-cualquier-app-web-basta-mantener-pulsada-tecla-hablar"
       },
-      "publishedAt": "2026-12-17T12:01:59.000Z",
+      "publishedAt": "2026-12-18T10:18:00.000Z",
       "tags": []
     },
     {
-      "id": "zcash-activa-sus-defensas-postcuanticas-mientras-solana-y-et",
+      "id": "binance-fija-plazos-para-su-defensa-postcuantica",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Zcash activa sus defensas postcuánticas mientras Solana y Ethereum preparan las suyas",
-        "en": "Zcash activa sus defensas postcuánticas mientras Solana y Ethereum preparan las suyas"
+        "es": "Binance fija plazos para su defensa postcuántica",
+        "en": "Binance fija plazos para su defensa postcuántica"
       },
       "summary": {
-        "es": "La protección de los fondos, la irreversibilidad de las transacciones y la privacidad plantean distintos desafíos en la transición criptográfica. La nota Zcash activa sus defensas postcuánticas mientras Solana y Ethereum preparan las suyas se publicó primero…",
-        "en": "La protección de los fondos, la irreversibilidad de las transacciones y la privacidad plantean distintos desafíos en la transición criptográfica. La nota Zcash activa sus defensas postcuánticas mientras Solana y Ethereum preparan las suyas se publicó primero…"
+        "es": "El exchange prevé modificar el almacenamiento de sus reservas de BTC antes de abril de 2027 y financiar el desarrollo de soluciones criptográficas. La nota Binance fija plazos para su defensa postcuántica se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "El exchange prevé modificar el almacenamiento de sus reservas de BTC antes de abril de 2027 y financiar el desarrollo de soluciones criptográficas. La nota Binance fija plazos para su defensa postcuántica se publicó primero en CriptoNoticias - Noticias de…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/zcash-activa-defensas-postcuanticas-solana-ethereum-preparan/"
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/binance-fija-plazos-defensa-postcuantica/"
       },
-      "publishedAt": "2026-12-17T09:23:29.000Z",
+      "publishedAt": "2026-12-18T10:19:01.000Z",
       "tags": []
     },
     {
-      "id": "xrp-ledger-avanza-en-su-defensa-postcuantica-en-pleno-crecim",
+      "id": "tether-presenta-qvac-grid-y-promete-acelerar-la-inferencia-d",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "Tether presenta QVAC Grid y promete acelerar la inferencia de IA en GPU",
+        "en": "Tether presenta QVAC Grid y promete acelerar la inferencia de IA en GPU"
+      },
+      "summary": {
+        "es": "Tether presentó QVAC Grid, un motor de inferencia de código abierto para ejecutar modelos de IA en GPU de propiedad privada. La empresa afirma que sus pruebas superaron a vLLM y SGLang en velocidad y uso de memoria, con resultados destacados en equipos…",
+        "en": "Tether presentó QVAC Grid, un motor de inferencia de código abierto para ejecutar modelos de IA en GPU de propiedad privada. La empresa afirma que sus pruebas superaron a vLLM y SGLang en velocidad y uso de memoria, con resultados destacados en equipos…"
+      },
+      "source": {
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/tecnologia/tether-presenta-qvac-grid-y-promete-acelerar-la-inferencia-de-ia-en-gpu/"
+      },
+      "publishedAt": "2026-12-18T13:28:08.000Z",
+      "tags": []
+    },
+    {
+      "id": "american-bitcoin-de-eric-trump-desconectara-el-70-de-sus-equ",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "XRP Ledger avanza en su defensa postcuántica en pleno crecimiento de Evernorth y RLUSD",
-        "en": "XRP Ledger avanza en su defensa postcuántica en pleno crecimiento de Evernorth y RLUSD"
+        "es": "American Bitcoin, de Eric Trump, desconectará el 70% de sus equipos mineros",
+        "en": "American Bitcoin, de Eric Trump, desconectará el 70% de sus equipos mineros"
       },
       "summary": {
-        "es": "La red prueba cuatro algoritmos resistentes a la computación cuántica, en un ecosistema que concentra inversiones por miles de millones de dólares. La nota XRP Ledger avanza en su defensa postcuántica en pleno crecimiento de Evernorth y RLUSD se publicó…",
-        "en": "La red prueba cuatro algoritmos resistentes a la computación cuántica, en un ecosistema que concentra inversiones por miles de millones de dólares. La nota XRP Ledger avanza en su defensa postcuántica en pleno crecimiento de Evernorth y RLUSD se publicó…"
+        "es": "Ante la caída del precio de bitcoin por debajo de su costo de producción, la compañía acordó apagar las máquinas el 31 de diciembre. La nota American Bitcoin, de Eric Trump, desconectará el 70% de sus equipos mineros se publicó primero en CriptoNoticias -…",
+        "en": "Ante la caída del precio de bitcoin por debajo de su costo de producción, la compañía acordó apagar las máquinas el 31 de diciembre. La nota American Bitcoin, de Eric Trump, desconectará el 70% de sus equipos mineros se publicó primero en CriptoNoticias -…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/xrp-ledger-defensa-postcuantica-evernorth-rlusd/"
+        "url": "https://www.criptonoticias.com/mineria/american-bitcoin-eric-trump-desconectara-70-equipos-mineria/"
       },
-      "publishedAt": "2026-12-17T11:43:34.000Z",
+      "publishedAt": "2026-12-18T12:55:22.000Z",
       "tags": []
     },
     {
-      "id": "etf-de-bitcoin-y-ether-acumulan-salidas-por-usd-9-300-millon",
+      "id": "lighter-monad-y-venice-token-se-rebelaron-contra-la-tendenci",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "ETF de Bitcoin y Ether acumulan salidas por USD $9.300 millones y miran a 2027 con cautela",
-        "en": "ETF de Bitcoin y Ether acumulan salidas por USD $9.300 millones y miran a 2027 con cautela"
+        "es": "Lighter, Monad y Venice token «se rebelaron» contra la tendencia bajista de bitcoin",
+        "en": "Lighter, Monad y Venice token «se rebelaron» contra la tendencia bajista de bitcoin"
       },
       "summary": {
-        "es": "Los ETF al contado de Bitcoin y Ether en Estados Unidos se encaminan a cerrar 2026 con salidas netas por más de USD $9.300 millones. Sin embargo, los fondos de altcoins captaron capital y las opiniones de analistas apuntan a que una eventual recuperación en…",
-        "en": "Los ETF al contado de Bitcoin y Ether en Estados Unidos se encaminan a cerrar 2026 con salidas netas por más de USD $9.300 millones. Sin embargo, los fondos de altcoins captaron capital y las opiniones de analistas apuntan a que una eventual recuperación en…"
+        "es": "Avances criptográficos y postcuánticos, nuevos mercados y novedades en inteligencia artificial acompañan el repunte de estas 3 criptomonedas. La nota Lighter, Monad y Venice token «se rebelaron» contra la tendencia bajista de bitcoin se publicó primero en…",
+        "en": "Avances criptográficos y postcuánticos, nuevos mercados y novedades en inteligencia artificial acompañan el repunte de estas 3 criptomonedas. La nota Lighter, Monad y Venice token «se rebelaron» contra la tendencia bajista de bitcoin se publicó primero en…"
       },
       "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/criptomonedas/etf-de-bitcoin-y-ether-acumulan-salidas-por-usd-9-300-millones-y-miran-a-2027-con-cautela/"
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/mercados/lighter-monad-venice-token-criptomonedas-bitcoin/"
       },
-      "publishedAt": "2026-12-17T13:52:08.000Z",
+      "publishedAt": "2026-12-18T12:36:44.000Z",
       "tags": []
     },
     {
-      "id": "el-bce-sube-los-tipos-al-2-75-y-deja-abierta-la-puerta-a-mas",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "El BCE sube los tipos al 2,75% y deja abierta la puerta a más ajustes",
-        "en": "El BCE sube los tipos al 2,75% y deja abierta la puerta a más ajustes"
-      },
-      "summary": {
-        "es": "El Banco Central Europeo elevó su tasa de depósito al 2,75% para contener el repunte inflacionario vinculado a la energía. Aunque la decisión estaba prevista, el organismo no cerró la posibilidad de nuevos aumentos y enfrenta dudas sobre la duración del…",
-        "en": "El Banco Central Europeo elevó su tasa de depósito al 2,75% para contener el repunte inflacionario vinculado a la energía. Aunque la decisión estaba prevista, el organismo no cerró la posibilidad de nuevos aumentos y enfrenta dudas sobre la duración del…"
-      },
-      "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/europa/el-bce-sube-los-tipos-al-275-y-deja-abierta-la-puerta-a-mas-ajustes/"
-      },
-      "publishedAt": "2026-12-17T13:33:41.000Z",
-      "tags": []
-    },
-    {
-      "id": "el-rally-de-anthropic-reabre-la-via-para-la-salida-a-bolsa-d",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "El ‘rally’ de Anthropic reabre la vía para la salida a Bolsa de OpenAI, que debe convencer de su crecimiento",
-        "en": "El ‘rally’ de Anthropic reabre la vía para la salida a Bolsa de OpenAI, que debe convencer de su crecimiento"
-      },
-      "summary": {
-        "es": "La creadora de Claude supera en capitalización a Meta y Broadcom tras dispararse más de un 60% desde su debut en el mercado",
-        "en": "La creadora de Claude supera en capitalización a Meta y Broadcom tras dispararse más de un 60% desde su debut en el mercado"
-      },
-      "source": {
-        "name": "Cinco Días",
-        "url": "https://elpais.com/economia/2026-12-17/el-rally-de-anthropic-reabre-la-via-para-la-salida-a-bolsa-de-openai-que-debe-convencer-de-su-crecimiento.html"
-      },
-      "publishedAt": "2026-12-17T13:21:06.000Z",
-      "tags": []
-    },
-    {
-      "id": "colonos-israelies-atacan-una-mezquita-en-cisjordania-y-escri",
+      "id": "volodimir-zelenski-trump-se-esta-poniendo-del-lado-de-rusia",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Colonos israelíes atacan una mezquita en Cisjordania y escriben en sus paredes la palabra “venganza”",
-        "en": "Colonos israelíes atacan una mezquita en Cisjordania y escriben en sus paredes la palabra “venganza”"
+        "es": "Volodimir Zelenski: Trump “se está poniendo del lado de Rusia”",
+        "en": "Volodimir Zelenski: Trump “se está poniendo del lado de Rusia”"
       },
       "summary": {
-        "es": "El ejército israelí ha condenado la agresión, que se produce después de las perpetradas contra iglesias palestinas a principios de diciembre",
-        "en": "El ejército israelí ha condenado la agresión, que se produce después de las perpetradas contra iglesias palestinas a principios de diciembre"
+        "es": "El presidente de Ucrania calificó de “disparate” la afirmación del presidente de Estados Unidos, que aseguró que Vladimir Putin desea alcanzar un acuerdo.",
+        "en": "El presidente de Ucrania calificó de “disparate” la afirmación del presidente de Estados Unidos, que aseguró que Vladimir Putin desea alcanzar un acuerdo."
       },
       "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/internacional/2026-12-17/colonos-israelies-atacan-una-mezquita-en-cisjordania-y-escriben-en-sus-paredes-la-palabra-venganza.html"
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/volodimir-zelenski-trump-se-está-poniendo-del-lado-de-rusia/a-80260289?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-17T10:45:52.000Z",
+      "publishedAt": "2026-12-17T21:59:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "banco-asiatico-de-inversion-en-infraestructura-proyectaria-u",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "Banco Asiático de Inversión en Infraestructura proyectaría un endeudamiento récord de USD 15.000 millones en 2027",
+        "en": "Banco Asiático de Inversión en Infraestructura proyectaría un endeudamiento récord de USD 15.000 millones en 2027"
+      },
+      "summary": {
+        "es": "El Banco Asiático de Inversión en Infraestructura (BAII) proyectaría captar USD 15.000 millones en 2027, un récord que, según South China Morning Post, responde a la demanda de préstamos y a la ampliación de su apoyo financiero. Cerca de la mitad de los…",
+        "en": "El Banco Asiático de Inversión en Infraestructura (BAII) proyectaría captar USD 15.000 millones en 2027, un récord que, según South China Morning Post, responde a la demanda de préstamos y a la ampliación de su apoyo financiero. Cerca de la mitad de los…"
+      },
+      "source": {
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/bancos-y-pagos-verticales/banco-asiatico-de-inversion-en-infraestructura-proyectaria-un-endeudamiento-record-de-usd-15-000-millones-en-2027/"
+      },
+      "publishedAt": "2026-12-18T13:03:31.000Z",
       "tags": []
     }
   ]
