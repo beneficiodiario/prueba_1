@@ -108,7 +108,11 @@ describe("marcos", () => {
     expect(frameHowTo(findFrame("cazatickets")!, "bloqueado", progress)).toBe("Guarda 10 tickets escaneados. Llevas 3 de 10.");
     expect(frameHowTo(findFrame("navidad")!, "bloqueado")).toContain("del 1 de diciembre al 6 de enero");
     expect(frameHowTo(findFrame("navidad")!, "reclamable")).toContain("antes del 6 de enero");
-    expect(frameHowTo(findFrame("oro")!, "proximamente")).toContain("Próximamente");
+    for (const id of ["oro", "cazatickets", "navidad", "regalo"] as const) {
+      expect(frameHowTo(findFrame(id)!, "proximamente", progress)).toContain("Próximamente");
+      expect(frameHowTo(findFrame(id)!, "proximamente", progress, "en")).toContain("Coming soon");
+    }
+    expect(frameHowTo(findFrame("cazatickets")!, "proximamente", progress)).not.toContain("Llevas");
   });
 
   it("etiqueta el estado", () => {
