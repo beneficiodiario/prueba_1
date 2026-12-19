@@ -147,14 +147,14 @@ export const projects = [
     link: 'https://app.txflow.com/r/M12HAK2TB6', refCode: 'M12HAK2TB6', videoUrl: null, featured: true, featuredRow: 1,
   },
   {
-    id: 'onchain', title: 'Onchain.cc', tag: 'PERP DEX · PREDICTIONS', tagColor: '#22c55e', emoji: '🏟️', archived: true,
+    id: 'onchain', title: 'Onchain.cc', tag: 'PERP DEX · PREDICTIONS', tagColor: '#22c55e', emoji: '🏟️', isNew: true,
     desc: {
-      es: 'Onchain.cc es una terminal de trading autocustodiada con perpetuos, spot, memecoins, mercados de predicción y swaps. Seguimos su programa de recompensas Colosseum Season 2, pero ya no está entre los proyectos que revisamos. Si te interesa, comprueba en su web qué campañas siguen abiertas.',
-      en: 'Onchain.cc is a self-custodial trading terminal with perpetuals, spot, memecoins, prediction markets and swaps. We followed its Colosseum Season 2 rewards programme, but it is no longer one of the projects we review. If you are interested, check its website to see which campaigns are still open.'
+      es: 'Onchain.cc es una terminal de trading autocustodiada con perpetuos, spot, memecoins, mercados de predicción y swaps. Seguimos su programa de recompensas Colosseum Season 2.',
+      en: 'Onchain.cc is a self-custodial trading terminal with perpetuals, spot, memecoins, prediction markets and swaps. We follow its Colosseum Season 2 rewards programme.'
     },
     stats: { es: { roi: 'Variable', risk: 'Variable', time: 'Diaria', min: '$50' }, en: { roi: 'Variable', risk: 'Variable', time: 'Daily', min: '$50' } },
     gradient: 'linear-gradient(135deg, #064e3b, #22c55e)', image: '/onchain-cover.webp',
-    link: 'https://app.onchain.cc/?referral=75308D2B', refCode: '75308D2B', videoUrl: null, featured: false,
+    link: 'https://app.onchain.cc/?referral=75308D2B', refCode: '75308D2B', videoUrl: null, featured: true, featuredRow: 1,
   },
 ]
 
