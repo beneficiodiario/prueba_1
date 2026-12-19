@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 315" role="img" aria-label="Bitvavo">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1f4d"/><stop offset="1" stop-color="#60a5fa" stop-opacity=".55"/></linearGradient>
+<radialGradient id="r" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="#60a5fa" stop-opacity=".55"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></radialGradient></defs>
+<rect width="600" height="315" fill="#0b1f4d"/><rect width="600" height="315" fill="url(#g)"/><rect width="600" height="315" fill="url(#r)"/>
+<g stroke="#fff" stroke-opacity=".08"><path d="M0 0V315"/><path d="M75 0V315"/><path d="M150 0V315"/><path d="M225 0V315"/><path d="M300 0V315"/><path d="M375 0V315"/><path d="M450 0V315"/><path d="M525 0V315"/><path d="M600 0V315"/><path d="M0 0H600"/><path d="M0 75H600"/><path d="M0 150H600"/><path d="M0 225H600"/><path d="M0 300H600"/></g>
+<g fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><path d="M110 170V270M230 150V250M350 160V240M470 110V220"/><path d="M90 195H130V250H90ZM210 170H250V225H210ZM330 180H370V220H330ZM450 130H490V195H450Z"/></g>
+<text x="40" y="62" fill="#fff" font-family="Outfit, Segoe UI, sans-serif" font-size="40" font-weight="800">Bitvavo</text>
+<text x="40" y="96" fill="#fff" fill-opacity=".85" font-family="Inter, Segoe UI, sans-serif" font-size="20">Compra y vende cripto en euros</text>
+</svg>
