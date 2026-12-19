@@ -12,7 +12,7 @@
 
 import { translator, type Lang } from "@/lib/i18n";
 
-export type LinkCategory = "banco" | "inversion" | "cripto";
+export type LinkCategory = "banco" | "inversion" | "transferencias" | "cripto";
 
 /** Textos de la ficha que cambian con el idioma. */
 export interface LinkTexts {
@@ -43,6 +43,7 @@ export interface InterestLink extends LinkTexts {
 export const LINK_CATEGORIES: Record<LinkCategory, Record<Lang, string>> = {
   banco: { es: "Banco", en: "Bank" },
   inversion: { es: "Inversión", en: "Investing" },
+  transferencias: { es: "Transferencias", en: "Transfers" },
   cripto: { es: "Cripto", en: "Crypto" },
 };
 
@@ -54,7 +55,8 @@ export const INTEREST_LINKS: InterestLink[] = [
     tagline: "Fondos indexados y cuenta remunerada desde una app española",
     image: "/links/myinvestor.svg",
     accent: "#1e3a8a",
-    url: "https://myinvestor.es/",
+    url: "https://newapp.myinvestor.es/do/SIGNUP?promotionalCode=8KE8N",
+    code: "8KE8N",
     whatIs:
       "MyInvestor es un neobanco español que combina cuenta bancaria con inversión de bajo coste: fondos indexados, planes de pensiones indexados, carteras automatizadas (roboadvisor) y bróker de acciones y ETF.",
     benefits: [
@@ -67,8 +69,15 @@ export const INTEREST_LINKS: InterestLink[] = [
       "Alta 100 % online con DNI o NIE.",
       "Los depósitos están cubiertos por el Fondo de Garantía de Depósitos español hasta 100.000 € por titular.",
     ],
-    reward: "Bonificación por invitación según la promoción vigente. Consulta las condiciones exactas al registrarte con el enlace.",
-    watchOut: ["Invertir en fondos conlleva riesgo de pérdida.", "La remuneración de la cuenta puede cambiar o tener requisitos."],
+    reward: 
+      "25 € brutos si abres la cuenta con el enlace y, en los 3 meses siguientes, cumples una de estas condiciones: tener 1.000 € en la cuenta, contratar un depósito o invertir 100 € en fondos, carteras, planes o acciones y ETF.",
+    watchOut: [
+      "La promoción vale para cuentas abiertas hasta el 31 de diciembre de 2026.",
+      "Mantén el dinero o la inversión hasta que te abonen el premio, el mes siguiente a cumplir las condiciones. Quien te invita también tiene que cumplir una de ellas.",
+      "El premio lleva retención fiscal, así que recibirás algo menos de 25 €.",
+      "Invertir en fondos conlleva riesgo de pérdida.",
+      "La remuneración de la cuenta puede cambiar o tener requisitos.",
+    ],
     en: {
       tagline: "Index funds and an interest-bearing account in one Spanish app",
       whatIs:
@@ -83,13 +92,17 @@ export const INTEREST_LINKS: InterestLink[] = [
         "100% online sign-up with a Spanish DNI or NIE.",
         "Deposits are covered by the Spanish Deposit Guarantee Fund up to €100,000 per account holder.",
       ],
-      reward: "A referral bonus depending on the current promotion. Check the exact terms when you sign up with the link.",
+      reward: 
+        "€25 before tax if you open the account with the link and, within 3 months, meet one of these conditions: hold €1,000 in the account, open a fixed-term deposit, or invest €100 in funds, portfolios, pension plans, or stocks and ETFs.",
       watchOut: [
+        "The promotion applies to accounts opened by 31 December 2026.",
+        "Keep the money or investment in place until the reward is paid, the month after the conditions are met. The person inviting you must also meet one of them.",
+        "Tax is withheld from the reward, so you’ll receive a little less than €25.",
         "Investing in funds carries a risk of loss.",
         "The interest paid on the account may change or have requirements.",
       ],
     },
-    reviewedAt: "2026-12-12",
+    reviewedAt: "2026-12-19",
   },
   {
     slug: "openbank",
@@ -186,7 +199,7 @@ export const INTEREST_LINKS: InterestLink[] = [
     tagline: "Bróker y banco europeo con planes de inversión automáticos",
     image: "/links/trade-republic.svg",
     accent: "#0f172a",
-    url: "https://traderepublic.com/",
+    url: "https://refnocode.trade.re/kcfdmckr",
     whatIs:
       "Trade Republic es un bróker y banco alemán con licencia bancaria. Permite comprar acciones, ETF, bonos y criptomonedas, crear planes de inversión periódicos y tener una cuenta remunerada con tarjeta.",
     benefits: [
@@ -199,8 +212,14 @@ export const INTEREST_LINKS: InterestLink[] = [
       "Alta online con verificación de identidad.",
       "Efectivo protegido por el Fondo de Garantía de Depósitos alemán hasta 100.000 €.",
     ],
-    reward: "Recompensa por invitación según la campaña vigente (suele ser una acción o un importe tras la primera operación).",
-    watchOut: ["La declaración de la renta en España la haces tú: guarda los informes fiscales anuales."],
+    reward: 
+      "Una fracción de acción o ETF elegida al azar, de entre 5 € y 200 €, si abres la cuenta con el enlace y en los primeros 21 días ingresas 100 € y haces 3 inversiones.",
+    watchOut: [
+      "Los planes de inversión no cuentan para las 3 inversiones de la promoción.",
+      "La acción o el ETF de regalo queda bloqueado 90 días y su valor puede bajar.",
+      "Invertir conlleva riesgo de pérdida.",
+      "La declaración de la renta en España la haces tú: guarda los informes fiscales anuales.",
+    ],
     en: {
       tagline: "European broker and bank with automatic investment plans",
       whatIs:
@@ -215,10 +234,113 @@ export const INTEREST_LINKS: InterestLink[] = [
         "Online sign-up with identity verification.",
         "Cash protected by the German Deposit Guarantee Scheme up to €100,000.",
       ],
-      reward: "A referral reward depending on the current campaign (usually a share or a cash amount after your first trade).",
-      watchOut: ["In Spain you file your own tax return: keep the annual tax reports."],
+      reward: 
+        "A randomly chosen fraction of a share or ETF worth between €5 and €200, if you open the account with the link and, within the first 21 days, deposit €100 and make 3 investments.",
+      watchOut: [
+        "Investment plans don’t count towards the 3 investments the promotion requires.",
+        "The free share or ETF is locked for 90 days and its value may fall.",
+        "Investing carries a risk of loss.",
+        "In Spain you file your own tax return: keep the annual tax reports.",
+      ],
     },
-    reviewedAt: "2026-12-12",
+    reviewedAt: "2026-12-19",
+  },
+  {
+    slug: "wise",
+    name: "Wise",
+    category: "transferencias",
+    tagline: "Cuenta y tarjeta para enviar y gastar en otras divisas",
+    image: "/links/wise.svg",
+    accent: "#163300",
+    url: "https://wise.com/invite/ahpc/javierr1802",
+    whatIs:
+      "Wise es una cuenta internacional para enviar, recibir, guardar y gastar dinero en varias divisas. Convierte al tipo de cambio medio del mercado y te enseña la comisión antes de confirmar.",
+    benefits: [
+      "Envíos a más de 40 divisas, con comisiones desde el 0,2 % según la divisa.",
+      "Sin cuota mensual: pagas solo por lo que usas.",
+      "Tarjeta de débito para pagar en el extranjero y retirar hasta 250 € al mes en cajeros sin comisión de Wise.",
+    ],
+    conditions: [
+      "Ser cliente nuevo y registrarte con el enlace.",
+      "Alta online con verificación de identidad.",
+      "Abrir la cuenta es gratis. Sin la invitación, la tarjeta cuesta 7 € una sola vez.",
+    ],
+    reward: "A elegir: la tarjeta gratis o una transferencia de hasta 500 € sin comisiones de Wise.",
+    watchOut: [
+      "Wise no es un banco: tu saldo no está cubierto por un fondo de garantía de depósitos. Lo protege manteniéndolo separado de su propio dinero.",
+      "Retirar más de 250 € al mes en cajeros tiene una comisión del 2,69 % sobre el exceso.",
+    ],
+    en: {
+      tagline: "An account and card for sending and spending in other currencies",
+      whatIs:
+        "Wise is an international account for sending, receiving, holding and spending money in several currencies. It converts at the mid-market exchange rate and shows you the fee before you confirm.",
+      benefits: [
+        "Send money in more than 40 currencies, with fees from 0.2% depending on the currency.",
+        "No monthly fee: you only pay for what you use.",
+        "A debit card for paying abroad and withdrawing up to €250 a month from ATMs with no Wise fee.",
+      ],
+      conditions: [
+        "You must be a new customer and sign up with the link.",
+        "Online sign-up with identity verification.",
+        "Opening the account is free. Without the invite, the card has a one-off cost of €7.",
+      ],
+      reward: "Your choice: a free card or one transfer of up to €500 with no Wise fees.",
+      watchOut: [
+        "Wise isn’t a bank: your balance isn’t covered by a deposit guarantee scheme. Wise protects it by keeping it separate from its own money.",
+        "Withdrawing more than €250 a month from ATMs costs 2.69% of the amount above that.",
+      ],
+    },
+    reviewedAt: "2026-12-19",
+  },
+  {
+    slug: "bitvavo",
+    name: "Bitvavo",
+    category: "cripto",
+    tagline: "Exchange europeo para comprar y vender criptomonedas en euros",
+    image: "/links/bitvavo.svg",
+    accent: "#0b1f4d",
+    url: "https://bitvavo.com/invite?a=A97B96CDE7",
+    code: "A97B96CDE7",
+    whatIs:
+      "Bitvavo es una plataforma neerlandesa para comprar, vender y guardar criptomonedas con euros. Tiene licencia europea MiCA, concedida por el supervisor de los Países Bajos (AFM).",
+    benefits: [
+      "Compras y vendes criptomonedas directamente en euros.",
+      "Empresa autorizada y supervisada en la Unión Europea.",
+      "Los primeros 10.000 € que operes con la invitación no tienen comisiones.",
+    ],
+    conditions: [
+      "Ser cliente nuevo, mayor de edad y residente en un país donde esté la campaña.",
+      "Registrarte con el enlace o el código: después ya no se puede añadir.",
+      "Verificar tu identidad y tu cuenta bancaria.",
+    ],
+    reward: "20 € en bitcoin si te registras con el enlace y operas 500 € en un plazo de 7 días. Además, los primeros 10.000 € que operes no tienen comisiones.",
+    watchOut: [
+      "La campaña admite un máximo de 5 invitados por enlace: antes de operar, confirma en tu cuenta de Bitvavo que el premio sigue disponible.",
+      "Los 20 € no se pueden retirar durante 180 días, y su valor puede bajar en ese tiempo.",
+      "Las criptomonedas son muy volátiles: puedes perder todo lo que inviertas. No operes 500 € solo por conseguir el premio.",
+    ],
+    en: {
+      tagline: "A European exchange for buying and selling crypto in euros",
+      whatIs:
+        "Bitvavo is a Dutch platform for buying, selling and storing crypto with euros. It holds a European MiCA licence granted by the Dutch regulator (AFM).",
+      benefits: [
+        "Buy and sell crypto directly in euros.",
+        "A company authorised and supervised in the European Union.",
+        "No fees on the first €10,000 you trade with the invite.",
+      ],
+      conditions: [
+        "You must be a new customer, an adult and living in a country where the campaign is available.",
+        "Sign up with the link or code: it can’t be added later.",
+        "Verify your identity and your bank account.",
+      ],
+      reward: "€20 in bitcoin if you sign up with the link and trade €500 within 7 days. There are also no fees on the first €10,000 you trade.",
+      watchOut: [
+        "The campaign is limited to 5 invited people per link: before trading, check in your Bitvavo account that the reward is still available.",
+        "The €20 can’t be withdrawn for 180 days, and its value may fall during that time.",
+        "Crypto is highly volatile: you can lose everything you invest. Don’t trade €500 just to get the reward.",
+      ],
+    },
+    reviewedAt: "2026-12-19",
   },
 ];
 

@@ -581,7 +581,7 @@ export default async function DashboardPage() {
       {/* Links de interés: siempre al final */}
       <section aria-labelledby="links-interes" className="flex flex-col gap-3">
         <SectionHeading title={t("Links de interés", "Useful links")} href={routes.links} linkLabel={t("Ver todos", "View all")} id="links-interes" />
-        <LinksGrid links={INTEREST_LINKS} compact className="xl:grid-cols-4" />
+        <LinksGrid links={INTEREST_LINKS} compact className="xl:grid-cols-3" />
       </section>
     </div>
   );
