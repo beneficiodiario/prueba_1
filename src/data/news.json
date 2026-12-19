@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T13:40:08.821Z",
+  "updatedAt": "2026-12-19T12:57:58.538Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
@@ -23,136 +23,136 @@
       "tags": []
     },
     {
-      "id": "claude-ya-puede-escribir-por-ti-en-casi-cualquier-app-o-web-",
+      "id": "neel-nanda-el-cientifico-de-google-que-investigaba-la-caja-n",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Claude ya puede escribir por ti en casi cualquier app o web: basta con mantener pulsada una tecla y hablar",
-        "en": "Claude ya puede escribir por ti en casi cualquier app o web: basta con mantener pulsada una tecla y hablar"
+        "es": "Neel Nanda, el científico de Google que investigaba la caja negra de Gemini, dimite y advierte de un \"Chernóbil de la IA\"",
+        "en": "Neel Nanda, el científico de Google que investigaba la caja negra de Gemini, dimite y advierte de un \"Chernóbil de la IA\""
       },
       "summary": {
-        "es": "Anthropic presentó este jueves ‘quick write’, una función para su app de escritorio que convierte la voz en texto dentro de casi cualquier otro programa o web que estés viendo en el momento. Todavía está en beta, pero ya está disponible para Mac, Windows,…",
-        "en": "Anthropic presentó este jueves ‘quick write’, una función para su app de escritorio que convierte la voz en texto dentro de casi cualquier otro programa o web que estés viendo en el momento. Todavía está en beta, pero ya está disponible para Mac, Windows,…"
+        "es": "Neel Nanda, que durante tres años dirigió el equipo de interpretabilidad de Google DeepMind, abandona el barco. Ha anunciado su dimisión en un hilo de Twitter con una frase lapidaria: \"No creo que el campo vaya por buen camino para resolver a tiempo los…",
+        "en": "Neel Nanda, que durante tres años dirigió el equipo de interpretabilidad de Google DeepMind, abandona el barco. Ha anunciado su dimisión en un hilo de Twitter con una frase lapidaria: \"No creo que el campo vaya por buen camino para resolver a tiempo los…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/claude-puede-escribir-ti-casi-cualquier-app-web-basta-mantener-pulsada-tecla-hablar"
+        "url": "https://www.xataka.com/robotica-e-ia/neel-nanda-cientifico-google-que-investigaba-caja-negra-gemini-dimite-advierte-chernobil-ia"
       },
-      "publishedAt": "2026-12-18T10:18:00.000Z",
+      "publishedAt": "2026-12-19T08:25:16.000Z",
       "tags": []
     },
     {
-      "id": "binance-fija-plazos-para-su-defensa-postcuantica",
+      "id": "tras-hallazgos-de-ia-bitcoin-deja-en-segundo-plano-la-protec",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Binance fija plazos para su defensa postcuántica",
-        "en": "Binance fija plazos para su defensa postcuántica"
+        "es": "Tras hallazgos de IA, Bitcoin deja en segundo plano la protección postcuántica",
+        "en": "Tras hallazgos de IA, Bitcoin deja en segundo plano la protección postcuántica"
       },
       "summary": {
-        "es": "El exchange prevé modificar el almacenamiento de sus reservas de BTC antes de abril de 2027 y financiar el desarrollo de soluciones criptográficas. La nota Binance fija plazos para su defensa postcuántica se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "El exchange prevé modificar el almacenamiento de sus reservas de BTC antes de abril de 2027 y financiar el desarrollo de soluciones criptográficas. La nota Binance fija plazos para su defensa postcuántica se publicó primero en CriptoNoticias - Noticias de…"
+        "es": "Desarrolladores de BTC actualizaron su propuesta de firmas y priorizan una curva elíptica mayor a la actual, ante dudas sobre avances en matemática. La nota Tras hallazgos de IA, Bitcoin deja en segundo plano la protección postcuántica se publicó primero en…",
+        "en": "Desarrolladores de BTC actualizaron su propuesta de firmas y priorizan una curva elíptica mayor a la actual, ante dudas sobre avances en matemática. La nota Tras hallazgos de IA, Bitcoin deja en segundo plano la protección postcuántica se publicó primero en…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/binance-fija-plazos-defensa-postcuantica/"
+        "url": "https://www.criptonoticias.com/tecnologia/ia-matematica-criptografia-bitcoin-computacion-cuantica/"
       },
-      "publishedAt": "2026-12-18T10:19:01.000Z",
+      "publishedAt": "2026-12-19T04:56:31.000Z",
       "tags": []
     },
     {
-      "id": "tether-presenta-qvac-grid-y-promete-acelerar-la-inferencia-d",
+      "id": "hackean-a-proveedor-de-kyc-de-coinbase-y-otros-exchanges-de-",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Hackean a proveedor de KYC de Coinbase y otros exchanges de criptomonedas",
+        "en": "Hackean a proveedor de KYC de Coinbase y otros exchanges de criptomonedas"
+      },
+      "summary": {
+        "es": "La compañía corrigió la vulnerabilidad en pocas horas, pero todavía hay interrogantes sobre el alcance real de la información comprometida. La nota Hackean a proveedor de KYC de Coinbase y otros exchanges de criptomonedas se publicó primero en CriptoNoticias…",
+        "en": "La compañía corrigió la vulnerabilidad en pocas horas, pero todavía hay interrogantes sobre el alcance real de la información comprometida. La nota Hackean a proveedor de KYC de Coinbase y otros exchanges de criptomonedas se publicó primero en CriptoNoticias…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/hackean-proveedor-kyc-coinbase-okx-otros-exchanges/"
+      },
+      "publishedAt": "2026-12-19T00:22:22.000Z",
+      "tags": []
+    },
+    {
+      "id": "etf-de-oro-en-ee-uu-captaron-usd-50-000-millones-en-2025-mie",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Tether presenta QVAC Grid y promete acelerar la inferencia de IA en GPU",
-        "en": "Tether presenta QVAC Grid y promete acelerar la inferencia de IA en GPU"
+        "es": "ETF de oro en EE. UU. captaron USD $50.000 millones en 2025 mientras cayó la compra física",
+        "en": "ETF de oro en EE. UU. captaron USD $50.000 millones en 2025 mientras cayó la compra física"
       },
       "summary": {
-        "es": "Tether presentó QVAC Grid, un motor de inferencia de código abierto para ejecutar modelos de IA en GPU de propiedad privada. La empresa afirma que sus pruebas superaron a vLLM y SGLang en velocidad y uso de memoria, con resultados destacados en equipos…",
-        "en": "Tether presentó QVAC Grid, un motor de inferencia de código abierto para ejecutar modelos de IA en GPU de propiedad privada. La empresa afirma que sus pruebas superaron a vLLM y SGLang en velocidad y uso de memoria, con resultados destacados en equipos…"
+        "es": "Los ETF de oro en Estados Unidos recibieron cerca de USD $50.000 millones en 2025 y sumaron 437 toneladas, mientras las compras de lingotes y monedas bajaron 25%. Los datos apuntan a una preferencia por la exposición financiera al metal, no necesariamente a…",
+        "en": "Los ETF de oro en Estados Unidos recibieron cerca de USD $50.000 millones en 2025 y sumaron 437 toneladas, mientras las compras de lingotes y monedas bajaron 25%. Los datos apuntan a una preferencia por la exposición financiera al metal, no necesariamente a…"
       },
       "source": {
         "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/tecnologia/tether-presenta-qvac-grid-y-promete-acelerar-la-inferencia-de-ia-en-gpu/"
+        "url": "https://www.diariobitcoin.com/estados-unidos/etf-de-oro-en-ee-uu-captaron-usd-50-000-millones-en-2025-mientras-cayo-la-compra-fisica/"
       },
-      "publishedAt": "2026-12-18T13:28:08.000Z",
+      "publishedAt": "2026-12-19T11:50:59.000Z",
       "tags": []
     },
     {
-      "id": "american-bitcoin-de-eric-trump-desconectara-el-70-de-sus-equ",
+      "id": "apt-rebota-1-26-el-19-de-diciembre-de-2026-pero-sigue-bajo-p",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "APT rebota 1,26% el 19 de diciembre de 2026, pero sigue bajo presión estructural",
+        "en": "APT rebota 1,26% el 19 de diciembre de 2026, pero sigue bajo presión estructural"
+      },
+      "summary": {
+        "es": "APT avanza frente al cierre previo y acumula ganancias en el horizonte semanal, pero su cotización permanece por debajo de las medias móviles de largo plazo y el volumen diario no alcanza el promedio de 30 días. La cobertura reciente de DiarioBitcoin sobre…",
+        "en": "APT avanza frente al cierre previo y acumula ganancias en el horizonte semanal, pero su cotización permanece por debajo de las medias móviles de largo plazo y el volumen diario no alcanza el promedio de 30 días. La cobertura reciente de DiarioBitcoin sobre…"
+      },
+      "source": {
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/analisis/apt-rebota-126-el-19-de-diciembre-de-2026-pero-sigue-bajo-presion-estructural/"
+      },
+      "publishedAt": "2026-12-19T11:34:49.000Z",
+      "tags": []
+    },
+    {
+      "id": "hackers-usan-ia-para-mapear-todo-el-sistema-bancario-de-ee-u",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "American Bitcoin, de Eric Trump, desconectará el 70% de sus equipos mineros",
-        "en": "American Bitcoin, de Eric Trump, desconectará el 70% de sus equipos mineros"
+        "es": "Hackers usan IA para mapear todo el sistema bancario de EE. UU. y atacarlo",
+        "en": "Hackers usan IA para mapear todo el sistema bancario de EE. UU. y atacarlo"
       },
       "summary": {
-        "es": "Ante la caída del precio de bitcoin por debajo de su costo de producción, la compañía acordó apagar las máquinas el 31 de diciembre. La nota American Bitcoin, de Eric Trump, desconectará el 70% de sus equipos mineros se publicó primero en CriptoNoticias -…",
-        "en": "Ante la caída del precio de bitcoin por debajo de su costo de producción, la compañía acordó apagar las máquinas el 31 de diciembre. La nota American Bitcoin, de Eric Trump, desconectará el 70% de sus equipos mineros se publicó primero en CriptoNoticias -…"
+        "es": "El riesgo de una interrupción masiva todavía no se ha materializado, pero las intrusiones elevan la preocupación por la seguridad financiera. La nota Hackers usan IA para mapear todo el sistema bancario de EE. UU. y atacarlo se publicó primero en…",
+        "en": "El riesgo de una interrupción masiva todavía no se ha materializado, pero las intrusiones elevan la preocupación por la seguridad financiera. La nota Hackers usan IA para mapear todo el sistema bancario de EE. UU. y atacarlo se publicó primero en…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mineria/american-bitcoin-eric-trump-desconectara-70-equipos-mineria/"
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/hackers-usan-ia-mapear-todo-sistema-bancario-eeuu/"
       },
-      "publishedAt": "2026-12-18T12:55:22.000Z",
+      "publishedAt": "2026-12-18T23:29:04.000Z",
       "tags": []
     },
     {
-      "id": "lighter-monad-y-venice-token-se-rebelaron-contra-la-tendenci",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Lighter, Monad y Venice token «se rebelaron» contra la tendencia bajista de bitcoin",
-        "en": "Lighter, Monad y Venice token «se rebelaron» contra la tendencia bajista de bitcoin"
-      },
-      "summary": {
-        "es": "Avances criptográficos y postcuánticos, nuevos mercados y novedades en inteligencia artificial acompañan el repunte de estas 3 criptomonedas. La nota Lighter, Monad y Venice token «se rebelaron» contra la tendencia bajista de bitcoin se publicó primero en…",
-        "en": "Avances criptográficos y postcuánticos, nuevos mercados y novedades en inteligencia artificial acompañan el repunte de estas 3 criptomonedas. La nota Lighter, Monad y Venice token «se rebelaron» contra la tendencia bajista de bitcoin se publicó primero en…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/lighter-monad-venice-token-criptomonedas-bitcoin/"
-      },
-      "publishedAt": "2026-12-18T12:36:44.000Z",
-      "tags": []
-    },
-    {
-      "id": "volodimir-zelenski-trump-se-esta-poniendo-del-lado-de-rusia",
+      "id": "los-republicanos-se-rebelan-contra-trump-por-la-gestion-sobr",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Volodimir Zelenski: Trump “se está poniendo del lado de Rusia”",
-        "en": "Volodimir Zelenski: Trump “se está poniendo del lado de Rusia”"
+        "es": "Los republicanos se rebelan contra Trump por la gestión sobre el ‘caso Epstein’ y el escándalo de Nvidia",
+        "en": "Los republicanos se rebelan contra Trump por la gestión sobre el ‘caso Epstein’ y el escándalo de Nvidia"
       },
       "summary": {
-        "es": "El presidente de Ucrania calificó de “disparate” la afirmación del presidente de Estados Unidos, que aseguró que Vladimir Putin desea alcanzar un acuerdo.",
-        "en": "El presidente de Ucrania calificó de “disparate” la afirmación del presidente de Estados Unidos, que aseguró que Vladimir Putin desea alcanzar un acuerdo."
+        "es": "La debacle para los conservadores en las elecciones de medio mandato pasa factura al presidente y pone fin a la sumisión del Congreso",
+        "en": "La debacle para los conservadores en las elecciones de medio mandato pasa factura al presidente y pone fin a la sumisión del Congreso"
       },
       "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/volodimir-zelenski-trump-se-está-poniendo-del-lado-de-rusia/a-80260289?maca=spa-rss-sp-all-1122-rdf"
+        "name": "El País Mundo",
+        "url": "https://elpais.com/us/2026-12-19/los-republicanos-se-rebelan-contra-trump-por-la-gestion-sobre-el-caso-epstein-y-el-escandalo-de-nvidia.html"
       },
-      "publishedAt": "2026-12-17T21:59:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "banco-asiatico-de-inversion-en-infraestructura-proyectaria-u",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "Banco Asiático de Inversión en Infraestructura proyectaría un endeudamiento récord de USD 15.000 millones en 2027",
-        "en": "Banco Asiático de Inversión en Infraestructura proyectaría un endeudamiento récord de USD 15.000 millones en 2027"
-      },
-      "summary": {
-        "es": "El Banco Asiático de Inversión en Infraestructura (BAII) proyectaría captar USD 15.000 millones en 2027, un récord que, según South China Morning Post, responde a la demanda de préstamos y a la ampliación de su apoyo financiero. Cerca de la mitad de los…",
-        "en": "El Banco Asiático de Inversión en Infraestructura (BAII) proyectaría captar USD 15.000 millones en 2027, un récord que, según South China Morning Post, responde a la demanda de préstamos y a la ampliación de su apoyo financiero. Cerca de la mitad de los…"
-      },
-      "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/bancos-y-pagos-verticales/banco-asiatico-de-inversion-en-infraestructura-proyectaria-un-endeudamiento-record-de-usd-15-000-millones-en-2027/"
-      },
-      "publishedAt": "2026-12-18T13:03:31.000Z",
+      "publishedAt": "2026-12-19T04:30:00.000Z",
       "tags": []
     }
   ]
