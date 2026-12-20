@@ -1,25 +1,25 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T12:57:58.538Z",
+  "updatedAt": "2026-12-20T13:04:06.431Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "washington-quiere-convertir-la-ia-en-un-nuevo-proyecto-manha",
+      "id": "adobe-vivia-de-lo-dificil-que-era-usar-photoshop-su-problema",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Washington quiere convertir la IA en un nuevo Proyecto Manhattan. Su primer gran obstáculo son las personas que la están creando",
-        "en": "Washington quiere convertir la IA en un nuevo Proyecto Manhattan. Su primer gran obstáculo son las personas que la están creando"
+        "es": "Adobe vivía de lo difícil que era usar Photoshop. Su problema es que ahora la IA se lo pone fácil a todo el mundo",
+        "en": "Adobe vivía de lo difícil que era usar Photoshop. Su problema es que ahora la IA se lo pone fácil a todo el mundo"
       },
       "summary": {
-        "es": "Entre octubre y noviembre de este año ocurrió algo inédito en los servidores de pruebas de San Francisco. Mientras evaluaban modelos que aún no han salido al mercado, equipos de Anthropic, OpenAI y Google dieron con atajos matemáticos inesperados en…",
-        "en": "Entre octubre y noviembre de este año ocurrió algo inédito en los servidores de pruebas de San Francisco. Mientras evaluaban modelos que aún no han salido al mercado, equipos de Anthropic, OpenAI y Google dieron con atajos matemáticos inesperados en…"
+        "es": "En 1987, John Knoll le hizo una foto a su novia, Jennifer, en una playa de Bora Bora. Con ella hacía demostraciones de lo que estaba creando con su hermano Thomas, un programa llamado 'Photoshop'. Está considerada la primera foto \"photoshopeada\" de la…",
+        "en": "En 1987, John Knoll le hizo una foto a su novia, Jennifer, en una playa de Bora Bora. Con ella hacía demostraciones de lo que estaba creando con su hermano Thomas, un programa llamado 'Photoshop'. Está considerada la primera foto \"photoshopeada\" de la…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/washington-quiere-convertir-ia-nuevo-proyecto-manhattan-su-primer-gran-obstaculo-personas-que-estan-creando"
+        "url": "https://www.xataka.com/robotica-e-ia/adobe-vivia-dificil-que-era-usar-photoshop-su-problema-que-ahora-ia-se-pone-facil-a-todo-mundo"
       },
-      "publishedAt": "2026-12-18T10:01:16.000Z",
+      "publishedAt": "2026-12-20T10:01:10.000Z",
       "tags": []
     },
     {
@@ -42,117 +42,117 @@
       "tags": []
     },
     {
-      "id": "tras-hallazgos-de-ia-bitcoin-deja-en-segundo-plano-la-protec",
+      "id": "bitcoin-registra-la-mayor-migracion-cuantica-exposicion-cae-",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Tras hallazgos de IA, Bitcoin deja en segundo plano la protección postcuántica",
-        "en": "Tras hallazgos de IA, Bitcoin deja en segundo plano la protección postcuántica"
+        "es": "Bitcoin registra la mayor migración cuántica, exposición cae por debajo del 30%",
+        "en": "Bitcoin registra la mayor migración cuántica, exposición cae por debajo del 30%"
       },
       "summary": {
-        "es": "Desarrolladores de BTC actualizaron su propuesta de firmas y priorizan una curva elíptica mayor a la actual, ante dudas sobre avances en matemática. La nota Tras hallazgos de IA, Bitcoin deja en segundo plano la protección postcuántica se publicó primero en…",
-        "en": "Desarrolladores de BTC actualizaron su propuesta de firmas y priorizan una curva elíptica mayor a la actual, ante dudas sobre avances en matemática. La nota Tras hallazgos de IA, Bitcoin deja en segundo plano la protección postcuántica se publicó primero en…"
+        "es": "La proporción de Bitcoin expuesta a posibles ataques cuánticos ha caído por debajo del 30%, tras la mayor migración de su tipo en la historia de Bitcoin. En poco más de dos semanas, unos 77 mil millones de dólares en Bitcoin se han movido fuera de la…",
+        "en": "La proporción de Bitcoin expuesta a posibles ataques cuánticos ha caído por debajo del 30%, tras la mayor migración de su tipo en la historia de Bitcoin. En poco más de dos semanas, unos 77 mil millones de dólares en Bitcoin se han movido fuera de la…"
       },
       "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/ia-matematica-criptografia-bitcoin-computacion-cuantica/"
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/exposicion-cuantica-de-bitcoin-registra-migracion-por-debajo-de-30/"
       },
-      "publishedAt": "2026-12-19T04:56:31.000Z",
+      "publishedAt": "2026-12-20T10:16:14.000Z",
       "tags": []
     },
     {
-      "id": "hackean-a-proveedor-de-kyc-de-coinbase-y-otros-exchanges-de-",
+      "id": "si-todos-dejamos-nuestros-bitcoin-en-exchanges-y-terceros-qu",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Hackean a proveedor de KYC de Coinbase y otros exchanges de criptomonedas",
-        "en": "Hackean a proveedor de KYC de Coinbase y otros exchanges de criptomonedas"
+        "es": "Si todos dejamos nuestros bitcoin en exchanges y terceros, ¿qué perdemos?",
+        "en": "Si todos dejamos nuestros bitcoin en exchanges y terceros, ¿qué perdemos?"
       },
       "summary": {
-        "es": "La compañía corrigió la vulnerabilidad en pocas horas, pero todavía hay interrogantes sobre el alcance real de la información comprometida. La nota Hackean a proveedor de KYC de Coinbase y otros exchanges de criptomonedas se publicó primero en CriptoNoticias…",
-        "en": "La compañía corrigió la vulnerabilidad en pocas horas, pero todavía hay interrogantes sobre el alcance real de la información comprometida. La nota Hackean a proveedor de KYC de Coinbase y otros exchanges de criptomonedas se publicó primero en CriptoNoticias…"
+        "es": "Dejar las monedas en un custodio puede ser sensato para cada uno y perjudicial si es lo que hacemos todos. La nota Si todos dejamos nuestros bitcoin en exchanges y terceros, ¿qué perdemos? se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum…",
+        "en": "Dejar las monedas en un custodio puede ser sensato para cada uno y perjudicial si es lo que hacemos todos. La nota Si todos dejamos nuestros bitcoin en exchanges y terceros, ¿qué perdemos? se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/hackean-proveedor-kyc-coinbase-okx-otros-exchanges/"
+        "url": "https://www.criptonoticias.com/editorial/autocustodia-bitcoin-custodios-que-perdemos/"
       },
-      "publishedAt": "2026-12-19T00:22:22.000Z",
+      "publishedAt": "2026-12-20T07:00:00.000Z",
       "tags": []
     },
     {
-      "id": "etf-de-oro-en-ee-uu-captaron-usd-50-000-millones-en-2025-mie",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "ETF de oro en EE. UU. captaron USD $50.000 millones en 2025 mientras cayó la compra física",
-        "en": "ETF de oro en EE. UU. captaron USD $50.000 millones en 2025 mientras cayó la compra física"
-      },
-      "summary": {
-        "es": "Los ETF de oro en Estados Unidos recibieron cerca de USD $50.000 millones en 2025 y sumaron 437 toneladas, mientras las compras de lingotes y monedas bajaron 25%. Los datos apuntan a una preferencia por la exposición financiera al metal, no necesariamente a…",
-        "en": "Los ETF de oro en Estados Unidos recibieron cerca de USD $50.000 millones en 2025 y sumaron 437 toneladas, mientras las compras de lingotes y monedas bajaron 25%. Los datos apuntan a una preferencia por la exposición financiera al metal, no necesariamente a…"
-      },
-      "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/estados-unidos/etf-de-oro-en-ee-uu-captaron-usd-50-000-millones-en-2025-mientras-cayo-la-compra-fisica/"
-      },
-      "publishedAt": "2026-12-19T11:50:59.000Z",
-      "tags": []
-    },
-    {
-      "id": "apt-rebota-1-26-el-19-de-diciembre-de-2026-pero-sigue-bajo-p",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "APT rebota 1,26% el 19 de diciembre de 2026, pero sigue bajo presión estructural",
-        "en": "APT rebota 1,26% el 19 de diciembre de 2026, pero sigue bajo presión estructural"
-      },
-      "summary": {
-        "es": "APT avanza frente al cierre previo y acumula ganancias en el horizonte semanal, pero su cotización permanece por debajo de las medias móviles de largo plazo y el volumen diario no alcanza el promedio de 30 días. La cobertura reciente de DiarioBitcoin sobre…",
-        "en": "APT avanza frente al cierre previo y acumula ganancias en el horizonte semanal, pero su cotización permanece por debajo de las medias móviles de largo plazo y el volumen diario no alcanza el promedio de 30 días. La cobertura reciente de DiarioBitcoin sobre…"
-      },
-      "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/analisis/apt-rebota-126-el-19-de-diciembre-de-2026-pero-sigue-bajo-presion-estructural/"
-      },
-      "publishedAt": "2026-12-19T11:34:49.000Z",
-      "tags": []
-    },
-    {
-      "id": "hackers-usan-ia-para-mapear-todo-el-sistema-bancario-de-ee-u",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Hackers usan IA para mapear todo el sistema bancario de EE. UU. y atacarlo",
-        "en": "Hackers usan IA para mapear todo el sistema bancario de EE. UU. y atacarlo"
-      },
-      "summary": {
-        "es": "El riesgo de una interrupción masiva todavía no se ha materializado, pero las intrusiones elevan la preocupación por la seguridad financiera. La nota Hackers usan IA para mapear todo el sistema bancario de EE. UU. y atacarlo se publicó primero en…",
-        "en": "El riesgo de una interrupción masiva todavía no se ha materializado, pero las intrusiones elevan la preocupación por la seguridad financiera. La nota Hackers usan IA para mapear todo el sistema bancario de EE. UU. y atacarlo se publicó primero en…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/hackers-usan-ia-mapear-todo-sistema-bancario-eeuu/"
-      },
-      "publishedAt": "2026-12-18T23:29:04.000Z",
-      "tags": []
-    },
-    {
-      "id": "los-republicanos-se-rebelan-contra-trump-por-la-gestion-sobr",
+      "id": "papa-acoge-con-esperanza-las-treguas-acordadas-por-ucrania-y",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Los republicanos se rebelan contra Trump por la gestión sobre el ‘caso Epstein’ y el escándalo de Nvidia",
-        "en": "Los republicanos se rebelan contra Trump por la gestión sobre el ‘caso Epstein’ y el escándalo de Nvidia"
+        "es": "Papa acoge con “esperanza” las treguas acordadas por Ucrania y Rusia",
+        "en": "Papa acoge con “esperanza” las treguas acordadas por Ucrania y Rusia"
       },
       "summary": {
-        "es": "La debacle para los conservadores en las elecciones de medio mandato pasa factura al presidente y pone fin a la sumisión del Congreso",
-        "en": "La debacle para los conservadores en las elecciones de medio mandato pasa factura al presidente y pone fin a la sumisión del Congreso"
+        "es": "Robert Prevost dijo esperar que el acuerdo sea respetado, y deseó que abra la puerta a un “alto al fuego definitivo y a un diálogo que conduzca a una paz justa”.",
+        "en": "Robert Prevost dijo esperar que el acuerdo sea respetado, y deseó que abra la puerta a un “alto al fuego definitivo y a un diálogo que conduzca a una paz justa”."
       },
       "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/us/2026-12-19/los-republicanos-se-rebelan-contra-trump-por-la-gestion-sobre-el-caso-epstein-y-el-escandalo-de-nvidia.html"
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/papa-acoge-con-esperanza-las-treguas-acordadas-por-ucrania-y-rusia/a-80267914?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-19T04:30:00.000Z",
+      "publishedAt": "2026-12-20T12:57:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "bitcoin-esta-mostrando-una-senal-poco-comun-que-antecedio-a-",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Bitcoin está mostrando una señal poco común que antecedió a un rally navideño del 26%",
+        "en": "Bitcoin está mostrando una señal poco común que antecedió a un rally navideño del 26%"
+      },
+      "summary": {
+        "es": "En diciembre de 2018, Bitcoin subió un 26% en solo nueve días después de meses de ventas constantes. Ahora, un patrón similar está apareciendo, ya que Bitcoin ha caído un 67% desde su máximo histórico. En el fondo de diciembre de 2018, aproximadamente el 60%…",
+        "en": "En diciembre de 2018, Bitcoin subió un 26% en solo nueve días después de meses de ventas constantes. Ahora, un patrón similar está apareciendo, ya que Bitcoin ha caído un 67% desde su máximo histórico. En el fondo de diciembre de 2018, aproximadamente el 60%…"
+      },
+      "source": {
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/patron-ciclo-bitcoin-rally-alivio-navidad/"
+      },
+      "publishedAt": "2026-12-20T06:30:29.000Z",
+      "tags": []
+    },
+    {
+      "id": "las-adolescentes-vulnerables-captadas-por-rusia-para-envenen",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Las adolescentes vulnerables captadas por Rusia para envenenar a soldados en Ucrania",
+        "en": "Las adolescentes vulnerables captadas por Rusia para envenenar a soldados en Ucrania"
+      },
+      "summary": {
+        "es": "Unos 60 soldados ucranianos han sido víctimas de esta táctica y varias de las sospechosas eran menores de edad, según la policía.",
+        "en": "Unos 60 soldados ucranianos han sido víctimas de esta táctica y varias de las sospechosas eran menores de edad, según la policía."
+      },
+      "source": {
+        "name": "BBC Mundo",
+        "url": "https://www.bbc.com/mundo/articles/crjwjjzg9479o?at_medium=RSS&amp;at_campaign=rss"
+      },
+      "publishedAt": "2026-12-20T04:54:48.000Z",
+      "tags": []
+    },
+    {
+      "id": "anthropic-llega-al-nasdaq-100-con-un-alza-de-casi-el-90-y-te",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "Anthropic llega al Nasdaq 100 con un alza de casi el 90% y Técnicas Reunidas vuelve al Ibex",
+        "en": "Anthropic llega al Nasdaq 100 con un alza de casi el 90% y Técnicas Reunidas vuelve al Ibex"
+      },
+      "summary": {
+        "es": "El laboratorio de inteligencia artificial se estrena el lunes en el índice tecnológico tras su debut en Bolsa hace un mes. La firma española de ingeniería sustituye a la filial de renovables de Acciona",
+        "en": "El laboratorio de inteligencia artificial se estrena el lunes en el índice tecnológico tras su debut en Bolsa hace un mes. La firma española de ingeniería sustituye a la filial de renovables de Acciona"
+      },
+      "source": {
+        "name": "Cinco Días",
+        "url": "https://cincodias.elpais.com/mercados-financieros/2026-12-20/anthropic-llega-al-nasdaq-100-con-un-alza-de-casi-el-90-y-tecnicas-reunidas-vuelve-al-ibex.html"
+      },
+      "publishedAt": "2026-12-20T04:30:01.000Z",
       "tags": []
     }
   ]
