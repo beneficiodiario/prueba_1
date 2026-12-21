@@ -2,13 +2,13 @@
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CircleCheck, ClipboardPaste, KeyRound, Layers, ShieldAlert, ShieldCheck } from "lucide-react";
+import { ChevronDown, CircleCheck, ClipboardPaste, KeyRound, Layers, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Chip, Field, Input, Select, Sheet } from "@/components/ui";
 import { translator, type Lang } from "@/lib/i18n";
 import { formatMoney, formatUnits } from "@/lib/money";
 import { detectSecret } from "@/server/chains/secrets";
-import { CHAINS, EVM_CHAIN_IDS, detectChains, getChainMeta, validateForChain } from "@/server/chains/validate";
+import { CHAINS, detectChains, getChainMeta, validateForChain } from "@/server/chains/validate";
 import { ChainLogo } from "./chain-logo";
 import { ClientApiError, walletsApi } from "./client-api";
 import { getSource, sources } from "./sources";
@@ -19,6 +19,9 @@ export interface AddWalletSheetProps {
   onClose: () => void;
   onAdded: (response: AddWalletResponse) => void;
 }
+
+/** Redes que se ven sin desplegar la lista (una dirección 0x… vale en más de 40). */
+const VISIBLE_NETWORKS = 8;
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -33,6 +36,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
   const [source, setSource] = useState<WalletSource>("ledger");
   const [address, setAddress] = useState("");
   const [pickedChain, setPickedChain] = useState<string | null>(null);
+  const [showAllNetworks, setShowAllNetworks] = useState(false);
   const [label, setLabel] = useState("");
   const [secretWarning, setSecretWarning] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
@@ -50,10 +54,12 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
   const help = getSource(source, lang);
   const trimmed = address.trim();
   const detected = useMemo(() => detectChains(trimmed), [trimmed]);
-  const isEvm = detected.length > 0 && detected.every((id) => EVM_CHAIN_IDS.includes(id));
+  // Una cuenta 0.0.x solo vale en Hedera; una 0x… vale en todas las redes EVM.
+  const isEvm = detected.includes("ethereum");
   const options = detected.length === 0 ? CHAINS.map((c) => c.id) : isEvm ? [ALL_EVM, ...detected] : detected;
   const fallbackChain = isEvm ? ALL_EVM : detected[0] ?? help.defaultChain;
   const chain = pickedChain && options.includes(pickedChain) ? pickedChain : fallbackChain;
+  const listed = options.filter((id, i) => showAllNetworks || i <= VISIBLE_NETWORKS || id === chain);
   const validation = trimmed ? validateForChain(chain === ALL_EVM ? "ethereum" : chain, trimmed, lang) : null;
   const isXpub = validation?.ok === true && validation.kind === "xpub";
   const showInvalid = validation !== null && !validation.ok && (touched || trimmed.length >= 26);
@@ -61,6 +67,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
   function reset() {
     setAddress("");
     setPickedChain(null);
+    setShowAllNetworks(false);
     setLabel("");
     setSecretWarning(null);
     setTouched(false);
@@ -144,6 +151,9 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
   }
 
   const chainList = (ids: string[]) => ids.map((id) => chainLabel(id, lang)).join(", ");
+  /** Con muchas redes, el número dice más que una lista de cuarenta nombres. */
+  const skippedList = (ids: string[]) =>
+    ids.length > VISIBLE_NETWORKS ? t(`otras ${ids.length} redes EVM`, `${ids.length} other EVM networks`) : chainList(ids);
   const added = result ? result.overview.wallets.filter((w) => result.added.includes(w.id)) : [];
 
   return (
@@ -196,7 +206,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
             ))}
             {result.skipped.length > 0 && (
               <p className="text-sm text-fg-muted">
-                {t(`Sin saldo en ${chainList(result.skipped)}: no las hemos añadido.`, `No balance on ${chainList(result.skipped)}, so we haven’t added them.`)}
+                {t(`Sin saldo en ${skippedList(result.skipped)}: no las hemos añadido.`, `No balance on ${skippedList(result.skipped)}, so we haven’t added them.`)}
               </p>
             )}
             {result.failed.length > 0 && (
@@ -334,7 +344,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
               </span>
               {detected.length > 0 ? (
                 <div role="group" aria-labelledby="network-label" className="flex flex-wrap gap-2">
-                  {options.map((id) => (
+                  {listed.map((id) => (
                     <Chip
                       key={id}
                       selected={chain === id}
@@ -344,6 +354,11 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
                       {chainLabel(id, lang)}
                     </Chip>
                   ))}
+                  {!showAllNetworks && listed.length < options.length && (
+                    <Chip onClick={() => setShowAllNetworks(true)} icon={<ChevronDown />}>
+                      {t(`Ver ${options.length - listed.length} redes más`, `Show ${options.length - listed.length} more networks`)}
+                    </Chip>
+                  )}
                 </div>
               ) : (
                 <Select aria-labelledby="network-label" value={chain} onChange={(e) => setPickedChain(e.target.value)}>
@@ -357,8 +372,8 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
               {chain === ALL_EVM && (
                 <p className="text-sm text-fg-subtle">
                   {t(
-                    "Revisaremos Ethereum, Arbitrum, OP, Base, Polygon y BNB Chain y añadiremos las que tengan saldo.",
-                    "We’ll check Ethereum, Arbitrum, OP, Base, Polygon and BNB Chain and add the ones with a balance.",
+                    `Revisaremos las ${detected.length} redes EVM y añadiremos las que tengan saldo.`,
+                    `We’ll check all ${detected.length} EVM networks and add the ones with a balance.`,
                   )}
                 </p>
               )}

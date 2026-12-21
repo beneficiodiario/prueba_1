@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAdapter } from "./index";
+import { EVM_CHAIN_IDS, getAdapter } from "./index";
 
 /**
  * Comprobación contra las fuentes públicas reales (no se ejecuta por defecto):
@@ -15,6 +15,8 @@ const CASES: { chain: string; address: string; note: string }[] = [
   { chain: "base", address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", note: "vitalik.eth" },
   { chain: "polygon", address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", note: "vitalik.eth" },
   { chain: "bsc", address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", note: "vitalik.eth" },
+  ...EVM_CHAIN_IDS.slice(6).map((chain) => ({ chain, address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", note: "vitalik.eth" })),
+  { chain: "hedera", address: "0.0.7290960", note: "vitalik.eth por id de cuenta" },
   { chain: "solana", address: "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY", note: "toly.sol" },
   { chain: "litecoin", address: "LQTpS3VaYTjCr4s9Y1t5zbeY26zevf7Fb3", note: "dirección pública conocida" },
   { chain: "dogecoin", address: "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L", note: "dirección pública conocida" },

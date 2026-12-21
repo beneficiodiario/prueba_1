@@ -5,6 +5,7 @@ import { INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
 import { faq } from "@/components/marketing/content";
 import { LANG_COOKIE, LANG_COOKIE_MAX_AGE } from "@/lib/i18n";
 import { legal } from "@/lib/site";
+import { CHAIN_IDS } from "@/server/chains/catalog";
 import { CONSENT_STORAGE_KEY } from "./consent-store";
 import * as legalData from "./legal-data";
 import {
@@ -129,10 +130,9 @@ describe("inventario de cookies y almacenamiento", () => {
 
 describe("afirmaciones públicas frente al código", () => {
   it("las redes de wallets coinciden con las que valida el servidor", () => {
-    const validate = source("src/server/chains/validate.ts");
-    const ids = [...validate.matchAll(/\{ id: "([a-z]+)", name: "/g)].map((m) => m[1]);
-    expect(ids).toHaveLength(walletNetworks.length);
-    expect(walletNetworks).toHaveLength(12);
+    expect(walletNetworks).toHaveLength(CHAIN_IDS.length);
+    expect(walletNetworks[0]).toBe("Bitcoin (dirección o xpub)");
+    for (const name of ["Ethereum", "Avalanche C-Chain", "Hedera", "Solana"]) expect(walletNetworks).toContain(name);
   });
 
   it("las fuentes de precios citadas incluyen los respaldos de cripto que usa el servidor", () => {

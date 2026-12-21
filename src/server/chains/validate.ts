@@ -6,42 +6,10 @@ import { bech32, bech32m } from "@scure/base";
 import { translator, type Lang } from "@/lib/i18n";
 import { decodeBase58, decodeBase58Check, decodeXrpBase58Check, toChecksumAddress } from "./encoding";
 import { detectSecret } from "./secrets";
-import type { ChainFamily, ValidateResult } from "./types";
+import { CHAIN_IDS, EVM_CHAIN_IDS, getChainMeta } from "./catalog";
+import type { ValidateResult } from "./types";
 
-export interface ChainMeta {
-  id: string;
-  name: string;
-  nativeSymbol: string;
-  family: ChainFamily;
-  /** Color de marca para el icono. */
-  color: string;
-  /** Admite claves públicas extendidas (xpub/ypub/zpub). */
-  supportsXpub: boolean;
-  /** Plantilla de URL del explorador público para ver la dirección. */
-  explorer: string;
-}
-
-export const CHAINS: readonly ChainMeta[] = [
-  { id: "bitcoin", name: "Bitcoin", nativeSymbol: "BTC", family: "utxo", color: "#F7931A", supportsXpub: true, explorer: "https://mempool.space/address/{a}" },
-  { id: "ethereum", name: "Ethereum", nativeSymbol: "ETH", family: "evm", color: "#627EEA", supportsXpub: false, explorer: "https://eth.blockscout.com/address/{a}" },
-  { id: "arbitrum", name: "Arbitrum One", nativeSymbol: "ETH", family: "evm", color: "#28A0F0", supportsXpub: false, explorer: "https://arbitrum.blockscout.com/address/{a}" },
-  { id: "optimism", name: "OP Mainnet", nativeSymbol: "ETH", family: "evm", color: "#FF0420", supportsXpub: false, explorer: "https://explorer.optimism.io/address/{a}" },
-  { id: "base", name: "Base", nativeSymbol: "ETH", family: "evm", color: "#0052FF", supportsXpub: false, explorer: "https://base.blockscout.com/address/{a}" },
-  { id: "polygon", name: "Polygon", nativeSymbol: "POL", family: "evm", color: "#8247E5", supportsXpub: false, explorer: "https://polygon.blockscout.com/address/{a}" },
-  { id: "bsc", name: "BNB Chain", nativeSymbol: "BNB", family: "evm", color: "#F0B90B", supportsXpub: false, explorer: "https://bscscan.com/address/{a}" },
-  { id: "solana", name: "Solana", nativeSymbol: "SOL", family: "solana", color: "#9945FF", supportsXpub: false, explorer: "https://solscan.io/account/{a}" },
-  { id: "litecoin", name: "Litecoin", nativeSymbol: "LTC", family: "utxo", color: "#345D9D", supportsXpub: false, explorer: "https://litecoinspace.org/address/{a}" },
-  { id: "dogecoin", name: "Dogecoin", nativeSymbol: "DOGE", family: "utxo", color: "#C2A633", supportsXpub: false, explorer: "https://blockchair.com/dogecoin/address/{a}" },
-  { id: "xrp", name: "XRP Ledger", nativeSymbol: "XRP", family: "xrp", color: "#3A87F5", supportsXpub: false, explorer: "https://livenet.xrpl.org/accounts/{a}" },
-  { id: "tron", name: "Tron", nativeSymbol: "TRX", family: "tron", color: "#EF0027", supportsXpub: false, explorer: "https://tronscan.org/#/address/{a}" },
-];
-
-export const CHAIN_IDS = CHAINS.map((c) => c.id);
-export const EVM_CHAIN_IDS = CHAINS.filter((c) => c.family === "evm").map((c) => c.id);
-
-export function getChainMeta(id: string): ChainMeta | undefined {
-  return CHAINS.find((c) => c.id === id);
-}
+export { CHAINS, CHAIN_IDS, EVM_CHAIN_IDS, getChainMeta, type ChainMeta } from "./catalog";
 
 /* ------------------------------------------------------------------ */
 /* UTXO (Bitcoin, Litecoin, Dogecoin)                                  */
@@ -228,6 +196,22 @@ export function validateEvmAddress(input: string, lang: Lang = "es"): ValidateRe
   return { ok: true, normalized: checksummed, kind: "address" };
 }
 
+/** Hedera admite el id de cuenta (0.0.12345, el que enseñan HashPack y Ledger) y la dirección EVM (0x…). */
+export function validateHederaAccount(input: string, lang: Lang = "es"): ValidateResult {
+  const value = input.trim();
+  if (value.startsWith("0x")) return validateEvmAddress(value, lang);
+  // Algunas wallets añaden un código de control de 5 letras al copiar (0.0.12345-abcde): no forma parte del id.
+  const id = /^(0\.0\.[1-9]\d{0,18})(?:-[a-z]{5})?$/.exec(value)?.[1];
+  if (id) return { ok: true, normalized: id, kind: "address" };
+  return {
+    ok: false,
+    reason: translator(lang)(
+      "Una cuenta de Hedera tiene la forma 0.0.12345, o es una dirección EVM que empieza por 0x.",
+      "A Hedera account looks like 0.0.12345, or is an EVM address starting with 0x.",
+    ),
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Solana, XRP, Tron                                                   */
 /* ------------------------------------------------------------------ */
@@ -287,6 +271,8 @@ function rawValidate(chain: string, input: string, lang: Lang = "es"): ValidateR
       return validateXrpAddress(input, lang);
     case "tron":
       return validateTronAddress(input, lang);
+    case "hedera":
+      return validateHederaAccount(input, lang);
     default:
       return meta.family === "evm" ? validateEvmAddress(input, lang) : { ok: false, reason: t("Red no soportada.", "Unsupported network.") };
   }
@@ -316,7 +302,7 @@ export function validateForChain(chain: string, input: string, lang: Lang = "es"
   const others = detectChains(value).filter((id) => id !== chain);
   const meta = getChainMeta(chain);
   if (others.length > 0 && meta) {
-    const isEvm = others.every((id) => EVM_CHAIN_IDS.includes(id));
+    const isEvm = others.length > 1 && others.every((id) => EVM_CHAIN_IDS.includes(id));
     const where = isEvm ? t("una red EVM (Ethereum, Base, Polygon…)", "an EVM network (Ethereum, Base, Polygon…)") : (getChainMeta(others[0])?.name ?? others[0]);
     return {
       ok: false,
