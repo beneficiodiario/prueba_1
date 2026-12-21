@@ -29,6 +29,7 @@ vi.mock("@/server/market", async (importOriginal) => {
 
 const service = await import("./service");
 const { ApiError } = await import("@/server/api");
+const { EVM_CHAIN_IDS } = await import("@/server/chains");
 
 const BTC_ADDR = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4";
 const BTC_ADDR_2 = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
@@ -272,7 +273,7 @@ describe("todas las redes EVM", () => {
     const r = await service.addWalletAllEvm(userId, { address: EVM_ADDR, label: "MetaMask", source: "metamask" });
     expect(r.added).toHaveLength(2);
     expect(r.failed).toEqual(["bsc"]);
-    expect(r.skipped.sort()).toEqual(["arbitrum", "optimism", "polygon"]);
+    expect([...r.skipped].sort()).toEqual(EVM_CHAIN_IDS.filter((c) => !["ethereum", "base", "bsc"].includes(c)).sort());
     const overview = await service.getWallets(userId, "USD");
     expect(overview.wallets.map((w) => [w.chain, w.label])).toEqual([
       ["ethereum", "MetaMask · Ethereum"],

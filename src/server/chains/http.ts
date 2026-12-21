@@ -203,3 +203,16 @@ export async function jsonRpcBatch<T>(url: string, calls: { method: string; para
   }
   return out;
 }
+
+/** Como `jsonRpcBatch`, para nodos sin lotes: una petición por llamada (null si esa llamada falló). */
+export async function jsonRpcEach<T>(url: string, calls: { method: string; params: unknown }[], timeoutMs?: number): Promise<(T | null)[]> {
+  return Promise.all(
+    calls.map((c) =>
+      jsonRpc<T>(url, c.method, c.params, timeoutMs).catch((error: unknown) => {
+        // Igual que en un lote: solo el error de esa llamada es null; un fallo de red pasa al siguiente nodo.
+        if (error instanceof RpcError) return null;
+        throw error;
+      }),
+    ),
+  );
+}

@@ -265,6 +265,56 @@ describe("adaptadores con fetch simulado", () => {
     expect(syms).toContainEqual(["4UAK…NbUT", null]);
   });
 
+  it("Hedera: HBAR + HTS catalogados por id de cuenta; una dirección sin cuenta tiene saldo 0", async () => {
+    const calls = mockFetch((url) => {
+      if (url.includes("/accounts/0.0.7290960?")) {
+        return { json: { balance: { balance: 7911677920, tokens: [{ token_id: "0.0.456858", balance: 2500000 }, { token_id: "0.0.7893707", balance: 9 }] } } };
+      }
+    });
+    const out = await getAdapter("hedera")!.fetchBalances("0.0.7290960");
+    expect(out.map((b) => [b.symbol, b.amount, b.coingeckoId])).toEqual([
+      ["HBAR", 79.1167792, "hedera-hashgraph"],
+      ["USDC", 2.5, "usd-coin"],
+    ]);
+    expect(await getAdapter("hedera")!.fetchBalances(VITALIK)).toMatchObject([{ symbol: "HBAR", amount: 0 }]);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("Hedera: con la lista de tokens llena pide los del catálogo uno a uno", async () => {
+    const full = Array.from({ length: 100 }, (_, i) => ({ token_id: `0.0.${9_000_000 + i}`, balance: 1 }));
+    mockFetch((url) => {
+      if (url.includes("/tokens?token.id=0.0.456858&")) return { json: { tokens: [{ token_id: "0.0.456858", balance: 1000000 }] } };
+      if (url.includes("/tokens?")) return { json: { tokens: [] } };
+      return { json: { balance: { balance: 100000000, tokens: full } } };
+    });
+    const out = await getAdapter("hedera")!.fetchBalances("0.0.5");
+    expect(out.map((b) => [b.symbol, b.amount])).toEqual([["HBAR", 1], ["USDC", 1]]);
+  });
+
+  it("Celo: el contrato que refleja CELO no se cuenta dos veces", async () => {
+    mockFetch((url) => {
+      if (url.endsWith("/token-balances")) {
+        const token = (address_hash: string, symbol: string, decimals: string) => ({ value: "1000000000000000000", token: { address_hash, symbol, name: symbol, decimals, type: "ERC-20" } });
+        return { json: [token("0x471EcE3750Da237f93B8E339c536989b8978a438", "CELO", "18"), token("0xD221812de1BD094f35587EE8E174B07B6167D9Af", "WETH", "18")] };
+      }
+      if (url.includes("celo-rpc")) return { json: { jsonrpc: "2.0", id: 1, result: "0xde0b6b3a7640000" } };
+    });
+    const out = await getAdapter("celo")!.fetchBalances(VITALIK);
+    expect(out.map((b) => [b.symbol, b.amount])).toEqual([["CELO", 1], ["WETH", 1]]);
+  });
+
+  it("Ronin: su nodo no admite lotes, los tokens se piden de uno en uno", async () => {
+    const calls = mockFetch((_url, body) => {
+      if (Array.isArray(body)) return { status: 400, json: {} };
+      const b = body as { method: string; params: [{ to: string }] };
+      const axs = b.method === "eth_call" && b.params[0].to === "0x97a9107C1793BC407d6F527b77e7fff4D812bece";
+      return { json: { jsonrpc: "2.0", id: 1, result: axs ? "0x1bc16d674ec80000" : "0x0" } };
+    });
+    const out = await getAdapter("ronin")!.fetchBalances(VITALIK);
+    expect(out.map((b) => [b.symbol, b.amount])).toEqual([["RON", 0], ["AXS", 2]]);
+    expect(calls.some((c) => Array.isArray(c.body))).toBe(false);
+  });
+
   it("Dogecoin: BlockCypher limitado → Blockchair", async () => {
     mockFetch((url) => {
       if (url.includes("blockcypher")) return { status: 429, text: "limit" };

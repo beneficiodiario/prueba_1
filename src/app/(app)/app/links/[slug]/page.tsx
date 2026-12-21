@@ -29,9 +29,9 @@ export default async function InterestLinkPage({ params }: Params) {
     <article className="mx-auto flex max-w-3xl flex-col gap-6">
       <PageHeader title={link.name} subtitle={texts.tagline} back={{ href: routes.links, label: t("Links de interés", "Useful links") }} className="pb-0" />
 
-      <div className="relative aspect-[1200/630] overflow-hidden rounded-blob shadow-e2" style={{ background: link.accent }}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- imagen promocional local */}
-        <img src={link.image} alt={t(`Imagen promocional de ${link.name}`, `${link.name} promotional image`)} className="size-full object-cover" />
+      <div className="relative aspect-[1200/630] overflow-hidden rounded-blob border border-line shadow-e2" style={{ background: link.accent }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial, local */}
+        <img src={link.image} alt={t(`Logo de ${link.name}`, `${link.name} logo`)} className="size-full object-cover" />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

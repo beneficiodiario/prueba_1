@@ -39,7 +39,8 @@ import {
  * `withUserLock(userId, "carteras")`; las llamadas a las cadenas, siempre fuera.
  */
 
-export const MAX_WALLETS_PER_USER = 50;
+/** Una sola dirección 0x… puede ocupar más de 40 (una por red EVM con saldo). */
+export const MAX_WALLETS_PER_USER = 150;
 /** Una cartera se considera desactualizada a partir de este tiempo. */
 export const STALE_AFTER_MS = STALE_MS;
 const SUMMARY_STALE_MS = 30 * 60_000;

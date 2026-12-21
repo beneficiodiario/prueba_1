@@ -6,7 +6,7 @@ import { routes } from "@/lib/site";
 import { getI18n } from "@/server/i18n";
 import { LINK_CATEGORIES, linkTexts, type InterestLink } from "../catalog";
 
-/** Tarjetas de los links de interés: imagen promocional, nombre y una línea. Llevan a la ficha de lectura. */
+/** Tarjetas de los links de interés: logo oficial, nombre y una línea. Llevan a la ficha de lectura. */
 export async function LinksGrid({ links, compact = false, className }: { links: InterestLink[]; compact?: boolean; className?: string }) {
   const { t, lang } = await getI18n();
   return (
@@ -18,8 +18,8 @@ export async function LinksGrid({ links, compact = false, className }: { links: 
             href={`${routes.links}/${link.slug}`}
             className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface shadow-e1 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-e3 active:scale-[0.99]"
           >
-            <span className="relative block aspect-[1200/630] overflow-hidden" style={{ background: link.accent }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- imagen local o del anunciante, sin optimizador */}
+            <span className="relative block aspect-[1200/630] overflow-hidden border-b border-line" style={{ background: link.accent }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- logo oficial, local, sin optimizador */}
               <img
                 src={link.image}
                 alt=""

@@ -82,7 +82,8 @@ const en: LegalData = {
   chainDataSources: [
     "mempool.space and blockstream.info (Bitcoin)",
     "litecoinspace.org, BlockCypher and Blockchair (Litecoin and Dogecoin)",
-    "Blockscout instances and public RPC nodes (Ethereum, Arbitrum, Optimism, Base, Polygon and BNB Chain)",
+    "Blockscout instances and each network’s public RPC nodes (Ethereum and the other supported EVM networks)",
+    "Hedera Mirror Node (Hedera)",
     "public Solana RPC nodes",
     "public XRP Ledger servers",
     "TronGrid (Tron)",

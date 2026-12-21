@@ -2,6 +2,7 @@ import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dism
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE } from "@/lib/i18n";
 import { site } from "@/lib/site";
+import { CHAINS } from "@/server/chains/catalog";
 
 /**
  * Datos que alimentan los textos legales, la landing y /llms-full.txt. Edita aquí
@@ -99,27 +100,15 @@ export const marketDataSources = [
   "las API públicas de Coinbase y Binance (precios de criptomonedas cuando CoinGecko no responde)",
 ] as const;
 
-/** Redes de wallets admitidas (src/server/chains/validate.ts). */
-export const walletNetworks = [
-  "Bitcoin (dirección o xpub)",
-  "Ethereum",
-  "Arbitrum One",
-  "OP Mainnet",
-  "Base",
-  "Polygon",
-  "BNB Chain",
-  "Solana",
-  "Litecoin",
-  "Dogecoin",
-  "XRP Ledger",
-  "Tron",
-] as const;
+/** Redes de wallets admitidas (src/server/chains/catalog.ts). */
+export const walletNetworks: readonly string[] = CHAINS.map((c) => (c.supportsXpub ? `${c.name} (dirección o xpub)` : c.name));
 
 /** Servicios públicos de cadenas de bloques que consulta el servidor (src/server/chains). */
 export const chainDataSources = [
   "mempool.space y blockstream.info (Bitcoin)",
   "litecoinspace.org, BlockCypher y Blockchair (Litecoin y Dogecoin)",
-  "instancias de Blockscout y nodos RPC públicos (Ethereum, Arbitrum, Optimism, Base, Polygon y BNB Chain)",
+  "instancias de Blockscout y nodos RPC públicos de cada red (Ethereum y las demás redes EVM admitidas)",
+  "Hedera Mirror Node (Hedera)",
   "nodos RPC públicos de Solana",
   "servidores públicos del XRP Ledger",
   "TronGrid (Tron)",
