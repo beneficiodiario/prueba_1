@@ -67,6 +67,7 @@ const en: LegalData = {
     "investment trades",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",
+    "the link you add in the “Share your links” preview: only you can see it, and it is deleted 30 days after your last change",
     "your receipt photos, recompressed and without EXIF metadata or GPS location",
     "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, and your invite code",
     "your profile photo, if you upload one, cropped to 256 × 256 pixels, recompressed and without EXIF metadata or GPS location",
