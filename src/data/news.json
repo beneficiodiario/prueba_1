@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T13:04:06.431Z",
+  "updatedAt": "2026-12-21T16:40:19.239Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "adobe-vivia-de-lo-dificil-que-era-usar-photoshop-su-problema",
+      "id": "algunos-ceos-ya-no-confian-en-frenar-los-ciberataques-ahora-",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Adobe vivía de lo difícil que era usar Photoshop. Su problema es que ahora la IA se lo pone fácil a todo el mundo",
-        "en": "Adobe vivía de lo difícil que era usar Photoshop. Su problema es que ahora la IA se lo pone fácil a todo el mundo"
+        "es": "Algunos CEOs ya no confían en frenar los ciberataques: ahora pagan negociadores de rescates por adelantado",
+        "en": "Algunos CEOs ya no confían en frenar los ciberataques: ahora pagan negociadores de rescates por adelantado"
       },
       "summary": {
-        "es": "En 1987, John Knoll le hizo una foto a su novia, Jennifer, en una playa de Bora Bora. Con ella hacía demostraciones de lo que estaba creando con su hermano Thomas, un programa llamado 'Photoshop'. Está considerada la primera foto \"photoshopeada\" de la…",
-        "en": "En 1987, John Knoll le hizo una foto a su novia, Jennifer, en una playa de Bora Bora. Con ella hacía demostraciones de lo que estaba creando con su hermano Thomas, un programa llamado 'Photoshop'. Está considerada la primera foto \"photoshopeada\" de la…"
+        "es": "En los pasillos de la Cumbre de CEOs de Yale, celebrada la semana pasada en Manhattan, la conversación estrella entre los grandes directivos estadounidenses no iba sobre cómo crecer más rápido con inteligencia artificial, sino sobre cómo sobrevivir a ella.…",
+        "en": "En los pasillos de la Cumbre de CEOs de Yale, celebrada la semana pasada en Manhattan, la conversación estrella entre los grandes directivos estadounidenses no iba sobre cómo crecer más rápido con inteligencia artificial, sino sobre cómo sobrevivir a ella.…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/adobe-vivia-dificil-que-era-usar-photoshop-su-problema-que-ahora-ia-se-pone-facil-a-todo-mundo"
+        "url": "https://www.xataka.com/empresas-y-economia/algunos-ceos-no-confian-frenar-ciberataques-ahora-pagan-negociadores-rescates-adelantado"
       },
-      "publishedAt": "2026-12-20T10:01:10.000Z",
+      "publishedAt": "2026-12-21T10:11:24.000Z",
       "tags": []
     },
     {
-      "id": "neel-nanda-el-cientifico-de-google-que-investigaba-la-caja-n",
+      "id": "a-los-modelos-de-ia-abiertos-de-china-les-han-salido-al-fin-",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Neel Nanda, el científico de Google que investigaba la caja negra de Gemini, dimite y advierte de un \"Chernóbil de la IA\"",
-        "en": "Neel Nanda, el científico de Google que investigaba la caja negra de Gemini, dimite y advierte de un \"Chernóbil de la IA\""
+        "es": "A los modelos de IA abiertos de China les han salido al fin dignos competidores en EEUU y Europa. Pero dignos de verdad",
+        "en": "A los modelos de IA abiertos de China les han salido al fin dignos competidores en EEUU y Europa. Pero dignos de verdad"
       },
       "summary": {
-        "es": "Neel Nanda, que durante tres años dirigió el equipo de interpretabilidad de Google DeepMind, abandona el barco. Ha anunciado su dimisión en un hilo de Twitter con una frase lapidaria: \"No creo que el campo vaya por buen camino para resolver a tiempo los…",
-        "en": "Neel Nanda, que durante tres años dirigió el equipo de interpretabilidad de Google DeepMind, abandona el barco. Ha anunciado su dimisión en un hilo de Twitter con una frase lapidaria: \"No creo que el campo vaya por buen camino para resolver a tiempo los…"
+        "es": "Quienes usáis modelos de IA locales en vuestro PC o portátil lo sabéis bien: ya hacen muchas cosas realmente bien. En los últimos años las empresas chinas han dominado de forma feroz este mercado con una sorprendente generosidad, pero ahora varias…",
+        "en": "Quienes usáis modelos de IA locales en vuestro PC o portátil lo sabéis bien: ya hacen muchas cosas realmente bien. En los últimos años las empresas chinas han dominado de forma feroz este mercado con una sorprendente generosidad, pero ahora varias…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/neel-nanda-cientifico-google-que-investigaba-caja-negra-gemini-dimite-advierte-chernobil-ia"
+        "url": "https://www.xataka.com/robotica-e-ia/a-modelos-ia-abiertos-china-les-han-salido-al-fin-dignos-competidores-eeuu-europa-dignos-verdad"
       },
-      "publishedAt": "2026-12-19T08:25:16.000Z",
+      "publishedAt": "2026-12-21T13:45:17.000Z",
       "tags": []
     },
     {
-      "id": "bitcoin-registra-la-mayor-migracion-cuantica-exposicion-cae-",
+      "id": "3-eventos-economicos-en-estados-unidos-que-podrian-mover-a-b",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Bitcoin registra la mayor migración cuántica, exposición cae por debajo del 30%",
-        "en": "Bitcoin registra la mayor migración cuántica, exposición cae por debajo del 30%"
+        "es": "3 eventos económicos en Estados Unidos que podrían mover a Bitcoin antes de Navidad",
+        "en": "3 eventos económicos en Estados Unidos que podrían mover a Bitcoin antes de Navidad"
       },
       "summary": {
-        "es": "La proporción de Bitcoin expuesta a posibles ataques cuánticos ha caído por debajo del 30%, tras la mayor migración de su tipo en la historia de Bitcoin. En poco más de dos semanas, unos 77 mil millones de dólares en Bitcoin se han movido fuera de la…",
-        "en": "La proporción de Bitcoin expuesta a posibles ataques cuánticos ha caído por debajo del 30%, tras la mayor migración de su tipo en la historia de Bitcoin. En poco más de dos semanas, unos 77 mil millones de dólares en Bitcoin se han movido fuera de la…"
+        "es": "Bitcoin (BTC) enfrenta tres eventos económicos importantes en Estados Unidos durante una semana festiva con solo tres días completos de sesiones. El informe de inflación PCE de noviembre es el más relevante y podría cambiar las apuestas sobre una subida de…",
+        "en": "Bitcoin (BTC) enfrenta tres eventos económicos importantes en Estados Unidos durante una semana festiva con solo tres días completos de sesiones. El informe de inflación PCE de noviembre es el más relevante y podría cambiar las apuestas sobre una subida de…"
       },
       "source": {
         "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/exposicion-cuantica-de-bitcoin-registra-migracion-por-debajo-de-30/"
+        "url": "https://es.beincrypto.com/eventos-economicos-eeuu-bitcoin-semana-navidad/"
       },
-      "publishedAt": "2026-12-20T10:16:14.000Z",
+      "publishedAt": "2026-12-21T10:00:00.000Z",
       "tags": []
     },
     {
-      "id": "si-todos-dejamos-nuestros-bitcoin-en-exchanges-y-terceros-qu",
+      "id": "el-capital-salio-de-los-etf-de-bitcoin-mientras-que-ethereum",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Si todos dejamos nuestros bitcoin en exchanges y terceros, ¿qué perdemos?",
-        "en": "Si todos dejamos nuestros bitcoin en exchanges y terceros, ¿qué perdemos?"
+        "es": "El capital salió de los ETF de bitcoin mientras que Ethereum recuperó terreno",
+        "en": "El capital salió de los ETF de bitcoin mientras que Ethereum recuperó terreno"
       },
       "summary": {
-        "es": "Dejar las monedas en un custodio puede ser sensato para cada uno y perjudicial si es lo que hacemos todos. La nota Si todos dejamos nuestros bitcoin en exchanges y terceros, ¿qué perdemos? se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum…",
-        "en": "Dejar las monedas en un custodio puede ser sensato para cada uno y perjudicial si es lo que hacemos todos. La nota Si todos dejamos nuestros bitcoin en exchanges y terceros, ¿qué perdemos? se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum…"
+        "es": "Entre el 14 y el 18 de diciembre, los productos al contado de BTC perdieron USD 902 millones y los de ether captaron USD 47 millones. La nota El capital salió de los ETF de bitcoin mientras que Ethereum recuperó terreno se publicó primero en CriptoNoticias -…",
+        "en": "Entre el 14 y el 18 de diciembre, los productos al contado de BTC perdieron USD 902 millones y los de ether captaron USD 47 millones. La nota El capital salió de los ETF de bitcoin mientras que Ethereum recuperó terreno se publicó primero en CriptoNoticias -…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/editorial/autocustodia-bitcoin-custodios-que-perdemos/"
+        "url": "https://www.criptonoticias.com/mercados/capital-salio-etf-bitcoin-mientras-ethereum-recupero-terreno/"
       },
-      "publishedAt": "2026-12-20T07:00:00.000Z",
+      "publishedAt": "2026-12-21T15:37:23.000Z",
       "tags": []
     },
     {
-      "id": "papa-acoge-con-esperanza-las-treguas-acordadas-por-ucrania-y",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Papa acoge con “esperanza” las treguas acordadas por Ucrania y Rusia",
-        "en": "Papa acoge con “esperanza” las treguas acordadas por Ucrania y Rusia"
-      },
-      "summary": {
-        "es": "Robert Prevost dijo esperar que el acuerdo sea respetado, y deseó que abra la puerta a un “alto al fuego definitivo y a un diálogo que conduzca a una paz justa”.",
-        "en": "Robert Prevost dijo esperar que el acuerdo sea respetado, y deseó que abra la puerta a un “alto al fuego definitivo y a un diálogo que conduzca a una paz justa”."
-      },
-      "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/papa-acoge-con-esperanza-las-treguas-acordadas-por-ucrania-y-rusia/a-80267914?maca=spa-rss-sp-all-1122-rdf"
-      },
-      "publishedAt": "2026-12-20T12:57:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "bitcoin-esta-mostrando-una-senal-poco-comun-que-antecedio-a-",
+      "id": "el-rally-que-nunca-llego-por-que-bitcoin-no-cumplio-las-expe",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Bitcoin está mostrando una señal poco común que antecedió a un rally navideño del 26%",
-        "en": "Bitcoin está mostrando una señal poco común que antecedió a un rally navideño del 26%"
+        "es": "El rally que nunca llegó: por qué bitcoin no cumplió las expectativas de 2026",
+        "en": "El rally que nunca llegó: por qué bitcoin no cumplió las expectativas de 2026"
       },
       "summary": {
-        "es": "En diciembre de 2018, Bitcoin subió un 26% en solo nueve días después de meses de ventas constantes. Ahora, un patrón similar está apareciendo, ya que Bitcoin ha caído un 67% desde su máximo histórico. En el fondo de diciembre de 2018, aproximadamente el 60%…",
-        "en": "En diciembre de 2018, Bitcoin subió un 26% en solo nueve días después de meses de ventas constantes. Ahora, un patrón similar está apareciendo, ya que Bitcoin ha caído un 67% desde su máximo histórico. En el fondo de diciembre de 2018, aproximadamente el 60%…"
+        "es": "Las previsiones alcistas chocaron con un año marcado por salidas de capital, tasas elevadas y una demanda incapaz de sostener el precio de BTC. La nota El rally que nunca llegó: por qué bitcoin no cumplió las expectativas de 2026 se publicó primero en…",
+        "en": "Las previsiones alcistas chocaron con un año marcado por salidas de capital, tasas elevadas y una demanda incapaz de sostener el precio de BTC. La nota El rally que nunca llegó: por qué bitcoin no cumplió las expectativas de 2026 se publicó primero en…"
       },
       "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/patron-ciclo-bitcoin-rally-alivio-navidad/"
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/mercados/rally-nunca-llego-bitcoin-no-cumplio-expectativas-2026/"
       },
-      "publishedAt": "2026-12-20T06:30:29.000Z",
+      "publishedAt": "2026-12-21T09:00:00.000Z",
       "tags": []
     },
     {
-      "id": "las-adolescentes-vulnerables-captadas-por-rusia-para-envenen",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Las adolescentes vulnerables captadas por Rusia para envenenar a soldados en Ucrania",
-        "en": "Las adolescentes vulnerables captadas por Rusia para envenenar a soldados en Ucrania"
-      },
-      "summary": {
-        "es": "Unos 60 soldados ucranianos han sido víctimas de esta táctica y varias de las sospechosas eran menores de edad, según la policía.",
-        "en": "Unos 60 soldados ucranianos han sido víctimas de esta táctica y varias de las sospechosas eran menores de edad, según la policía."
-      },
-      "source": {
-        "name": "BBC Mundo",
-        "url": "https://www.bbc.com/mundo/articles/crjwjjzg9479o?at_medium=RSS&amp;at_campaign=rss"
-      },
-      "publishedAt": "2026-12-20T04:54:48.000Z",
-      "tags": []
-    },
-    {
-      "id": "anthropic-llega-al-nasdaq-100-con-un-alza-de-casi-el-90-y-te",
+      "id": "un-informe-calcula-en-20-644-millones-la-ganancia-que-obtuvi",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Anthropic llega al Nasdaq 100 con un alza de casi el 90% y Técnicas Reunidas vuelve al Ibex",
-        "en": "Anthropic llega al Nasdaq 100 con un alza de casi el 90% y Técnicas Reunidas vuelve al Ibex"
+        "es": "Un informe calcula en 20.644 millones la ganancia que obtuvieron los bancos españoles por tener el dinero aparcado en el BCE entre 2023 y…",
+        "en": "Un informe calcula en 20.644 millones la ganancia que obtuvieron los bancos españoles por tener el dinero aparcado en el BCE entre 2023 y…"
       },
       "summary": {
-        "es": "El laboratorio de inteligencia artificial se estrena el lunes en el índice tecnológico tras su debut en Bolsa hace un mes. La firma española de ingeniería sustituye a la filial de renovables de Acciona",
-        "en": "El laboratorio de inteligencia artificial se estrena el lunes en el índice tecnológico tras su debut en Bolsa hace un mes. La firma española de ingeniería sustituye a la filial de renovables de Acciona"
+        "es": "La cifra en la eurozona se eleva hasta los 313.081 millones, gracias al alza de tipos tras la guerra de Ucrania. Su retribución por parte del banco central dañó los ingresos de los Tesoros nacionales",
+        "en": "La cifra en la eurozona se eleva hasta los 313.081 millones, gracias al alza de tipos tras la guerra de Ucrania. Su retribución por parte del banco central dañó los ingresos de los Tesoros nacionales"
       },
       "source": {
         "name": "Cinco Días",
-        "url": "https://cincodias.elpais.com/mercados-financieros/2026-12-20/anthropic-llega-al-nasdaq-100-con-un-alza-de-casi-el-90-y-tecnicas-reunidas-vuelve-al-ibex.html"
+        "url": "https://cincodias.elpais.com/companias/2026-12-21/un-informe-calcula-en-20644-millones-el-dinero-cobrado-por-los-bancos-espanoles-por-la-facilidad-de-deposito-entre-2023-y-2025.html"
       },
-      "publishedAt": "2026-12-20T04:30:01.000Z",
+      "publishedAt": "2026-12-21T04:45:01.000Z",
+      "tags": []
+    },
+    {
+      "id": "openai-presenta-gpt-ada-para-voyager-resultados-citados-en-u",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "OpenAI presenta GPT-Ada para Voyager; resultados citados en un resumen no tienen metodología pública",
+        "en": "OpenAI presenta GPT-Ada para Voyager; resultados citados en un resumen no tienen metodología pública"
+      },
+      "summary": {
+        "es": "OpenAI presentó GPT-Ada como el primer modelo disponible dentro de Voyager, un programa de acceso selectivo. Un resumen de @kimmonismus le atribuye avances en Codex, diseño de chips, robótica y generación de video, pero no detalla la metodología de las…",
+        "en": "OpenAI presentó GPT-Ada como el primer modelo disponible dentro de Voyager, un programa de acceso selectivo. Un resumen de @kimmonismus le atribuye avances en Codex, diseño de chips, robótica y generación de video, pero no detalla la metodología de las…"
+      },
+      "source": {
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/tecnologia/openai-presenta-gpt-ada-para-voyager-resultados-citados-en-un-resumen-no-tienen-metodologia-publica/"
+      },
+      "publishedAt": "2026-12-21T15:50:02.000Z",
+      "tags": []
+    },
+    {
+      "id": "rusia-restablece-el-trafico-ferroviario-por-el-puente-de-cri",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Rusia restablece el tráfico ferroviario por el puente de Crimea",
+        "en": "Rusia restablece el tráfico ferroviario por el puente de Crimea"
+      },
+      "summary": {
+        "es": "Más de 200 drones y misiles ucranianos atacaron la infraestructura estratégica que conecta la península anexionada con Rusia. Los trenes de cercanías vuelven a circular, pero persisten las restricciones.",
+        "en": "Más de 200 drones y misiles ucranianos atacaron la infraestructura estratégica que conecta la península anexionada con Rusia. Los trenes de cercanías vuelven a circular, pero persisten las restricciones."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/rusia-restablece-el-tráfico-ferroviario-por-el-puente-de-crimea/a-80270000?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-21T10:54:00.000Z",
       "tags": []
     }
   ]
