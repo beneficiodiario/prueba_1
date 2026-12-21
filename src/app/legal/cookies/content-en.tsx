@@ -9,12 +9,12 @@ import { routes, site } from "@/lib/site";
 const { cookieInventory } = legalDataFor("en");
 
 export const title = "Cookie policy";
-export const description = `${site.name} only uses two first-party cookies, one to keep you signed in and one to remember your language, and local storage for your other preferences, with no analytics or advertising. Full list, duration and how to manage them.`;
+export const description = `${site.name} only uses two first-party cookies, one to keep you signed in and one to remember your language, and local storage for your other preferences, with no analytics or advertising cookies. Full list, duration and how to manage them.`;
 
 export const intro = (
   <p>
-    Short version: we only use what is essential for you to sign in and to remember your preferences. No advertising, no
-    analytics, no third parties.
+    Short version: we only use what is essential for you to sign in and to remember your preferences. No advertising,
+    analytics or third-party cookies. The ads in the application do not store anything on your device.
   </p>
 );
 

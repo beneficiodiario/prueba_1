@@ -54,8 +54,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { referrer } = await loadInvite(code);
   const title = inviteTitle(referrer, t);
   const description = t(
-    `${site.name}, la app de BeneficioDiario para controlar gastos, tickets e inversiones. Gratis y sin publicidad.`,
-    `${site.name}, the BeneficioDiario app for keeping track of expenses, receipts and investments. Free and ad-free.`,
+    `${site.name}, la app de BeneficioDiario para controlar gastos, tickets e inversiones. Gratis y sin rastreadores.`,
+    `${site.name}, the BeneficioDiario app for keeping track of expenses, receipts and investments. Free, with no trackers.`,
   );
   // La imagen la ponen `opengraph-image` y `twitter-image` de esta carpeta.
   return {
@@ -92,7 +92,7 @@ export default async function InvitePage({ params }: Props) {
             )}
           </h1>
           <p className="mt-3 text-lg text-fg-muted">
-            {t("Tu dinero, en un solo flujo. Gratis y sin publicidad.", "Your money, in one flow. Free and ad-free.")}
+            {t("Tu dinero, en un solo flujo. Gratis y sin rastreadores.", "Your money, in one flow. Free, with no trackers.")}
           </p>
 
           <ul className="mt-8 flex w-full flex-col gap-2.5 text-left">

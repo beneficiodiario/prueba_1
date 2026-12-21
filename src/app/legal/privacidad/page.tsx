@@ -147,6 +147,10 @@ const sections: LegalSection[] = [
             idioma también antes de entrar.
           </li>
           <li>
+            Que ya has visto el aviso sobre los anuncios o un anuncio, sin anotar cuál, para no enseñarte más de uno por
+            hora. La marca caduca sola: la del anuncio, en una hora; la del aviso, el día en que empiezan los anuncios.
+          </li>
+          <li>
             En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies y si
             has descartado la invitación a instalar la app. Lo detalla la{" "}
             <Link href={routes.legal.cookies}>Política de cookies</Link>.
@@ -283,6 +287,11 @@ const sections: LegalSection[] = [
               "Ejecución del contrato (art. 6.1.b)",
             ],
             [
+              "No enseñarte más de un anuncio por hora.",
+              "La marca de que ya has visto uno, sin anotar cuál",
+              "Interés legítimo en mantener el servicio con publicidad sin saturarte (art. 6.1.f)",
+            ],
+            [
               "Proteger la cuenta y el servicio: sesiones seguras, límites de intentos, prevención del fraude y de abusos, diagnóstico de errores.",
               "Datos técnicos y de sesión",
               "Interés legítimo en la seguridad del servicio y de las cuentas (art. 6.1.f y considerando 49)",
@@ -302,7 +311,9 @@ const sections: LegalSection[] = [
           <LegalEmail />.
         </P>
         <P>
-          No usamos tus datos para publicidad, no los vendemos y no tomamos decisiones basadas únicamente en tratamientos
+          Los anuncios que enseña la aplicación son los mismos para todo el mundo: no los elegimos con tus datos, no se los
+          damos a los anunciantes y no cargan código de terceros. Si pulsas en uno, sales a la web del anunciante, que tiene su
+          propia política de privacidad. No vendemos tus datos y no tomamos decisiones basadas únicamente en tratamientos
           automatizados que produzcan efectos jurídicos sobre ti o te afecten de forma significativa (art. 22 RGPD). Las
           categorías que se proponen al leer un ticket son solo sugerencias que tú confirmas o cambias.
         </P>

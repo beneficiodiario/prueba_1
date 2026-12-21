@@ -185,6 +185,8 @@ export const AVATAR_KEY = "avatar";
 export const REFERRALS_KEY = "refs";
 /** Quién invitó al usuario. */
 export const INVITED_BY_KEY = "invitedBy";
+/** Marca de 1 hora: ya ha visto el anuncio (src/features/sponsor). */
+export const SPONSOR_KEY = "sponsor";
 
 /** Todos los sufijos de clave con datos de un usuario (para borrar la cuenta y para exportar). */
 export const USER_KEY_NAMES: readonly string[] = [
@@ -196,6 +198,7 @@ export const USER_KEY_NAMES: readonly string[] = [
   AVATAR_KEY,
   REFERRALS_KEY,
   INVITED_BY_KEY,
+  SPONSOR_KEY,
 ];
 
 /**
