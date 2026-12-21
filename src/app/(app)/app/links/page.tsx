@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
 import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
+import { ShareTile } from "@/features/links/components/share-tile";
 import { SlotCard } from "@/features/links/components/slot-card";
-import { getSlotView, isLinksAdmin } from "@/features/links/server";
+import { canSimulate, getSlotView, isLinksAdmin } from "@/features/links/server";
 import { getI18n } from "@/server/i18n";
 import { requireUser } from "@/server/session";
 
@@ -42,7 +43,9 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
         </p>
       )}
 
-      <LinksGrid links={INTEREST_LINKS} />
+      <LinksGrid links={INTEREST_LINKS}>
+        <ShareTile slot={slot} />
+      </LinksGrid>
 
       <p className="text-xs text-fg-subtle">
         {t(
@@ -51,7 +54,7 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
         )}
       </p>
 
-      <SlotCard slot={slot} isAdmin={isLinksAdmin(user.email)} />
+      <SlotCard slot={slot} canSimulate={canSimulate(user.email)} canRemove={slot.mode === "stripe" && isLinksAdmin(user.email)} />
     </div>
   );
 }

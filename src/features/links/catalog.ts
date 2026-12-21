@@ -16,6 +16,8 @@ export type LinkCategory = "banco" | "inversion" | "transferencias" | "cripto";
 
 /** Textos de la ficha que cambian con el idioma. */
 export interface LinkTexts {
+  /** Para qué sirve, dicho como primer paso ("Compra tus primeras criptos"). Es la llamada de la tarjeta. */
+  hook: string;
   /** Una línea bajo el nombre. */
   tagline: string;
   whatIs: string;
@@ -52,6 +54,7 @@ export const INTEREST_LINKS: InterestLink[] = [
     slug: "myinvestor",
     name: "MyInvestor",
     category: "inversion",
+    hook: "Empieza una inversión global",
     tagline: "Fondos indexados y cuenta remunerada desde una app española",
     image: "/links/myinvestor.svg",
     accent: "#ffffff",
@@ -79,6 +82,7 @@ export const INTEREST_LINKS: InterestLink[] = [
       "La remuneración de la cuenta puede cambiar o tener requisitos.",
     ],
     en: {
+      hook: "Start investing globally",
       tagline: "Index funds and an interest-bearing account in one Spanish app",
       whatIs:
         "MyInvestor is a Spanish neobank that combines a bank account with low-cost investing: index funds, indexed pension plans, automated portfolios (robo-advisor) and a broker for stocks and ETFs.",
@@ -108,6 +112,7 @@ export const INTEREST_LINKS: InterestLink[] = [
     slug: "ledger",
     name: "Ledger",
     category: "cripto",
+    hook: "Guarda tus criptos fuera de internet",
     tagline: "Hardware wallet para guardar tus criptomonedas fuera de internet",
     image: "/links/ledger.svg",
     accent: "#000000",
@@ -130,6 +135,7 @@ export const INTEREST_LINKS: InterestLink[] = [
       "Velora solo lee saldos con direcciones públicas: jamás escribas tu frase en ninguna app.",
     ],
     en: {
+      hook: "Keep your crypto offline",
       tagline: "A hardware wallet to keep your crypto offline",
       whatIs:
         "Ledger makes physical wallets (hardware wallets) that keep your crypto private keys inside a secure chip, with no internet connection. You sign every transaction on the device itself.",
@@ -155,6 +161,7 @@ export const INTEREST_LINKS: InterestLink[] = [
     slug: "trade-republic",
     name: "Trade Republic",
     category: "inversion",
+    hook: "Compra tus primeras acciones y ETF",
     tagline: "Bróker y banco europeo con planes de inversión automáticos",
     image: "/links/trade-republic.svg",
     accent: "#ffffff",
@@ -180,6 +187,7 @@ export const INTEREST_LINKS: InterestLink[] = [
       "La declaración de la renta en España la haces tú: guarda los informes fiscales anuales.",
     ],
     en: {
+      hook: "Buy your first stocks and ETFs",
       tagline: "European broker and bank with automatic investment plans",
       whatIs:
         "Trade Republic is a German broker and bank with a banking licence. You can buy stocks, ETFs, bonds and crypto, set up regular investment plans and have an interest-bearing account with a card.",
@@ -208,6 +216,7 @@ export const INTEREST_LINKS: InterestLink[] = [
     slug: "wise",
     name: "Wise",
     category: "transferencias",
+    hook: "Envía y gasta en otras divisas",
     tagline: "Cuenta y tarjeta para enviar y gastar en otras divisas",
     image: "/links/wise.svg",
     accent: "#9fe870",
@@ -230,6 +239,7 @@ export const INTEREST_LINKS: InterestLink[] = [
       "Retirar más de 250 € al mes en cajeros tiene una comisión del 2,69 % sobre el exceso.",
     ],
     en: {
+      hook: "Send and spend in other currencies",
       tagline: "An account and card for sending and spending in other currencies",
       whatIs:
         "Wise is an international account for sending, receiving, holding and spending money in several currencies. It converts at the mid-market exchange rate and shows you the fee before you confirm.",
@@ -255,6 +265,7 @@ export const INTEREST_LINKS: InterestLink[] = [
     slug: "bitvavo",
     name: "Bitvavo",
     category: "cripto",
+    hook: "Compra tus primeras criptos",
     tagline: "Exchange europeo para comprar y vender criptomonedas en euros",
     image: "/links/bitvavo.svg",
     accent: "#0051ff",
@@ -279,6 +290,7 @@ export const INTEREST_LINKS: InterestLink[] = [
       "Las criptomonedas son muy volátiles: puedes perder todo lo que inviertas. No operes 500 € solo por conseguir el premio.",
     ],
     en: {
+      hook: "Buy your first crypto",
       tagline: "A European exchange for buying and selling crypto in euros",
       whatIs:
         "Bitvavo is a Dutch platform for buying, selling and storing crypto with euros. It holds a European MiCA licence granted by the Dutch regulator (AFM).",

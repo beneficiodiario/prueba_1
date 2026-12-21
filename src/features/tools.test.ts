@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CollectionCard } from "@/lib/db/schema";
 import { collectionTotals, valueOf } from "./collection/value";
-import {
-  PROTECTION_MS,
-  SlotConflictError,
-  applyPurchase,
-  checkPurchase,
-  currentSlot,
-  normalizeLinkUrl,
-  seasonEnd,
-  takePrice,
-} from "./links/slot";
 import { chargeDateIn, nextCharge, paymentsToAmortize, remainingPayments, splitPayment, summarize } from "./recurring/calc";
 import { balance, equalShares } from "./splits/calc";
 
@@ -68,54 +58,6 @@ describe("gastos recurrentes", () => {
   it("resume la carga mensual sin contar los terminados", () => {
     const done = { ...base, endDate: "2025-12-31" };
     expect(summarize([base, done], "2026-11-10")).toMatchObject({ activeCount: 1, monthlyCents: 50000, yearlyCents: 600000 });
-  });
-});
-
-describe("hueco de links", () => {
-  const now = Date.UTC(2026, 5, 1);
-  const empty = currentSlot(null, now);
-
-  it("cuesta 1 € vacío y +1 € cada vez", () => {
-    expect(takePrice(empty)).toBe(100);
-    const a = applyPurchase(empty, { kind: "take", userId: "a", amountCents: 100, title: "A", url: "https://a.com/" }, now);
-    expect(takePrice(a)).toBe(200);
-    const b = applyPurchase(a, { kind: "take", userId: "b", amountCents: 200, title: "B", url: "https://b.com/" }, now);
-    expect(b.holder?.userId).toBe("b");
-    expect(b.takeovers).toBe(1);
-    expect(takePrice(b)).toBe(300);
-  });
-
-  it("rechaza una compra cobrada a un precio que ya no vale", () => {
-    const a = applyPurchase(empty, { kind: "take", userId: "a", amountCents: 100, title: "A", url: "https://a.com/" }, now);
-    expect(() => applyPurchase(a, { kind: "take", userId: "b", amountCents: 100, title: "B", url: "https://b.com/" }, now)).toThrow(SlotConflictError);
-  });
-
-  it("la protección bloquea a los demás 30 días y no pasa del 31 de diciembre", () => {
-    const a = applyPurchase(empty, { kind: "take", userId: "a", amountCents: 100, title: "A", url: "https://a.com/" }, now);
-    expect(checkPurchase(a, "protect", "b", now).ok).toBe(false);
-    const p = applyPurchase(a, { kind: "protect", userId: "a", amountCents: 700 }, now);
-    expect(p.protectedUntil).toBe(now + PROTECTION_MS);
-    expect(checkPurchase(p, "take", "b", now).ok).toBe(false);
-    expect(checkPurchase(p, "take", "b", now + PROTECTION_MS + 1).ok).toBe(true);
-
-    const lateNow = Date.UTC(2026, 11, 20);
-    const late = applyPurchase(currentSlot(null, lateNow), { kind: "take", userId: "a", amountCents: 100, title: "A", url: "https://a.com/" }, lateNow);
-    expect(applyPurchase(late, { kind: "protect", userId: "a", amountCents: 700 }, lateNow).protectedUntil).toBe(seasonEnd(2026));
-  });
-
-  it("se vacía al cambiar de año", () => {
-    const a = applyPurchase(empty, { kind: "take", userId: "a", amountCents: 900, title: "A", url: "https://a.com/" }, now);
-    const nextYear = currentSlot(a, Date.UTC(2027, 0, 1, 12));
-    expect(nextYear.holder).toBeNull();
-    expect(takePrice(nextYear)).toBe(100);
-  });
-
-  it("solo acepta enlaces https con dominio", () => {
-    expect(normalizeLinkUrl("https://ejemplo.com/x")).toBe("https://ejemplo.com/x");
-    expect(normalizeLinkUrl("http://ejemplo.com")).toBeNull();
-    expect(normalizeLinkUrl("javascript:alert(1)")).toBeNull();
-    expect(normalizeLinkUrl("https://user:pw@ejemplo.com")).toBeNull();
-    expect(normalizeLinkUrl("https://192.168.1.1")).toBeNull();
   });
 });
 

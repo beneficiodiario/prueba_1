@@ -16,6 +16,8 @@ import { listSharedAccounts } from "@/features/accounts/sharing";
 import { AssetLogo } from "@/features/investments/components/bits";
 import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
+import { ShareTile } from "@/features/links/components/share-tile";
+import { getSlotView } from "@/features/links/server";
 import { nextCharge, summarize as summarizeRecurring } from "@/features/recurring/calc";
 import { listRecurring } from "@/features/recurring/service";
 import { summarizeSplits } from "@/features/splits/calc";
@@ -83,7 +85,7 @@ export default async function DashboardPage() {
   const today = todayISO();
   const m = movementBlocks(currency, today);
 
-  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, cardCount] = await Promise.all([
+  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, linkSlot, cardCount] = await Promise.all([
     safe(m.cashflow, {
       incomeCents: 0,
       expenseCents: 0,
@@ -104,6 +106,7 @@ export default async function DashboardPage() {
     safe(listSharedAccounts(user.id), []),
     safe(listRecurring(user.id), []),
     safe(listSplits(user.id), []),
+    safe(getSlotView(user.id), null),
     COLLECTION_ENABLED ? safe(tables.cards.count(user.id), 0) : 0,
   ]);
 
@@ -581,7 +584,9 @@ export default async function DashboardPage() {
       {/* Links de interés: siempre al final */}
       <section aria-labelledby="links-interes" className="flex flex-col gap-3">
         <SectionHeading title={t("Links de interés", "Useful links")} href={routes.links} linkLabel={t("Ver todos", "View all")} id="links-interes" />
-        <LinksGrid links={INTEREST_LINKS} compact className="xl:grid-cols-3" />
+        <LinksGrid links={INTEREST_LINKS} compact className="xl:grid-cols-3">
+          <ShareTile slot={linkSlot} compact />
+        </LinksGrid>
       </section>
     </div>
   );
