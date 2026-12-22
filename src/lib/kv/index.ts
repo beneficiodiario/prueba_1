@@ -85,6 +85,7 @@ export function withPrefix(base: KV, prefix: string): KV {
     hsetnx: (key, field, value) => base.hsetnx(k(key), field, value),
     hsetIfExists: (key, field, value) => base.hsetIfExists(k(key), field, value),
     hdel: (key, ...fields) => base.hdel(k(key), ...fields),
+    hincrby: (key, field, by) => base.hincrby(k(key), field, by),
     sadd: (key, ...members) => base.sadd(k(key), ...members),
     srem: (key, ...members) => base.srem(k(key), ...members),
     smembers: (key) => base.smembers(k(key)),

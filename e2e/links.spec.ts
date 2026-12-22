@@ -1,5 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+test("ficha de un enlace sin invitación: no promete premio, abre la web oficial y cuenta el clic", async ({ page, context }) => {
+  await context.route("https://shop.ledger.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>Ledger</title>" }));
+  await page.goto("/app/links/ledger");
+  const main = page.locator("main");
+  await expect(main.getByText("Enlace a la web oficial, sin invitación")).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Qué ganas con nuestro enlace" })).toHaveCount(0);
+
+  const counted = page.waitForResponse((response) => response.url().endsWith("/api/links/click"));
+  const opened = page.waitForEvent("popup");
+  await main.getByRole("link", { name: "Ir a Ledger" }).click();
+  expect((await counted).status()).toBe(200);
+  await expect(await opened).toHaveTitle("Ledger");
+});
+
 test("compartir un link: desde el inicio, pujar, pagar en simulado y verlo en su hueco", async ({ page }) => {
   const title = `Mi canal ${Date.now().toString(36)}`;
   const main = page.locator("main");

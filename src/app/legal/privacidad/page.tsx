@@ -192,7 +192,8 @@ const sections: LegalSection[] = [
           ))}
         </UL>
         <P>
-          Además guarda, sin ningún dato tuyo, una caché temporal de precios de mercado que caduca sola. La aplicación se
+          Además guarda, sin ningún dato tuyo, una caché temporal de precios de mercado que caduca sola y cuántas veces al
+          día se pulsa cada enlace de «Links de interés»: solo el total, nunca quién lo ha pulsado. La aplicación se
           ejecuta en funciones de servidor de Vercel, también en la región de Fráncfort.
         </P>
       </>
@@ -354,6 +355,10 @@ const sections: LegalSection[] = [
             contrato (art. 6.1.b), porque sin esa consulta no podemos mostrarte el saldo que pides.
           </li>
         </UL>
+        <P>
+          Los enlaces de «Links de interés» te llevan a la web de otra empresa, que trata tus datos según su propia
+          política de privacidad. Nosotros no le enviamos ninguno: los enlaces de invitación solo llevan nuestro código.
+        </P>
         <P>
           Además, podremos comunicar datos a jueces, tribunales, al Ministerio Fiscal o a las autoridades competentes
           cuando una ley lo exija.

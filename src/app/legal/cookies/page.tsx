@@ -174,10 +174,11 @@ const sections: LegalSection[] = [
     content: (
       <>
         <P>
-          Hoy no usamos ninguna herramienta de analítica. El panel de preferencias ya incluye la categoría
+          Hoy no usamos ninguna herramienta de analítica. Lo único que contamos es cuántas veces al día se pulsa cada enlace
+          de «Links de interés», sin cookies y sin guardar quién lo pulsa. El panel de preferencias ya incluye la categoría
           «Analíticas», desactivada por defecto, para que tu elección quede guardada; activarla no instala nada.
         </P>
-        <P>Si en el futuro decidiéramos medir el uso del sitio:</P>
+        <P>Si en el futuro decidiéramos medir algo más:</P>
         <UL>
           <li>Actualizaríamos esta política indicando la herramienta, las cookies concretas, su duración y su titular.</li>
           <li>
@@ -213,7 +214,7 @@ const sections: LegalSection[] = [
 const intro = (
   <p>
     Versión corta: en la aplicación solo usamos lo imprescindible para que puedas iniciar sesión y para recordar tus
-    preferencias, sin publicidad ni analítica. Las guías públicas pueden mostrar anuncios, y ahí te pedimos permiso antes.
+    preferencias, sin publicidad ni analítica de terceros. Las guías públicas pueden mostrar anuncios, y ahí te pedimos permiso antes.
   </p>
 );
 

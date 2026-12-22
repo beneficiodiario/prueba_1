@@ -69,6 +69,8 @@ export interface KV {
    */
   hsetIfExists(key: string, field: string, value: KVValue): Promise<boolean>;
   hdel(key: string, ...fields: string[]): Promise<number>;
+  /** Suma `by` (entero) a un campo de forma atómica, creándolo si falta, y devuelve el nuevo valor. */
+  hincrby(key: string, field: string, by: number): Promise<number>;
 
   // ── Conjuntos (índices) ─────────────────────────────────────────────────────
   sadd(key: string, ...members: string[]): Promise<number>;

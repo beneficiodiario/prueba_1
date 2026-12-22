@@ -70,6 +70,12 @@ export const sections: LegalSection[] = [
           you would be informed of their price before purchasing them and nothing would ever be charged without your express
           acceptance.
         </P>
+        <P>
+          The “Useful links” section explains products from other companies. Some of its links are referral links: if you
+          sign up with them, {legal.ownerName} may earn a commission from that company, at no cost to you. Each product page
+          says whether its link is one of them. Using them is optional, and anything you take out will be with that company
+          and under its terms.
+        </P>
       </>
     ),
   },
@@ -226,8 +232,9 @@ export const sections: LegalSection[] = [
             {site.name} does not provide financial, investment, tax or legal advice, nor does it make personalised
             recommendations.
           </strong>{" "}
-          Nothing it shows (charts, returns, summaries or examples) is an invitation to buy, sell or hold any asset. Investing
-          carries risks, including the loss of capital, and past performance does not guarantee future returns.
+          Nothing it shows (charts, returns, summaries or examples) is an invitation to buy, sell or hold any asset. A
+          product being listed in “Useful links” does not mean it is right for you. Investing carries risks, including the
+          loss of capital, and past performance does not guarantee future returns.
         </P>
         <P>
           Decisions about your money are exclusively yours. If you need advice, consult a professional or entity authorised by
