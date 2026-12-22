@@ -293,7 +293,7 @@ describe("revisión diaria", () => {
     expect(notifyUser).not.toHaveBeenCalled();
     pushEnabled.mockReturnValue(true);
     await runPlanTasks();
-    expect(notifyUser.mock.calls.map(([, , message]) => message("es").tag)).toEqual(["alerts", "drift"]);
+    expect(notifyUser.mock.calls.map(([, message]) => message("es").tag)).toEqual(["alerts", "drift"]);
   });
 
   it("avisa de alertas, reparto y 721 a quien tiene Investor, una vez cada cosa", async () => {
@@ -316,7 +316,7 @@ describe("revisión diaria", () => {
     await investor.createAlert(ana, { assetId: other.assetId, direction: "below", price: 44_000 });
 
     expect(await runPlanTasks()).toMatchObject({ investors: 1, pending: 0 });
-    const tags = notifyUser.mock.calls.map(([userId, , message]) => [userId, message("es").tag]);
+    const tags = notifyUser.mock.calls.map(([userId, message]) => [userId, message("es").tag]);
     expect(tags).toEqual([[socio, "alerts"], [socio, "drift"], [socio, "model721"]]);
     await runPlanTasks();
     expect(notifyUser).toHaveBeenCalledTimes(3);

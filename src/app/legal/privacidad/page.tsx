@@ -153,7 +153,7 @@ const sections: LegalSection[] = [
           </li>
           <li>
             En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies, si
-            has descartado la invitación a instalar la app y si has activado los avisos en ese dispositivo. Lo detalla la{" "}
+            has descartado la invitación a instalar la app y si has activado o rechazado los avisos en ese dispositivo. Lo detalla la{" "}
             <Link href={routes.legal.cookies}>Política de cookies</Link>.
           </li>
         </UL>
@@ -161,7 +161,7 @@ const sections: LegalSection[] = [
         <UL>
           <li>
             Solo si los activas: la dirección de envío que da tu navegador o Android a cada dispositivo, con sus claves de
-            cifrado, el navegador y el sistema operativo, el idioma y la fecha, qué tipos de aviso has apagado y cuáles se te han enviado ya.
+            cifrado, el navegador y el sistema operativo, el idioma y la fecha, y qué avisos se te han enviado ya. Velora te los propone al entrar y no se activan si no aceptas.
           </li>
           <li>
             Los avisos pueden nombrar un gasto recurrente, una categoría, un comercio, una cuenta compartida o a quien ha apuntado
@@ -316,9 +316,9 @@ const sections: LegalSection[] = [
               "Ejecución del contrato (art. 6.1.b)",
             ],
             [
-              "Enviarte avisos: cargos recurrentes, cuentas compartidas, presupuestos, resumen del mes, recordatorios y novedades de la aplicación. Opcional y desactivado por defecto. Nunca se usan para promocionar a otras empresas.",
+              "Enviarte avisos: cargos recurrentes, cuentas compartidas, presupuestos, resumen del mes, recordatorios y novedades de la aplicación. Opcional: te lo proponemos al entrar y solo se activa si aceptas; entonces los recibes todos. Nunca se usan para promocionar a otras empresas.",
               "Dirección de envío e idioma de cada dispositivo; los nombres que aparecen en el aviso, sin importes",
-              "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento, del todo o por tipos, en Ajustes",
+              "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento, en cada dispositivo, en Ajustes",
             ],
             [
               "Consultar precios de mercado y tipos de cambio.",

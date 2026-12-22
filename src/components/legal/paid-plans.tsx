@@ -118,6 +118,17 @@ export function paidPlansPurposes(lang: Lang): string[][] {
           "Correo, qué has comprado, importe, fecha e identificador del cobro",
           "Ejecución del contrato (art. 6.1.b) y, para conservar los justificantes, obligación legal (art. 6.1.c)",
         ],
+    lang === "en"
+      ? [
+          "Send you Investor notifications: price alerts, allocation drift, the Modelo 721 deadline and the end of your plan. Only if you’ve turned notifications on.",
+          "Delivery address and language of each device; the names of your investments, never amounts",
+          "Your consent (art. 6(1)(a)), which you can withdraw at any time in Settings",
+        ]
+      : [
+          "Enviarte los avisos de Investor: alertas de precio, reparto desviado, plazo del modelo 721 y fin del plan. Solo si tienes los avisos activados.",
+          "Dirección de envío e idioma de cada dispositivo; los nombres de tus inversiones, nunca importes",
+          "Tu consentimiento (art. 6.1.a), que puedes retirar cuando quieras en Ajustes",
+        ],
   ];
 }
 

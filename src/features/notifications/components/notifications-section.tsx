@@ -4,21 +4,18 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { BellRing, Megaphone } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, IconTile, ListGroup, ListRow, Switch, toast } from "@/components/ui";
-import type { NotificationType } from "@/lib/db/schema";
 import type { Translate } from "@/lib/i18n";
-import { NEWS_PATH, NOTIFICATION_TEXTS, NOTIFICATION_TYPES, type PushChannels } from "../catalog";
-import { removeOtherDevicesAction, sendTestAction, setNotificationTypeAction } from "../actions";
-import { currentDeviceId, detectSupport, disablePush, enablePush, type PushProblem, type PushSupport } from "../push-client";
+import { NEWS_PATH, type PushChannels } from "../catalog";
+import { removeOtherDevicesAction, sendTestAction } from "../actions";
+import { currentDeviceId, detectSupport, disablePush, enablePush, type PushSupport } from "../push-client";
+import { problemText } from "./problem-text";
 
 export interface NotificationsSectionProps {
   channels: PushChannels;
   /** Ids de los dispositivos de la cuenta con avisos. */
   devices: string[];
-  muted: NotificationType[];
   account: string;
   isAdmin: boolean;
-  /** De qué avisa Investor, solo si lo tiene: a los demás no les llega ni el texto. */
-  investorHint: string | null;
 }
 
 function supportText(support: PushSupport | null, t: Translate): string {
@@ -40,28 +37,12 @@ function supportText(support: PushSupport | null, t: Translate): string {
   }
 }
 
-function problemText(problem: PushProblem, support: "web" | "android", t: Translate): string {
-  if (problem === "brave") {
-    return t(
-      "Brave los trae bloqueados. Abre brave://settings/privacy, activa «Usar los servicios de Google para la mensajería push», reinicia el navegador y vuelve a probar.",
-      "Brave blocks them by default. Open brave://settings/privacy, turn on “Use Google services for push messaging”, restart the browser and try again.",
-    );
-  }
-  if (problem === "denied") {
-    return support === "android"
-      ? t("Los tienes bloqueados. Actívalos en los Ajustes de Android, Aplicaciones, Velora, Notificaciones.", "They’re blocked. Turn them on in Android Settings, Apps, Velora, Notifications.")
-      : t("Los tienes bloqueados para esta web. Permítelos en el icono que hay junto a la dirección, en Notificaciones, y vuelve a probar.", "They’re blocked for this site. Allow them from the icon next to the address, under Notifications, and try again.");
-  }
-  return t("No se han podido activar. Comprueba tu conexión y vuelve a probar.", "They couldn’t be turned on. Check your connection and try again.");
-}
-
-export function NotificationsSection({ channels, devices, muted: initialMuted, account, isAdmin, investorHint }: NotificationsSectionProps) {
+export function NotificationsSection({ channels, devices, account, isAdmin }: NotificationsSectionProps) {
   const { t, lang } = useI18n();
   const titleId = useId();
   const [support, setSupport] = useState<PushSupport | null>(null);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [muted, setMuted] = useState(initialMuted);
   const [switching, setSwitching] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -77,7 +58,8 @@ export function NotificationsSection({ channels, devices, muted: initialMuted, a
     return () => {
       active = false;
     };
-  }, [channels]);
+    // `devices` cambia también cuando se activan fuera de aquí, al abrir la app.
+  }, [channels, devices]);
 
   const usable = support === "web" || support === "android";
   const on = deviceId !== null && devices.includes(deviceId);
@@ -94,26 +76,13 @@ export function NotificationsSection({ channels, devices, muted: initialMuted, a
         toast.success(t("Avisos activados en este dispositivo", "Notifications turned on for this device"));
       } else setProblem(result.message ?? problemText(result.problem, support, t));
     } else if (deviceId) {
-      const result = await disablePush(deviceId);
+      const result = await disablePush(deviceId, account);
       if (result.ok) {
         setDeviceId(null);
         toast.success(t("Avisos desactivados en este dispositivo", "Notifications turned off for this device"));
       } else toast.error(result.message);
     }
     setSwitching(false);
-  }
-
-  function toggleType(type: NotificationType, enabled: boolean) {
-    const previous = muted;
-    setMuted(enabled ? muted.filter((m) => m !== type) : [...muted, type]);
-    startTransition(async () => {
-      const result = await setNotificationTypeAction({ type, enabled });
-      if (result.ok) setMuted(result.data.muted);
-      else {
-        setMuted(previous);
-        toast.error(result.error);
-      }
-    });
   }
 
   function run(action: () => ReturnType<typeof sendTestAction>, done: string) {
@@ -145,22 +114,6 @@ export function NotificationsSection({ channels, devices, muted: initialMuted, a
             <Switch checked={on} onCheckedChange={(next) => void toggleDevice(next)} disabled={!usable || switching} aria-labelledby={titleId} className="mt-0.5" />
           )}
         </div>
-        {devices.length > 0 &&
-          NOTIFICATION_TYPES.map((type) => {
-            const { title, hint } = type === "investor" ? { title: "Investor", hint: investorHint } : { title: NOTIFICATION_TEXTS[type].title[lang], hint: NOTIFICATION_TEXTS[type].hint[lang] };
-            if (hint === null) return null;
-            return (
-              <div key={type} className="flex items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <p id={`${titleId}-${type}`} className="text-[15px] font-medium text-fg">
-                    {title}
-                  </p>
-                  <p className="mt-0.5 text-sm text-fg-muted">{hint}</p>
-                </div>
-                <Switch checked={!muted.includes(type)} onCheckedChange={(next) => toggleType(type, next)} disabled={pending} aria-labelledby={`${titleId}-${type}`} />
-              </div>
-            );
-          })}
         {isAdmin && (
           <ListRow
             leading={<IconTile icon={Megaphone} size="sm" />}

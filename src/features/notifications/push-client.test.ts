@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DeviceTarget } from "./catalog";
 
 /** El cliente de verdad con un navegador, un plugin de Android y un servidor de mentira. */
@@ -124,7 +124,7 @@ describe("el dispositivo no se queda con los avisos de otra persona", () => {
 
   it("cerrar sesión antes de tener la dirección: no se llega a registrar", async () => {
     let allow!: (value: string) => void;
-    vi.stubGlobal("Notification", { permission: "granted", requestPermission: () => new Promise((resolve) => (allow = resolve)) });
+    vi.stubGlobal("Notification", { permission: "default", requestPermission: () => new Promise((resolve) => (allow = resolve)) });
     const enabling = client.enablePush(options);
     await client.releasePush();
     allow("granted");
@@ -186,6 +186,82 @@ describe("activar en la web", () => {
   });
 });
 
+describe("activados de serie", () => {
+  const channels = { web: "clave", android: true };
+  const { account, lang, channelName } = options;
+  const offer = (who = account) => client.pushToOffer(channels, { account: who, lang, channelName });
+  const permission = (value: "default" | "granted" | "denied") => vi.stubGlobal("Notification", { permission: value, requestPermission: async () => "granted" });
+
+  beforeEach(() => {
+    vi.stubGlobal("window", { PushManager: class {}, Notification: class {} });
+    permission("default");
+  });
+  afterEach(() => void vi.useRealTimers());
+
+  it("se proponen al entrar, y al aceptar no se vuelve a preguntar", async () => {
+    expect(await offer()).toBe("web");
+    expect(client.pushSettled(account)).toBe(false);
+    expect(await client.enablePush(options)).toMatchObject({ ok: true });
+    expect(client.pushSettled(account)).toBe(true);
+    expect(await offer()).toBeNull();
+  });
+
+  it("al volver a entrar con la misma cuenta se reactivan solos", async () => {
+    await client.enablePush(options);
+    permission("granted");
+    await client.releasePush();
+    expect(registered.size).toBe(0);
+    expect(await offer()).toBeNull();
+    expect(registered.size).toBe(1);
+    expect(client.readRecord()).toMatchObject({ account });
+  });
+
+  it("también a quien los activó antes de que se guardara la respuesta", async () => {
+    await client.enablePush(options);
+    storage.delete("velora:avisos-respuesta");
+    permission("granted");
+    await client.syncPush(account, lang);
+    await client.releasePush();
+    expect(await offer()).toBeNull();
+    expect(registered.size).toBe(1);
+  });
+
+  it("a otra persona se le pregunta aunque el navegador ya tenga el permiso", async () => {
+    await client.enablePush(options);
+    permission("granted");
+    await client.releasePush();
+    expect(await offer("luis")).toBe("web");
+    expect(registered.size).toBe(0);
+  });
+
+  it("quien los apaga no los vuelve a ver, ni aunque otra persona conteste después", async () => {
+    const result = await client.enablePush(options);
+    if (!result.ok) throw new Error("no se activó");
+    await client.disablePush(result.id, account);
+    permission("granted");
+    expect(await offer()).toBeNull();
+    client.postponePush("luis");
+    expect(await offer()).toBeNull();
+    expect(registered.size).toBe(0);
+  });
+
+  it("con «Ahora no» se proponen otra vez a los 30 días", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    client.postponePush(account);
+    vi.advanceTimersByTime(29 * 86_400_000);
+    expect(await offer()).toBeNull();
+    vi.advanceTimersByTime(2 * 86_400_000);
+    expect(await offer()).toBe("web");
+  });
+
+  it("no se proponen si están bloqueados o el servidor no tiene claves", async () => {
+    permission("denied");
+    expect(await offer()).toBeNull();
+    permission("default");
+    expect(await client.pushToOffer({ web: null, android: true }, { account, lang, channelName })).toBeNull();
+  });
+});
+
 describe("cerrar las demás sesiones", () => {
   it("lo intenta dos veces y dice si no ha podido", async () => {
     actions.removeOtherDevicesAction.mockResolvedValueOnce({ ok: false, error: "Hay otra operación en curso." });
@@ -236,7 +312,7 @@ describe("app de Android", () => {
     if (!first.ok) throw new Error("no se activó");
     await new Promise((resolve) => setTimeout(resolve, 60));
     expect(retained.get("registration")).toHaveLength(1);
-    await client.disablePush(first.id);
+    await client.disablePush(first.id, "ana");
     expect(await client.enablePush(android)).toEqual({ ok: true, id: await idOf("token-2") });
     expect(token).toBe("token-2");
   });

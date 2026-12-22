@@ -137,7 +137,7 @@ export const sections: LegalSection[] = [
           </li>
           <li>
             In your browser (not on our servers): the light or dark theme, your choice in the cookie notice, whether you
-            have dismissed the invitation to install the app, and whether you have turned on notifications on that device. The
+            have dismissed the invitation to install the app, and whether you have turned on or declined notifications on that device. The
             details are in the{" "}
             <Link href={routes.legal.cookies}>Cookie policy</Link>.
           </li>
@@ -146,8 +146,8 @@ export const sections: LegalSection[] = [
         <UL>
           <li>
             Only if you turn them on: the delivery address that your browser or Android gives each device, with its encryption
-            keys, the browser and operating system, the language and the date, which types of notification you have turned off and which ones
-            you have already been sent.
+            keys, the browser and operating system, the language and the date, and which notifications you have already been sent.
+            Velora offers them when you sign in and they are not turned on unless you accept.
           </li>
           <li>
             Notifications may name a recurring payment, a category, a merchant, a shared account or the person who added something
@@ -299,9 +299,9 @@ export const sections: LegalSection[] = [
               "Performance of the contract (art. 6(1)(b)) and legitimate interest in preventing abuse (art. 6(1)(f))",
             ],
             [
-              "Send you notifications: recurring payments, shared accounts, budgets, monthly summary, reminders and application news. Optional and off by default. Never used to promote other companies.",
+              "Send you notifications: recurring payments, shared accounts, budgets, monthly summary, reminders and application news. Optional: we offer it when you sign in and it is only turned on if you accept; you then receive all of them. Never used to promote other companies.",
               "Delivery address and language of each device; the names that appear in the notification, without amounts",
-              "Consent (art. 6(1)(a)), which you can withdraw at any time, entirely or by type, in Settings",
+              "Consent (art. 6(1)(a)), which you can withdraw at any time, on each device, in Settings",
             ],
             [
               "Look up market prices and exchange rates.",

@@ -160,7 +160,6 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
           locale: source.settings.locale,
           aiOcrConsent: source.settings.aiOcrConsent,
           onboardingDone: source.settings.onboardingDone,
-          mutedNotifications: source.settings.mutedNotifications ?? [],
           createdAt: iso(source.settings.createdAt),
           updatedAt: iso(source.settings.updatedAt),
         }

@@ -1,6 +1,6 @@
 import "server-only";
 import { PUSH_STATE_KEY, kv, tables, userKey } from "@/lib/db";
-import type { NotificationType, PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
+import type { PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
 import { isChargedOn } from "@/features/recurring/calc";
 import { shiftMonth } from "@/features/transactions/period";
 import { getBudgetsWithProgress, type BudgetWithProgress } from "@/features/transactions/queries";
@@ -76,16 +76,15 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
   const stateKey = userKey(userId, PUSH_STATE_KEY);
   const [devices, settings, stored] = await Promise.all([tables.pushDevices.all(userId), getUserSettings(userId), kv.get<PushState>(stateKey)]);
   if (devices.length === 0 || stored?.lastDay === today) return { sent: 0, failed: 0 };
-  const wants = (type: NotificationType) => !settings.mutedNotifications?.includes(type);
   const month = monthKey(today);
   const lastMonth = shiftMonth(month, -1);
-  const wantsSummary = wants("summary") && Number(today.slice(8)) <= SUMMARY_LAST_DAY && stored?.summaryMonth !== lastMonth;
+  const summaryDue = Number(today.slice(8)) <= SUMMARY_LAST_DAY && stored?.summaryMonth !== lastMonth;
 
   const [recurring, budgets, customCategories, transactions] = await Promise.all([
-    wants("recurring") ? tables.recurring.all(userId) : [],
-    wants("budgets") ? tables.budgets.all(userId) : [],
-    wants("budgets") ? tables.categories.all(userId) : [],
-    wants("budgets") || wants("reminder") || wantsSummary ? loadTransactions(userId) : [],
+    tables.recurring.all(userId),
+    tables.budgets.all(userId),
+    tables.categories.all(userId),
+    loadTransactions(userId),
   ]);
 
   const next: PushState = { ...stored, lastDay: today };
@@ -102,19 +101,17 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
     next.budgets = state;
   }
 
-  if (wantsSummary) {
+  if (summaryDue) {
     const movements = transactions.filter((tx) => monthKey(tx.date) === lastMonth).length;
     if (movements > 0) messages.push((lang) => summaryMessage(lastMonth, movements, lang));
     next.summaryMonth = lastMonth;
   }
 
-  if (wants("reminder")) {
-    const reminder = dueReminder(transactions, devices, today, stored?.reminders);
-    // Quien está en la cuenta de otra persona apunta allí: aquí no se vería, y el recordatorio sobraría.
-    if (reminder && (await tables.sharedWithMe.count(userId)) === 0) {
-      messages.push((lang) => reminderMessage(reminder.since, lang));
-      next.reminders = reminder;
-    }
+  const reminder = dueReminder(transactions, devices, today, stored?.reminders);
+  // Quien está en la cuenta de otra persona apunta allí: aquí no se vería, y el recordatorio sobraría.
+  if (reminder && (await tables.sharedWithMe.count(userId)) === 0) {
+    messages.push((lang) => reminderMessage(reminder.since, lang));
+    next.reminders = reminder;
   }
 
   await kv.set(stateKey, next);

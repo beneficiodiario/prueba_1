@@ -4,7 +4,6 @@ import type { Category } from "@/lib/categories";
 import { addDays } from "@/lib/dates";
 import type { PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
 import type { BudgetWithProgress } from "@/features/transactions/queries";
-import { updateUserSettings } from "@/server/settings";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
 import type { PushMessage } from "./messages";
 
@@ -143,10 +142,10 @@ describe("resumen del mes", () => {
   });
 
   it("no sale sin movimientos ni pasado el día 3", async () => {
-    await updateUserSettings(ana, { mutedNotifications: ["reminder"] });
     await run("2026-12-01");
     expect(titles()).toEqual([]);
-    await spend(100, "2026-12-10");
+    // Apuntado el día 3: así tampoco toca el recordatorio.
+    await spend(100, "2026-12-10", { createdAt: at("2027-01-03") });
     await run("2027-01-04");
     expect(titles()).toEqual([]);
   });
@@ -195,13 +194,6 @@ describe("recordatorio", () => {
 });
 
 describe("la revisión", () => {
-  it("respeta los tipos apagados", async () => {
-    await recurring("Alquiler", 23);
-    await updateUserSettings(ana, { mutedNotifications: ["recurring"] });
-    await run();
-    expect(titles()).toEqual([]);
-  });
-
   it("si una cuenta falla, las demás se revisan, y no se repite lo que se dio por enviado", async () => {
     const luis = await createTestUser();
     await addDevice(luis);

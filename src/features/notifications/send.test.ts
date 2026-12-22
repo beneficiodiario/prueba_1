@@ -1,7 +1,6 @@
 import { createVerify, generateKeyPairSync, randomBytes } from "node:crypto";
 import { generateVAPIDKeys } from "web-push";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { updateUserSettings } from "@/server/settings";
 import { createTestUser, setupTestDb, tables } from "@/test/db";
 import { firebaseAccount, isPushAdmin, pushChannels, vapidKeys } from "./config";
 import { registerDevice } from "./devices";
@@ -57,17 +56,15 @@ describe("envío", () => {
   it("cada dispositivo recibe el aviso en su idioma", async () => {
     await addWeb("a", "es");
     await addWeb("b", "en");
-    expect(await notifyUser(ana, "shared", testMessage)).toEqual({ sent: 2, failed: 0 });
+    expect(await notifyUser(ana, testMessage)).toEqual({ sent: 2, failed: 0 });
     const titles = sendNotification.mock.calls.map(([, payload]) => (JSON.parse(payload as string) as { title: string }).title);
     expect(titles.sort()).toEqual(["Los avisos funcionan", "Notifications are working"]);
     expect(sendNotification.mock.calls[0][2]).toMatchObject({ vapidDetails: vapidKeys(), TTL: 86_400 });
   });
 
-  it("no envía los tipos apagados ni a quien no cumple el filtro", async () => {
+  it("no envía a quien no cumple el filtro", async () => {
     await addWeb();
-    await updateUserSettings(ana, { mutedNotifications: ["budgets"] });
-    expect(await notifyUser(ana, "budgets", testMessage)).toEqual({ sent: 0, failed: 0 });
-    expect(await notifyUser(ana, "news", testMessage, (d) => d.channel === "android")).toEqual({ sent: 0, failed: 0 });
+    expect(await notifyUser(ana, testMessage, (d) => d.channel === "android")).toEqual({ sent: 0, failed: 0 });
     expect(sendNotification).not.toHaveBeenCalled();
   });
 
@@ -83,8 +80,8 @@ describe("envío", () => {
 
   it("Android: firma la petición con la cuenta de servicio y manda el texto y la pantalla", async () => {
     await addAndroid();
-    expect(await notifyUser(ana, "shared", testMessage)).toEqual({ sent: 1, failed: 0 });
-    await notifyUser(ana, "shared", testMessage);
+    expect(await notifyUser(ana, testMessage)).toEqual({ sent: 1, failed: 0 });
+    await notifyUser(ana, testMessage);
     // El permiso de Google se pide una vez y se reutiliza.
     expect(requests.filter((r) => r.url.includes("oauth2"))).toHaveLength(1);
 
@@ -108,7 +105,7 @@ describe("envío", () => {
   it("un aviso con caducidad la lleva al servicio, no al texto", async () => {
     await addWeb();
     await addAndroid();
-    await notifyUser(ana, "recurring", (lang) => ({ ...testMessage(lang), ttl: 600 }));
+    await notifyUser(ana, (lang) => ({ ...testMessage(lang), ttl: 600 }));
     expect(sendNotification.mock.calls[0][2]).toMatchObject({ TTL: 600 });
     expect(JSON.parse(sendNotification.mock.calls[0][1] as string)).toEqual(testMessage("es"));
     expect(JSON.parse(requests.at(-1)!.init.body as string)).toMatchObject({ message: { android: { ttl: "600s" } } });
@@ -117,10 +114,10 @@ describe("envío", () => {
   it("Android: olvida la app desinstalada, pero no borra a nadie si el proyecto está mal puesto", async () => {
     await addAndroid();
     fcm = () => Response.json({ error: { status: "NOT_FOUND" } }, { status: 404 });
-    expect(await notifyUser(ana, "shared", testMessage)).toEqual({ sent: 0, failed: 1 });
+    expect(await notifyUser(ana, testMessage)).toEqual({ sent: 0, failed: 1 });
     expect(await tables.pushDevices.count(ana)).toBe(1);
     fcm = () => Response.json({ error: { status: "NOT_FOUND", details: [{ errorCode: "UNREGISTERED" }] } }, { status: 404 });
-    expect(await notifyUser(ana, "shared", testMessage)).toEqual({ sent: 0, failed: 0 });
+    expect(await notifyUser(ana, testMessage)).toEqual({ sent: 0, failed: 0 });
     expect(await tables.pushDevices.count(ana)).toBe(0);
   });
 });

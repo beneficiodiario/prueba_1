@@ -1,10 +1,11 @@
 import type { PluginListenerHandle } from "@capacitor/core";
 import type { PushNotificationsPlugin } from "@capacitor/push-notifications";
+import { isDismissalActive } from "@/components/pwa/dismissal";
 import { isNativeShell } from "@/components/pwa/hooks";
 import { detectPlatform } from "@/components/pwa/platform";
 import type { Lang } from "@/lib/i18n";
 import { registerDeviceAction, releaseDeviceAction, removeDeviceAction, removeOtherDevicesAction } from "./actions";
-import { PUSH_STORAGE_KEY, type DeviceTarget, type PushChannels } from "./catalog";
+import { PUSH_ANSWER_KEY, PUSH_LATER_DAYS, PUSH_STORAGE_KEY, type DeviceTarget, type PushChannels } from "./catalog";
 
 /**
  * Avisos en el dispositivo: pedir permiso, conseguir la dirección de envío y mantenerla al día.
@@ -48,6 +49,34 @@ function writeRecord(record: LocalRecord | null) {
     else localStorage.removeItem(PUSH_STORAGE_KEY);
   } catch {
     // Sin almacenamiento, los avisos funcionan igual; solo no se detecta un cambio de cuenta o de idioma.
+  }
+}
+
+/** `on`: los activó. `off`: los apagó en Ajustes. `later`: «Ahora no». */
+type Answer = "on" | "off" | "later";
+
+type Answers = Record<string, { answer: Answer; at: number } | undefined>;
+
+/** Una por cuenta: en un dispositivo compartido, lo que diga una persona no borra lo que dijo otra. */
+function readAnswers(): Answers {
+  try {
+    return (JSON.parse(localStorage.getItem(PUSH_ANSWER_KEY) ?? "null") as Answers | null) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function readAnswer(account: string): Answer | null {
+  const saved = readAnswers()[account];
+  if (saved?.answer === "later" && !isDismissalActive(String(saved.at), Date.now(), PUSH_LATER_DAYS)) return null;
+  return saved?.answer ?? null;
+}
+
+function writeAnswer(account: string, answer: Answer) {
+  try {
+    localStorage.setItem(PUSH_ANSWER_KEY, JSON.stringify({ ...readAnswers(), [account]: { answer, at: Date.now() } } satisfies Answers));
+  } catch {
+    // Sin almacenamiento no se recuerda: se volverán a proponer en la próxima visita.
   }
 }
 
@@ -187,7 +216,8 @@ async function activateLatestWorker(registration: ServiceWorkerRegistration): Pr
 
 async function createWebTarget(publicKey: string): Promise<DeviceTarget | PushProblem> {
   // Lo primero, antes de cualquier espera: Safari solo deja preguntar justo después de un toque.
-  if ((await Notification.requestPermission()) !== "granted") return "denied";
+  // Con el permiso ya dado no hay nada que preguntar, y así se pueden reactivar sin un toque.
+  if (Notification.permission !== "granted" && (await Notification.requestPermission()) !== "granted") return "denied";
   const registration = await withTimeout(navigator.serviceWorker.ready);
   await withTimeout(activateLatestWorker(registration));
   // Si quedaba una de antes, el servidor ya no la conoce o usa otra clave: se empieza de cero.
@@ -206,7 +236,15 @@ async function createAndroidTarget(plugin: PushNotificationsPlugin, channelName:
   return androidTarget(plugin);
 }
 
-export async function enablePush(options: { support: "web" | "android"; publicKey: string | null; account: string; lang: Lang; channelName: string }): Promise<EnableResult> {
+export interface EnableOptions {
+  support: "web" | "android";
+  publicKey: string | null;
+  account: string;
+  lang: Lang;
+  channelName: string;
+}
+
+export async function enablePush(options: EnableOptions): Promise<EnableResult> {
   const started = signOuts;
   try {
     let target: DeviceTarget | PushProblem = "failed";
@@ -221,7 +259,10 @@ export async function enablePush(options: { support: "web" | "android"; publicKe
     const id = await targetId(target);
     writeRecord({ id, account: options.account, lang: options.lang });
     const result = started === signOuts ? await registerDeviceAction(target) : null;
-    if (result?.ok && started === signOuts) return { ok: true, id };
+    if (result?.ok && started === signOuts) {
+      writeAnswer(options.account, "on");
+      return { ok: true, id };
+    }
     await forgetTarget();
     return { ok: false, problem: "failed", message: result && !result.ok ? result.error : undefined };
   } catch {
@@ -231,12 +272,46 @@ export async function enablePush(options: { support: "web" | "android"; publicKe
   }
 }
 
-export async function disablePush(id: string): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function disablePush(id: string, account: string): Promise<{ ok: true } | { ok: false; message: string }> {
   const result = await removeDeviceAction(id);
   if (!result.ok) return { ok: false, message: result.error };
+  writeAnswer(account, "off");
   // El servidor ya no enviará nada; si falla la limpieza del navegador, no cambia el resultado.
   await forgetTarget().catch(() => undefined);
   return { ok: true };
+}
+
+// ── Activados de serie ──────────────────────────────────────────────────────
+
+/** ¿Ya se sabe qué quiere esta cuenta en este dispositivo? */
+export const pushSettled = (account: string): boolean => readRecord() !== null || readAnswer(account) !== null;
+
+/** «Ahora no»: no se vuelven a proponer en `PUSH_LATER_DAYS` días. */
+export const postponePush = (account: string): void => writeAnswer(account, "later");
+
+async function permissionState(support: "web" | "android"): Promise<"granted" | "denied" | "ask"> {
+  const state = support === "web" ? Notification.permission : (await (await nativePlugin())?.checkPermissions())?.receive;
+  return state === "granted" || state === "denied" ? state : "ask";
+}
+
+/**
+ * Los avisos vienen activados de serie, pero el permiso solo lo puede dar cada persona, y con un toque.
+ * Al abrir la app dice cómo pedírselo, o null si no hay que hacerlo: ya están, los apagó, dijo que ahora
+ * no o están bloqueados. A quien los tenía y vuelve a entrar se le reactivan sin preguntar.
+ */
+export async function pushToOffer(channels: PushChannels, options: Omit<EnableOptions, "support" | "publicKey">): Promise<"web" | "android" | null> {
+  if (readRecord()) return null;
+  const answer = readAnswer(options.account);
+  if (answer === "off" || answer === "later") return null;
+  const support = await detectSupport(channels);
+  if (support !== "web" && support !== "android") return null;
+  const permission = await permissionState(support);
+  if (permission === "denied") return null;
+  if (answer === "on" && permission === "granted") {
+    await enablePush({ ...options, support, publicKey: channels.web });
+    return null;
+  }
+  return support;
 }
 
 // ── Mantenimiento ───────────────────────────────────────────────────────────
@@ -244,7 +319,7 @@ export async function disablePush(id: string): Promise<{ ok: true } | { ok: fals
 /**
  * Al abrir la app: si la dirección ha cambiado, si la persona usa otro idioma o si ha retirado el
  * permiso, se lo cuenta al servidor. Si ha entrado otra persona, este dispositivo deja de recibir los
- * avisos de la anterior; la nueva los activa si quiere.
+ * avisos de la anterior; a la nueva se le proponen aparte (`pushToOffer`).
  */
 export async function syncPush(account: string, lang: Lang): Promise<void> {
   const record = readRecord();
@@ -259,6 +334,8 @@ export async function syncPush(account: string, lang: Lang): Promise<void> {
     if ((await removeDeviceAction(record.id)).ok) writeRecord(null);
     return;
   }
+  // Los activó antes de que se guardara la respuesta: que también se le reactiven al volver a entrar.
+  if (!readAnswer(account)) writeAnswer(account, "on");
   const id = await targetId(target);
   if (id === record.id && lang === record.lang) return;
   const result = await registerDeviceAction(target);

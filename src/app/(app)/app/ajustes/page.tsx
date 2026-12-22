@@ -48,10 +48,8 @@ export default async function SettingsPage() {
           <NotificationsSection
             channels={pushChannels()}
             devices={pushDevices.map((d) => d.id)}
-            muted={settings.mutedNotifications ?? []}
             account={accountTagOf(user.id)}
             isAdmin={isPushAdmin(user)}
-            investorHint={access.plan === "investor" ? t("Alertas de precio, reparto desviado, plazo del modelo 721 y fin del plan.", "Price alerts, allocation drift, the Modelo 721 deadline and the end of your plan.") : null}
           />
         )}
         <InstallSection />

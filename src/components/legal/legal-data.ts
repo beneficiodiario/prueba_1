@@ -1,5 +1,5 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
-import { PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
+import { PUSH_ANSWER_KEY, PUSH_LATER_DAYS, PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -194,6 +194,14 @@ export const cookieInventory: readonly CookieEntry[] = [
       "Recuerda que activaste los avisos en este dispositivo, para renovar su dirección de envío o darla de baja si cierras sesión. No contiene ningún aviso ni tu correo.",
     type: "Almacenamiento local (localStorage), preferencia solicitada por ti",
     duration: "Hasta que apagues los avisos, cierres sesión o lo borres desde el navegador",
+    owner: own,
+  },
+  {
+    name: PUSH_ANSWER_KEY,
+    purpose:
+      `Recuerda si activaste los avisos, los apagaste o pulsaste «Ahora no», para respetarlo cuando vuelvas a entrar. Tras un «Ahora no» se te proponen de nuevo a los ${PUSH_LATER_DAYS} días. Identifica tu cuenta con una huella, sin tu correo ni tu nombre.`,
+    type: "Almacenamiento local (localStorage), preferencia solicitada por ti",
+    duration: "Hasta que lo borres desde el navegador",
     owner: own,
   },
   {

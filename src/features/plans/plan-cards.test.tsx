@@ -45,6 +45,6 @@ describe("textos legales de los planes", () => {
     vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_x");
     expect(terms()).toMatch(/4,99[^]*12 meses[^]*no es una suscripción[^]*14 días naturales/);
     expect(paidPlansTerms("en")[0].id).toBe(paidPlansTerms("es")[0].id);
-    expect(paidPlansPurposes("en")).toHaveLength(1);
+    expect(paidPlansPurposes("en")).toHaveLength(2);
   });
 });

@@ -27,7 +27,7 @@ async function remindEnding({ userId, until, lang }: ExpiringPlan): Promise<void
   await sendMail(planEndingMail(account.email, until, lang));
   // Después de enviarlo: si el correo falla, mañana se vuelve a intentar.
   await markPlanReminded(userId, until);
-  await notifyUser(userId, "investor", (l) => planEndingMessage(until, l));
+  await notifyUser(userId, (l) => planEndingMessage(until, l));
 }
 
 /** Avisa al salirse del margen y no vuelve a hacerlo hasta que haya vuelto dentro. */
@@ -39,7 +39,7 @@ async function reviewDrift(userId: string): Promise<void> {
   // Con precios sin confirmar podría ser una falsa alarma: mañana se vuelve a mirar.
   if (!result || stale || result.drifted === settings.driftNotified) return;
   await updateInvestorSettings(userId, { driftNotified: result.drifted });
-  if (result.drifted) await notifyUser(userId, "investor", driftMessage);
+  if (result.drifted) await notifyUser(userId, driftMessage);
 }
 
 async function reviewModel721(userId: string, today: ISODate): Promise<void> {
@@ -53,12 +53,12 @@ async function reviewModel721(userId: string, today: ISODate): Promise<void> {
   const view = await getModel721View(userId, settings, today);
   if (view.status !== "file" && view.status !== "gone") return;
   await updateInvestorSettings(userId, { notified721: { year, count: due } });
-  await notifyUser(userId, "investor", (lang) => model721Message(view.year, view.deadline, lang));
+  await notifyUser(userId, (lang) => model721Message(view.year, view.deadline, lang));
 }
 
 async function reviewInvestor(userId: string, today: ISODate): Promise<void> {
   const reached = await checkAlerts(userId);
-  if (reached.length > 0) await notifyUser(userId, "investor", (lang) => alertsMessage(reached, lang));
+  if (reached.length > 0) await notifyUser(userId, (lang) => alertsMessage(reached, lang));
   await reviewDrift(userId);
   await reviewModel721(userId, today);
 }
