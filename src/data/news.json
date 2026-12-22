@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T16:40:19.239Z",
+  "updatedAt": "2026-12-22T14:49:31.040Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "algunos-ceos-ya-no-confian-en-frenar-los-ciberataques-ahora-",
+      "id": "china-ya-no-puede-comprar-los-mejores-chips-de-nvidia-asi-qu",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Algunos CEOs ya no confían en frenar los ciberataques: ahora pagan negociadores de rescates por adelantado",
-        "en": "Algunos CEOs ya no confían en frenar los ciberataques: ahora pagan negociadores de rescates por adelantado"
+        "es": "China ya no puede comprar los mejores chips de Nvidia. Así que está adaptando su IA a los que fabrica en casa",
+        "en": "China ya no puede comprar los mejores chips de Nvidia. Así que está adaptando su IA a los que fabrica en casa"
       },
       "summary": {
-        "es": "En los pasillos de la Cumbre de CEOs de Yale, celebrada la semana pasada en Manhattan, la conversación estrella entre los grandes directivos estadounidenses no iba sobre cómo crecer más rápido con inteligencia artificial, sino sobre cómo sobrevivir a ella.…",
-        "en": "En los pasillos de la Cumbre de CEOs de Yale, celebrada la semana pasada en Manhattan, la conversación estrella entre los grandes directivos estadounidenses no iba sobre cómo crecer más rápido con inteligencia artificial, sino sobre cómo sobrevivir a ella.…"
+        "es": "Algunas empresas chinas de inteligencia artificial ya no se conforman con que sus modelos funcionen en chips locales, pues están empezando a diseñarlos pensando en ellos desde el primer momento. MiniMax y DeepSeek son los últimos ejemplos, según cuenta el…",
+        "en": "Algunas empresas chinas de inteligencia artificial ya no se conforman con que sus modelos funcionen en chips locales, pues están empezando a diseñarlos pensando en ellos desde el primer momento. MiniMax y DeepSeek son los últimos ejemplos, según cuenta el…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/empresas-y-economia/algunos-ceos-no-confian-frenar-ciberataques-ahora-pagan-negociadores-rescates-adelantado"
+        "url": "https://www.xataka.com/empresas-y-economia/china-no-puede-comprar-mejores-chips-nvidia-asi-que-esta-adaptando-su-ia-a-que-fabrica-casa"
       },
-      "publishedAt": "2026-12-21T10:11:24.000Z",
+      "publishedAt": "2026-12-22T13:16:27.000Z",
       "tags": []
     },
     {
-      "id": "a-los-modelos-de-ia-abiertos-de-china-les-han-salido-al-fin-",
+      "id": "bbva-quiere-dejar-las-cosas-claras-desde-el-principio-si-tu-",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "A los modelos de IA abiertos de China les han salido al fin dignos competidores en EEUU y Europa. Pero dignos de verdad",
-        "en": "A los modelos de IA abiertos de China les han salido al fin dignos competidores en EEUU y Europa. Pero dignos de verdad"
+        "es": "BBVA quiere dejar las cosas claras desde el principio: si tu agente de IA se equivoca, es tu responsabilidad",
+        "en": "BBVA quiere dejar las cosas claras desde el principio: si tu agente de IA se equivoca, es tu responsabilidad"
       },
       "summary": {
-        "es": "Quienes usáis modelos de IA locales en vuestro PC o portátil lo sabéis bien: ya hacen muchas cosas realmente bien. En los últimos años las empresas chinas han dominado de forma feroz este mercado con una sorprendente generosidad, pero ahora varias…",
-        "en": "Quienes usáis modelos de IA locales en vuestro PC o portátil lo sabéis bien: ya hacen muchas cosas realmente bien. En los últimos años las empresas chinas han dominado de forma feroz este mercado con una sorprendente generosidad, pero ahora varias…"
+        "es": "Los asistentes de inteligencia artificial han dejado de ser solo un chat al que se le hacen preguntas. Ya contestan correos, cancelan suscripciones e incluso pueden compran los regalos y felicitar la Navidad por ti. sin embargo, esa comodidad plantea un…",
+        "en": "Los asistentes de inteligencia artificial han dejado de ser solo un chat al que se le hacen preguntas. Ya contestan correos, cancelan suscripciones e incluso pueden compran los regalos y felicitar la Navidad por ti. sin embargo, esa comodidad plantea un…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/a-modelos-ia-abiertos-china-les-han-salido-al-fin-dignos-competidores-eeuu-europa-dignos-verdad"
+        "url": "https://www.xataka.com/robotica-e-ia/bbva-quiere-dejar-cosas-claras-principio-tu-agente-ia-se-equivoca-tu-responsabilidad"
       },
-      "publishedAt": "2026-12-21T13:45:17.000Z",
+      "publishedAt": "2026-12-22T07:31:15.000Z",
       "tags": []
     },
     {
-      "id": "3-eventos-economicos-en-estados-unidos-que-podrian-mover-a-b",
+      "id": "caso-kucoin-en-europa-las-empresas-deciden-sobre-tu-dinero",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "3 eventos económicos en Estados Unidos que podrían mover a Bitcoin antes de Navidad",
-        "en": "3 eventos económicos en Estados Unidos que podrían mover a Bitcoin antes de Navidad"
+        "es": "Caso KuCoin en Europa: las empresas deciden sobre tu dinero",
+        "en": "Caso KuCoin en Europa: las empresas deciden sobre tu dinero"
       },
       "summary": {
-        "es": "Bitcoin (BTC) enfrenta tres eventos económicos importantes en Estados Unidos durante una semana festiva con solo tres días completos de sesiones. El informe de inflación PCE de noviembre es el más relevante y podría cambiar las apuestas sobre una subida de…",
-        "en": "Bitcoin (BTC) enfrenta tres eventos económicos importantes en Estados Unidos durante una semana festiva con solo tres días completos de sesiones. El informe de inflación PCE de noviembre es el más relevante y podría cambiar las apuestas sobre una subida de…"
+        "es": "La sanción europea contra el exchange llevó a otras empresas a congelar depósitos o bloquear accesos, en algunos casos por operaciones pasadas. La nota Caso KuCoin en Europa: las empresas deciden sobre tu dinero se publicó primero en CriptoNoticias -…",
+        "en": "La sanción europea contra el exchange llevó a otras empresas a congelar depósitos o bloquear accesos, en algunos casos por operaciones pasadas. La nota Caso KuCoin en Europa: las empresas deciden sobre tu dinero se publicó primero en CriptoNoticias -…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/regulacion/kucoin-europa-sanciones-bitcoin-exchange-deciden-dinero/"
+      },
+      "publishedAt": "2026-12-22T14:37:19.000Z",
+      "tags": []
+    },
+    {
+      "id": "criptomonedas-en-colombia-que-implica-el-impuesto-del-5-y-qu",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Criptomonedas en Colombia: qué implica el impuesto del 5% y qué deben hacer los usuarios",
+        "en": "Criptomonedas en Colombia: qué implica el impuesto del 5% y qué deben hacer los usuarios"
+      },
+      "summary": {
+        "es": "No basta con calcular cuánto se debe: los usuarios tendrán que revisar sus operaciones y demostrar de dónde vienen sus fondos. La nota Criptomonedas en Colombia: qué implica el impuesto del 5% y qué deben hacer los usuarios se publicó primero en…",
+        "en": "No basta con calcular cuánto se debe: los usuarios tendrán que revisar sus operaciones y demostrar de dónde vienen sus fondos. La nota Criptomonedas en Colombia: qué implica el impuesto del 5% y qué deben hacer los usuarios se publicó primero en…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/regulacion/criptomonedas-colombia-implica-impuesto-5-deben-hacer-usuarios/"
+      },
+      "publishedAt": "2026-12-22T14:26:53.000Z",
+      "tags": []
+    },
+    {
+      "id": "en-latinoamerica-las-tesorerias-corporativas-ya-no-pueden-es",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "En Latinoamérica las tesorerías corporativas ya no pueden esperar",
+        "en": "En Latinoamérica las tesorerías corporativas ya no pueden esperar"
+      },
+      "summary": {
+        "es": "Cada vez más empresas incorporan criptomonedas a sus sistemas. En la región esta evolución también está en marcha, aunque en etapa más temprana. La nota En Latinoamérica las tesorerías corporativas ya no pueden esperar se publicó primero en CriptoNoticias -…",
+        "en": "Cada vez más empresas incorporan criptomonedas a sus sistemas. En la región esta evolución también está en marcha, aunque en etapa más temprana. La nota En Latinoamérica las tesorerías corporativas ya no pueden esperar se publicó primero en CriptoNoticias -…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/comunidad/adopcion/latinoamerica-tesorerias-corporativas-ya-no-pueden-esperar/"
+      },
+      "publishedAt": "2026-12-22T14:20:36.000Z",
+      "tags": []
+    },
+    {
+      "id": "companias-chinas-podrian-pronto-comprar-chips-de-ia-de-intel",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "Compañías chinas podrían pronto comprar chips de IA de Intel en lugar de los de Nvidia",
+        "en": "Compañías chinas podrían pronto comprar chips de IA de Intel en lugar de los de Nvidia"
+      },
+      "summary": {
+        "es": "Las acciones de Nvidia cayeron mientras el Congreso avanzaba en restricciones más estrictas para los chips de China, lo que presionó a las acciones de inteligencia artificial. Además, hay reportes de que las grandes empresas tecnológicas chinas están…",
+        "en": "Las acciones de Nvidia cayeron mientras el Congreso avanzaba en restricciones más estrictas para los chips de China, lo que presionó a las acciones de inteligencia artificial. Además, hay reportes de que las grandes empresas tecnológicas chinas están…"
       },
       "source": {
         "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/eventos-economicos-eeuu-bitcoin-semana-navidad/"
+        "url": "https://es.beincrypto.com/prohibicion-de-chips-nvidia-china-acuerdos-de-inteligencia-artificial-de-intel/"
       },
-      "publishedAt": "2026-12-21T10:00:00.000Z",
+      "publishedAt": "2026-12-22T14:11:48.000Z",
       "tags": []
     },
     {
-      "id": "el-capital-salio-de-los-etf-de-bitcoin-mientras-que-ethereum",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "El capital salió de los ETF de bitcoin mientras que Ethereum recuperó terreno",
-        "en": "El capital salió de los ETF de bitcoin mientras que Ethereum recuperó terreno"
-      },
-      "summary": {
-        "es": "Entre el 14 y el 18 de diciembre, los productos al contado de BTC perdieron USD 902 millones y los de ether captaron USD 47 millones. La nota El capital salió de los ETF de bitcoin mientras que Ethereum recuperó terreno se publicó primero en CriptoNoticias -…",
-        "en": "Entre el 14 y el 18 de diciembre, los productos al contado de BTC perdieron USD 902 millones y los de ether captaron USD 47 millones. La nota El capital salió de los ETF de bitcoin mientras que Ethereum recuperó terreno se publicó primero en CriptoNoticias -…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/capital-salio-etf-bitcoin-mientras-ethereum-recupero-terreno/"
-      },
-      "publishedAt": "2026-12-21T15:37:23.000Z",
-      "tags": []
-    },
-    {
-      "id": "el-rally-que-nunca-llego-por-que-bitcoin-no-cumplio-las-expe",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "El rally que nunca llegó: por qué bitcoin no cumplió las expectativas de 2026",
-        "en": "El rally que nunca llegó: por qué bitcoin no cumplió las expectativas de 2026"
-      },
-      "summary": {
-        "es": "Las previsiones alcistas chocaron con un año marcado por salidas de capital, tasas elevadas y una demanda incapaz de sostener el precio de BTC. La nota El rally que nunca llegó: por qué bitcoin no cumplió las expectativas de 2026 se publicó primero en…",
-        "en": "Las previsiones alcistas chocaron con un año marcado por salidas de capital, tasas elevadas y una demanda incapaz de sostener el precio de BTC. La nota El rally que nunca llegó: por qué bitcoin no cumplió las expectativas de 2026 se publicó primero en…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/rally-nunca-llego-bitcoin-no-cumplio-expectativas-2026/"
-      },
-      "publishedAt": "2026-12-21T09:00:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "un-informe-calcula-en-20-644-millones-la-ganancia-que-obtuvi",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "Un informe calcula en 20.644 millones la ganancia que obtuvieron los bancos españoles por tener el dinero aparcado en el BCE entre 2023 y…",
-        "en": "Un informe calcula en 20.644 millones la ganancia que obtuvieron los bancos españoles por tener el dinero aparcado en el BCE entre 2023 y…"
-      },
-      "summary": {
-        "es": "La cifra en la eurozona se eleva hasta los 313.081 millones, gracias al alza de tipos tras la guerra de Ucrania. Su retribución por parte del banco central dañó los ingresos de los Tesoros nacionales",
-        "en": "La cifra en la eurozona se eleva hasta los 313.081 millones, gracias al alza de tipos tras la guerra de Ucrania. Su retribución por parte del banco central dañó los ingresos de los Tesoros nacionales"
-      },
-      "source": {
-        "name": "Cinco Días",
-        "url": "https://cincodias.elpais.com/companias/2026-12-21/un-informe-calcula-en-20644-millones-el-dinero-cobrado-por-los-bancos-espanoles-por-la-facilidad-de-deposito-entre-2023-y-2025.html"
-      },
-      "publishedAt": "2026-12-21T04:45:01.000Z",
-      "tags": []
-    },
-    {
-      "id": "openai-presenta-gpt-ada-para-voyager-resultados-citados-en-u",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "OpenAI presenta GPT-Ada para Voyager; resultados citados en un resumen no tienen metodología pública",
-        "en": "OpenAI presenta GPT-Ada para Voyager; resultados citados en un resumen no tienen metodología pública"
-      },
-      "summary": {
-        "es": "OpenAI presentó GPT-Ada como el primer modelo disponible dentro de Voyager, un programa de acceso selectivo. Un resumen de @kimmonismus le atribuye avances en Codex, diseño de chips, robótica y generación de video, pero no detalla la metodología de las…",
-        "en": "OpenAI presentó GPT-Ada como el primer modelo disponible dentro de Voyager, un programa de acceso selectivo. Un resumen de @kimmonismus le atribuye avances en Codex, diseño de chips, robótica y generación de video, pero no detalla la metodología de las…"
-      },
-      "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/tecnologia/openai-presenta-gpt-ada-para-voyager-resultados-citados-en-un-resumen-no-tienen-metodologia-publica/"
-      },
-      "publishedAt": "2026-12-21T15:50:02.000Z",
-      "tags": []
-    },
-    {
-      "id": "rusia-restablece-el-trafico-ferroviario-por-el-puente-de-cri",
+      "id": "trump-y-el-primer-ministro-israeli-hablaran-de-gaza-y-la-gue",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Rusia restablece el tráfico ferroviario por el puente de Crimea",
-        "en": "Rusia restablece el tráfico ferroviario por el puente de Crimea"
+        "es": "Trump y el primer ministro israelí hablarán de Gaza y la guerra de Irán en su reunión en Florida",
+        "en": "Trump y el primer ministro israelí hablarán de Gaza y la guerra de Irán en su reunión en Florida"
       },
       "summary": {
-        "es": "Más de 200 drones y misiles ucranianos atacaron la infraestructura estratégica que conecta la península anexionada con Rusia. Los trenes de cercanías vuelven a circular, pero persisten las restricciones.",
-        "en": "Más de 200 drones y misiles ucranianos atacaron la infraestructura estratégica que conecta la península anexionada con Rusia. Los trenes de cercanías vuelven a circular, pero persisten las restricciones."
+        "es": "Netanyahu roba protagonismo al encuentro al acusar a Eisenkot de frenar un “contundente” ataque a Irán que había dejado aprobado",
+        "en": "Netanyahu roba protagonismo al encuentro al acusar a Eisenkot de frenar un “contundente” ataque a Irán que había dejado aprobado"
       },
       "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/rusia-restablece-el-tráfico-ferroviario-por-el-puente-de-crimea/a-80270000?maca=spa-rss-sp-all-1122-rdf"
+        "name": "El País Mundo",
+        "url": "https://elpais.com/us/2026-12-22/trump-y-el-primer-ministro-israeli-eisenkot-hablaran-de-gaza-y-la-guerra-de-iran-en-su-reunion-en-florida.html"
       },
-      "publishedAt": "2026-12-21T10:54:00.000Z",
+      "publishedAt": "2026-12-22T13:52:46.000Z",
+      "tags": []
+    },
+    {
+      "id": "el-congreso-de-estados-unidos-aprueba-restricciones-al-comer",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "El Congreso de Estados Unidos aprueba restricciones al comercio de chips en medio del escándalo de Nvidia",
+        "en": "El Congreso de Estados Unidos aprueba restricciones al comercio de chips en medio del escándalo de Nvidia"
+      },
+      "summary": {
+        "es": "Pekín acusa a Washington de “coaccionar” a terceros países para que acepten una legislación “arbitraria”, mientras los republicanos avisan: “No permitiremos que China robe nuestra tecnología”",
+        "en": "Pekín acusa a Washington de “coaccionar” a terceros países para que acepten una legislación “arbitraria”, mientras los republicanos avisan: “No permitiremos que China robe nuestra tecnología”"
+      },
+      "source": {
+        "name": "El País Mundo",
+        "url": "https://elpais.com/internacional/2026-12-22/el-congreso-de-ee-uu-aprueba-restricciones-al-comercio-de-chips.html"
+      },
+      "publishedAt": "2026-12-22T13:15:06.000Z",
       "tags": []
     }
   ]
