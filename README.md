@@ -184,7 +184,7 @@ node scripts/moderar-perfil.mjs direccion --ocultar --prefix caudal --dry-run
 
 `--ocultar` retira el perfil y la foto y no deja volver a publicarlo; `--restaurar` quita esa marca.
 
-**Cuántas cuentas hay y cuántas se usan.** Solo lee y solo imprime totales (altas, visitas de los últimos 7 y 30 días y funciones usadas):
+**Cuántas cuentas hay y cuántas se usan.** Solo lee y solo imprime totales (altas, visitas de los últimos 7 y 30 días, funciones usadas y clics en cada link de interés):
 
 ```powershell
 node scripts/contar-usuarios.mjs --prefix caudal
@@ -207,7 +207,7 @@ Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para
 
 ## Arquitectura
 
-- **Redis, sin SQL.** Todo vive en Upstash Redis. Cada usuario tiene sus propias claves (`u:<userId>:tx`, `:cat`, `:bud`, `:rcp`, `:ast`, `:ops`, `:wal`, `:wbal`, `:settings`, y las fotos en `:img:<fichero>` con su índice `:imgs`): hashes `id → fila`, de modo que una consulta nunca puede tocar datos de otra persona (salvo en una cuenta compartida, a través de `src/features/accounts/sharing.ts`). Hay claves globales para cuentas y sesiones (`ba:*`), caché de precios (`pc:*`), límites de uso (`rl:*`), cerrojos (`lock:*`), el contador de espacio de fotos (`stats:img:bytes`) y el buzón del modo demo (`outbox:*`). Todas llevan delante `KV_PREFIX`.
+- **Redis, sin SQL.** Todo vive en Upstash Redis. Cada usuario tiene sus propias claves (`u:<userId>:tx`, `:cat`, `:bud`, `:rcp`, `:ast`, `:ops`, `:wal`, `:wbal`, `:settings`, y las fotos en `:img:<fichero>` con su índice `:imgs`): hashes `id → fila`, de modo que una consulta nunca puede tocar datos de otra persona (salvo en una cuenta compartida, a través de `src/features/accounts/sharing.ts`). Hay claves globales para cuentas y sesiones (`ba:*`), caché de precios (`pc:*`), límites de uso (`rl:*`), cerrojos (`lock:*`), el contador de espacio de fotos (`stats:img:bytes`), los clics en los links de interés por enlace y día, sin quién pulsa (`links:clicks`) y el buzón del modo demo (`outbox:*`). Todas llevan delante `KV_PREFIX`.
 - **Por qué no SQL.** Un usuario tiene como mucho unos miles de filas: cada tabla se lee entera de una vez (una sola orden a Redis) y se filtra, ordena y agrega en memoria. Evita migraciones y un servicio más, y encaja con el almacén gratuito de Vercel. Detalle de claves y API: `src/lib/db/index.ts`; capa de almacenamiento y drivers: `src/lib/kv/`.
 - **Drivers del almacén.** `upstash` (producción), `file` (local, `./data/kv.json`) y `memory` (tests).
 - **Tests.** `npm test` ejecuta Vitest con el almacén **en memoria**: no tocan ninguna base de datos. `npm run e2e` compila la app y la ejecuta con Playwright (Microsoft Edge del sistema) en el puerto 3100, con su propio almacén en fichero (`./data/e2e/kv.json`) y el modo demo: tampoco toca Upstash, aunque `.env.local` tenga las credenciales. Pruebas contra la base real de Upstash (solo cuando quieras comprobar la conexión):

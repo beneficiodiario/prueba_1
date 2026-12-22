@@ -147,7 +147,7 @@ export function buildLlmsFullTxt(): string {
     `Cookies: solo propias, la que mantiene la sesión y la que recuerda el idioma (${cookieInventory
       .filter((c) => c.type.startsWith("Cookie"))
       .map((c) => c.name)
-      .join(", ")}). Dentro de la app no hay analítica ni publicidad; las guías públicas pueden mostrar anuncios a quien no ha iniciado sesión.`,
+      .join(", ")}). Dentro de la app no hay publicidad ni analítica de terceros; las guías públicas pueden mostrar anuncios a quien no ha iniciado sesión.`,
     "",
     `Derechos: desde Ajustes → Tus datos se puede descargar toda la información en JSON o CSV y borrar la cuenta de forma inmediata e irreversible, fotos incluidas. También por correo a ${legal.email}. Reclamaciones ante la Agencia Española de Protección de Datos (www.aepd.es).`,
     "",

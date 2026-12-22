@@ -175,8 +175,9 @@ export const sections: LegalSection[] = [
           ))}
         </UL>
         <P>
-          It also stores, without any of your data, a temporary cache of market prices that expires on its own. The application
-          runs on Vercel server functions, also in the Frankfurt region.
+          It also stores, without any of your data, a temporary cache of market prices that expires on its own and how many
+          times a day each link in “Useful links” is clicked: only the total, never who clicked it. The application runs on
+          Vercel server functions, also in the Frankfurt region.
         </P>
       </>
     ),
@@ -334,6 +335,10 @@ export const sections: LegalSection[] = [
             show you the balance you request.
           </li>
         </UL>
+        <P>
+          The links in “Useful links” take you to another company’s website, which processes your data under its own privacy
+          policy. We do not send it any of your data: referral links only carry our code.
+        </P>
         <P>
           In addition, we may disclose data to judges, courts, the Public Prosecutor’s Office or the competent authorities when
           required by law.
