@@ -2,13 +2,17 @@
 
 import { useId, type ReactNode } from "react";
 import Link from "next/link";
-import { ChartCandlestick, Eye, EyeOff, ReceiptText, Wallet } from "lucide-react";
+import { Eye, EyeOff, ReceiptText } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
-import { Card, CardDescription, CardTitle, FieldError, IconTile, Switch, buttonClasses } from "@/components/ui";
+import { Button, Card, CardDescription, CardTitle, FieldError, IconTile, Switch, buttonClasses } from "@/components/ui";
 import { AccountTile } from "@/features/accounts/components/account-tile";
+import { AssetLogo } from "@/features/investments/components/bits";
+import { kindLabel } from "@/features/investments/types";
+import { ChainLogo } from "@/features/wallets/chain-logo";
+import { shortAddress } from "@/features/wallets/constants";
 import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
-import { LOOSE_ACCOUNT_ID, sharesSomething, type Shareable, type ShareChange, type ShareSettings } from "../share";
+import { LOOSE_ACCOUNT_ID, sharesSomething, sharesWallet, type Shareable, type ShareChange, type ShareSettings } from "../share";
 import type { MyProfile } from "../types";
 import { profilePath, profileUrl } from "../ui-logic";
 import { ShareLink } from "./share-links";
@@ -83,10 +87,12 @@ function SharePicker({
   saving: boolean;
   onChange: (change: ShareChange) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { accounts, looseMovements, investments, wallets } = shareable;
   const toggleAccount = (id: string, on: boolean) => onChange({ accounts: { [id]: on } });
-  const nothing = accounts.length === 0 && !looseMovements && !investments && !wallets;
+  const allWith = <T extends string>(ids: readonly T[], on: boolean) => Object.fromEntries(ids.map((id) => [id, on])) as Record<T, boolean>;
+  const hasAccounts = accounts.length > 0 || looseMovements;
+  const nothing = !hasAccounts && investments.length === 0 && wallets.length === 0;
   return (
     <Card padding="none" className="overflow-hidden">
       <div className="p-5 pb-4 sm:p-6 sm:pb-4">
@@ -100,8 +106,8 @@ function SharePicker({
               )}
         </CardDescription>
       </div>
-      {!nothing && (
-        <ul className="divide-y divide-line/80 border-t border-line">
+      {hasAccounts && (
+        <Group title={t("Cuentas", "Accounts")}>
           {accounts.map((account) => (
             <Option
               key={account.id}
@@ -136,47 +142,109 @@ function SharePicker({
               onChange={(concepts) => onChange({ concepts })}
             />
           )}
-          {investments && (
-            <Option
-              icon={<IconTile icon={<ChartCandlestick />} />}
-              title={t("Inversiones", "Investments")}
-              detail={t("Qué tienes, cuánto vale y cuánto ganas o pierdes.", "What you hold, what it’s worth and how much you’re up or down.")}
-              checked={share.investments}
-              disabled={saving}
-              onChange={(on) => onChange({ investments: on })}
-            />
+        </Group>
+      )}
+      {share.accounts.length > 0 && (
+        <p className="border-t border-line/80 px-5 py-4 text-sm text-fg-muted sm:px-6">
+          {t("Si una cuenta la usáis varias personas, también se verá lo que apunten ellas: avísales.", "If several people use an account, what they add will be visible too: let them know.")}
+        </p>
+      )}
+      {investments.length > 0 && (
+        <Group
+          title={t("Inversiones", "Investments")}
+          detail={t(
+            "Qué tienes de cada tipo, cuánto vale y cuánto ganas o pierdes. Si luego añades más de un tipo encendido, también se verá.",
+            "What you hold of each type, what it’s worth and how much you’re up or down. If you later add more of a type that’s on, it will show too.",
           )}
-          {investments && share.investments && (
+          all={investments.length > 1 ? investments.every((kind) => share.investments.includes(kind)) : null}
+          disabled={saving}
+          onAll={(on) => onChange({ investments: allWith(investments, on) })}
+        >
+          {investments.map((kind) => (
+            <Option
+              key={kind}
+              icon={<AssetLogo logoUrl={null} kind={kind} />}
+              title={kindLabel(kind, lang)}
+              checked={share.investments.includes(kind)}
+              disabled={saving}
+              onChange={(on) => onChange({ investments: { [kind]: on } })}
+            />
+          ))}
+          {investments.some((kind) => share.investments.includes(kind)) && (
             <Option
               nested
               title={t("Con tus compras y ventas", "With your buys and sells")}
-              detail={t("Fecha, unidades e importe de cada operación.", "Date, units and amount of each operation.")}
+              detail={t("Fecha, unidades e importe de cada operación de los tipos encendidos.", "Date, units and amount of each operation, for the types that are on.")}
               checked={share.operations}
               disabled={saving}
               onChange={(operations) => onChange({ operations })}
             />
           )}
-          {wallets && (
-            <Option
-              icon={<IconTile icon={<Wallet />} />}
-              title={t("Cripto en tus wallets", "Crypto in your wallets")}
-              detail={t(
-                "Cantidades redondeadas y sin direcciones ni nombres de wallet, para que nadie pueda localizarlas.",
-                "Rounded amounts, with no addresses or wallet names, so nobody can trace them.",
-              )}
-              checked={share.wallets}
-              disabled={saving}
-              onChange={(on) => onChange({ wallets: on })}
-            />
-          )}
-        </ul>
+        </Group>
       )}
-      {share.accounts.length > 0 && (
-        <p className="border-t border-line px-5 py-4 text-sm text-fg-muted sm:px-6">
-          {t("Si una cuenta la usáis varias personas, también se verá lo que apunten ellas: avísales.", "If several people use an account, what they add will be visible too: let them know.")}
-        </p>
+      {wallets.length > 0 && (
+        <Group
+          title={t("Cripto en tus wallets", "Crypto in your wallets")}
+          detail={t(
+            "Cantidades redondeadas y sin direcciones ni nombres de wallet, para que nadie pueda localizarlas. Las que conectes después empiezan apagadas.",
+            "Rounded amounts, with no addresses or wallet names, so nobody can trace them. Any you connect later start switched off.",
+          )}
+          all={wallets.length > 1 ? wallets.every((w) => sharesWallet(share, w.id)) : null}
+          disabled={saving}
+          onAll={(on) => onChange({ wallets: allWith(wallets.map((w) => w.id), on) })}
+        >
+          {wallets.map((wallet) => (
+            <Option
+              key={wallet.id}
+              icon={<ChainLogo chain={wallet.chain} />}
+              title={wallet.label}
+              detail={shortAddress(wallet.address)}
+              checked={sharesWallet(share, wallet.id)}
+              disabled={saving}
+              onChange={(on) => onChange({ wallets: { [wallet.id]: on } })}
+            />
+          ))}
+        </Group>
       )}
     </Card>
+  );
+}
+
+function Group({
+  title,
+  detail,
+  all = null,
+  disabled = false,
+  onAll,
+  children,
+}: {
+  title: string;
+  detail?: string;
+  /** ¿Están todas encendidas? null: sin botón para encenderlas o apagarlas de golpe. */
+  all?: boolean | null;
+  disabled?: boolean;
+  onAll?: (on: boolean) => void;
+  children: ReactNode;
+}) {
+  const { t } = useI18n();
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="border-t border-line pt-4">
+      <div className="flex items-start justify-between gap-3 px-5 pb-2 sm:px-6">
+        <div className="min-w-0">
+          <h3 id={id} className="font-display text-[15px] font-bold text-fg">
+            {title}
+          </h3>
+          {detail && <p className="mt-0.5 text-sm text-fg-muted">{detail}</p>}
+        </div>
+        {all !== null && (
+          <Button variant="ghost" size="sm" disabled={disabled} onClick={() => onAll?.(!all)} aria-describedby={id} className="-mr-3 -mt-2 shrink-0">
+            {all ? t("Ocultar todas", "Hide all") : t("Enseñar todas", "Show all")}
+          </Button>
+        )}
+      </div>
+      <ul className="divide-y divide-line/80">{children}</ul>
+    </div>
   );
 }
 
@@ -191,7 +259,7 @@ function Option({
 }: {
   icon?: ReactNode;
   title: string;
-  detail: string;
+  detail?: string;
   checked: boolean;
   disabled: boolean;
   /** Matiza la opción de encima. */
@@ -206,7 +274,7 @@ function Option({
         <p id={id} className="text-[15px] font-medium text-fg [overflow-wrap:anywhere]">
           {title}
         </p>
-        <p className="mt-0.5 text-sm text-fg-muted">{detail}</p>
+        {detail && <p className="mt-0.5 text-sm text-fg-muted">{detail}</p>}
       </div>
       <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-labelledby={id} />
     </li>

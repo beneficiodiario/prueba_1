@@ -111,6 +111,9 @@ export const KIND_LABELS: Record<AssetKind, string> = {
   custom: "Otros",
 };
 
+/** Todos los tipos, en el orden en que se enseñan. */
+export const ASSET_KINDS = Object.keys(KIND_LABELS) as AssetKind[];
+
 const KIND_LABELS_EN: Record<AssetKind, string> = {
   crypto: "Crypto",
   stock: "Stocks",

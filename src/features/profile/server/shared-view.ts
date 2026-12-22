@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { buildLedger, computeBalances } from "@/features/accounts/calc";
 import { toLedgerRows } from "@/features/accounts/ledger-rows";
 import { listAccounts } from "@/features/accounts/service";
+import { portfolioTotals } from "@/features/investments/calc";
 import { getPortfolioSummary, listOperationsToday } from "@/features/investments/service";
 import { createFxConverter, mergeUserCategories } from "@/features/transactions/queries";
 import { getWallets } from "@/features/wallets/service";
@@ -21,6 +22,7 @@ import {
   hasSharedData,
   roundForSharing,
   sharesSomething,
+  sharesWallet,
   toOutline,
   type SharedAccount,
   type SharedInvestments,
@@ -43,7 +45,7 @@ import { readProfile } from "./store";
  *  - Nunca salen notas, tickets, quién apuntó cada movimiento, la otra cuenta de un traspaso, ni las
  *    direcciones y los nombres de las wallets.
  *
- * Coste: hasta 11 órdenes de Redis y una lectura de precios por perfil, idioma e instancia cada 5 min.
+ * Coste: hasta 13 órdenes de Redis y una lectura de precios por perfil, idioma e instancia cada 5 min.
  * Un perfil con muchas visitas no cuesta más que uno con pocas.
  */
 
@@ -113,8 +115,8 @@ async function compute(ownerId: string, share: ShareSettings, lang: Lang): Promi
   const { baseCurrency } = await getUserSettings(ownerId);
   const [accounts, investments, wallets] = await Promise.all([
     share.accounts.length > 0 ? loadAccounts(ownerId, share, baseCurrency, lang) : [],
-    share.investments ? loadInvestments(ownerId, share, baseCurrency) : null,
-    share.wallets ? loadWallets(ownerId, baseCurrency) : null,
+    share.investments.length > 0 ? loadInvestments(ownerId, share, baseCurrency) : null,
+    share.wallets.length > 0 ? loadWallets(ownerId, share, baseCurrency) : null,
   ]);
   // Los ajustes pueden venir de memoria y haber cambiado en otra instancia. Se miran DESPUÉS de leer
   // los datos: al borrar una cuenta, sus movimientos pasan a «sin cuenta» una vez apagado ese dato.
@@ -246,15 +248,20 @@ async function loadInvestments(ownerId: string, share: ShareSettings, baseCurren
   ]);
   // Sin poder leer la cartera, el resumen llega vacío: enseñar «0 €» sería mentir.
   if (summary.stale && summary.positions.length === 0) throw new Error("No se ha podido leer la cartera.");
-  const assets = new Map(summary.positions.map((p) => [p.assetId, p]));
+  // Los totales y los pesos salen solo de lo elegido: con los de toda la cartera se sabría cuánto vale el resto.
+  const chosen = summary.positions.filter((p) => share.investments.includes(p.kind));
+  const { valueCents: total, investedCents, pnlCents, pnlRatio } = portfolioTotals(
+    chosen.map(({ valueCents, investedCents: costBaseCents, realizedCents, dayChangeCents }) => ({ valueCents, costBaseCents, realizedCents, dayChangeCents })),
+  );
+  const assets = new Map(chosen.map((p) => [p.assetId, p]));
   const view: SharedInvestments = {
-    valueCents: summary.valueCents,
-    investedCents: summary.investedCents,
-    pnlCents: summary.pnlCents,
-    pnlRatio: summary.pnlRatio,
-    positions: summary.positions
+    valueCents: total,
+    investedCents,
+    pnlCents,
+    pnlRatio,
+    positions: chosen
       .filter((p) => p.units > 0)
-      .map(({ name, symbol, kind, logoUrl, units, price, quoteCurrency, valueCents, pnlCents, pnlRatio, weight }) => ({
+      .map(({ name, symbol, kind, logoUrl, units, price, quoteCurrency, valueCents, pnlCents, pnlRatio }) => ({
         name,
         symbol,
         kind,
@@ -265,7 +272,7 @@ async function loadInvestments(ownerId: string, share: ShareSettings, baseCurren
         valueCents,
         pnlCents,
         pnlRatio,
-        weight,
+        weight: total > 0 ? valueCents / total : 0,
       })),
     operations:
       ops &&
@@ -280,10 +287,10 @@ async function loadInvestments(ownerId: string, share: ShareSettings, baseCurren
   return { view, stale: summary.stale };
 }
 
-async function loadWallets(ownerId: string, baseCurrency: string): Promise<{ totalCents: number; tokens: SharedToken[]; stale: boolean }> {
+async function loadWallets(ownerId: string, share: ShareSettings, baseCurrency: string): Promise<{ totalCents: number; tokens: SharedToken[]; stale: boolean }> {
   const { wallets, pricesAvailable } = await getWallets(ownerId, baseCurrency);
   const tokens = new Map<string, Omit<SharedToken, "valueCents"> & { price: number | null }>();
-  for (const wallet of wallets) {
+  for (const wallet of wallets.filter((w) => sharesWallet(share, w.id))) {
     for (const { symbol, name, logoUrl, amount, unitPrice } of wallet.balances) {
       if (amount <= 0) continue;
       const key = `${symbol.toUpperCase()}|${name}`;

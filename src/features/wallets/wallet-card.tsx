@@ -10,13 +10,10 @@ import { formatMoney, formatPrice, formatUnits } from "@/lib/money";
 import { formatTimeAgo } from "@/lib/dates";
 import { getChainMeta } from "@/server/chains/validate";
 import { ChainLogo, TokenAvatar } from "./chain-logo";
+import { shortAddress } from "./constants";
 import type { WalletBalanceView, WalletView } from "./types";
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
-
-export function shortAddress(address: string): string {
-  return address.length <= 14 ? address : `${address.slice(0, 6)}…${address.slice(-6)}`;
-}
 
 export interface WalletCardProps {
   wallet: WalletView;

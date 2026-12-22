@@ -1,11 +1,15 @@
 /** Qué datos enseña cada persona en su perfil público. Módulo puro (servidor y cliente). */
-import type { MoneyAccount } from "@/lib/db/schema";
+import { ASSET_KINDS } from "@/features/investments/types";
+import type { MoneyAccount, Wallet } from "@/lib/db/schema";
 import type { AssetKind, OpSide } from "@/lib/db/schema/investments";
 import type { LedgerRow } from "@/features/accounts/ledger-rows";
 
 /** Los movimientos que no están en ninguna cuenta se comparten como si fueran una más, con este id. */
 export const LOOSE_ACCOUNT_ID = "sin-cuenta";
 export const MAX_SHARED_ACCOUNTS = 40;
+export const MAX_SHARED_WALLETS = 150;
+/** Perfiles de cuando las wallets se encendían en bloque: vale por todas hasta que toque alguna. */
+const ALL_WALLETS = "todas";
 
 /** Lo que ha elegido enseñar. Todo apagado mientras no diga lo contrario. */
 export interface ShareSettings {
@@ -13,47 +17,70 @@ export interface ShareSettings {
   accounts: string[];
   /** Enseñar también el comercio o concepto de cada movimiento. */
   concepts: boolean;
-  investments: boolean;
-  /** Compras y ventas, además de lo que tiene. Solo cuenta con `investments`. */
+  /** Tipos de inversión. Lo que añada después de un tipo encendido también se ve. */
+  investments: AssetKind[];
+  /** Compras y ventas de esos tipos, además de lo que tiene. */
   operations: boolean;
-  wallets: boolean;
+  /** Ids de sus wallets. */
+  wallets: string[];
 }
 
-export const NOTHING_SHARED: Readonly<ShareSettings> = { accounts: [], concepts: false, investments: false, operations: false, wallets: false };
+export const NOTHING_SHARED: Readonly<ShareSettings> = { accounts: [], concepts: false, investments: [], operations: false, wallets: [] };
+
+const idList = (raw: unknown, max: number): string[] =>
+  Array.isArray(raw) ? [...new Set(raw.filter((id): id is string => typeof id === "string" && id !== ""))].slice(0, max) : [];
 
 /** Interpreta lo guardado: lo que no se entienda queda apagado. */
 export function parseShareSettings(raw: unknown): ShareSettings {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const accounts = Array.isArray(r.accounts) ? r.accounts.filter((id): id is string => typeof id === "string" && id !== "") : [];
+  const kinds = idList(r.investments, ASSET_KINDS.length);
   return {
-    accounts: [...new Set(accounts)].slice(0, MAX_SHARED_ACCOUNTS),
+    accounts: idList(r.accounts, MAX_SHARED_ACCOUNTS),
     concepts: r.concepts === true,
-    investments: r.investments === true,
+    // `true`: de cuando las inversiones y las wallets se encendían en bloque.
+    investments: ASSET_KINDS.filter((kind) => r.investments === true || kinds.includes(kind)),
     operations: r.operations === true,
-    wallets: r.wallets === true,
+    wallets: r.wallets === true ? [ALL_WALLETS] : idList(r.wallets, MAX_SHARED_WALLETS),
   };
 }
 
 /** Lo que cambia al tocar un interruptor. Solo eso: una pestaña vieja no vuelve a encender lo que se apagó en otra. */
-export interface ShareChange extends Partial<Omit<ShareSettings, "accounts">> {
+export interface ShareChange {
   /** Id de cuenta → enseñarla o no. */
   accounts?: Record<string, boolean>;
+  concepts?: boolean;
+  investments?: Partial<Record<AssetKind, boolean>>;
+  operations?: boolean;
+  /** Id de wallet → enseñarla o no. */
+  wallets?: Record<string, boolean>;
 }
 
-export function applyShareChange(share: ShareSettings, { accounts = {}, ...flags }: ShareChange): ShareSettings {
-  const kept = share.accounts.filter((id) => accounts[id] !== false);
-  const added = Object.keys(accounts).filter((id) => accounts[id] && !kept.includes(id));
-  return { ...share, ...flags, accounts: [...kept, ...added] };
+function toggled<T extends string>(on: readonly T[], changes: Partial<Record<T, boolean>>): T[] {
+  const kept = on.filter((id) => changes[id] !== false);
+  const added = (Object.keys(changes) as T[]).filter((id) => changes[id] && !kept.includes(id));
+  return [...kept, ...added];
 }
 
-export const sharesSomething = (s: ShareSettings): boolean => s.accounts.length > 0 || s.investments || s.wallets;
+export function applyShareChange(share: ShareSettings, { accounts = {}, investments = {}, wallets = {}, ...flags }: ShareChange): ShareSettings {
+  return {
+    ...share,
+    ...flags,
+    accounts: toggled(share.accounts, accounts),
+    investments: toggled(share.investments, investments),
+    wallets: toggled(share.wallets, wallets),
+  };
+}
+
+export const sharesSomething = (s: ShareSettings): boolean => s.accounts.length + s.investments.length + s.wallets.length > 0;
+export const sharesWallet = ({ wallets }: Pick<ShareSettings, "wallets">, id: string): boolean => wallets.includes(id) || wallets.includes(ALL_WALLETS);
 
 /** Lo que tiene para elegir en su pantalla de perfil. */
 export interface Shareable {
   accounts: Pick<MoneyAccount, "id" | "name" | "kind" | "color">[];
   looseMovements: boolean;
-  investments: boolean;
-  wallets: boolean;
+  /** Tipos de los que tiene algo. */
+  investments: AssetKind[];
+  wallets: Pick<Wallet, "id" | "label" | "chain" | "address">[];
 }
 
 // ───────────────────────── Lo que ve quien NO tiene cuenta: solo nombres ─────────────────────────
@@ -97,7 +124,7 @@ export interface SharedPosition {
   valueCents: number;
   pnlCents: number;
   pnlRatio: number | null;
-  /** Peso en la cartera (0–1). */
+  /** Peso en lo que comparte (0–1), nunca en toda la cartera: de ahí saldría lo que no enseña. */
   weight: number;
 }
 

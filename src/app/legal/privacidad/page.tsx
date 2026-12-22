@@ -230,8 +230,8 @@ const sections: LegalSection[] = [
         </UL>
         <P>
           <strong>Tus números no se enseñan salvo que tú lo elijas.</strong> En tu perfil puedes decidir, uno a uno, si
-          enseñas cada una de tus cuentas, tus movimientos sin cuenta, tus inversiones y las criptomonedas de tus wallets.
-          Todo empieza apagado. Con lo que enciendas:
+          enseñas cada una de tus cuentas, tus movimientos sin cuenta, cada tipo de inversión (cripto, ETF, acciones…) y las
+          criptomonedas de cada una de tus wallets. Todo empieza apagado. Con lo que enciendas:
         </P>
         <UL>
           <li>

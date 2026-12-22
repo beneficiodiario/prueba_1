@@ -214,8 +214,8 @@ export const sections: LegalSection[] = [
         </UL>
         <P>
           <strong>Your numbers are not shown unless you choose to show them.</strong> In your profile you can decide, one by
-          one, whether to show each of your accounts, your transactions with no account, your investments and the
-          cryptocurrencies in your wallets. Everything starts switched off. For whatever you switch on:
+          one, whether to show each of your accounts, your transactions with no account, each type of investment (crypto,
+          ETFs, stocks…) and the cryptocurrencies in each of your wallets. Everything starts switched off. For whatever you switch on:
         </P>
         <UL>
           <li>

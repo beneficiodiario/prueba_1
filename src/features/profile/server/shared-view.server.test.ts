@@ -6,7 +6,7 @@ import type { KV } from "@/lib/kv";
 import type { MarketDataRequest, Quote } from "@/server/market";
 import { withLang } from "@/server/i18n";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
-import type { ShareSettings } from "../share";
+import type { ShareChange, ShareSettings } from "../share";
 
 vi.mock("@/server/market", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/server/market")>();
@@ -48,6 +48,7 @@ interface Owner {
   handle: string;
   bank: string;
   savings: string;
+  wallet: string;
 }
 
 let seq = 0;
@@ -79,14 +80,43 @@ async function owner(): Promise<Owner> {
   await tables.walletBalances.put(id, { id: randomUUID(), walletId, userId: id, symbol: "ETH", name: "Ether", amount: 1.23456789, coingeckoId: "ethereum", contract: null, logoUrl: null, usdPrice: null, updatedAt: now });
   await getProfileOverview(id, session);
   await updateProfile(id, session, { displayName: "Ana", handle, isPublic: true });
-  return { id, handle, bank, savings };
+  return { id, handle, bank, savings, wallet: walletId };
 }
 
 /** Deja encendido solo lo que se pasa (la pantalla manda de uno en uno los interruptores que se tocan). */
-async function share(o: Owner, { accounts = [], ...flags }: Partial<ShareSettings>) {
-  const before = (await getProfileOverview(o.id, session)).profile.share.accounts;
-  const switches = Object.fromEntries([...before.map((id) => [id, false]), ...accounts.map((id) => [id, true])]);
-  return updateProfile(o.id, session, { share: { ...NOTHING_SHARED, ...flags, accounts: switches } });
+async function share(o: Owner, { accounts = [], investments = [], wallets = [], ...flags }: Partial<ShareSettings>) {
+  const before = (await getProfileOverview(o.id, session)).profile.share;
+  const switches = <T extends string>(was: T[], now: T[]) =>
+    Object.fromEntries([...was.map((id) => [id, false]), ...now.map((id) => [id, true])]) as Record<T, boolean>;
+  return updateProfile(o.id, session, {
+    share: {
+      concepts: false,
+      operations: false,
+      ...flags,
+      accounts: switches(before.accounts, accounts),
+      investments: switches(before.investments, investments),
+      wallets: switches(before.wallets, wallets),
+    },
+  });
+}
+
+/** Diez participaciones de un ETF a 100 €. Sin cotización en las pruebas: vale lo que costó. */
+const buyEtf = (o: Owner) =>
+  addOperation(o.id, {
+    asset: { provider: "yahoo", providerId: "VWCE.DE", kind: "etf", symbol: "VWCE", name: "Fondo Mundial", currency: "EUR" },
+    side: "buy",
+    date: today,
+    currency: "EUR",
+    units: 10,
+    unitPrice: 100,
+  });
+
+async function connectBitcoin(o: Owner): Promise<string> {
+  const id = randomUUID();
+  const now = Date.now() + 1;
+  await tables.wallets.put(o.id, { id, userId: o.id, chain: "bitcoin", address: "bc1qotra", label: "Fría", source: "ledger", lastSyncedAt: now, lastError: null, createdAt: now });
+  await tables.walletBalances.put(o.id, { id: randomUUID(), walletId: id, userId: o.id, symbol: "BTC", name: "Bitcoin", amount: 0.1, coingeckoId: "bitcoin", contract: null, logoUrl: null, usdPrice: null, updatedAt: now });
+  return id;
 }
 
 /** Cifras de una respuesta serializada, para comprobar que no viaja ninguna. */
@@ -111,7 +141,7 @@ describe("qué se enseña", () => {
 
   it("sin cuenta: solo nombres, ni una cifra", async () => {
     const o = await owner();
-    await share(o, { accounts: [o.bank], concepts: true, investments: true, operations: true, wallets: true });
+    await share(o, { accounts: [o.bank], concepts: true, investments: ["crypto"], operations: true, wallets: [o.wallet] });
     const outline = await getSharedOutline(o.handle);
     expect(outline).toEqual({
       accounts: [{ name: "Banco Azul", kind: "bank", color: expect.any(String), categories: ["Ocio y cultura"] }],
@@ -129,7 +159,7 @@ describe("qué se enseña", () => {
 
   it("con cuenta: los números de lo elegido y de nada más", async () => {
     const o = await owner();
-    await share(o, { accounts: [o.bank], investments: true, wallets: true });
+    await share(o, { accounts: [o.bank], investments: ["crypto"], wallets: [o.wallet] });
     const viewer = await createTestUser();
     const numbers = await getSharedNumbers(viewer, o.handle);
     expect(numbers).not.toBeNull();
@@ -159,7 +189,7 @@ describe("qué se enseña", () => {
 
   it("el comercio y las compras, solo si se encienden; la nota, nunca", async () => {
     const o = await owner();
-    await share(o, { accounts: [o.bank], concepts: true, investments: true, operations: true });
+    await share(o, { accounts: [o.bank], concepts: true, investments: ["crypto"], operations: true });
     const numbers = await getSharedNumbers("quien-mira", o.handle);
     const titles = numbers?.accounts[0]?.rows.map((r) => r.title);
     expect(titles).toContain("Bizum de Lucía");
@@ -188,6 +218,68 @@ describe("qué se enseña", () => {
   });
 });
 
+describe("elegir por tipo y por wallet", () => {
+  it("cada tipo de inversión va aparte, y ni el total ni los pesos delatan el resto", async () => {
+    const o = await owner();
+    await buyEtf(o);
+    expect((await getProfileOverview(o.id, session)).shareable.investments).toEqual(["crypto", "etf"]);
+    await share(o, { investments: ["etf"], operations: true });
+    const numbers = await getSharedNumbers("quien-mira", o.handle);
+    expect(numbers?.totalCents).toBe(100_000);
+    expect(numbers?.investments).toMatchObject({ valueCents: 100_000, investedCents: 100_000, pnlCents: 0, pnlRatio: 0 });
+    expect(numbers?.investments?.positions).toEqual([expect.objectContaining({ symbol: "VWCE", weight: 1 })]);
+    expect(numbers?.investments?.operations).toEqual([expect.objectContaining({ symbol: "VWCE" })]);
+    expect(JSON.stringify(numbers)).not.toMatch(/Bitcoin|BTC/);
+    expect((await getSharedOutline(o.handle))?.assets.map((a) => a.symbol)).toEqual(["VWCE"]);
+
+    await share(o, { investments: ["etf", "crypto"] });
+    const both = (await getSharedNumbers("quien-mira", o.handle))?.investments;
+    expect(both).toMatchObject({ valueCents: 2_600_000, investedCents: 2_100_000, pnlCents: 500_000 });
+    expect(both?.positions.reduce((sum, p) => sum + p.weight, 0)).toBeCloseTo(1);
+  });
+
+  it("cada wallet va aparte, y una nueva empieza apagada", async () => {
+    const o = await owner();
+    await share(o, { wallets: [o.wallet] });
+    const cold = await connectBitcoin(o);
+    expect((await getProfileOverview(o.id, session)).shareable.wallets.map((w) => w.label)).toEqual(["Ledger del cajón", "Fría"]);
+    const symbols = async () => {
+      clearSharedViews();
+      return (await getSharedNumbers("quien-mira", o.handle))?.wallets?.tokens.map((token) => token.symbol);
+    };
+    expect(await symbols()).toEqual(["ETH"]);
+    await share(o, { wallets: [cold] });
+    expect(await symbols()).toEqual(["BTC"]);
+    await share(o, { wallets: [o.wallet, cold] });
+    expect(await symbols()).toEqual(["BTC", "ETH"]);
+  });
+
+  it("no vale la wallet de otra persona ni un tipo inventado", async () => {
+    const o = await owner();
+    const other = await owner();
+    expect((await share(o, { wallets: [other.wallet, "inventada"] })).share.wallets).toEqual([]);
+    const invented = { investments: { casas: true } } as unknown as ShareChange;
+    await expect(updateProfile(o.id, session, { share: invented })).rejects.toThrow();
+  });
+
+  it("quien lo encendió cuando iba en bloque sigue enseñando lo mismo, y puede quitar una", async () => {
+    const o = await owner();
+    await buyEtf(o);
+    const cold = await connectBitcoin(o);
+    const stored = await kv.get<Record<string, unknown>>(profileKey(o.id));
+    await kv.set(profileKey(o.id), { ...stored, share: { accounts: [], concepts: false, investments: true, operations: false, wallets: true } });
+    clearPublicCaches();
+    const numbers = await getSharedNumbers("quien-mira", o.handle);
+    expect(numbers?.investments?.positions).toHaveLength(2);
+    expect(numbers?.wallets?.tokens).toHaveLength(2);
+    const saved = await updateProfile(o.id, session, { share: { wallets: { [cold]: false }, investments: { crypto: false } } });
+    expect(saved.share.wallets).toEqual([o.wallet]);
+    const after = await getSharedNumbers("quien-mira", o.handle);
+    expect(after?.wallets?.tokens.map((token) => token.symbol)).toEqual(["ETH"]);
+    expect(after?.investments?.positions.map((p) => p.symbol)).toEqual(["VWCE"]);
+  });
+});
+
 describe("quién manda", () => {
   it("nadie comparte cuentas ajenas ni inventadas", async () => {
     const o = await owner();
@@ -211,7 +303,7 @@ describe("quién manda", () => {
 
   it("al apagar un dato, hacer privado el perfil o borrar la cuenta deja de verse en el momento", async () => {
     const o = await owner();
-    await share(o, { accounts: [o.bank], wallets: true });
+    await share(o, { accounts: [o.bank], wallets: [o.wallet] });
     expect((await getSharedNumbers("quien-mira", o.handle))?.wallets).not.toBeNull();
     await share(o, { accounts: [o.bank] });
     expect((await getSharedNumbers("quien-mira", o.handle))?.wallets).toBeNull();
@@ -226,8 +318,8 @@ describe("quién manda", () => {
     const o = await owner();
     await share(o, { accounts: [o.bank, o.savings] });
     await share(o, {});
-    const saved = await updateProfile(o.id, session, { share: { wallets: true } });
-    expect(saved.share).toEqual({ ...NOTHING_SHARED, wallets: true });
+    const saved = await updateProfile(o.id, session, { share: { wallets: { [o.wallet]: true } } });
+    expect(saved.share).toEqual({ ...NOTHING_SHARED, wallets: [o.wallet] });
   });
 
   it("borrar una cuenta no hace públicos sus movimientos", async () => {
@@ -276,7 +368,7 @@ describe("quién manda", () => {
 describe("precios", () => {
   it("el valor de un token no deja calcular la cantidad exacta", async () => {
     const o = await owner();
-    await share(o, { wallets: true });
+    await share(o, { wallets: [o.wallet] });
     const values: number[] = [];
     for (const price of [1_999.87, 2_345.67, 3_210.98]) {
       vi.mocked(getQuotes).mockResolvedValueOnce({ "coingecko:ethereum": { price, currency: "EUR", change24h: null, asOf: Date.now() } });
@@ -290,7 +382,7 @@ describe("precios", () => {
 
   it("si faltan precios lo dice, y lo vuelve a intentar antes de cinco minutos", async () => {
     const o = await owner();
-    await share(o, { wallets: true });
+    await share(o, { wallets: [o.wallet] });
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
     try {
       vi.mocked(getQuotes).mockRejectedValueOnce(new Error("proveedor caído"));
@@ -322,7 +414,7 @@ describe("precios", () => {
     if (!original) throw new Error("falta el mercado de prueba");
     vi.mocked(getMarketData).mockImplementation(async (req) => ({ ...(await original(req)), splits: { "yahoo:ACME": [{ date: addDays(today, -10), ratio: 4 }] } }));
     try {
-      await share(o, { investments: true, operations: true });
+      await share(o, { investments: ["stock"], operations: true });
       const investments = (await getSharedNumbers("quien-mira", o.handle))?.investments;
       expect(investments?.positions.find((p) => p.symbol === "ACME")?.units).toBe(40);
       expect(investments?.operations?.find((row) => row.symbol === "ACME")).toMatchObject({ units: 40, unitPrice: 25, amountCents: 100_000 });
@@ -335,7 +427,7 @@ describe("precios", () => {
 describe("coste", () => {
   it("muchas visitas a la vez hacen un solo cálculo, y las siguientes no tocan Redis", async () => {
     const o = await owner();
-    await share(o, { accounts: [o.bank], investments: true, operations: true, wallets: true });
+    await share(o, { accounts: [o.bank], investments: ["crypto"], operations: true, wallets: [o.wallet] });
     const target = (globalThis as unknown as { __caudalKV: { kv: KV } }).__caudalKV.kv as unknown as Record<string, unknown>;
     let calls = 0;
     const originals = Object.entries(target).filter(([, fn]) => typeof fn === "function");

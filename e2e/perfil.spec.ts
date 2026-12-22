@@ -198,4 +198,55 @@ test.describe("perfil: foto, marco, perfil público e invitación", () => {
       await memberContext.close();
     }
   });
+
+  test("compartir solo un tipo de inversión, sin las cuentas", async ({ page, browser }) => {
+    test.setTimeout(120_000);
+    await apiSignUp(page.request, "portfolio");
+    const handle = `inv${Date.now().toString(36)}`.slice(0, 20);
+    const main = page.locator("main");
+
+    await page.goto("/app/inversiones?nueva=1");
+    await dismissCookieNotice(page);
+    const form = page.getByRole("dialog");
+    await form.getByRole("radio", { name: "Otro", exact: true }).click();
+    await form.getByLabel("Nombre").fill("Piso de Cádiz");
+    await form.getByLabel("Cuánto invertiste").fill("80000");
+    await form.getByLabel("Cuánto vale hoy").fill("91234");
+    await form.getByRole("button", { name: "Guardar activo" }).click();
+    await expect(form).toBeHidden();
+
+    await page.goto("/app/perfil");
+    await main.getByLabel("Nombre público").fill("Lola Inversora");
+    await main.getByLabel("Dirección pública").fill(handle);
+    await main.getByRole("button", { name: "Guardar cambios" }).click();
+    await main.getByRole("button", { name: "Hacer público" }).click();
+    const investments = main.getByRole("group", { name: "Inversiones" });
+    const kind = investments.getByRole("switch", { name: "Otros" });
+    // Solo sale el tipo que tiene, y apagado.
+    await expect(investments.getByRole("switch")).toHaveCount(1);
+    await expect(kind).toHaveAttribute("aria-checked", "false");
+
+    const memberContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    try {
+      const member = await memberContext.newPage();
+      await apiSignUp(memberContext.request, "miraport");
+      await member.goto(`/u/${handle}`);
+      await expect(member.getByRole("heading", { level: 1, name: "Lola Inversora" })).toBeVisible();
+      await expect(member.getByText("Piso de Cádiz")).toHaveCount(0);
+
+      await kind.click();
+      await expect(investments.getByRole("switch", { name: "Con tus compras y ventas" })).toBeEnabled();
+      await member.goto(`/u/${handle}`);
+      await expect(member.getByText("Piso de Cádiz")).toBeVisible();
+      await expect(member.getByText(/91\.?234,00/).first()).toBeVisible();
+
+      await kind.click();
+      await expect(kind).toHaveAttribute("aria-checked", "false");
+      await expect(kind).toBeEnabled();
+      await member.goto(`/u/${handle}`);
+      await expect(member.getByText("Piso de Cádiz")).toHaveCount(0);
+    } finally {
+      await memberContext.close();
+    }
+  });
 });
