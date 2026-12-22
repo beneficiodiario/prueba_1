@@ -9,7 +9,7 @@ import { Badge } from '../components/ui/Card'
 import { FiArrowLeft, FiArrowUpRight, FiClock, FiSun, FiMoon } from '../components/ui/icons'
 import { blogPosts } from '../data/content'
 import { useSeo } from '../lib/seo'
-import { articleMeta } from '../data/routes'
+import { articleMeta, articlePath, DOCUMENT_PAGES } from '../data/routes'
 import { articleDate } from '../lib/structuredData'
 import NotFoundPage from './NotFoundPage'
 import Footer from '../components/Footer'
@@ -27,6 +27,8 @@ const T = {
   notFound:   { es: 'Artículo no encontrado', en: 'Article not found' },
   backHome:   { es: 'Volver al inicio', en: 'Back to home' },
   defaultRef: { es: 'Acceder', en: 'Access' },
+  guides:     { es: 'Guías relacionadas', en: 'Related guides' },
+  more:       { es: 'Más artículos', en: 'More articles' },
   toggleLang: { es: 'Read in English', en: 'Leer en español' },
   footer: {
     es: '© 2026 BeneficioDiario · Contenido informativo, no es asesoría financiera. Incluye enlaces de afiliado. Invierte bajo tu responsabilidad (DYOR).',
@@ -85,6 +87,71 @@ function ArticleHeader({ lang, homeHref, onToggleLang }) {
   )
 }
 
+/** Registro con código de referido. Un artículo puede tener dos, como el de delta neutral. */
+function RefCta({ post, link, code, label, lang }) {
+  return (
+    <motion.aside
+      initial={revealInitial ? { opacity: 0, y: 16 } : false}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.45, ease: ease.out }}
+      className="flex flex-col rounded-card border border-brand-500/25 bg-brand-500/[0.06] p-5 sm:p-6"
+    >
+      <p className="font-body text-xs text-fg-muted mb-3">
+        {code ? T.refText[lang] : T.joinText[lang]}
+      </p>
+
+      {code && (
+        <div className="flex items-center gap-2 rounded-xl border border-dashed border-brand-500/35 bg-surface px-3 py-2.5 mb-4">
+          <span className="font-body text-[10px] text-fg-subtle uppercase tracking-[0.12em]">
+            {T.code[lang]}
+          </span>
+          <code className="font-mono font-bold text-sm text-brand-fg flex-1 min-w-0 truncate">{code}</code>
+        </div>
+      )}
+
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer sponsored"
+        onClick={() => trackEvent('affiliate_click', { project: post.id, location: 'article_page' })}
+        className="mt-auto flex items-center justify-center gap-2 w-full min-h-[52px] rounded-2xl text-white font-display font-bold text-sm bg-gradient-to-br from-violet-600 to-purple-500 shadow-e2 transition-[transform,filter,box-shadow] duration-base ease-out-quart hover:-translate-y-0.5 hover:brightness-110 hover:shadow-e3"
+      >
+        {label?.[lang] || T.defaultRef[lang]}
+        <FiArrowUpRight size={16} aria-hidden="true" />
+      </a>
+    </motion.aside>
+  )
+}
+
+function LinkList({ title, links }) {
+  return (
+    <nav aria-label={title}>
+      <h2 className="font-display font-bold text-sm uppercase tracking-[0.1em] text-fg mb-4">{title}</h2>
+      <ul className="space-y-4 list-none">
+        {links.map(link => (
+          <li key={link.path}>
+            <Link to={link.path} className="font-display font-semibold text-[15px] text-brand-fg hover:underline">{link.title}</Link>
+            <span className="block font-body text-xs leading-relaxed text-fg-muted mt-1">{link.detail}</span>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+/** Guías del mismo tema, en el idioma del artículo, y otros artículos. */
+function RelatedContent({ post, lang }) {
+  const guides = post.related.map(path => DOCUMENT_PAGES.find(page => page.alternates?.es === path && page.lang === lang))
+  const others = blogPosts.filter(other => other.slug !== post.slug && other.content?.[lang]).slice(0, 3)
+  return (
+    <div className="mt-12 grid gap-8 sm:grid-cols-2">
+      <LinkList title={T.guides[lang]} links={guides.map(page => ({ path: page.path, title: page.title, detail: page.description }))} />
+      <LinkList title={T.more[lang]} links={others.map(other => ({ path: articlePath(other, lang), title: other.title[lang], detail: `${other.date} · ${other.tag[lang]}` }))} />
+    </div>
+  )
+}
+
 export default function ArticlePage({ lang = 'es' }) {
   const { slug } = useParams()
   const post = blogPosts.find(p => p.slug === slug && p.content?.[lang])
@@ -106,8 +173,6 @@ function PublishedArticle({ post, lang }) {
   useSeo(articleMeta(post, lang))
 
   useEffect(() => { window.scrollTo(0, 0) }, [post])
-
-  const refLabel = post.refLabel?.[lang] || T.defaultRef[lang]
 
   return (
     <div className="min-h-screen bg-bg text-fg transition-colors duration-slow">
@@ -154,7 +219,7 @@ function PublishedArticle({ post, lang }) {
         <motion.figure variants={fadeUp} className="rounded-card overflow-hidden border border-line mb-8 bg-surface-2">
           <img
             src={post.image}
-            alt=""
+            alt={post.imageAlt[lang]}
             loading="eager"
             className="w-full object-cover max-h-[22rem]"
             onError={(e) => {
@@ -174,41 +239,16 @@ function PublishedArticle({ post, lang }) {
           <ArticleSections sections={body.sections} />
         </motion.div>
 
-        {post.refLink && (
-          <motion.aside
-            initial={revealInitial ? { opacity: 0, y: 16 } : false}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.45, ease: ease.out }}
-            className="mt-10 rounded-card border border-brand-500/25 bg-brand-500/[0.06] p-5 sm:p-6"
-          >
-            <p className="font-body text-xs text-fg-muted mb-3">
-              {post.refCode ? T.refText[lang] : T.joinText[lang]}
-            </p>
-
-            {post.refCode && (
-              <div className="flex items-center gap-2 rounded-xl border border-dashed border-brand-500/35 bg-surface px-3 py-2.5 mb-4">
-                <span className="font-body text-[10px] text-fg-subtle uppercase tracking-[0.12em]">
-                  {T.code[lang]}
-                </span>
-                <code className="font-mono font-bold text-sm text-brand-fg flex-1">{post.refCode}</code>
-              </div>
-            )}
-
-            <a
-              href={post.refLink}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              onClick={() => trackEvent('affiliate_click', { project: post.id, location: 'article_page' })}
-              className="flex items-center justify-center gap-2 w-full min-h-[52px] rounded-2xl text-white font-display font-bold text-sm bg-gradient-to-br from-violet-600 to-purple-500 shadow-e2 transition-[transform,filter,box-shadow] duration-base ease-out-quart hover:-translate-y-0.5 hover:brightness-110 hover:shadow-e3"
-            >
-              {refLabel}
-              <FiArrowUpRight size={16} aria-hidden="true" />
-            </a>
-          </motion.aside>
+        {(post.refLink || post.extraRefLink) && (
+          <div className={`mt-10 grid gap-4 ${post.refLink && post.extraRefLink ? 'sm:grid-cols-2' : ''}`}>
+            {post.refLink && <RefCta post={post} link={post.refLink} code={post.refCode} label={post.refLabel} lang={lang} />}
+            {post.extraRefLink && <RefCta post={post} link={post.extraRefLink} code={post.extraRefCode} label={post.extraRefLabel} lang={lang} />}
+          </div>
         )}
 
         <PartnerSlot slot="inArticle" lang={lang} className="mt-10" />
+
+        <RelatedContent post={post} lang={lang} />
 
         <div className="mt-10 pt-7 border-t border-line">
           <Button to={homeHref} variant="secondary">

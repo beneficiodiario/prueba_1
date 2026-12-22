@@ -5,8 +5,11 @@ import { SITE, PAGES, faqs } from '../src/data/seo.js'
 import { absoluteUrl } from '../src/lib/structuredData.js'
 
 const esc = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+/** Portadas propias de los artículos: ni el logo, que se repite en todas, ni las de bancos de imágenes. */
+const ownImage = ({ image }) => image.startsWith('/') && image !== SITE.logo ? `<image:image><image:loc>${esc(absoluteUrl(image))}</image:loc></image:image>` : ''
+
 export function makeSitemap() {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${INDEXABLE_ROUTES.map(page => `  <url><loc>${esc(absoluteUrl(page.path))}</loc>${page.lastmod ? `<lastmod>${page.lastmod}</lastmod>` : ''}${Object.entries(page.alternates ? { ...page.alternates, 'x-default': page.alternates.es } : {}).map(([lang, path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${esc(absoluteUrl(path))}" />`).join('')}</url>`).join('\n')}\n</urlset>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${INDEXABLE_ROUTES.map(page => `  <url><loc>${esc(absoluteUrl(page.path))}</loc>${page.lastmod ? `<lastmod>${page.lastmod}</lastmod>` : ''}${Object.entries(page.alternates ? { ...page.alternates, 'x-default': page.alternates.es } : {}).map(([lang, path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${esc(absoluteUrl(path))}" />`).join('')}${ownImage(page)}</url>`).join('\n')}\n</urlset>\n`
 }
 
 // ── llms.txt y llms-full.txt (formato de llmstxt.org) ──
