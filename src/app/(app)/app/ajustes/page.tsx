@@ -6,7 +6,7 @@ import { isAiOcrAvailable } from "@/features/settings/ai";
 import { NotificationsSection } from "@/features/notifications/components/notifications-section";
 import { isPushAdmin, pushChannels, pushEnabled } from "@/features/notifications/config";
 import { accountTagOf } from "@/features/notifications/devices";
-import { getPlanAccess } from "@/features/plans/access";
+import { getPlanAccess, plansOnSale } from "@/features/plans/access";
 import { PlanSection } from "@/features/plans/components/plan-section";
 import { AiSection } from "@/features/settings/ai-section";
 import { DataSection } from "@/features/settings/data-section";
@@ -42,7 +42,7 @@ export default async function SettingsPage() {
       <PageHeader title={t("Ajustes", "Settings")} subtitle={t("Tu cuenta, tus preferencias y tus datos.", "Your account, your preferences and your data.")} />
       <div className="flex flex-col gap-9">
         <ProfileSection name={user.name} email={user.email} image={user.image} methods={security.methods} />
-        <PlanSection plan={access.plan} until={access.until} />
+        <PlanSection plan={access.plan} until={access.until} onSale={plansOnSale()} from="ajustes" />
         <PreferencesSection baseCurrency={settings.baseCurrency} />
         {push && (
           <NotificationsSection

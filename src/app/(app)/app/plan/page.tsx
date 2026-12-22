@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PlanPage({ searchParams }: PageProps<"/app/plan">) {
   const { t, lang } = await getI18n();
   const user = await requireUser();
-  const [access, { pago }] = await Promise.all([getPlanAccess(user), searchParams]);
+  const [access, { pago, desde }] = await Promise.all([getPlanAccess(user), searchParams]);
   const onSale = plansOnSale();
   const investor = access.plan === "investor";
   const openTools = (
@@ -32,7 +32,7 @@ export default async function PlanPage({ searchParams }: PageProps<"/app/plan">)
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
-      <PageHeader back={{ href: routes.settings, label: t("Ajustes", "Settings") }} title={t("Planes", "Plans")} subtitle={subtitle(access, t, lang)} className="pb-1" />
+      <PageHeader back={desde === "perfil" ? { href: routes.profile, label: t("Mi perfil", "My profile") } : { href: routes.settings, label: t("Ajustes", "Settings") }} title={t("Planes", "Plans")} subtitle={subtitle(access, t, lang)} className="pb-1" />
       {pago === "ok" &&
         (access.source === "paid" ? (
           <Notice tone="success">{t("Pago recibido. Ya tienes Investor.", "Payment received. You now have Investor.")}</Notice>

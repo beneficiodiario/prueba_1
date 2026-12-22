@@ -15,6 +15,14 @@ test.describe("perfil: foto, marco, perfil público e invitación", () => {
     await dismissCookieNotice(page);
     const main = page.locator("main");
 
+    // Su plan se ve aquí y lleva a «Planes», que sabe volver. Mientras no se venda, no hay nada que comprar.
+    await main.getByRole("region", { name: "Tu plan" }).getByRole("link", { name: /Gratis/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Planes" })).toBeVisible();
+    await expect(main.getByText("Tienes el plan gratis.")).toBeVisible();
+    await expect(main.getByRole("button", { name: /Comprar/ })).toHaveCount(0);
+    await main.getByRole("link", { name: "Mi perfil" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Mi perfil" })).toBeVisible();
+
     // Foto: se reduce en el navegador y el servidor la recodifica.
     await page.getByTestId("perfil-foto-input").setInputFiles(RECEIPT_PHOTO);
     await expect(page.getByText("Foto actualizada").first()).toBeVisible({ timeout: 40_000 });
