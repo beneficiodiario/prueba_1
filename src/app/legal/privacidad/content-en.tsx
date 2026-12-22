@@ -106,7 +106,7 @@ export const sections: LegalSection[] = [
         <UL>
           <li>
             If you personalise your profile: the public name you choose, the public address of your profile, the frame you use
-            and those you have unlocked, and whether the profile is public or private. If you do not choose a name, the one on
+            and those you have unlocked, whether the profile is public or private, and which data you choose to show on it. If you do not choose a name, the one on
             your account or “User” is used; it is never taken from your email.
           </li>
           <li>
@@ -120,9 +120,11 @@ export const sections: LegalSection[] = [
           </li>
           <li>
             Your invite code. If you join through another person’s invite link, we store that they invited you, in order to
-            count it when you log your first transaction. The person who invites only sees how many people have started using
-            the app with their code, never who they are. The code travels in the link itself: we do not use cookies or browser
-            storage for this.
+            count it when you log your first transaction. The person who invites only sees how many people have joined with
+            their link and how many have started using the app, never who they are. Your invite link shows whoever opens it the
+            public name you have chosen or, failing that, your public address, even if your profile is private; if you have
+            chosen neither, it shows no name. The code travels in the link itself: we do not use cookies or browser storage for
+            this.
           </li>
         </UL>
         <H3>Preferences</H3>
@@ -202,7 +204,7 @@ export const sections: LegalSection[] = [
       <>
         <P>
           Your profile is <strong>private by default</strong>. Only if you make it public can anyone who has the link (at{" "}
-          {site.url}/u/ followed by the address you choose) see, exclusively:
+          {site.url}/u/ followed by the address you choose) see:
         </P>
         <UL>
           <li>your public name, your profile photo and the frame you use;</li>
@@ -211,11 +213,37 @@ export const sections: LegalSection[] = [
           <li>your invite code, so that anyone who visits it can join with it.</li>
         </UL>
         <P>
-          It never shows your email, amounts, merchants, categories, counters or internal identifiers. The page asks search
+          <strong>Your numbers are not shown unless you choose to show them.</strong> In your profile you can decide, one by
+          one, whether to show each of your accounts, your transactions with no account, your investments and the
+          cryptocurrencies in your wallets. Everything starts switched off. For whatever you switch on:
+        </P>
+        <UL>
+          <li>
+            anyone who is not signed in only sees the names: of your accounts and the categories you spend on, of your
+            investments and of your cryptocurrencies. No amounts, quantities or percentages;
+          </li>
+          <li>
+            anyone with a {site.name} account, and creating one is free, also sees the numbers: for each account, its balance,
+            its income and expenses, and the date, category and amount of each transaction; for your investments, what you
+            hold, how much and how it is doing; for your wallets, rounded amounts of each cryptocurrency and its networks;
+          </li>
+          <li>
+            the merchant or description of your transactions and your investment buys and sells are only shown if you switch
+            them on separately. Descriptions may contain other people’s names: bear this in mind before switching them on.
+          </li>
+        </UL>
+        <P>
+          It is read-only: nobody can change anything from your profile. If you show an account that you share with other
+          people, the transactions they add to it are also shown, without saying who added them.
+        </P>
+        <P>
+          It never shows your email, your notes, your receipt photos, the addresses or names of your wallets, or internal
+          identifiers of your account. The page asks search
           engines not to index it, but anyone who has the link can see and share it, and social networks or messaging apps may
           show a preview with your name and your photo. You can make it private again at any time: the page stops being visible
           in less than a minute, although the photo and the preview image may remain for a few minutes in the caches of
-          browsers, of the distribution network and of the social networks themselves.
+          browsers, of the distribution network and of the social networks themselves. Switching off any of the data works the same way. We
+          cannot take back what someone has already seen, copied or captured while it was public.
         </P>
       </>
     ),
@@ -256,8 +284,8 @@ export const sections: LegalSection[] = [
             ],
             [
               "Show your public profile to anyone who has the link. Optional and off by default.",
-              "Public name, photo, frame, badges, month you joined and invite code",
-              "Consent (art. 6(1)(a)), which you withdraw by making the profile private",
+              "Public name, photo, frame, badges, month you joined and invite code; and the accounts, investments and cryptocurrencies you choose to show",
+              "Consent (art. 6(1)(a)), which you withdraw by making the profile private or switching off each item",
             ],
             [
               "Share an account with the people you send the invite link to. Optional.",
@@ -321,6 +349,10 @@ export const sections: LegalSection[] = [
           they can add, edit and delete transactions in it. They do not see your other accounts, your receipts, your
           investments or your email address. The link works only once, expires after 7 days and can be cancelled; you can
           remove someone who has already joined whenever you like.
+        </P>
+        <P>
+          <strong>If you make your profile public</strong>, whatever you choose to show can be seen by anyone who has the
+          link, as explained in “Public profile”.
         </P>
         <P>
           We do not disclose your data to third parties except where legally required. The following providers are involved in
@@ -598,7 +630,8 @@ export const sections: LegalSection[] = [
           <li>Signed session cookie, inaccessible to JavaScript (HttpOnly), with SameSite=Lax and marked as secure.</li>
           <li>Strict content security policy: no third-party scripts or analytics tools are loaded in the application.</li>
           <li>
-            Data isolation: every query is limited to the signed-in account; receipt photos are only served to their owner after
+            Data isolation: every query is limited to the signed-in account, except for what each person chooses to show on
+            their public profile, which is filtered on our server before it is sent; receipt photos are only served to their owner after
             checking the session, and the profile photo is only shown to other people if you make your profile public.
           </li>
           <li>

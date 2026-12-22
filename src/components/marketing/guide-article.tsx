@@ -1,10 +1,10 @@
 import { Fragment, type ReactNode } from "react";
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
 import { LOCALES, translator, type Lang } from "@/lib/i18n";
 import { routes } from "@/lib/site";
 import { guidesFor, type Guide } from "./guides";
+import { ReferralLink } from "./referral-link";
 
 const PROSE = "text-[17px] leading-relaxed text-fg-muted";
 
@@ -19,9 +19,9 @@ export function GuideArticle({ guide, lang, unit }: { guide: Guide; lang: Lang; 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-14 lg:px-8">
       <nav aria-label={t("Ruta de navegación", "Breadcrumb")} className="flex items-center gap-1.5 text-sm text-fg-muted">
-        <Link href={routes.home} className="inline-flex min-h-11 items-center hover:text-brand-fg">
+        <ReferralLink href={routes.home} className="inline-flex min-h-11 items-center hover:text-brand-fg">
           {t("Inicio", "Home")}
-        </Link>
+        </ReferralLink>
         <ChevronRight aria-hidden className="size-4" />
         <span aria-current="page">{guide.label}</span>
       </nav>
@@ -32,9 +32,9 @@ export function GuideArticle({ guide, lang, unit }: { guide: Guide; lang: Lang; 
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-fg-muted sm:text-xl">{guide.intro}</p>
           <div className="mt-7 flex flex-col gap-3 min-[440px]:flex-row">
-            <Link href={routes.register} className={buttonClasses({ size: "lg" })}>
+            <ReferralLink href={routes.register} className={buttonClasses({ size: "lg" })}>
               {t("Crear cuenta gratis", "Create a free account")}
-            </Link>
+            </ReferralLink>
           </div>
           <p className="mt-5 text-sm text-fg-muted">
             {t("Actualizado el", "Updated on")} <time dateTime={guide.updated}>{updated}</time>
@@ -86,9 +86,9 @@ export function GuideArticle({ guide, lang, unit }: { guide: Guide; lang: Lang; 
           <ul className="mt-3">
             {others.map((other) => (
               <li key={other.path}>
-                <Link href={other.path} className="inline-flex min-h-11 items-center text-fg-muted hover:text-brand-fg">
+                <ReferralLink href={other.path} className="inline-flex min-h-11 items-center text-fg-muted hover:text-brand-fg">
                   {other.label}
-                </Link>
+                </ReferralLink>
               </li>
             ))}
           </ul>

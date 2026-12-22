@@ -3,33 +3,29 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import { Camera, CircleCheck, Eye, EyeOff, PartyPopper, Trash2, Upload, Users, X } from "lucide-react";
+import { Camera, CircleCheck, PartyPopper, Trash2, Upload, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import {
   Badge,
   Button,
   Card,
-  CardDescription,
-  CardTitle,
   ConfirmDialog,
   Field,
   FieldError,
   IconButton,
   Input,
   ProgressBar,
-  Switch,
   toast,
 } from "@/components/ui";
 import type { ActionResult } from "@/lib/result";
 import { claimFrameAction, removeAvatarAction, updateProfileAction } from "../actions";
 import { findFrame, frameName, type FrameId } from "../catalog";
+import type { ShareSettings } from "../share";
 import { MAX_DISPLAY_NAME, avatarUrl, type MyProfile, type ProfileOverview, type ProfileUpdateInput } from "../types";
 import {
   HANDLE_MAX,
   displayNameError,
   handleError,
-  inviteUrl,
-  invitedLabel,
   normalizeHandleInput,
   photoFileError,
   profileFormChanges,
@@ -38,7 +34,8 @@ import {
 import { AvatarFrame } from "./avatar-frame";
 import { FramePicker } from "./frame-picker";
 import { PhotoError, prepareAvatarUpload } from "./resize-photo";
-import { ShareLink } from "./share-links";
+import { InviteSection } from "./invite-section";
+import { PublicSection } from "./public-section";
 
 export interface ProfileViewProps {
   overview: ProfileOverview;
@@ -161,6 +158,16 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     }
   }
 
+  async function onShareChange(share: ShareSettings) {
+    const previous = profile.share;
+    setPublicError(null);
+    setPublicSaving(true);
+    setProfile((p) => ({ ...p, share }));
+    const next = await save({ share }, "public");
+    setPublicSaving(false);
+    if (!next) setProfile((p) => ({ ...p, share: previous }));
+  }
+
   async function applyFrame(id: FrameId) {
     const previous = profile.frameId;
     setFrameBusy(id);
@@ -258,7 +265,6 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
   }
 
   const celebrated = celebrate.map((id) => findFrame(id)).filter((f) => f !== undefined);
-  const publicLink = profile.isPublic && profile.handle ? profileUrl(origin, profile.handle) : null;
   const preview = handle && !liveHandleError ? profileUrl(origin, handle).replace(/^https?:\/\//, "") : null;
 
   return (
@@ -408,7 +414,10 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
               hint={
                 preview ? (
                   <>
-                    {t("Tu enlace será", "Your link will be")} <span className="break-all font-medium text-fg">{preview}</span>
+                    {savedHandle === handle && profile.isPublic
+                      ? t("Tu enlace es", "Your link is")
+                      : t("Con el perfil público activado, tu enlace será", "Once your profile is public, your link will be")}{" "}
+                    <span className="break-all font-medium text-fg">{preview}</span>
                   </>
                 ) : (
                   t(
@@ -439,57 +448,28 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
               {t("Guardar cambios", "Save changes")}
             </Button>
           </form>
-        </Card>
-      </section>
-
-      {/* ───── Perfil público ───── */}
-      <section aria-labelledby="perfil-publico" className="flex flex-col gap-3">
-        <h2 id="perfil-publico" className={sectionTitle}>
-          {t("Perfil público", "Public profile")}
-        </h2>
-        <Card padding="md" className="flex flex-col gap-4">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p id="perfil-publico-label" className="flex items-center gap-2 text-[15px] font-semibold text-fg">
-                {profile.isPublic ? <Eye aria-hidden className="size-4" /> : <EyeOff aria-hidden className="size-4" />}
-                {profile.isPublic ? t("Visible con el enlace", "Visible with the link") : t("Privado", "Private")}
+          {savedHandle && !profile.isPublic && !dirty && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+              <p className="min-w-0 flex-1 basis-56 text-sm text-fg-muted">
+                {t("Tu perfil es privado: ese enlace aún no se abre para nadie.", "Your profile is private: that link doesn’t open for anyone yet.")}
               </p>
-              <p id="perfil-publico-desc" className="mt-1 text-sm leading-relaxed text-fg-muted">
-                {t(
-                  <>
-                    Si lo activas, cualquiera que tenga tu enlace verá <strong className="font-semibold text-fg">solo</strong>{" "}
-                    tu nombre público, tu foto, tu marco, los logros que has conseguido y desde cuándo usas la app.{" "}
-                    <strong className="font-semibold text-fg">Nunca</strong> tu correo, tus importes, tus movimientos, tus
-                    tickets ni tus inversiones. No aparece en buscadores y puedes desactivarlo cuando quieras.
-                  </>,
-                  <>
-                    If you turn this on, anyone with your link will see <strong className="font-semibold text-fg">only</strong>{" "}
-                    your public name, your photo, your frame, the achievements you’ve unlocked and how long you’ve been using the
-                    app. <strong className="font-semibold text-fg">Never</strong> your email, amounts, transactions, receipts or
-                    investments. It doesn’t appear in search engines and you can turn it off whenever you like.
-                  </>,
-                )}
-              </p>
+              <Button variant="soft" size="sm" loading={publicSaving} onClick={() => void onPublicChange(true)}>
+                {t("Hacer público", "Make it public")}
+              </Button>
             </div>
-            <Switch
-              checked={profile.isPublic}
-              onCheckedChange={(v) => void onPublicChange(v)}
-              disabled={publicSaving}
-              aria-label={t("Perfil público", "Public profile")}
-            />
-          </div>
-          <div aria-live="polite">{publicError && <FieldError>{publicError}</FieldError>}</div>
-          {publicLink && (
-            <ShareLink
-              label={t("Enlace de tu perfil", "Your profile link")}
-              url={publicLink}
-              what={t("tu perfil", "profile")}
-              shareTitle={t(`${profile.displayName} en Velora`, `${profile.displayName} on Velora`)}
-              shareText={t("Mira mi perfil en Velora.", "Check out my Velora profile.")}
-            />
           )}
         </Card>
       </section>
+
+      <PublicSection
+        profile={profile}
+        shareable={overview.shareable}
+        origin={origin}
+        saving={publicSaving}
+        error={publicError}
+        onPublicChange={(on) => void onPublicChange(on)}
+        onShareChange={(share) => void onShareChange(share)}
+      />
 
       {/* ───── Marcos ───── */}
       <section aria-labelledby="perfil-marcos" className="flex flex-col gap-3">
@@ -574,43 +554,13 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
         </ul>
       </section>
 
-      {/* ───── Invitar ───── */}
-      <section aria-labelledby="perfil-invitar" className="flex flex-col gap-3">
-        <h2 id="perfil-invitar" className={sectionTitle}>
-          {t("Invita y consigue marcos", "Invite people and earn frames")}
-        </h2>
-        <Card padding="md" className="flex flex-col gap-4">
-          <div className="flex items-start gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-[16px] bg-brand-500/12 text-brand-fg">
-              <Users aria-hidden className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <CardTitle className="text-base">
-                {overview.referrals === 1
-                  ? t("1 persona invitada", "1 person invited")
-                  : t(`${overview.referrals} personas invitadas`, `${overview.referrals} people invited`)}
-              </CardTitle>
-              <CardDescription>{invitedLabel(overview.referrals, lang)}</CardDescription>
-            </div>
-          </div>
-          <p className="text-sm leading-relaxed text-fg-muted">
-            {t(
-              "Cuando alguien crea su cuenta con tu enlace y apunta su primer movimiento, cuenta para tus hitos «Embajador», «Líder» y «Leyenda». Solo verás cuántas personas, nunca quiénes.",
-              "When someone creates an account with your link and adds their first transaction, it counts towards your “Ambassador”, “Leader” and “Legend” milestones. You’ll only see how many people, never who.",
-            )}
-          </p>
-          <ShareLink
-            label={t("Tu enlace de invitación", "Your invite link")}
-            url={inviteUrl(origin, profile.referralCode)}
-            what={t("invitación", "invite")}
-            shareTitle={t("Te invito a Velora", "Join me on Velora")}
-            shareText={t(
-              "Te invito a Velora: gastos, tickets e inversiones en un solo sitio. Es gratis.",
-              "Join me on Velora: expenses, receipts and investments all in one place. It’s free.",
-            )}
-          />
-        </Card>
-      </section>
+      <InviteSection
+        profile={profile}
+        origin={origin}
+        referrals={overview.referrals}
+        pending={overview.pendingReferrals}
+        canClaim={overview.canClaimInvite}
+      />
 
       <ConfirmDialog
         open={confirmRemove}

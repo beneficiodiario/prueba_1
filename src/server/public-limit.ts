@@ -4,10 +4,11 @@
  * Redis, que es justo lo que protege (y la CPU de pintar páginas e imágenes). Lo aplica
  * `src/proxy.ts` antes de llegar a la página. Módulo puro (sin "server-only": vale en el proxy).
  *
- * 40 peticiones por minuto e IP: una visita normal son 1-2 (página y foto) y la vista previa
- * de una red social, 2-3 (página e imagen); un bucle o un rastreo masivo se corta enseguida.
+ * 120 peticiones por minuto e IP: una visita normal son 1-4 (página, foto y alguna cuenta) y la vista
+ * previa de una red social, 2-3 (página e imagen). Las operadoras móviles sacan a muchas personas por
+ * la misma IP, así que un perfil popular necesita ese margen; un bucle o un rastreo masivo se corta igual.
  */
-export const PUBLIC_HITS_PER_MINUTE = 40;
+export const PUBLIC_HITS_PER_MINUTE = 120;
 const WINDOW_MS = 60_000;
 /** Por encima de esto se limpian las ventanas caducadas; si aun así sobran, se vacía (nunca crece sin tope). */
 const MAX_TRACKED = 10_000;

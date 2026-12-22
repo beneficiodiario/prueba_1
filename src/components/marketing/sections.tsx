@@ -26,6 +26,7 @@ import { landingContent } from "./content-i18n";
 import { guidesFor } from "./guides";
 import { InvestDemo } from "./invest-demo";
 import { ReceiptDemo } from "./receipt-demo";
+import { ReferralLink } from "./referral-link";
 import { Reveal } from "./reveal";
 import { WalletDemo } from "./wallet-demo";
 
@@ -150,13 +151,13 @@ export function Features({ lang }: { lang: Lang }) {
           <ul className="mt-5 grid gap-4 sm:grid-cols-2">
             {guidesFor(lang).map((guide) => (
               <li key={guide.path}>
-                <Link
+                <ReferralLink
                   href={guide.path}
                   className="block h-full rounded-card border border-line bg-surface p-5 transition-colors duration-300 hover:border-brand-500"
                 >
                   <span className="font-display text-lg font-semibold text-fg">{guide.label}</span>
                   <span className="mt-1.5 block text-[15px] leading-relaxed text-fg-muted">{guide.description}</span>
-                </Link>
+                </ReferralLink>
               </li>
             ))}
           </ul>
@@ -326,18 +327,18 @@ export function FinalCta({ lang }: { lang: Lang }) {
             )}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 min-[400px]:flex-row">
-            <Link
+            <ReferralLink
               href={routes.register}
               className="inline-flex h-14 items-center justify-center rounded-[18px] bg-white px-7 font-display text-base font-semibold text-brand-800 shadow-e3 transition-transform duration-300 ease-out-expo hover:-translate-y-0.5 active:scale-[0.97]"
             >
               {t("Crear cuenta gratis", "Create a free account")}
-            </Link>
-            <Link
+            </ReferralLink>
+            <ReferralLink
               href={routes.login}
               className="inline-flex h-14 items-center justify-center rounded-[18px] px-7 font-display text-base font-semibold text-white ring-1 ring-white/40 transition-colors duration-300 hover:bg-white/10"
             >
               {t("Ya tengo cuenta", "I already have an account")}
-            </Link>
+            </ReferralLink>
           </div>
         </div>
       </div>

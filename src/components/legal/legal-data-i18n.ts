@@ -79,7 +79,7 @@ const en: LegalData = {
     "if you turn on notifications, for each device: the address they are sent to, which is provided by its browser or by Android, the browser and operating system, the language and the date; and which notifications you have already been sent, so they are not repeated",
     "the link you add in the “Share your links” preview: only you can see it, and it is deleted 30 days after your last change",
     "your receipt photos, recompressed and without EXIF metadata or GPS location",
-    "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, and your invite code",
+    "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, which data you choose to show on it, and your invite code",
     "your profile photo, if you upload one, cropped to 256 × 256 pixels, recompressed and without EXIF metadata or GPS location",
     "invitations: who invited you, if you joined with a code, and which accounts you invited, only to count them and to delete that link when either of the two accounts is deleted",
   ],

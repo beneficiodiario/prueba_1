@@ -97,7 +97,7 @@ export const storedData = [
   "si activas los avisos, de cada dispositivo: la dirección a la que se envían, que le da su navegador o Android, el navegador y el sistema operativo, el idioma y la fecha; y qué avisos se te han enviado ya, para no repetirlos",
   "el link que pongas en la vista previa de «Comparte tus links»: solo lo ves tú y se borra a los 30 días de tu último cambio",
   "las fotos de los tickets, recomprimidas y sin metadatos EXIF ni ubicación GPS",
-  "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado y tu código de invitación",
+  "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado, qué datos eliges enseñar en él y tu código de invitación",
   "la foto de perfil, si subes una, recortada a 256 × 256 píxeles, recomprimida y sin metadatos EXIF ni ubicación GPS",
   "las invitaciones: quién te invitó, si entraste con un código, y a qué cuentas invitaste tú, solo para contarlas y para borrar ese vínculo cuando se elimina cualquiera de las dos cuentas",
 ] as const;

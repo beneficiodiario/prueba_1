@@ -174,6 +174,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
           memberSince: source.profile.memberSince,
           joinedWithInvitation: source.profile.joinedWithInvitation,
           referrals: source.profile.referrals,
+          publicData: source.profile.share,
           createdAt: iso(source.profile.createdAt),
           updatedAt: iso(source.profile.updatedAt),
         }

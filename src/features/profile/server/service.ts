@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { kv, LockTimeoutError, tables, withUserLock } from "@/lib/db";
-import { dateInTimeZone, todayISO } from "@/lib/dates";
+import { listAccounts } from "@/features/accounts/service";
+import { addDays, dateInTimeZone, todayISO } from "@/lib/dates";
 import { legal } from "@/lib/site";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { currentLang, tr } from "@/server/i18n";
@@ -9,6 +10,7 @@ import { DEFAULT_FRAME, FRAMES, MILESTONES, findFrame, frameState, isFrameId, is
 import {
   HANDLE_RE,
   MAX_DISPLAY_NAME,
+  REFERRAL_CODE_RE,
   RESERVED_BRANDS,
   isReservedHandle,
   type HeaderProfile,
@@ -17,11 +19,14 @@ import {
   type ProfileUpdateInput,
   type PublicProfile,
 } from "../types";
-import { avatarKey, handleKey, profileKey } from "./keys";
+import { LOOSE_ACCOUNT_ID, MAX_SHARED_ACCOUNTS, type ShareSettings } from "../share";
+import { avatarKey, handleKey, invitedByKey, profileKey, referralCodeKey } from "./keys";
 import { forgetPublic, publicAvatarCache, publicProfileCache } from "./public-cache";
-import { countActiveReferrals } from "./referrals";
+import { countReferrals, inviteNameOf, isNewAccount } from "./referrals";
 import {
   PROFILE_LOCK_SCOPE,
+  accountCreatedAt,
+  accountRecordKey,
   ensureProfile,
   ensureProfileLocked,
   fallbackDisplayName,
@@ -36,15 +41,15 @@ import {
 /*
  * Servidor del perfil. Coste en órdenes de Redis:
  *  - cabecera de la app (`getHeaderProfile`): 1 (GET del perfil);
- *  - página del perfil (`getProfileOverview`): 6 (perfil, movimientos, y HLEN/HVALS de
- *    operaciones, wallets, presupuestos e invitaciones); +3-4 la primera vez (crea el perfil y
+ *  - página del perfil (`getProfileOverview`): 7 (perfil, movimientos, cuentas, y HLEN/HVALS de
+ *    operaciones, wallets, presupuestos e invitaciones); +1 en una cuenta nueva; +3-4 la primera vez (crea el perfil y
  *    su código) y +4 cuando se consigue un marco (cerrojo, lectura, escritura, soltar cerrojo);
  *  - perfil público (`getPublicProfile`): 2 (dirección → id, perfil); su foto, otras 2. Ambos
  *    pasan por una caché en memoria de 45 s (también para direcciones que no existen, ver
  *    `public-cache.ts`): repetir la misma dirección en esa instancia no cuesta ninguna.
  */
 
-export { applyReferral, findReferrer } from "./referrals";
+export { applyReferral, claimInvite, findReferrer } from "./referrals";
 export { getAvatar, removeAvatar, setAvatar } from "./avatar";
 
 /** Caracteres de control, invisibles y de cambio de dirección del texto. */
@@ -102,6 +107,18 @@ const updateSchema = z
     handle: handleSchema.nullable().optional(),
     isPublic: z.boolean({ error: () => tr("Valor no válido.", "Invalid value.") }).optional(),
     frameId: z.string().refine(isFrameId, { error: () => tr("Ese marco no existe.", "That frame doesn’t exist.") }).optional(),
+    share: z
+      .object(
+        {
+          accounts: z.array(z.string().max(64)).max(MAX_SHARED_ACCOUNTS),
+          concepts: z.boolean(),
+          investments: z.boolean(),
+          operations: z.boolean(),
+          wallets: z.boolean(),
+        },
+        { error: () => tr("Valor no válido.", "Invalid value.") },
+      )
+      .optional(),
   });
 
 function toMyProfile(stored: StoredProfile, account: { name: string }): MyProfile {
@@ -112,17 +129,26 @@ function toMyProfile(stored: StoredProfile, account: { name: string }): MyProfil
     frameId: stored.frameId,
     avatarVersion: stored.avatarVersion,
     referralCode: stored.referralCode ?? "",
+    inviteName: inviteNameOf(stored),
+    share: stored.share,
   };
 }
 
+interface Activity {
+  metrics: Metrics;
+  pendingReferrals: number;
+  /** Tiene movimientos que no están en ninguna cuenta. */
+  looseMovements: boolean;
+}
+
 /** Métricas de los hitos: hábitos, nunca importes. 5 órdenes. */
-async function loadMetrics(userId: string): Promise<Metrics> {
+async function loadActivity(userId: string): Promise<Activity> {
   const [transactions, inversiones, wallets, presupuestos, referidos] = await Promise.all([
     tables.transactions.all(userId),
     tables.investmentOps.count(userId),
     tables.wallets.count(userId),
     tables.budgets.count(userId),
-    countActiveReferrals(userId),
+    countReferrals(userId),
   ]);
   const days = new Set<string>();
   const months = new Set<string>();
@@ -134,15 +160,30 @@ async function loadMetrics(userId: string): Promise<Metrics> {
     if (tx.receiptId) tickets += 1;
   }
   return {
-    movimientos: transactions.length,
-    tickets,
-    dias: days.size,
-    meses: months.size,
-    inversiones,
-    wallets,
-    presupuestos,
-    referidos,
+    metrics: {
+      movimientos: transactions.length,
+      tickets,
+      dias: days.size,
+      meses: months.size,
+      inversiones,
+      wallets,
+      presupuestos,
+      referidos: referidos.active,
+    },
+    pendingReferrals: referidos.pending,
+    looseMovements: transactions.some((tx) => !tx.accountId),
   };
+}
+
+/**
+ * ¿Puede decir aún quién le invitó? Solo en una cuenta de menos de una semana y sin invitación.
+ * Una orden, y ninguna si el mes de alta ya descarta que sea nueva.
+ */
+async function canClaimInvite(userId: string, memberSince: string | null): Promise<boolean> {
+  const today = todayISO();
+  if (memberSince !== today.slice(0, 7) && memberSince !== addDays(today, -7).slice(0, 7)) return false;
+  const [invited, record] = await kv.mget<unknown>([invitedByKey(userId), accountRecordKey(userId)]);
+  return !invited && isNewAccount(accountCreatedAt(record));
 }
 
 /** Añade marcos conseguidos (nunca quita). Devuelve el perfil guardado. */
@@ -158,7 +199,7 @@ async function persistUnlocked(userId: string, frames: FrameId[]): Promise<Store
 }
 
 export async function getProfileOverview(userId: string, account: { name: string; email: string }): Promise<ProfileOverview> {
-  const [stored, metrics] = await Promise.all([readProfile(userId), loadMetrics(userId)]);
+  const [stored, { metrics, pendingReferrals, looseMovements }, accounts] = await Promise.all([readProfile(userId), loadActivity(userId), listAccounts(userId)]);
   let profile = await ensureProfile(userId, stored);
   const reached = reachedMilestones(metrics).map((m) => m.frameId);
   const newlyUnlocked = reached.filter((f) => !profile.unlocked.includes(f));
@@ -184,6 +225,14 @@ export async function getProfileOverview(userId: string, account: { name: string
     }),
     frames: FRAMES.map((f) => ({ id: f.id, state: frameState(f, unlocked, today) })),
     referrals: metrics.referidos,
+    pendingReferrals,
+    canClaimInvite: await canClaimInvite(userId, profile.memberSince),
+    shareable: {
+      accounts: accounts.map(({ id, name, kind, color }) => ({ id, name, kind, color })),
+      looseMovements,
+      investments: metrics.inversiones > 0,
+      wallets: metrics.wallets > 0,
+    },
     newlyUnlocked,
   };
 }
@@ -220,13 +269,15 @@ async function releaseStaleHandle(owner: string, handle: string): Promise<boolea
 }
 
 /**
- * Reserva una dirección pública (SET NX). Si está a nombre de otra persona cuyo perfil ya no la
+ * Reserva una dirección pública (SET NX). No puede ser el código de invitación de otra persona: su
+ * enlace `/r/<código>` y este serían el mismo. Si está a nombre de otra persona cuyo perfil ya no la
  * usa (una liberación que falló, o una cuenta que ya no existe), la recupera. Lanza 409 si es
  * de verdad de otra persona.
  */
 async function claimHandle(userId: string, handle: string): Promise<void> {
   const key = handleKey(handle);
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const codeOwner = REFERRAL_CODE_RE.test(handle) ? await kv.get<string>(referralCodeKey(handle)) : null;
+  for (let attempt = 0; attempt < 2 && (!codeOwner || codeOwner === userId); attempt++) {
     if (await kv.set(key, userId, { nx: true })) return;
     const owner = await kv.get<string>(key);
     if (owner === userId) return;
@@ -235,6 +286,13 @@ async function claimHandle(userId: string, handle: string): Promise<void> {
   throw new ApiError(409, tr("Esa dirección ya la usa otra persona. Prueba con otra.", "Someone else is already using that address. Try another one."), {
     handle: tr("Esa dirección ya la usa otra persona.", "Someone else is already using that address."),
   });
+}
+
+/** Solo sus propias cuentas: un id que no es suyo (o de una cuenta que ya borró) se descarta. */
+async function ownShareSettings(userId: string, share: ShareSettings): Promise<ShareSettings> {
+  if (share.accounts.length === 0) return share;
+  const own = new Set([LOOSE_ACCOUNT_ID, ...(await listAccounts(userId)).map((a) => a.id)]);
+  return { ...share, accounts: [...new Set(share.accounts)].filter((id) => own.has(id)) };
 }
 
 export async function updateProfile(userId: string, account: { name: string; email: string }, input: ProfileUpdateInput): Promise<MyProfile> {
@@ -267,6 +325,7 @@ export async function updateProfile(userId: string, account: { name: string; ema
       }
       next.isPublic = false;
     }
+    if (data.share) next.share = await ownShareSettings(userId, data.share);
     // Al hacerlo público se fija el nombre que se enseña (el de la cuenta si no ha elegido otro).
     if (next.isPublic && !next.displayName) next.displayName = resolveDisplayName(null, account.name);
 
@@ -306,16 +365,36 @@ async function resolvePublic(handle: string): Promise<{ owner: string; profile: 
   return { owner, profile };
 }
 
-/** Perfil público por dirección (null si no existe o no es público). Con caché en memoria de 45 s. */
-export async function getPublicProfile(handle: string): Promise<PublicProfile | null> {
+async function cachedPublic(handle: string): Promise<CachedPublic | null> {
   if (typeof handle !== "string") return null;
   const normalized = normalizeHandle(handle);
   if (!HANDLE_RE.test(normalized)) return null;
   const cached = publicProfileCache.get(normalized);
-  if (cached !== undefined) return localizePublicProfile(cached as CachedPublicProfile | null);
-  const value = await loadPublicProfile(normalized);
+  if (cached !== undefined) return cached as CachedPublic | null;
+  const value = await loadPublic(normalized);
   publicProfileCache.set(normalized, value);
-  return localizePublicProfile(value);
+  return value;
+}
+
+/** Perfil público por dirección (null si no existe o no es público). Con caché en memoria de 45 s. */
+export async function getPublicProfile(handle: string): Promise<PublicProfile | null> {
+  const found = await cachedPublic(handle);
+  return found && localizePublicProfile(found.profile);
+}
+
+/** Lo que comparte un perfil público. De aquí no pasa a ninguna página: lo usa `shared-view.ts`. */
+export interface PublicShare {
+  ownerId: string;
+  share: ShareSettings;
+}
+
+export async function getPublicShare(handle: string): Promise<PublicShare | null> {
+  return (await cachedPublic(handle))?.sharing ?? null;
+}
+
+interface CachedPublic {
+  profile: CachedPublicProfile;
+  sharing: PublicShare;
 }
 
 /** Lo que se cachea no lleva textos traducibles: la misma entrada sirve a visitas en los dos idiomas. */
@@ -324,8 +403,7 @@ interface CachedPublicProfile extends Omit<PublicProfile, "displayName" | "badge
   badgeIds: string[];
 }
 
-function localizePublicProfile(cached: CachedPublicProfile | null): PublicProfile | null {
-  if (!cached) return null;
+function localizePublicProfile(cached: CachedPublicProfile): PublicProfile {
   const { badgeIds, displayName, ...rest } = cached;
   const lang = currentLang();
   return {
@@ -335,20 +413,23 @@ function localizePublicProfile(cached: CachedPublicProfile | null): PublicProfil
   };
 }
 
-async function loadPublicProfile(handle: string): Promise<CachedPublicProfile | null> {
+async function loadPublic(handle: string): Promise<CachedPublic | null> {
   const found = await resolvePublic(handle);
   if (!found) return null;
-  const { profile } = found;
+  const { owner, profile } = found;
   const unlocked = new Set<string>(profile.unlocked);
-  // Solo estos campos: sin correo, importes, contadores ni id de usuario.
   return {
-    handle: profile.handle!,
-    displayName: profile.displayName,
-    frameId: profile.frameId,
-    avatarVersion: profile.avatarVersion,
-    referralCode: profile.referralCode!,
-    badgeIds: MILESTONES.filter((m) => unlocked.has(m.frameId)).map((m) => m.id),
-    memberSince: profile.memberSince ?? dateInTimeZone(new Date(profile.createdAt || Date.now())).slice(0, 7),
+    // Solo estos campos: sin correo, importes, contadores ni id de usuario.
+    profile: {
+      handle: profile.handle!,
+      displayName: profile.displayName,
+      frameId: profile.frameId,
+      avatarVersion: profile.avatarVersion,
+      referralCode: profile.referralCode!,
+      badgeIds: MILESTONES.filter((m) => unlocked.has(m.frameId)).map((m) => m.id),
+      memberSince: profile.memberSince ?? dateInTimeZone(new Date(profile.createdAt || Date.now())).slice(0, 7),
+    },
+    sharing: { ownerId: owner, share: profile.share },
   };
 }
 

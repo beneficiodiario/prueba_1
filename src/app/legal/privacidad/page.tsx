@@ -122,7 +122,7 @@ const sections: LegalSection[] = [
         <UL>
           <li>
             Si personalizas tu perfil: el nombre público que elijas, la dirección pública de tu perfil, el marco que
-            usas y los que has conseguido, y si el perfil es público o privado. Si no eliges un nombre, se usa el de tu
+            usas y los que has conseguido, si el perfil es público o privado y qué datos eliges enseñar en él. Si no eliges un nombre, se usa el de tu
             cuenta o «Persona usuaria»; nunca se saca de tu correo.
           </li>
           <li>
@@ -136,9 +136,11 @@ const sections: LegalSection[] = [
           </li>
           <li>
             Tu código de invitación. Si entras con el enlace de invitación de otra persona, guardamos que te invitó, para
-            contarlo cuando apuntes tu primer movimiento. Quien invita solo ve cuántas personas han empezado a usar la
-            app con su código, nunca quiénes. El código viaja en el propio enlace: no usamos cookies ni almacenamiento
-            del navegador para ello.
+            contarlo cuando apuntes tu primer movimiento. Quien invita solo ve cuántas personas se han unido con su enlace
+            y cuántas han empezado a usar la app, nunca quiénes. Tu enlace de invitación enseña a quien lo abra el nombre
+            público que hayas elegido o, si no, tu dirección pública, aunque tu perfil sea privado; si no has elegido
+            ninguno de los dos, no enseña ningún nombre. El código viaja en el propio enlace: no usamos cookies ni
+            almacenamiento del navegador para ello.
           </li>
         </UL>
         <H3>Preferencias</H3>
@@ -218,7 +220,7 @@ const sections: LegalSection[] = [
       <>
         <P>
           Tu perfil es <strong>privado por defecto</strong>. Solo si tú lo haces público, cualquiera que tenga el enlace
-          (en {site.url}/u/ seguido de la dirección que elijas) puede ver exclusivamente:
+          (en {site.url}/u/ seguido de la dirección que elijas) puede ver:
         </P>
         <UL>
           <li>tu nombre público, tu foto de perfil y el marco que uses;</li>
@@ -227,12 +229,38 @@ const sections: LegalSection[] = [
           <li>tu código de invitación, para que quien lo visite pueda unirse con él.</li>
         </UL>
         <P>
-          Nunca muestra tu correo, importes, comercios, categorías, contadores ni identificadores internos. La página pide
+          <strong>Tus números no se enseñan salvo que tú lo elijas.</strong> En tu perfil puedes decidir, uno a uno, si
+          enseñas cada una de tus cuentas, tus movimientos sin cuenta, tus inversiones y las criptomonedas de tus wallets.
+          Todo empieza apagado. Con lo que enciendas:
+        </P>
+        <UL>
+          <li>
+            quien no haya iniciado sesión ve solo los nombres: de tus cuentas y las categorías en las que gastas, de tus
+            inversiones y de tus criptomonedas. Ningún importe, cantidad ni porcentaje;
+          </li>
+          <li>
+            cualquier persona con cuenta en {site.name}, y crearla es gratis, ve además los números: de cada cuenta, su
+            saldo, sus ingresos y gastos y la fecha, la categoría y el importe de cada movimiento; de tus inversiones, qué
+            tienes, cuánto y su resultado; de tus wallets, cantidades redondeadas de cada criptomoneda y sus redes;
+          </li>
+          <li>
+            el comercio o concepto de los movimientos y tus compras y ventas de inversión solo se ven si los enciendes
+            aparte. El concepto puede contener nombres de otras personas: tenlo en cuenta antes de encenderlo.
+          </li>
+        </UL>
+        <P>
+          Es solo lectura: nadie puede cambiar nada desde tu perfil. Si enseñas una cuenta que compartes con otras personas,
+          también se ven los movimientos que ellas apunten en ella, sin decir quién los apuntó.
+        </P>
+        <P>
+          Nunca muestra tu correo, tus notas, las fotos de tus tickets, las direcciones ni los nombres de tus wallets, ni
+          identificadores internos de tu cuenta. La página pide
           a los buscadores que no la indexen, pero quien tenga el enlace puede verla y compartirla, y las redes sociales o
           aplicaciones de mensajería pueden mostrar una vista previa con tu nombre y tu foto. Puedes volver a hacerlo
           privado en cualquier momento: la página deja de verse en menos de un minuto, aunque la foto y la imagen de
           vista previa pueden seguir unos minutos en las cachés de los navegadores, de la red de distribución y de las
-          propias redes sociales.
+          propias redes sociales. Apagar cualquiera de los datos funciona igual. Lo que alguien haya visto, copiado o
+          capturado mientras estaba público no lo podemos recuperar.
         </P>
       </>
     ),
@@ -273,8 +301,8 @@ const sections: LegalSection[] = [
             ],
             [
               "Mostrar tu perfil público a quien tenga el enlace. Opcional y desactivado por defecto.",
-              "Nombre público, foto, marco, insignias, mes de alta y código de invitación",
-              "Consentimiento (art. 6.1.a), que retiras haciendo privado el perfil",
+              "Nombre público, foto, marco, insignias, mes de alta y código de invitación; y las cuentas, inversiones y criptomonedas que elijas enseñar",
+              "Consentimiento (art. 6.1.a), que retiras haciendo privado el perfil o apagando cada dato",
             ],
             [
               "Invitaciones: contar las personas que se unen con tu código y evitar abusos (solo cuentas nuevas, una vez por cuenta).",
@@ -339,6 +367,10 @@ const sections: LegalSection[] = [
           pueden añadir, editar y borrar movimientos en ella. No ven tus otras cuentas, tus tickets, tus inversiones ni tu
           correo. El enlace sirve una sola vez, caduca a los 7 días y puedes anularlo; a una persona que ya está dentro
           puedes quitarla cuando quieras.
+        </P>
+        <P>
+          <strong>Si haces público tu perfil</strong>, lo que elijas enseñar lo ve quien tenga el enlace, como se explica en
+          «Perfil público».
         </P>
         <P>
           No cedemos tus datos a terceros salvo obligación legal. Para prestar el servicio intervienen los siguientes
@@ -629,7 +661,8 @@ const sections: LegalSection[] = [
             herramientas de analítica.
           </li>
           <li>
-            Aislamiento de datos: cada consulta se limita a la cuenta con sesión iniciada; las fotos de tickets solo se
+            Aislamiento de datos: cada consulta se limita a la cuenta con sesión iniciada, salvo lo que cada persona elige
+            enseñar en su perfil público, que se filtra en nuestro servidor antes de enviarse; las fotos de tickets solo se
             sirven a su propietario tras comprobar la sesión, y la foto de perfil solo se muestra a otras personas si
             haces público tu perfil.
           </li>
