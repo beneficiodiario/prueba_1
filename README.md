@@ -184,6 +184,14 @@ node scripts/moderar-perfil.mjs direccion --ocultar --prefix caudal --dry-run
 
 `--ocultar` retira el perfil y la foto y no deja volver a publicarlo; `--restaurar` quita esa marca.
 
+**Cuántas cuentas hay y cuántas se usan.** Solo lee y solo imprime totales (altas, visitas de los últimos 7 y 30 días y funciones usadas):
+
+```powershell
+node scripts/contar-usuarios.mjs --prefix caudal
+```
+
+Para este basta el *Readonly Token* de la consola de Upstash: ponlo en `.env.local` como `BD_DB_KV_REST_API_READ_ONLY_TOKEN`, junto a `BD_DB_KV_REST_API_URL`. No puede escribir, pero sí leer los datos de todo el mundo: trátalo como un secreto.
+
 ---
 
 ## Cuentas compartidas
