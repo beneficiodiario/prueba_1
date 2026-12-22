@@ -86,6 +86,27 @@ async function firstOf<T>(attempts: Array<() => Promise<T | null>>): Promise<T |
   throw lastError instanceof Error ? lastError : new Error("Sin proveedores disponibles");
 }
 
+/** Mismo activo si los dos precios se parecen (el margen cubre lo que se mueve una moneda en unos días). */
+const agrees = (a: number, b: number) => a / b > 0.75 && a / b < 1.33;
+
+/**
+ * Respaldo de una cotización. Los exchanges y Yahoo se consultan por símbolo y un símbolo no identifica
+ * a una moneda (en Yahoo, UBTC es United Bitcoin a 1 $ y no Unit Bitcoin a 45.000 $), así que el precio
+ * solo vale si encaja con el último conocido de CoinGecko o, sin él, si dos fuentes coinciden.
+ */
+async function fallbackQuote(id: string, symbol: string): Promise<Quote | null> {
+  const known = await readCache(`coingecko:${id}:latest`);
+  const seen: number[] = known && known.price > 0 ? [known.price] : [];
+  const hasReference = seen.length > 0;
+  for (const source of [() => yahooQuote(`${symbol}-USD`), () => coinbaseQuote(symbol), () => binanceQuote(symbol)]) {
+    const quote = await source().catch(() => null);
+    if (!quote) continue;
+    if (seen.some((price) => agrees(quote.price, price))) return quote;
+    if (!hasReference) seen.push(quote.price);
+  }
+  return null;
+}
+
 /** Cotizaciones de varios coins: un lote a CoinGecko y respaldo individual para los que falten. */
 export async function cryptoQuotes(ids: string[]): Promise<Record<string, Quote>> {
   let out: Record<string, Quote> = {};
@@ -99,16 +120,9 @@ export async function cryptoQuotes(ids: string[]): Promise<Record<string, Quote>
     missing.map(async (id) => {
       const symbol = await getCoinSymbol(id);
       if (!symbol) return;
-      try {
-        const q = await firstOf<Quote>([
-          async () => ((await yahooSymbolMatches(id, symbol)) ? yahooQuote(`${symbol}-USD`) : null),
-          () => coinbaseQuote(symbol),
-          () => binanceQuote(symbol),
-        ]);
-        if (q) out[id] = q;
-      } catch {
-        // Sin dato: el llamador servirá la caché caducada si la hay.
-      }
+      // Sin dato: el llamador servirá la caché caducada si la hay.
+      const q = await fallbackQuote(id, symbol);
+      if (q) out[id] = q;
     }),
   );
   return out;
