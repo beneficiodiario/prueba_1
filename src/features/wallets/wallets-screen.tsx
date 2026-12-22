@@ -6,7 +6,7 @@ import useSWR from "swr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Eye, EyeOff, Lock, Plus, RefreshCw, ShieldCheck, Trash2, Wallet } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
-import { AnimatedNumber, Button, ConfirmDialog, EmptyState, Field, IconTile, Input, Sheet, toast } from "@/components/ui";
+import { AnimatedNumber, Button, Card, ConfirmDialog, EmptyState, Field, IconTile, Input, PageHeader, Sheet, toast } from "@/components/ui";
 import type { Translate } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { formatTimeAgo } from "@/lib/dates";
@@ -174,52 +174,56 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
         {announce}
       </p>
 
-      {/* Hero: el total y la promesa de seguridad */}
-      <section
-        aria-labelledby="carteras-title"
-        className="relative isolate overflow-hidden rounded-blob bg-brand-gradient px-5 pb-6 pt-6 text-white shadow-glow sm:px-8 sm:pb-8 sm:pt-8"
-      >
-        <svg aria-hidden viewBox="0 0 200 220" className="pointer-events-none absolute -right-10 -top-6 -z-10 h-[230px] w-[210px] text-white/10 sm:right-4">
-          <path
-            d="M100 8 182 40v62c0 52-34 90-82 110C52 192 18 154 18 102V40Z"
-            fill="currentColor"
-            stroke="rgb(255 255 255 / 0.18)"
-            strokeWidth="2"
-          />
-          <path d="m66 108 24 24 46-50" fill="none" stroke="rgb(255 255 255 / 0.16)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 id="carteras-title" className="font-display text-lg font-bold tracking-tight text-white/90">
-            {t("Carteras", "Wallets")}
-          </h1>
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-pill bg-white/18 px-2.5 text-[13px] font-semibold text-white ring-1 ring-white/25 backdrop-blur">
-            <ShieldCheck aria-hidden className="size-4" />
-            {t("Solo lectura", "Read-only")}
-          </span>
-        </div>
-        <p className="mt-5 text-sm text-white/95">{t("Valor total", "Total value")}</p>
-        <AnimatedNumber
-          value={overview.totalCents}
-          format={(n) => formatMoney(Math.round(n), currency, { locale })}
-          className="block text-[44px] font-extrabold leading-none tracking-[-0.04em] sm:text-[56px]"
+      {/* Hero: el total y la promesa de seguridad. Sin wallets no hay total que enseñar. */}
+      {wallets.length === 0 ? (
+        <PageHeader
+          title={t("Carteras", "Wallets")}
+          subtitle={t("Tus wallets de cripto, en solo lectura", "Your crypto wallets, read-only")}
+          className="-mb-7"
         />
-        <p className="mt-2 min-h-5 text-[13px] text-white/95">
-          {syncingAll
-            ? t("Actualizando saldos…", "Updating balances…")
-            : wallets.length === 0
-              ? t("Conecta tu primera wallet para verla aquí.", "Connect your first wallet to see it here.")
+      ) : (
+        <section
+          aria-labelledby="carteras-title"
+          className="relative isolate overflow-hidden rounded-blob bg-brand-gradient px-5 pb-6 pt-6 text-white shadow-glow sm:px-8 sm:pb-8 sm:pt-8"
+        >
+          <svg aria-hidden viewBox="0 0 200 220" className="pointer-events-none absolute -right-10 -top-6 -z-10 h-[230px] w-[210px] text-white/10 sm:right-4">
+            <path
+              d="M100 8 182 40v62c0 52-34 90-82 110C52 192 18 154 18 102V40Z"
+              fill="currentColor"
+              stroke="rgb(255 255 255 / 0.18)"
+              strokeWidth="2"
+            />
+            <path d="m66 108 24 24 46-50" fill="none" stroke="rgb(255 255 255 / 0.16)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 id="carteras-title" className="font-display text-lg font-bold tracking-tight text-white/90">
+              {t("Carteras", "Wallets")}
+            </h1>
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-pill bg-white/18 px-2.5 text-[13px] font-semibold text-white ring-1 ring-white/25 backdrop-blur">
+              <ShieldCheck aria-hidden className="size-4" />
+              {t("Solo lectura", "Read-only")}
+            </span>
+          </div>
+          <p className="mt-5 text-sm text-white/95">{t("Valor total", "Total value")}</p>
+          <AnimatedNumber
+            value={overview.totalCents}
+            format={(n) => formatMoney(Math.round(n), currency, { locale })}
+            className="block text-[44px] font-extrabold leading-none tracking-[-0.04em] sm:text-[56px]"
+          />
+          <p className="mt-2 min-h-5 text-[13px] text-white/95">
+            {syncingAll
+              ? t("Actualizando saldos…", "Updating balances…")
               : `${wallets.length === 1 ? "1 wallet" : `${wallets.length} wallets`}${lastSync ? ` · ${t("actualizado", "updated")} ${formatTimeAgo(lastSync, now, locale)}` : ""}${hasMissingPrices ? t(" · algunos precios no están disponibles", " · some prices aren’t available") : ""}`}
-        </p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setLocalAddOpen(true)}
-            className="inline-flex h-12 items-center gap-2 rounded-btn bg-white px-5 font-display text-[15px] font-semibold text-brand-700 shadow-e3 transition-[transform,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-e4 active:scale-[0.97] [&_svg]:size-[18px]"
-          >
-            <Plus aria-hidden />
-            {t("Añadir wallet", "Add wallet")}
-          </button>
-          {wallets.length > 0 && (
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setLocalAddOpen(true)}
+              className="inline-flex h-12 items-center gap-2 rounded-btn bg-white px-5 font-display text-[15px] font-semibold text-brand-700 shadow-e3 transition-[transform,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-e4 active:scale-[0.97] [&_svg]:size-[18px]"
+            >
+              <Plus aria-hidden />
+              {t("Añadir wallet", "Add wallet")}
+            </button>
             <button
               type="button"
               onClick={() => void syncMany(false, wallets.map((w) => w.id))}
@@ -229,25 +233,26 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
               <RefreshCw aria-hidden className={syncingAll ? "animate-spin" : undefined} />
               {syncingAll ? t("Actualizando…", "Updating…") : t("Actualizar todo", "Refresh all")}
             </button>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {wallets.length === 0 ? (
-        <EmptyState
-          icon={<Wallet />}
-          title={t("Sigue tus wallets sin riesgo", "Track your wallets risk-free")}
-          description={t(
-            "Pega la dirección pública de tu Ledger, MetaMask o Phantom y verás su saldo aquí: nunca te pediremos tu frase semilla, así que nadie puede mover tus fondos desde Velora.",
-            "Paste the public address of your Ledger, MetaMask or Phantom to see its balance here. We’ll never ask for your seed phrase, so nobody can move your funds from Velora.",
-          )}
-          action={
-            <Button leftIcon={<Plus />} onClick={() => setLocalAddOpen(true)}>
-              {t("Conectar mi primera wallet", "Connect my first wallet")}
-            </Button>
-          }
-          className="rounded-blob border border-dashed border-line"
-        />
+        <Card padding="lg" radius="blob">
+          <EmptyState
+            icon={<Wallet />}
+            title={t("Sigue tus wallets sin riesgo", "Track your wallets risk-free")}
+            description={t(
+              "Pega la dirección pública de tu Ledger, MetaMask o Phantom y verás su saldo aquí: nunca te pediremos tu frase semilla, así que nadie puede mover tus fondos desde Velora.",
+              "Paste the public address of your Ledger, MetaMask or Phantom to see its balance here. We’ll never ask for your seed phrase, so nobody can move your funds from Velora.",
+            )}
+            action={
+              <Button size="lg" leftIcon={<Plus />} onClick={() => setLocalAddOpen(true)}>
+                {t("Conectar wallet", "Connect wallet")}
+              </Button>
+            }
+          />
+        </Card>
       ) : (
         <section aria-labelledby="mis-wallets">
           <h2 id="mis-wallets" className="sr-only">

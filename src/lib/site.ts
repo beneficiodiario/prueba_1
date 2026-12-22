@@ -97,6 +97,8 @@ export const routes = {
   forgot: "/recuperar",
   reset: "/restablecer",
   app: "/app",
+  /** La aplicación con datos inventados, para enseñarla a quien acaba de llegar. */
+  sample: "/app/ejemplo",
   transactions: "/app/movimientos",
   scan: "/app/escanear",
   investments: "/app/inversiones",

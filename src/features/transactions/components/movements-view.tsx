@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FilterX, PiggyBank, Plus, ReceiptText, ScanLine, Search, Wallet, X } from "lucide-react";
+import { FilterX, PiggyBank, Plus, ReceiptText, Search, Wallet, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import {
   Button,
+  Card,
   Chip,
   EmptyState,
   Input,
@@ -22,7 +23,6 @@ import { categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import type { TransactionKind } from "@/lib/db/schema";
-import { routes } from "@/lib/site";
 import { BUDGETS_PATH } from "../paths";
 import { formatMonthLabel, type PeriodSlug, type ResolvedPeriod } from "../period";
 import type { DayTotal, TransactionDTO } from "../types";
@@ -147,28 +147,69 @@ export function MovementsView(props: MovementsViewProps) {
   const capped = shown < total && page >= maxPages;
   const canLoadMore = shown < total && !capped;
 
-  return (
-    <>
-      <PageHeader
-        title={t("Movimientos", "Transactions")}
-        actions={
-          <>
-            <Link
-              href={BUDGETS_PATH}
-              aria-label={t("Presupuestos", "Budgets")}
-              className={cn(buttonClasses({ variant: "secondary", size: "sm" }), "px-3 sm:px-4")}
-            >
-              <PiggyBank aria-hidden className="size-4" />
-              <span className="hidden sm:inline">{t("Presupuestos", "Budgets")}</span>
-            </Link>
+  const header = (
+    <PageHeader
+      title={t("Movimientos", "Transactions")}
+      actions={
+        <>
+          <Link
+            href={BUDGETS_PATH}
+            aria-label={t("Presupuestos", "Budgets")}
+            className={cn(buttonClasses({ variant: "secondary", size: "sm" }), "px-3 sm:px-4")}
+          >
+            <PiggyBank aria-hidden className="size-4" />
+            <span className="hidden sm:inline">{t("Presupuestos", "Budgets")}</span>
+          </Link>
+          {props.hasAny ? (
             <Button size="sm" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
               {t("Añadir", "Add")}
             </Button>
-          </>
-        }
-        className="pb-4"
-      />
+          ) : null}
+        </>
+      }
+      className="pb-4"
+    />
+  );
+  // Con clave: al apuntar el primer movimiento la pantalla cambia de forma y la hoja tiene que seguir siendo la misma.
+  const form = (
+    <TransactionFormSheet
+      key="hoja"
+      open={sheet.open}
+      onClose={closeSheet}
+      transaction={sheet.transaction}
+      defaultKind={sheet.kind}
+      categories={categories}
+      accounts={accounts}
+      defaultAccountId={filters.accountId}
+      baseCurrency={baseCurrency}
+    />
+  );
 
+  // Sin nada apuntado no hay periodo, filtros ni totales que mirar: solo el primer paso.
+  if (!props.hasAny) {
+    return (
+      <>
+        {header}
+        <Card padding="lg" radius="blob">
+          <EmptyState
+            icon={<Wallet />}
+            title={t("Aún no tienes movimientos", "No transactions yet")}
+            description={t("Apunta lo último que hayas gastado y aquí irás viendo en qué se va tu dinero.", "Add the last thing you spent money on and you'll start to see where your money goes.")}
+            action={
+              <Button size="lg" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
+                {t("Apuntar un gasto", "Add an expense")}
+              </Button>
+            }
+          />
+        </Card>
+        {form}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {header}
       <PeriodControl period={period} currentMonth={props.currentMonth} onPill={setPill} onMonth={setMonth} className="mb-5" />
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
@@ -299,24 +340,6 @@ export function MovementsView(props: MovementsViewProps) {
                 onSelect={openEdit}
                 today={props.today}
               />
-            ) : !props.hasAny ? (
-              <EmptyState
-                icon={<Wallet />}
-                title={t("Aún no tienes movimientos", "No transactions yet")}
-                description={t("Apunta tu primer gasto en segundos o escanea un ticket y lo rellenamos por ti.", "Add your first expense in seconds, or scan a receipt and we'll fill it in for you.")}
-                action={
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
-                      {t("Añadir gasto", "Add expense")}
-                    </Button>
-                    <Link href={routes.scan} className={buttonClasses({ variant: "secondary" })}>
-                      <ScanLine aria-hidden className="size-[18px]" />
-                      {t("Escanear ticket", "Scan receipt")}
-                    </Link>
-                  </div>
-                }
-                className="rounded-card border border-dashed border-line-strong"
-              />
             ) : hasFilters ? (
               <EmptyState
                 icon={<FilterX />}
@@ -391,16 +414,7 @@ export function MovementsView(props: MovementsViewProps) {
         </section>
       </div>
 
-      <TransactionFormSheet
-        open={sheet.open}
-        onClose={closeSheet}
-        transaction={sheet.transaction}
-        defaultKind={sheet.kind}
-        categories={categories}
-        accounts={accounts}
-        defaultAccountId={filters.accountId}
-        baseCurrency={baseCurrency}
-      />
+      {form}
     </>
   );
 }

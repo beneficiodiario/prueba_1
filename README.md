@@ -176,6 +176,14 @@ Nombre visible: **Velora**, una app de BeneficioDiario. Logo en `public/brand/` 
 
 ---
 
+## Primer uso
+
+- **«Por dónde empezar»** (`src/features/onboarding`): en una cuenta vacía es lo primero del inicio, con «Apuntar un gasto» como acción principal y sin cifras a cero. Con algo ya apuntado encoge y marca lo hecho. Se va al completar los tres pasos (gasto, inversión y wallet) o al ocultarla, y queda guardado en `onboardingDone`.
+- Las cuentas anteriores a `GUIDE_SINCE` (`guide.ts`) solo la ven si están vacías.
+- **Vista de ejemplo** (`/app/ejemplo`): datos inventados en `sample.ts`, que se calculan al pintar. No lee ni escribe en la cuenta.
+
+---
+
 ## Perfil, marcos e invitaciones
 
 - **Mi perfil** (`/app/perfil`): foto, marco, nombre y dirección pública, hitos y enlace de invitación.
