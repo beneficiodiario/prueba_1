@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   Check,
   ChevronDown,
   Download,
   EyeOff,
+  Cookie,
   LineChart,
   MapPinOff,
-  Megaphone,
   ScanLine,
   ShieldCheck,
   Smartphone,
@@ -15,7 +16,9 @@ import {
   Wallet,
 } from "lucide-react";
 import { FlowWave } from "@/components/charts";
-import { IconTile } from "@/components/ui";
+import { IconTile, buttonClasses } from "@/components/ui";
+import { plansOnSale } from "@/features/plans/access";
+import { PlanCards } from "@/features/plans/components/plan-cards";
 import { cn } from "@/lib/cn";
 import { LegalEmail } from "@/components/legal/legal-document";
 import { walletNetworks } from "@/components/legal/legal-data";
@@ -217,9 +220,50 @@ export function HowItWorks({ lang }: { lang: Lang }) {
   );
 }
 
+/* ───────────────────────── Precios ───────────────────────── */
+
+export function Pricing({ lang }: { lang: Lang }) {
+  const t = translator(lang);
+  const onSale = plansOnSale();
+  return (
+    <section aria-labelledby="precios-title" id={sectionIds.pricing} className="scroll-mt-24 pt-20 sm:pt-28">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading id="precios-title" title={onSale ? t("Empieza gratis", "Start for free") : t("Hoy, todo gratis y sin límites", "Today, everything free and unlimited")}>
+          {onSale
+            ? t("El plan gratis no caduca. Si un día se te queda corto, los demás se pagan una vez al año.", "The free plan doesn’t expire. If you ever outgrow it, the others are paid once a year.")
+            : t(
+                "Usa todo lo que hay sin contar cuentas ni tickets. Cuando añadamos funciones extra, llegarán dos planes más.",
+                "Use everything there is without counting accounts or receipts. When we add extra features, two more plans will arrive.",
+              )}
+        </SectionHeading>
+        <div className="mt-12">
+          <PlanCards
+            lang={lang}
+            onSale={onSale}
+            showInvestor={onSale}
+            actions={{
+              free: (
+                <ReferralLink href={routes.register} className={buttonClasses({ size: "lg", fullWidth: true })}>
+                  {t("Crear cuenta gratis", "Create a free account")}
+                </ReferralLink>
+              ),
+              investor: (
+                <ReferralLink href={routes.plan} className={buttonClasses({ size: "lg", variant: "secondary", fullWidth: true })}>
+                  {t("Elegir Investor", "Choose Investor")}
+                  <ArrowRight aria-hidden />
+                </ReferralLink>
+              ),
+            }}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ───────────────────────── Privacidad ───────────────────────── */
 
-const PRIVACY_ICONS = [Smartphone, Megaphone, MapPinOff, EyeOff, LineChart, Download] as const;
+const PRIVACY_ICONS = [Smartphone, Cookie, MapPinOff, EyeOff, LineChart, Download] as const;
 
 export function PrivacySection({ lang }: { lang: Lang }) {
   const t = translator(lang);

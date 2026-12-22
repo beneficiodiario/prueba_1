@@ -20,6 +20,8 @@ import type {
   AssetRef,
   AssetSearchKind,
   AssetSearchResult,
+  DividendEvent,
+  DividendHistory,
   HistoricalPrice,
   MarketData,
   MarketDataRequest,
@@ -31,7 +33,7 @@ import type {
 } from "./types";
 import { fxKey, isValidProviderId, refKey, seriesKey } from "./types";
 import { diffDaysISO } from "./util";
-import { yahooHistorical, yahooQuote, yahooSearch, yahooSeries, yahooSplits } from "./yahoo";
+import { yahooDividends, yahooHistorical, yahooQuote, yahooSearch, yahooSeries, yahooSplits } from "./yahoo";
 
 export * from "./types";
 
@@ -55,7 +57,7 @@ const FETCH_CONCURRENCY = 4;
 const HISTORY_SETTLE_DAYS = 5;
 /** Una búsqueda con algún proveedor caído se recuerda poco tiempo. */
 const PARTIAL_SEARCH_TTL_MS = 2 * 60_000;
-/** Máximo de puntos guardados por serie (5 años diarios ≈ 1.260 caben enteros). */
+/** Máximo de puntos guardados por serie (5 años diarios ≈ 1.260 caben enteros). `DAILY` no se recorta. */
 export const MAX_SERIES_POINTS = 1500;
 
 const quoteKey = (ref: AssetRef) => `${refKey(ref)}:latest`;
@@ -105,6 +107,15 @@ function decodeSplits(e: CacheEntry): SplitEvent[] | null {
   );
 }
 
+function decodeDividends(e: CacheEntry): DividendHistory | null {
+  const raw = e.meta?.dividends;
+  if (!Array.isArray(raw)) return null;
+  const events = raw.filter(
+    (d): d is DividendEvent => isRecord(d) && typeof d.date === "string" && isISODate(d.date) && typeof d.amount === "number" && d.amount > 0,
+  );
+  return { currency: e.currency, events };
+}
+
 /** Aclara una serie demasiado larga conservando el primer y el último punto. */
 export function capPoints(points: PricePoint[], max = MAX_SERIES_POINTS): PricePoint[] {
   if (points.length <= max) return points;
@@ -119,9 +130,8 @@ interface SeriesValue {
   points: PricePoint[];
 }
 
-function encodeSeries(s: SeriesValue): Omit<CacheEntry, "fetchedAt"> {
-  const points = capPoints(s.points);
-  return { price: points.at(-1)?.price ?? 0, currency: s.currency, meta: { points } };
+function encodeSeries({ points, currency }: SeriesValue): Omit<CacheEntry, "fetchedAt"> {
+  return { price: points.at(-1)?.price ?? 0, currency, meta: { points } };
 }
 
 function decodeSeries(e: CacheEntry): SeriesValue | null {
@@ -196,8 +206,8 @@ async function settle<T>(
 
 const CURRENCY_RE = /^[A-Z]{3}$/;
 
-/** Símbolos cuyo último intento de leer splits falló: no se reintenta durante una hora. */
-const splitFailures = new LruCache<true>(1000, 60 * 60_000);
+/** Símbolos cuyo último intento de leer splits o dividendos falló: no se reintenta durante una hora. */
+const eventFailures = new LruCache<true>(1000, 60 * 60_000);
 
 /**
  * Cotizaciones, tipos de cambio, splits y series de una vez: UNA lectura de Redis
@@ -207,7 +217,8 @@ const splitFailures = new LruCache<true>(1000, 60 * 60_000);
 export async function getMarketData(req: MarketDataRequest): Promise<MarketData> {
   const now = Date.now();
   const today = todayISO();
-  const result: MarketData = { quotes: {}, fx: {}, splits: {}, series: {} };
+  const dividends: Record<string, DividendHistory | null> = {};
+  const result: MarketData = { quotes: {}, fx: {}, splits: {}, dividends, series: {} };
 
   // Cotizaciones
   const quoteRefs = new Map<string, AssetRef>();
@@ -265,6 +276,19 @@ export async function getMarketData(req: MarketDataRequest): Promise<MarketData>
     encode: (s) => ({ price: s.length, currency: "", meta: { splits: s } }),
   }));
 
+  // Dividendos (solo Yahoo)
+  const dividendRefs = new Map<string, AssetRef>();
+  for (const r of req.dividends ?? []) {
+    if (r.provider !== "yahoo" || !isValidProviderId(r.provider, r.providerId)) dividends[refKey(r)] = null;
+    else dividendRefs.set(`dividends:${refKey(r)}`, r);
+  }
+  const dividendSpecs: Spec<DividendHistory>[] = [...dividendRefs.keys()].map((cacheKey) => ({
+    cacheKey,
+    ttlMs: TTL.splits,
+    decode: decodeDividends,
+    encode: (d) => ({ price: d.events.length, currency: d.currency, meta: { dividends: d.events } }),
+  }));
+
   // Series
   const seriesReqs = new Map<string, SeriesRequest>();
   for (const s of req.series ?? []) {
@@ -276,13 +300,13 @@ export async function getMarketData(req: MarketDataRequest): Promise<MarketData>
   }
   const seriesSpecs: Spec<SeriesValue>[] = [...seriesReqs.entries()].map(([cacheKey, s]) => ({
     cacheKey,
-    ttlMs: s.range === "5Y" || s.range === "MAX" ? TTL.seriesLong : TTL.series,
+    ttlMs: s.range === "5Y" || s.range === "MAX" || s.range === "DAILY" ? TTL.seriesLong : TTL.series,
     decode: decodeSeries,
     encode: encodeSeries,
   }));
 
   // Una sola lectura para todo.
-  const reads = [...quoteSpecs, ...fxSpecs, ...splitSpecs, ...seriesSpecs].map((s) => ({ key: s.cacheKey, ttlMs: s.ttlMs }));
+  const reads = [...quoteSpecs, ...fxSpecs, ...splitSpecs, ...dividendSpecs, ...seriesSpecs].map((s) => ({ key: s.cacheKey, ttlMs: s.ttlMs }));
   const hits = new Map<string, CacheEntry | null>();
   if (reads.length > 0) {
     const entries = await readCacheMany(reads, now);
@@ -290,7 +314,7 @@ export async function getMarketData(req: MarketDataRequest): Promise<MarketData>
   }
 
   const writes: CacheWrite[] = [];
-  const [quotes, fx, splits, series] = await Promise.all([
+  const [quotes, fx, splits, dividendHits, series] = await Promise.all([
     settle(quoteSpecs, hits, now, writes, async (missing) => {
       const fresh = new Map<string, Quote | null>();
       const refs = missing.map((s) => quoteRefs.get(s.cacheKey)!);
@@ -331,11 +355,23 @@ export async function getMarketData(req: MarketDataRequest): Promise<MarketData>
     settle(splitSpecs, hits, now, writes, async (missing) => {
       const fresh = new Map<string, SplitEvent[] | null>();
       await mapLimit(missing, YAHOO_CONCURRENCY, async (s) => {
-        if (splitFailures.get(s.cacheKey) !== undefined) return;
+        if (eventFailures.get(s.cacheKey) !== undefined) return;
         try {
           fresh.set(s.cacheKey, await yahooSplits(splitRefs.get(s.cacheKey)!.providerId));
         } catch {
-          splitFailures.set(s.cacheKey, true);
+          eventFailures.set(s.cacheKey, true);
+        }
+      });
+      return fresh;
+    }),
+    settle(dividendSpecs, hits, now, writes, async (missing) => {
+      const fresh = new Map<string, DividendHistory | null>();
+      await mapLimit(missing, YAHOO_CONCURRENCY, async (s) => {
+        if (eventFailures.get(s.cacheKey) !== undefined) return;
+        try {
+          fresh.set(s.cacheKey, await yahooDividends(dividendRefs.get(s.cacheKey)!.providerId));
+        } catch {
+          eventFailures.set(s.cacheKey, true);
         }
       });
       return fresh;
@@ -345,13 +381,14 @@ export async function getMarketData(req: MarketDataRequest): Promise<MarketData>
       await mapLimit(missing, FETCH_CONCURRENCY, async (s) => {
         const { ref, range } = seriesReqs.get(s.cacheKey)!;
         try {
-          // Se recorta ya aquí para que la respuesta en frío y la cacheada sean iguales.
+          // Se recorta aquí para que la respuesta en frío y la cacheada sean iguales.
+          const cap = range === "DAILY" ? (points: PricePoint[]) => points : capPoints;
           if (ref.provider === "coingecko") {
             const points = await cryptoSeries(ref.providerId, range);
-            fresh.set(s.cacheKey, points ? { currency: "USD", points: capPoints(points) } : null);
+            fresh.set(s.cacheKey, points ? { currency: "USD", points: cap(points) } : null);
           } else {
             const got = await yahooSeries(ref.providerId, range);
-            fresh.set(s.cacheKey, got.points.length > 0 ? { currency: got.currency, points: capPoints(got.points) } : null);
+            fresh.set(s.cacheKey, got.points.length > 0 ? { currency: got.currency, points: cap(got.points) } : null);
           }
         } catch {
           // Cubierto por la caché caducada.
@@ -372,6 +409,7 @@ export async function getMarketData(req: MarketDataRequest): Promise<MarketData>
     for (const out of p.outKeys) result.fx[out] = r?.value ?? null;
   }
   for (const [cacheKey, ref] of splitRefs) result.splits[refKey(ref)] = splits.get(cacheKey)?.value ?? [];
+  for (const [cacheKey, ref] of dividendRefs) dividends[refKey(ref)] = dividendHits.get(cacheKey)?.value ?? null;
   for (const [cacheKey, s] of seriesReqs) {
     const r = series.get(cacheKey) ?? null;
     result.series[seriesKey(s.ref, s.range)] = r ? { ...r.value, stale: r.stale } : null;

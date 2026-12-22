@@ -93,8 +93,8 @@ Guarda el valor de `BETTER_AUTH_SECRET` en un gestor de contraseñas: si lo camb
 
 - Una visita a una pantalla cuesta unos pocos comandos (sesión, límites de uso y las tablas que lea). Con uso personal o de un grupo pequeño sobra; más usuarios activos consumen comandos en proporción.
 - **Las fotos de tickets son lo primero que llena la base**: se guardan dentro de Redis, ya recomprimidas (cada una, ~100–300 KB; tope de 400 KB por fichero). Para que nadie pueda llenar la base y dejar el servicio sin espacio para sesiones y datos, hay tres cupos:
-  - **Por persona**: 120 tickets con foto **y** 20 MB de fotos (lo que llegue antes), y 5.000 movimientos. Al llegar al tope, la app pide borrar tickets antiguos.
-  - **Global**: las fotos de todos los usuarios no pueden pasar de **150 MB** (`PHOTO_STORAGE_BUDGET_MB`, por si cambias de plan). Con el cupo global lleno la app sigue funcionando: solo deja de aceptar fotos nuevas («no queda espacio para guardar más fotos») y los gastos se pueden seguir añadiendo a mano. 150 MB son del orden de 500–1.100 fotos sumando a todos.
+  - **Por persona**: 120 tickets con foto **y** 20 MB de fotos (lo que llegue antes), y 5.000 movimientos. Al llegar al tope, el gasto se guarda sin la foto y la app sugiere borrar tickets antiguos.
+  - **Global**: las fotos de todos los usuarios no pueden pasar de **150 MB** (`PHOTO_STORAGE_BUDGET_MB`, por si cambias de plan). Con el cupo global lleno la app sigue funcionando: los gastos escaneados se guardan sin la foto. 150 MB son del orden de 500–1.100 fotos sumando a todos.
   - El contador global vive en la clave `stats:img:bytes`; baja solo al borrar tickets o cuentas.
 - **Comandos**: preguntar por la sesión cuesta 2 comandos; una pantalla de la app, entre 5 y 12; entrar con un código, unos 17 entre pedirlo y comprobarlo. Una visita anónima a la portada no cuesta ninguno. 500.000 al mes dan para del orden de 1.500–2.500 pantallas al día entre todos los usuarios.
 - **Abuso**: los límites de intentos de las rutas de acceso se cuentan en Redis, pero quien ya está bloqueado deja de gastar comandos (se frena en memoria), y el resto de rutas de `/api/auth` se limitan solo en memoria. Un ataque repartido entre muchas IP sí podría consumir comandos: si ves tráfico anómalo, activa en Vercel **Firewall → Attack Challenge Mode** o añade una regla de límite de peticiones para `/api/auth/*` (según lo que permita tu plan).
@@ -189,6 +189,30 @@ Sin Docker: `npm ci && npm run build && NODE_ENV=production npm start`, con syst
 
 ---
 
+## Planes de pago
+
+Investor está construido entero, pero no se vende. Hay dos fases y un solo interruptor:
+
+| | Ahora (por defecto) | A la venta |
+| --- | --- | --- |
+| Quién usa Investor | Los correos de `PLANS_PREVIEW_EMAILS` | Quien lo paga, y esos correos |
+| Límites del plan gratis | Ninguno | 10 cuentas, 10 wallets e inversiones, 35 fotos de tickets al mes; sin compartir cuentas ni CSV |
+| Web y pantalla «Planes» | Investor y Autónomo difuminados. Ni sus precios ni sus ventajas llegan al navegador | Investor con su precio y sus ventajas; Autónomo sigue difuminado |
+
+**Para probarlo:** añade en Vercel `PLANS_PREVIEW_EMAILS` con los correos separados por comas y vuelve a desplegar. Solo vale para cuentas con el correo verificado.
+
+**Para venderlo**, por este orden:
+
+1. **Requisitos fuera del código.** Quien cobra tiene que identificarse con nombre, NIF y domicilio (art. 10 de la LSSI) y tributar por ello: el aviso legal de hoy no sirve para vender. El plan gratuito de Vercel no admite uso comercial. Tampoco lo admiten Yahoo Finance ni el plan gratuito de CoinGecko, de donde salen los precios.
+2. **Espacio para las fotos.** Investor ofrece 100 tickets con foto al mes y gratis 35, pero hoy caben 120 fotos por persona en total y 150 MB entre todos (apartado 4). Hay que ampliar la base de datos o llevar las fotos a otro almacén, y subir después los topes de `src/features/receipts/server/service.ts` y `PHOTO_STORAGE_BUDGET_MB`.
+3. **Textos.** Los términos y la privacidad añaden solos lo de los planes al encenderlo (`src/components/legal/paid-plans.tsx`), incluida la devolución a 14 días: revísalo antes. Cambia a mano la pregunta «¿Es gratis?» (`src/components/marketing/content.ts` y `content-i18n.ts`), las guías (`guides.ts` y `guides-en.ts`) y el apartado «Precio» de `llms.ts`: hoy dicen que los planes de pago llegarán más adelante.
+4. **Stripe.** Crea el webhook hacia `https://app.beneficiodiario.com/api/links/webhook` con los eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded` y `charge.dispute.closed`. Pon en Vercel `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`. Prueba primero con las claves de prueba, pero en una vista previa (guarda sus datos aparte) y con las variables puestas solo en «Preview»: en producción, cualquiera compraría con una tarjeta de prueba.
+5. **Interruptor.** `PLANS_PAYMENTS=on` y vuelve a desplegar. Desde ese momento se vende y se aplican los límites. Nadie pierde nada: quien ya tenga más de lo que cabe lo conserva, pero no puede añadir.
+
+Los precios están en `src/features/plans/prices.ts` y los límites en `src/features/plans/rules.ts`. Es un pago único de 12 meses: no se renueva solo. La revisión diaria (`/api/cron/avisos`) avisa por correo 15 días antes de que acabe; para eso necesita `CRON_SECRET`, aunque no haya claves de avisos push. Para devolver un pago, hazlo entero desde Stripe: el plan se quita solo, igual que si el banco da la razón a quien reclama el cobro. Una devolución parcial no lo quita. Si alguien paga dos veces el informe del mismo ejercicio, el segundo cobro se devuelve solo.
+
+---
+
 ## Textos legales: qué afirman y cuándo tocarlos
 
 Los textos de `/legal/*` están completos y se generan a partir de dos ficheros, sin marcadores por rellenar:
@@ -204,4 +228,4 @@ Lo que afirman y debe seguir siendo cierto:
 - **Proveedores nuevos**: si añades otro servicio que reciba datos personales (analítica, otro correo, otro almacén), añádelo a `legal-data.ts` antes de desplegar; la política, la landing y `/llms-full.txt` se actualizan solas.
 - **`public/.well-known/security.txt`**: ya apunta a `beneficiodiarioficial@gmail.com`. Renueva `Expires:` antes del 1 de diciembre de 2027 (el estándar pide como máximo un año).
 
-Si el proyecto cambiara de naturaleza (una empresa detrás, planes de pago), los textos habría que rehacerlos: están escritos para un portal sin ánimo comercial. La publicidad de las guías ya está descrita, pero encenderla exige además identificar al titular: [adsense.md](adsense.md).
+Si el proyecto cambiara de naturaleza (una empresa detrás, planes de pago), hay que revisar los textos: están escritos para un portal sin ánimo comercial (ver [Planes de pago](#planes-de-pago)). La publicidad de las guías ya está descrita, pero encenderla exige además identificar al titular: [adsense.md](adsense.md).

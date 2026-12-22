@@ -4,9 +4,10 @@ import { routes } from "@/lib/site";
 
 /** Qué avisos hay y a dónde pueden llevar. Módulo compartido: vale en el servidor y en el dispositivo. */
 
-export const NOTIFICATION_TYPES = ["recurring", "shared", "budgets", "summary", "reminder", "news"] as const satisfies readonly NotificationType[];
+export const NOTIFICATION_TYPES = ["recurring", "shared", "budgets", "summary", "reminder", "investor", "news"] as const satisfies readonly NotificationType[];
 
-export const NOTIFICATION_TEXTS: Record<NotificationType, { title: Record<Lang, string>; hint: Record<Lang, string> }> = {
+/** El de Investor llega del servidor, y solo a quien lo tiene (`investorHint` en Ajustes): esto lo descarga todo el mundo. */
+export const NOTIFICATION_TEXTS: Record<Exclude<NotificationType, "investor">, { title: Record<Lang, string>; hint: Record<Lang, string> }> = {
   recurring: {
     title: { es: "Cargos recurrentes", en: "Recurring payments" },
     hint: { es: "El día antes de que se cobren.", en: "The day before they’re charged." },
@@ -43,6 +44,7 @@ export const NEWS_TARGETS = [
   { id: "inversiones", url: routes.investments, label: "Inversiones" },
   { id: "carteras", url: routes.wallets, label: "Carteras" },
   { id: "cuentas", url: routes.accounts, label: "Cuentas" },
+  { id: "plan", url: routes.plan, label: "Planes" },
   { id: "links", url: routes.links, label: "Links de interés" },
   { id: "ajustes", url: routes.settings, label: "Ajustes" },
   { id: "play", url: PLAY_STORE_URL, label: "Ficha en Google Play" },

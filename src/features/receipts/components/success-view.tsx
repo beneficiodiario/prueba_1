@@ -17,11 +17,13 @@ interface SuccessViewProps {
   transactionId: string;
   /** Fecha del gasto ("YYYY-MM-DD"): si es de otro mes, se avisa y los enlaces llevan a él. */
   date: string;
+  /** Por qué no se ha guardado la foto, si no cabía. */
+  photoSkipped: string | null;
   onScanAnother: () => void;
 }
 
 /** Momento de confirmación: breve y satisfactorio. */
-export function SuccessView({ amountCents, currency, merchant, transactionId, date, onScanAnother }: SuccessViewProps) {
+export function SuccessView({ amountCents, currency, merchant, transactionId, date, photoSkipped, onScanAnother }: SuccessViewProps) {
   const { t, locale } = useI18n();
   const reduced = useReducedMotion();
   const month = isOtherMonth(date, todayISO()) ? date.slice(0, 7) : null;
@@ -65,6 +67,11 @@ export function SuccessView({ amountCents, currency, merchant, transactionId, da
                 <strong className="font-semibold text-fg">{formatMonthLabel(month, locale)}</strong>.
               </>,
             )}
+          </p>
+        )}
+        {photoSkipped && (
+          <p className="mx-auto mt-3 max-w-xs text-sm leading-snug text-fg-muted">
+            {t("El gasto está apuntado, pero sin la foto.", "The expense is saved, but without the photo.")} {photoSkipped}
           </p>
         )}
       </motion.div>

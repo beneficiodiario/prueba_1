@@ -157,10 +157,10 @@ describe("textos legales", () => {
       expect(html[name], name).toContain("https://myadcenter.google.com/");
       expect(html[name], name).toContain("https://policies.google.com/technologies/partner-sites");
     }
-    expect(publicTexts["términos"]).toContain("no muestra publicidad dentro de la aplicación");
-    // Con anuncios en las guías, ningún texto puede prometer que no los hay en ningún sitio.
+    expect(publicTexts["términos"]).toContain("puede mostrar publicidad, tanto en la aplicación como en las guías públicas");
+    // El plan gratis lleva anuncios: «sin anuncios» solo se puede decir de los planes de pago.
     for (const [name, text] of Object.entries(publicTexts)) {
-      expect(text, name).not.toMatch(/(sin (anuncios|publicidad)|no (muestra|tiene) (anuncios|publicidad))(?! (dentro|ni rastreadores|ni analítica))/i);
+      expect(text, name).not.toMatch(/\b(app|aplicación|gratis|Velora)\b[^.]{0,40}\bsin (anuncios|publicidad)|no (muestra|tiene) (anuncios|publicidad)/i);
     }
   });
 

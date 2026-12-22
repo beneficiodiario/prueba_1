@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDocument, LegalEmail, OwnerLink, P, UL, type LegalSection } from "@/components/legal/legal-document";
 import { marketDataSources, retention } from "@/components/legal/legal-data";
+import { paidPlansTerms } from "@/components/legal/paid-plans";
 import { legal, routes, site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
 import { getI18n } from "@/server/i18n";
@@ -57,10 +58,9 @@ const sections: LegalSection[] = [
           bancarias y no puede mover fondos.
         </P>
         <P>
-          El servicio es gratuito y no muestra publicidad dentro de la aplicación. Las guías públicas del sitio web sí
-          pueden mostrar anuncios a quien las visita sin haber iniciado sesión. Si en el futuro se ofrecieran funciones de pago, serían
-          opcionales, se informaría de su precio antes de contratarlas y nunca se cobraría nada sin tu aceptación
-          expresa.
+          El servicio es gratuito y puede mostrar publicidad, tanto en la aplicación como en las guías públicas del sitio
+          web. En la aplicación los anuncios no se eligen con tus datos. Si pagas, es porque quieres: las funciones de pago
+          son opcionales, se informa de su precio antes de contratarlas y nunca se cobra nada sin tu aceptación expresa.
         </P>
         <P>
           La sección «Links de interés» explica productos de otras empresas. Algunos de sus enlaces son de invitación: si
@@ -275,6 +275,7 @@ const sections: LegalSection[] = [
       </>
     ),
   },
+  ...paidPlansTerms("es"),
   {
     id: "disponibilidad",
     title: "Disponibilidad y cambios del servicio",

@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Braces, FileSpreadsheet, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
-import type { Lang, Translate } from "@/lib/i18n";
+import { downloadFile } from "@/lib/download";
+import type { Lang } from "@/lib/i18n";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, IconTile, Input, ListGroup, ListRow, Sheet, Spinner, toast } from "@/components/ui";
 import { CodeStep } from "@/features/auth/code-step";
@@ -16,37 +17,6 @@ import { authClient } from "@/lib/auth-client";
 import { routes, site } from "@/lib/site";
 
 type ExportFormat = "json" | "csv";
-
-/** Descarga `/api/export` como fichero. Devuelve el mensaje de error, o null si ha ido bien. */
-async function downloadExport(format: ExportFormat, t: Translate): Promise<string | null> {
-  let response: Response;
-  try {
-    response = await fetch(`/api/export?format=${format}`, { cache: "no-store", credentials: "same-origin" });
-  } catch {
-    return t("No hay conexión con el servidor. Comprueba tu conexión a internet e inténtalo de nuevo.", "We can't reach the server. Check your internet connection and try again.");
-  }
-  if (!response.ok) {
-    try {
-      const body: unknown = await response.json();
-      if (body && typeof body === "object" && "error" in body && typeof body.error === "string") return body.error;
-    } catch {
-      /* respuesta sin JSON */
-    }
-    return t("No hemos podido preparar la descarga. Inténtalo de nuevo.", "We couldn't prepare the download. Please try again.");
-  }
-  const disposition = response.headers.get("Content-Disposition") ?? "";
-  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `datos.${format}`;
-  const blob = await response.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return null;
-}
 
 export interface DataSectionProps {
   email: string;
@@ -66,7 +36,7 @@ export function DataSection(props: DataSectionProps) {
   async function download(format: ExportFormat) {
     if (downloading) return;
     setDownloading(format);
-    const error = await downloadExport(format, t);
+    const error = await downloadFile(`/api/export?format=${format}`, `datos.${format}`, t);
     setDownloading(null);
     if (error) toast.error(error);
     else toast.success(format === "json" ? t("Descarga de tus datos lista", "Your data download is ready") : t("Movimientos exportados", "Transactions exported"));

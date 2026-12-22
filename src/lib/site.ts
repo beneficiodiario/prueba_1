@@ -114,6 +114,10 @@ export const routes = {
   collection: "/app/coleccion",
   links: "/app/links",
   settings: "/app/ajustes",
+  /** Tu plan y los que habrá. */
+  plan: "/app/plan",
+  /** Herramientas de Investor. */
+  investor: "/app/inversor",
   profile: "/app/perfil",
   /** Páginas públicas que explican cada función (contenido en `marketing/guides.ts`). */
   guides: {

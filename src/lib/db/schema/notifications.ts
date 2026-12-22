@@ -1,6 +1,6 @@
 /** Avisos push: qué dispositivos los reciben y qué se ha enviado ya. */
 
-export type NotificationType = "recurring" | "shared" | "budgets" | "summary" | "reminder" | "news";
+export type NotificationType = "recurring" | "shared" | "budgets" | "summary" | "reminder" | "investor" | "news";
 
 interface PushDeviceBase {
   /** Huella de la dirección de envío (ver `deviceIdOf`): la misma en el servidor y en el dispositivo. */

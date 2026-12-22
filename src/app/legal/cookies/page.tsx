@@ -214,7 +214,7 @@ const sections: LegalSection[] = [
 const intro = (
   <p>
     Versión corta: en la aplicación solo usamos lo imprescindible para que puedas iniciar sesión y para recordar tus
-    preferencias, sin publicidad ni analítica de terceros. Las guías públicas pueden mostrar anuncios, y ahí te pedimos permiso antes.
+    preferencias, sin cookies de publicidad ni de analítica de terceros. Las guías públicas pueden mostrar anuncios, y ahí te pedimos permiso antes.
   </p>
 );
 

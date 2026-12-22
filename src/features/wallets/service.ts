@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { assertCanAddWallet } from "@/features/plans/limits";
 import { LockTimeoutError, kv, newId, tables, withUserLock, type KVOp } from "@/lib/db";
 import type { Wallet, WalletBalance } from "@/lib/db/schema";
 import { toCents } from "@/lib/money";
@@ -433,6 +434,7 @@ async function addWalletUnsafe(userId: string, input: unknown): Promise<{ wallet
 
   // Comprobación previa (sin cerrojo) para no consultar la cadena en vano; se repite dentro del cerrojo.
   assertCanAdd(await tables.wallets.all(userId), data.chain, meta.name, address);
+  await assertCanAddWallet(userId, address);
 
   let balances: TokenBalance[] | null = null;
   let sync: SyncResult;
@@ -447,6 +449,7 @@ async function addWalletUnsafe(userId: string, input: unknown): Promise<{ wallet
   const wallet = await lock(userId, async () => {
     const current = await tables.wallets.all(userId);
     assertCanAdd(current, data.chain, meta.name, address);
+    await assertCanAddWallet(userId, address);
     const now = Date.now();
     const row: Wallet = {
       id: newId(),
@@ -495,6 +498,7 @@ async function addWalletAllEvmUnsafe(userId: string, input: unknown): Promise<{ 
   const pending = EVM_CHAIN_IDS.filter((c) => !already.has(c));
   if (pending.length === 0) throw new ApiError(409, tr("Esta dirección ya está añadida en todas las redes EVM.", "This address is already added on every EVM network."), { address: tr("Ya está añadida.", "Already added.") });
   if (before.length >= MAX_WALLETS_PER_USER) throw tooManyWallets();
+  await assertCanAddWallet(userId, address);
 
   const deadline = Date.now() + EVM_FANOUT_BUDGET_MS;
   const results = await Promise.allSettled(pending.map((chain) => fetchChain(chain, address, deadline - Date.now())));
@@ -536,6 +540,7 @@ async function addWalletAllEvmUnsafe(userId: string, input: unknown): Promise<{ 
     const toAdd = withBalance.filter(({ chain }) => !current.some((w) => sameWallet(w, chain, address)));
     if (toAdd.length === 0) throw new ApiError(409, tr("Esta dirección ya está añadida en esas redes.", "This address is already added on those networks."), { address: tr("Ya está añadida.", "Already added.") });
     if (MAX_WALLETS_PER_USER - current.length < toAdd.length) throw tooManyWallets();
+    await assertCanAddWallet(userId, address);
     const now = Date.now();
     let createdAt = nextCreatedAt(current, now);
     const ops: KVOp[] = [];

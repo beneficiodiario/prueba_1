@@ -18,7 +18,11 @@ import { useMeasuredWidth } from "./use-measured-width";
 
 export interface AreaChartDatum {
   label: string;
+  /** Texto más corto para el eje, si `label` no cabe entre marcas. */
+  axisLabel?: string;
   value: number;
+  /** Valor de la línea de comparación (ver `compareLabels`). */
+  compare?: number;
 }
 
 export interface AreaChartProps {
@@ -34,6 +38,8 @@ export interface AreaChartProps {
   showGrid?: boolean;
   /** Dibuja una referencia discontinua; lo que quede por debajo usa `negativeColor`. */
   baseline?: number;
+  /** Nombres de la serie y de la línea con la que se compara: con ellos se dibuja `compare`, discontinua, y la leyenda. */
+  compareLabels?: { value: string; compare: string };
   ariaLabel: string;
   className?: string;
 }
@@ -53,6 +59,7 @@ export function AreaChart({
   showAxis = true,
   showGrid = true,
   baseline,
+  compareLabels,
   ariaLabel,
   className,
 }: AreaChartProps) {
@@ -63,7 +70,7 @@ export function AreaChart({
   const tipRef = useRef<HTMLDivElement>(null);
   const [tipWidth, setTipWidth] = useState(0);
   // Un NaN/Infinity (p. ej. un precio sin cotización) producía "MNaN…" y rompía todo el trazado.
-  const data = rawData.filter((d) => Number.isFinite(d.value));
+  const data = rawData.filter((d) => Number.isFinite(d.value) && (!compareLabels || Number.isFinite(d.compare)));
   const reduced = useReducedMotion();
   const uid = useId();
   const ids = {
@@ -87,12 +94,14 @@ export function AreaChart({
   const padBottom = showAxis ? 28 : 8;
   const bottom = height - padBottom;
   const values = data.map((d) => d.value);
-  const scale = niceScale(Math.min(...values, baseline ?? Infinity), Math.max(...values, baseline ?? -Infinity), 4);
+  const compared = compareLabels ? data.map((d) => d.compare ?? 0) : [];
+  const scale = niceScale(Math.min(...values, ...compared, baseline ?? Infinity), Math.max(...values, ...compared, baseline ?? -Infinity), 4);
   const y = linearScale([scale.min, scale.max], [bottom, PAD_TOP]);
   const x = n <= 1 ? () => width / 2 : linearScale([0, n - 1], [PAD_X, width - PAD_X]);
   const points: Point[] = data.map((d, i) => ({ x: x(i), y: y(d.value) }));
   const baseY = baseline === undefined ? bottom : clamp(y(baseline), PAD_TOP, bottom);
   const line = monotonePath(points);
+  const comparePoints: Point[] = compared.map((v, i) => ({ x: x(i), y: y(v) }));
   const area = areaPath(points, baseY);
 
   const pick = (clientX: number, target: Element) => {
@@ -125,12 +134,17 @@ export function AreaChart({
   useLayoutEffect(() => {
     const w = tipRef.current?.offsetWidth ?? 0;
     setTipWidth((prev) => (prev === w ? prev : w));
-  }, [activeDatum?.label, activeDatum?.value]);
+  }, [activeDatum?.label, activeDatum?.value, activeDatum?.compare]);
   const xLabels = labelIndices(n, Math.max(2, Math.floor(width / 76)));
   const min = Math.min(...values);
   const max = Math.max(...values);
 
-  return (
+  const describe = (d: AreaChartDatum) =>
+    compareLabels
+      ? `${d.label}: ${compareLabels.value} ${formatValue(d.value)}, ${compareLabels.compare} ${formatValue(d.compare ?? 0)}`
+      : `${d.label}: ${formatValue(d.value)}`;
+
+  const chart = (
     <div
       ref={ref}
       role="group"
@@ -138,7 +152,7 @@ export function AreaChart({
       tabIndex={n > 0 ? 0 : undefined}
       onKeyDown={onKeyDown}
       onBlur={() => setActive(null)}
-      className={cn("relative w-full select-none rounded-2xl focus-visible:outline-offset-4", className)}
+      className={cn("relative w-full select-none rounded-2xl focus-visible:outline-offset-4", !compareLabels && className)}
       style={{ height }}
     >
       {n === 0 ? (
@@ -154,7 +168,7 @@ export function AreaChart({
             )}
           </p>
           <p className="sr-only" aria-live="polite">
-            {activeDatum ? `${activeDatum.label}: ${formatValue(activeDatum.value)}` : ""}
+            {activeDatum ? describe(activeDatum) : ""}
           </p>
           {width > 0 && (
             <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="overflow-visible">
@@ -225,6 +239,20 @@ export function AreaChart({
                 />
               )}
 
+              {comparePoints.length > 1 && (
+                <motion.path
+                  d={monotonePath(comparePoints)}
+                  fill="none"
+                  className="stroke-fg-muted"
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  strokeLinecap="round"
+                  initial={reduced ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.35, ease: EASE }}
+                />
+              )}
+
               {n > 1 &&
                 (
                   [
@@ -257,7 +285,7 @@ export function AreaChart({
                     textAnchor={n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle"}
                     className="fill-fg-subtle text-[11px]"
                   >
-                    {data[i].label}
+                    {data[i].axisLabel ?? data[i].label}
                   </text>
                 ))}
 
@@ -319,11 +347,36 @@ export function AreaChart({
               }}
             >
               <p className="whitespace-nowrap text-xs text-fg-muted">{activeDatum.label}</p>
-              <p className="money whitespace-nowrap text-base font-bold text-fg">{formatValue(activeDatum.value)}</p>
+              {compareLabels ? (
+                <dl className="mt-1 grid grid-cols-[auto_auto] items-baseline gap-x-3 gap-y-0.5 whitespace-nowrap text-xs text-fg-muted">
+                  <dt>{compareLabels.value}</dt>
+                  <dd className="money text-right text-sm font-bold text-fg">{formatValue(activeDatum.value)}</dd>
+                  <dt>{compareLabels.compare}</dt>
+                  <dd className="money text-right text-sm font-bold text-fg">{formatValue(activeDatum.compare ?? 0)}</dd>
+                </dl>
+              ) : (
+                <p className="money whitespace-nowrap text-base font-bold text-fg">{formatValue(activeDatum.value)}</p>
+              )}
             </div>
           )}
         </>
       )}
+    </div>
+  );
+  if (!compareLabels) return chart;
+  return (
+    <div className={cn("flex flex-col gap-3", className)}>
+      {chart}
+      <ul className="flex flex-wrap gap-x-5 gap-y-1 px-1 text-sm text-fg-muted" aria-hidden>
+        <li className="flex items-center gap-2">
+          <span className="h-[3px] w-5 rounded-full" style={{ background: color }} />
+          {compareLabels.value}
+        </li>
+        <li className="flex items-center gap-2">
+          <span className="w-5 border-t-2 border-dashed border-fg-muted" />
+          {compareLabels.compare}
+        </li>
+      </ul>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { legalDataFor } from "@/components/legal/legal-data-i18n";
 import { retention } from "@/components/legal/legal-data";
+import { PaymentProvider, paidPlansPurposes } from "@/components/legal/paid-plans";
 import { ExternalLink, H3, LegalEmail, OwnerLink, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
 import { ownerDescriptionFor, routes, site } from "@/lib/site";
 
@@ -322,6 +323,7 @@ export const sections: LegalSection[] = [
               "Contact data and request data",
               "Legal obligation (art. 6(1)(c))",
             ],
+            ...paidPlansPurposes("en"),
           ]}
         />
         <P>
@@ -365,6 +367,7 @@ export const sections: LegalSection[] = [
               <strong>{p.name}</strong> ({p.entity}), {p.location}. {p.role} Data processor.
             </li>
           ))}
+          <PaymentProvider lang="en" />
           <li>
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), only if the service has AI receipt reading enabled and you
             turn it on with your express consent; it is off by default. It receives from our server the receipt photo, already

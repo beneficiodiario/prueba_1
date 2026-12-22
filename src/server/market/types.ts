@@ -62,7 +62,22 @@ export interface SplitEvent {
   ratio: number;
 }
 
-export type SeriesRange ="1M" | "3M" | "6M" | "1Y" | "5Y" | "MAX";
+/** Dividendo por acción. Yahoo lo da ajustado por los splits conocidos, como los precios. */
+export interface DividendEvent {
+  /** Fecha ex-dividendo, "YYYY-MM-DD" (hora local de la bolsa): lo cobra quien tenía la acción el día anterior. */
+  date: string;
+  /** Importe bruto por acción, en la moneda de `DividendHistory`. */
+  amount: number;
+}
+
+export interface DividendHistory {
+  currency: string;
+  /** Ascendente. */
+  events: DividendEvent[];
+}
+
+/** `MAX`: un cierre por semana. `DAILY`: todos los días y sin recortar; pesa mucho más, solo para cálculos que necesitan el precio exacto de un día. */
+export type SeriesRange = "1M" | "3M" | "6M" | "1Y" | "5Y" | "MAX" | "DAILY";
 
 /**
  * Lista blanca de identificadores antes de construir URLs hacia los proveedores:
@@ -117,6 +132,7 @@ export interface MarketDataRequest {
   quotes?: AssetRef[];
   fx?: FxRequest[];
   splits?: AssetRef[];
+  dividends?: AssetRef[];
   series?: SeriesRequest[];
 }
 
@@ -133,6 +149,8 @@ export interface MarketData {
   fx: Record<string, number | null>;
   /** Clave: `refKey(ref)`. Vacío para cripto o sin datos. */
   splits: Record<string, SplitEvent[]>;
+  /** Clave: `refKey(ref)`. Solo Yahoo. null si no hay dato (sin dividendos: lista vacía). */
+  dividends?: Record<string, DividendHistory | null>;
   /** Clave: `seriesKey(ref, range)`. */
   series: Record<string, SeriesData | null>;
 }

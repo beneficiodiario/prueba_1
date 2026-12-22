@@ -31,7 +31,7 @@ type Phase =
   | { kind: "capture"; error: string | null }
   | { kind: "scanning"; previewUrl: string | null; stage: ScanStage | "ai"; percent: number }
   | { kind: "review"; data: ScanData }
-  | { kind: "done"; amountCents: number; currency: string; merchant: string | null; transactionId: string; date: string };
+  | { kind: "done"; amountCents: number; currency: string; merchant: string | null; transactionId: string; date: string; photoSkipped: string | null };
 
 const EMPTY_CERTAINTY: ReviewCertainty = { total: "none", date: "none", merchant: "none", category: "none" };
 
@@ -279,7 +279,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
       form.set("fields", JSON.stringify(fields));
       const res = await fetch("/api/receipts", { method: "POST", body: form });
       const body = (await res.json().catch(() => null)) as
-        | { receiptId: string; transactionId: string; error?: undefined }
+        | { receiptId: string | null; transactionId: string; photoSkipped?: string; error?: undefined }
         | { error: string; fieldErrors?: Record<string, string> }
         | null;
       if (!res.ok || !body || body.error !== undefined) {
@@ -298,6 +298,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         merchant: fields.merchant ?? null,
         transactionId: body.transactionId,
         date: fields.date,
+        photoSkipped: body.photoSkipped ?? null,
       });
       setPreview(null);
       setValues(null);
@@ -367,6 +368,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
               merchant={phase.merchant}
               transactionId={phase.transactionId}
               date={phase.date}
+              photoSkipped={phase.photoSkipped}
               onScanAnother={() => {
                 warmUpOcr();
                 setPhase({ kind: "capture", error: null });

@@ -17,6 +17,8 @@ export interface NotificationsSectionProps {
   muted: NotificationType[];
   account: string;
   isAdmin: boolean;
+  /** De qué avisa Investor, solo si lo tiene: a los demás no les llega ni el texto. */
+  investorHint: string | null;
 }
 
 function supportText(support: PushSupport | null, t: Translate): string {
@@ -53,7 +55,7 @@ function problemText(problem: PushProblem, support: "web" | "android", t: Transl
   return t("No se han podido activar. Comprueba tu conexión y vuelve a probar.", "They couldn’t be turned on. Check your connection and try again.");
 }
 
-export function NotificationsSection({ channels, devices, muted: initialMuted, account, isAdmin }: NotificationsSectionProps) {
+export function NotificationsSection({ channels, devices, muted: initialMuted, account, isAdmin, investorHint }: NotificationsSectionProps) {
   const { t, lang } = useI18n();
   const titleId = useId();
   const [support, setSupport] = useState<PushSupport | null>(null);
@@ -145,14 +147,15 @@ export function NotificationsSection({ channels, devices, muted: initialMuted, a
         </div>
         {devices.length > 0 &&
           NOTIFICATION_TYPES.map((type) => {
-            const { title, hint } = NOTIFICATION_TEXTS[type];
+            const { title, hint } = type === "investor" ? { title: "Investor", hint: investorHint } : { title: NOTIFICATION_TEXTS[type].title[lang], hint: NOTIFICATION_TEXTS[type].hint[lang] };
+            if (hint === null) return null;
             return (
               <div key={type} className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p id={`${titleId}-${type}`} className="text-[15px] font-medium text-fg">
-                    {title[lang]}
+                    {title}
                   </p>
-                  <p className="mt-0.5 text-sm text-fg-muted">{hint[lang]}</p>
+                  <p className="mt-0.5 text-sm text-fg-muted">{hint}</p>
                 </div>
                 <Switch checked={!muted.includes(type)} onCheckedChange={(next) => toggleType(type, next)} disabled={pending} aria-labelledby={`${titleId}-${type}`} />
               </div>

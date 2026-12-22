@@ -11,6 +11,9 @@ import type {
   CustomCategory,
   ImportBatch,
   InvestmentOp,
+  InvestorSettings,
+  PlanRecord,
+  PriceAlert,
   MoneyAccount,
   MoneyTransfer,
   PushDevice,
@@ -83,6 +86,10 @@ export interface ExportSource {
   accountMembers?: AccountMember[];
   accountInvites?: AccountInvite[];
   sharedWithMe?: SharedAccountLink[];
+  /** Alertas de precio, ajustes de las herramientas de Investor y lo que se ha comprado. */
+  priceAlerts?: PriceAlert[];
+  investorSettings?: InvestorSettings | null;
+  plan?: PlanRecord | null;
   /** Dispositivos con avisos. */
   pushDevices?: PushDevice[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
@@ -291,6 +298,14 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     cards: (source.cards ?? []).map(exportToolRow),
     moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),
     transfers: (source.transfers ?? []).map(exportToolRow),
+    investor: {
+      alerts: (source.priceAlerts ?? []).map((a) => ({ ...exportToolRow(a), triggeredAt: iso(a.triggeredAt) })),
+      settings: source.investorSettings ? { ...source.investorSettings, updatedAt: iso(source.investorSettings.updatedAt) } : null,
+    },
+    purchases: {
+      plan: (source.plan?.payments ?? []).map((p) => ({ ...p, paidAt: iso(p.paidAt) })),
+      taxReports: (source.plan?.taxReports ?? []).map((p) => ({ ...p, paidAt: iso(p.paidAt) })),
+    },
     // Sin ids de otras personas ni el hash del enlace. Los datos de las cuentas ajenas son de su titular.
     sharedAccounts: {
       members: (source.accountMembers ?? []).map((m) => ({ id: m.id, accountId: m.accountId, name: m.name, joinedAt: iso(m.createdAt) })),
@@ -416,7 +431,7 @@ export function buildTransactionsCsv(
 }
 
 /** "velora-datos-2026-12-02.json" */
-export function exportFilename(appName: string, kind: "datos" | "movimientos", isoDate: string, ext: "json" | "csv"): string {
+export function exportFilename(appName: string, kind: "datos" | "movimientos" | `renta-${number}`, isoDate: string, ext: "json" | "csv"): string {
   const slug =
     appName
       .normalize("NFD")

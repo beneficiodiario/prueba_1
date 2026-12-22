@@ -132,10 +132,10 @@ export interface DailyReport {
 }
 
 /** Revisa todas las cuentas con dispositivos. */
-export async function runDailyNotifications(today: ISODate = todayISO()): Promise<DailyReport> {
+export async function runDailyNotifications(today: ISODate = todayISO(), budgetMs = 240_000): Promise<DailyReport> {
   const users = await usersWithDevices();
   const totals = { sent: 0, failed: 0 };
-  const { pending } = await forEachUser(users, 240_000, async (userId) => {
+  const { pending } = await forEachUser(users, budgetMs, async (userId) => {
     const { sent, failed } = await reviewUser(userId, today);
     totals.sent += sent;
     totals.failed += failed;

@@ -9,6 +9,7 @@ Velora envía avisos push. Los activa cada persona en **Ajustes → Avisos**, di
 | Presupuestos | En la revisión diaria: al llegar al 85 % y al pasarse, una vez al mes cada uno |
 | Resumen del mes | El día 1 (hasta el 3 si algún día falló), solo si hubo movimientos |
 | Recordatorio para apuntar | A los 7 días sin apuntar nada y a los 14; después, silencio hasta que se apunte algo |
+| Investor | En la revisión diaria: alertas de precio, reparto fuera de tu margen y modelo 721. Solo lo ve quien tiene el plan |
 | Novedades de Velora | Cuando un administrador las envía |
 
 **Ningún aviso lleva importes, saldos ni totales**: se ven con la pantalla bloqueada. Es una promesa de la Política de privacidad; no la rompas al añadir uno nuevo (`src/features/notifications/messages.ts`).

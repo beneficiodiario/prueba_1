@@ -2,6 +2,7 @@ import { z } from "zod";
 import { currentLang, tr } from "@/server/i18n";
 import { buildExportJson, buildTransactionsCsv, exportFilename } from "@/features/settings/export";
 import { collectUserData } from "@/features/settings/export-data";
+import { assertCsvAllowed } from "@/features/plans/limits";
 import { todayISO } from "@/lib/dates";
 import { site } from "@/lib/site";
 import { handleApi, parseOrThrow } from "@/server/api";
@@ -19,7 +20,7 @@ const querySchema = z.object({
 /**
  * Descarga de los datos del usuario (RGPD: acceso y portabilidad).
  *   GET /api/export?format=json → todo, en JSON
- *   GET /api/export?format=csv  → movimientos, en CSV para Excel en español
+ *   GET /api/export?format=csv  → movimientos, en CSV para Excel en español (Investor, cuando los planes estén a la venta)
  */
 export const GET = handleApi(async (request: Request) => {
   const user = await requireApiUser();
@@ -27,6 +28,8 @@ export const GET = handleApi(async (request: Request) => {
     format: new URL(request.url).searchParams.get("format") ?? undefined,
   });
   await assertRateLimit(`export:${user.id}`, { limit: 10, windowMs: 10 * 60_000 });
+
+  if (format === "csv") await assertCsvAllowed(user.id);
 
   const data = await collectUserData(user.id);
   const today = todayISO();

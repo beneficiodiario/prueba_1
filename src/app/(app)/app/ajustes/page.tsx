@@ -6,6 +6,8 @@ import { isAiOcrAvailable } from "@/features/settings/ai";
 import { NotificationsSection } from "@/features/notifications/components/notifications-section";
 import { isPushAdmin, pushChannels, pushEnabled } from "@/features/notifications/config";
 import { accountTagOf } from "@/features/notifications/devices";
+import { getPlanAccess } from "@/features/plans/access";
+import { PlanSection } from "@/features/plans/components/plan-section";
 import { AiSection } from "@/features/settings/ai-section";
 import { DataSection } from "@/features/settings/data-section";
 import { InstallSection } from "@/features/settings/install-section";
@@ -27,7 +29,12 @@ export default async function SettingsPage() {
   const { t } = await getI18n();
   const user = await requireUser();
   const push = pushEnabled();
-  const [settings, security, pushDevices] = await Promise.all([getUserSettings(user.id), getSecurityOverview(user.id), push ? tables.pushDevices.all(user.id) : []]);
+  const [settings, security, access, pushDevices] = await Promise.all([
+    getUserSettings(user.id),
+    getSecurityOverview(user.id),
+    getPlanAccess(user),
+    push ? tables.pushDevices.all(user.id) : [],
+  ]);
   const aiAvailable = isAiOcrAvailable();
 
   return (
@@ -35,6 +42,7 @@ export default async function SettingsPage() {
       <PageHeader title={t("Ajustes", "Settings")} subtitle={t("Tu cuenta, tus preferencias y tus datos.", "Your account, your preferences and your data.")} />
       <div className="flex flex-col gap-9">
         <ProfileSection name={user.name} email={user.email} image={user.image} methods={security.methods} />
+        <PlanSection plan={access.plan} until={access.until} />
         <PreferencesSection baseCurrency={settings.baseCurrency} />
         {push && (
           <NotificationsSection
@@ -43,6 +51,7 @@ export default async function SettingsPage() {
             muted={settings.mutedNotifications ?? []}
             account={accountTagOf(user.id)}
             isAdmin={isPushAdmin(user)}
+            investorHint={access.plan === "investor" ? t("Alertas de precio, reparto desviado, plazo del modelo 721 y fin del plan.", "Price alerts, allocation drift, the Modelo 721 deadline and the end of your plan.") : null}
           />
         )}
         <InstallSection />

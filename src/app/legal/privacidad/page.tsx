@@ -9,6 +9,7 @@ import {
   retention,
   storedData,
 } from "@/components/legal/legal-data";
+import { PaymentProvider, paidPlansPurposes } from "@/components/legal/paid-plans";
 import {
   ExternalLink,
   H3,
@@ -339,6 +340,7 @@ const sections: LegalSection[] = [
               "Datos de contacto y de la solicitud",
               "Obligación legal (art. 6.1.c)",
             ],
+            ...paidPlansPurposes("es"),
           ]}
         />
         <P>
@@ -383,6 +385,7 @@ const sections: LegalSection[] = [
               <strong>{p.name}</strong> ({p.entity}), {p.location}. {p.role} Encargado del tratamiento.
             </li>
           ))}
+          <PaymentProvider lang="es" />
           <li>
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), solo si el servicio tiene habilitada la lectura
             de tickets con IA y tú la activas con tu consentimiento expreso; está desactivada por defecto. Recibe desde
