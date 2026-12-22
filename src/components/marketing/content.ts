@@ -51,7 +51,7 @@ export const steps = [
   },
   {
     title: "Añade o escanea",
-    body: "Apunta gastos e ingresos a mano o con una foto del ticket, registra tus compras de criptomonedas, acciones y ETF y añade tus wallets con su dirección pública.",
+    body: "Apunta gastos e ingresos a mano, con una foto del ticket o con el CSV de tu banco, registra tus compras de criptomonedas, acciones y ETF y añade tus wallets con su dirección pública.",
   },
   {
     title: "Mira cómo evoluciona",

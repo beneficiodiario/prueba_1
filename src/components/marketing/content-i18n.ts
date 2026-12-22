@@ -46,7 +46,7 @@ const en: LandingContent = {
     },
     {
       title: "Add or scan",
-      body: "Log expenses and income by hand or with a photo of the receipt, record your crypto, share and ETF purchases, and add your wallets with their public address.",
+      body: "Log expenses and income by hand, with a photo of the receipt or with your bank's CSV, record your crypto, share and ETF purchases, and add your wallets with their public address.",
     },
     {
       title: "Watch how it evolves",

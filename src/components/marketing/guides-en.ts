@@ -15,7 +15,7 @@ export const guidesEn: readonly Guide[] = [
     description:
       "Log expenses and income, give them a category and a budget, and see where your money goes each month. Free, and without giving access to your bank.",
     heading: "Track your expenses without connecting your bank",
-    intro: `${site.name} is a free app for logging expenses and income and seeing where your money goes each month. It doesn't connect to your bank: you enter the data yourself, by hand or with a photo of the receipt.`,
+    intro: `${site.name} is a free app for logging expenses and income and seeing where your money goes each month. It doesn't connect to your bank: you enter the data yourself, by hand, with a photo of the receipt or with the CSV you download from your bank.`,
     updated: "2026-12-22",
     sections: [
       {
@@ -26,6 +26,16 @@ export const guidesEn: readonly Guide[] = [
           "Bank, savings, cash and card accounts, each with its balance, and the transfers between them.",
           "Monthly charges, such as rent, a loan or a subscription, with the date of the next payment and what you have left to pay.",
           "Amounts in 17 currencies, with totals converted into yours.",
+        ],
+      },
+      {
+        title: "How to import your bank's CSV",
+        steps: [
+          "Download your transactions as CSV from your bank's website. If it only gives you an Excel file, open it and save it as CSV.",
+          "In Transactions, press Import CSV and choose the file. It's read on your device: only the transactions you confirm are sent.",
+          "Check which column is the date, the description and the amount. The app suggests it and you can change it.",
+          "Go through the list. Anything that looks repeated comes unticked, and a category is suggested if you'd already logged something from that merchant.",
+          "Choose the account, see what its balance will be and confirm. You can undo the whole of your latest import.",
         ],
       },
       {
@@ -40,7 +50,7 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         paragraphs: [
-          `${site.name} doesn't import bank transactions or read CSV files, and monthly charges aren't logged on their own: it shows you which ones are due and you confirm them. It doesn't send notifications either. If you're looking for an app that reads your bank account, this isn't the one. In return, you don't have to give anyone access to your bank.`,
+          `${site.name} doesn't connect to your bank: you download the CSV and choose it yourself each time. It doesn't read PDF, Excel or Norma 43 statements. Monthly charges aren't logged on their own: it shows you which ones are due and you confirm them. It doesn't send notifications either. If you're looking for an app that reads your bank account by itself, this isn't the one. In return, you don't have to give anyone access to your bank.`,
         ],
       },
       {
@@ -62,6 +72,10 @@ export const guidesEn: readonly Guide[] = [
       {
         question: "Does it work offline?",
         answer: "No. You need an internet connection to view and save your transactions.",
+      },
+      {
+        question: "Can I import my bank transactions?",
+        answer: "Yes, if your bank lets you download them as CSV. You can import up to 2,000 at a time and you check them before saving.",
       },
       {
         question: "Can I move my data to Excel?",

@@ -3,6 +3,7 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { serializeJsonLd } from "@/components/legal/json-ld";
 import { cookieInventory, walletNetworks } from "@/components/legal/legal-data";
+import { MAX_IMPORT_ROWS } from "@/features/transactions/import/limits";
 import { legal, PRODUCTION_URL, routes, site, social } from "@/lib/site";
 import { faq } from "./content";
 import { guideLinks } from "./guide-links";
@@ -92,6 +93,17 @@ describe("páginas de funciones", () => {
     expect(shape("en")).toEqual(shape("es"));
     for (const lang of ["es", "en"] as const) {
       expect(guideLinks.map((l) => [l.href, l.label[lang]])).toEqual(guidesFor(lang).map((g) => [g.path, g.label]));
+    }
+  });
+
+  it("explican la importación de CSV sin prometer conexión con el banco, PDF, Excel ni Norma 43", () => {
+    for (const lang of ["es", "en"] as const) {
+      const text = JSON.stringify(guidesFor(lang)[0]);
+      expect(text).toMatch(lang === "es" ? /Importar CSV/ : /Import CSV/);
+      expect(text).toContain(MAX_IMPORT_ROWS.toLocaleString(lang === "es" ? "de" : "en"));
+      expect(text).toMatch(lang === "es" ? /no se conecta a tu banco/ : /doesn't connect to your bank/);
+      expect(text).toMatch(lang === "es" ? /No lee extractos en PDF, Excel ni Norma 43/ : /doesn't read PDF, Excel or Norma 43/);
+      expect(text).not.toMatch(/ni lee archivos CSV|or read CSV files/);
     }
   });
 
