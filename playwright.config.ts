@@ -33,6 +33,8 @@ export default defineConfig({
     channel: "msedge",
     locale: "es-ES",
     timezoneId: "Europe/Madrid",
+    // Todo lo que no esté aquí queda denegado: sin esto, la hoja de «Activa los avisos» saldría en cualquier prueba.
+    permissions: ["clipboard-read", "clipboard-write"],
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

@@ -9,6 +9,8 @@ import { apiSignUp, dismissCookieNotice, sendCodeAndEnter } from "./helpers";
 async function fakePush(page: Page, permission: "granted" | "denied" = "granted") {
   await page.addInitScript((answer) => {
     const KEY = "prueba:suscripcion";
+    // Como en un navegador de verdad, el permiso sigue dado aunque se borre la suscripción.
+    const ALLOWED = "prueba:permiso";
     const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
     const random = (size: number) => base64url(crypto.getRandomValues(new Uint8Array(size)));
     const subscription = (data: { endpoint: string }) => ({
@@ -28,45 +30,49 @@ async function fakePush(page: Page, permission: "granted" | "denied" = "granted"
       },
     };
     Object.defineProperty(ServiceWorkerRegistration.prototype, "pushManager", { get: () => manager });
-    Object.defineProperty(Notification, "permission", { get: () => (localStorage.getItem(KEY) ? "granted" : "default") });
-    Notification.requestPermission = async () => answer;
+    Object.defineProperty(Notification, "permission", { get: () => (answer === "granted" && localStorage.getItem(ALLOWED)) || "default" });
+    Notification.requestPermission = async () => {
+      if (answer === "granted") localStorage.setItem(ALLOWED, answer);
+      return answer;
+    };
   }, permission);
 }
 
 const device = (page: Page) => page.getByRole("switch", { name: "Avisos en este dispositivo" });
+const offer = (page: Page) => page.getByRole("dialog", { name: "Activa los avisos" });
+
+/** La hoja tarda 1,5 s en salir: con el doble ya habría aparecido. */
+async function expectNoOffer(page: Page) {
+  await page.waitForTimeout(3000);
+  await expect(offer(page)).toBeHidden();
+}
 
 test.describe("avisos", () => {
   // Usuarios aparte: el principal no debe quedarse con dispositivos inventados.
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("activarlos, elegir cuáles, quitarlos al cerrar sesión y exportarlos", async ({ page }) => {
+  test("vienen de serie: se proponen al entrar, llegan todos, vuelven tras cerrar sesión y apagarlos se respeta", async ({ page }) => {
     const user = await apiSignUp(page.request, "avisos");
     await fakePush(page);
+    await page.goto("/app");
+    await offer(page).getByRole("button", { name: "Activar avisos" }).click();
+    await expect(page.getByRole("paragraph").filter({ hasText: "Avisos activados en este dispositivo" })).toBeVisible();
+    await expect(offer(page)).toBeHidden();
+
+    // En Ajustes solo queda el interruptor general, con la prueba justo debajo.
     await page.goto("/app/ajustes");
-    await dismissCookieNotice(page);
-    await expect(device(page)).toHaveAttribute("aria-checked", "false");
-    await expect(page.getByRole("switch", { name: "Presupuestos" })).toBeHidden();
+    await expect(device(page)).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("region", { name: "Avisos" }).getByRole("switch")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Enviar un aviso de prueba" })).toBeVisible();
     await expect(page.getByText("Enviar un aviso a todos")).toBeHidden();
 
-    await device(page).click();
-    await expect(device(page)).toHaveAttribute("aria-checked", "true");
-    const budgets = page.getByRole("switch", { name: "Presupuestos" });
-    await expect(budgets).toHaveAttribute("aria-checked", "true");
-    await budgets.click();
-    await expect(budgets).toHaveAttribute("aria-checked", "false");
-    await expect(budgets).toBeEnabled();
-
-    await page.reload();
-    await expect(device(page)).toHaveAttribute("aria-checked", "true");
-    await expect(page.getByRole("switch", { name: "Presupuestos" })).toHaveAttribute("aria-checked", "false");
-    await expect(page.getByRole("switch", { name: "Cuentas compartidas" })).toHaveAttribute("aria-checked", "true");
-
     const exported = await (await page.request.get("/api/export?format=json")).text();
-    expect(JSON.parse(exported)).toMatchObject({ settings: { mutedNotifications: ["budgets"] }, notificationDevices: [{ channel: "web", language: "es" }] });
+    expect(JSON.parse(exported)).toMatchObject({ notificationDevices: [{ channel: "web", language: "es" }] });
     expect(exported).not.toContain("web.push.apple.com");
 
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await page.waitForURL("**/login");
+    expect(await page.evaluate(() => localStorage.getItem("prueba:suscripcion"))).toBeNull();
     // Con cookies en el navegador (el idioma), entrar exige decir desde qué web se pide.
     const signIn = await page.request.post("/api/auth/sign-in/email", {
       headers: { origin: new URL(page.url()).origin },
@@ -74,9 +80,37 @@ test.describe("avisos", () => {
     });
     expect(signIn.ok()).toBeTruthy();
     await page.goto("/app/ajustes");
+    await expect(device(page)).toHaveAttribute("aria-checked", "true");
+
+    await device(page).click();
+    await expect(device(page)).toHaveAttribute("aria-checked", "false");
+    await page.goto("/app");
+    await expectNoOffer(page);
+    await page.goto("/app/ajustes");
     await expect(device(page)).toBeEnabled();
     await expect(device(page)).toHaveAttribute("aria-checked", "false");
-    await expect(page.getByRole("switch", { name: "Presupuestos" })).toBeHidden();
+  });
+
+  test("«Ahora no» y negar el permiso se respetan, y no sale encima de un formulario", async ({ page }) => {
+    await apiSignUp(page.request, "avisos-no");
+    await fakePush(page, "denied");
+    await page.goto("/app/movimientos?nuevo=gasto");
+    const form = page.getByRole("dialog");
+    await expect(form).toBeVisible();
+    await expectNoOffer(page);
+    await page.keyboard.press("Escape");
+    await expect(offer(page)).toBeVisible();
+    await offer(page).getByRole("button", { name: "Ahora no" }).click();
+    await page.goto("/app");
+    await expectNoOffer(page);
+
+    await page.evaluate(() => localStorage.removeItem("velora:avisos-respuesta"));
+    await page.reload();
+    await offer(page).getByRole("button", { name: "Activar avisos" }).click();
+    await expect(page.getByText("Puedes activarlos cuando quieras en Ajustes.", { exact: true })).toBeVisible();
+    await expect(offer(page)).toBeHidden();
+    await page.reload();
+    await expectNoOffer(page);
   });
 
   test("solo un administrador ve la pantalla de enviar a todos, y no puede enviarla vacía", async ({ page, browser }, { project }) => {

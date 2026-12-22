@@ -2,10 +2,9 @@ import "server-only";
 import { after } from "next/server";
 import { sendNotification, WebPushError } from "web-push";
 import { tables } from "@/lib/db";
-import type { NotificationType, PushDevice, WebPushDevice } from "@/lib/db/schema";
+import type { PushDevice, WebPushDevice } from "@/lib/db/schema";
 import type { Lang } from "@/lib/i18n";
 import { describeError } from "@/server/api";
-import { getUserSettings } from "@/server/settings";
 import { firebaseAccount, pushEnabled, vapidKeys } from "./config";
 import { removeDevices } from "./devices";
 import { sendAndroid } from "./fcm";
@@ -54,16 +53,13 @@ export async function sendToDevices(userId: string, devices: PushDevice[], messa
   return { sent: results.filter((r) => r.status === "fulfilled" && r.value === "sent").length, failed: errors.length };
 }
 
-/** Manda un aviso a los dispositivos de una persona, salvo que haya apagado ese tipo. */
+/** Manda un aviso a los dispositivos de una persona. */
 export async function notifyUser(
   userId: string,
-  type: NotificationType,
   messageFor: (lang: Lang) => PushMessage,
   only: (device: PushDevice) => boolean = () => true,
 ): Promise<SendTotals> {
-  const [devices, settings] = await Promise.all([tables.pushDevices.all(userId), getUserSettings(userId)]);
-  if (settings.mutedNotifications?.includes(type)) return { sent: 0, failed: 0 };
-  return sendToDevices(userId, devices.filter(only), messageFor);
+  return sendToDevices(userId, (await tables.pushDevices.all(userId)).filter(only), messageFor);
 }
 
 /** Avisa cuando ya se ha respondido a quien hizo el cambio: ni le hace esperar ni puede estropearle nada. */

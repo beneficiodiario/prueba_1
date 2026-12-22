@@ -1,6 +1,6 @@
 # Avisos en la web y en la app de Android
 
-Velora envía avisos push. Los activa cada persona en **Ajustes → Avisos**, dispositivo a dispositivo, y elige cuáles recibe. Sin las claves de esta guía, la sección no aparece y no se envía nada.
+Velora envía avisos push y vienen **activados de serie**: al entrar, cada dispositivo propone activarlos con un toque, y quien acepta los recibe todos. No hay interruptores por tipo; **Ajustes → Avisos** solo tiene el general, uno por dispositivo. Sin las claves de esta guía, la sección no aparece y no se envía nada.
 
 | Aviso | Cuándo sale |
 | --- | --- |
@@ -14,6 +14,21 @@ Velora envía avisos push. Los activa cada persona en **Ajustes → Avisos**, di
 **Ningún aviso lleva importes, saldos ni totales**: se ven con la pantalla bloqueada. Es una promesa de la Política de privacidad; no la rompas al añadir uno nuevo (`src/features/notifications/messages.ts`).
 
 La revisión diaria es una tarea de Vercel (`crons` en `vercel.json`): llama a `/api/cron/avisos` a las 8:00 UTC (las 9:00 en invierno y las 10:00 en verano, hora de Madrid). El plan gratuito solo permite una al día y puede retrasarla hasta una hora.
+
+## Cuándo se proponen
+
+Ni la web ni Android dejan activar avisos sin el permiso de cada persona, y Safari exige además un toque. Por eso se pregunta en vez de activarlos en silencio; ese toque es también el consentimiento que cita la Política de privacidad.
+
+| Situación | Qué pasa |
+| --- | --- |
+| Entra por primera vez en ese dispositivo | Sale la hoja «Activa los avisos» |
+| Pulsa **Ahora no**, cierra la hoja o niega el permiso | Se propone otra vez a los 30 días, si no está bloqueado |
+| Los apaga en Ajustes | No se le vuelve a proponer en ese dispositivo |
+| Cierra sesión y vuelve a entrar | Se reactivan solos si el permiso sigue dado |
+| Entra otra persona en el mismo dispositivo | Se le pregunta a ella |
+| iPhone en Safari, sin instalar | No se puede: Ajustes explica cómo añadirla a la pantalla de inicio |
+
+**El interruptor general no se puede quitar**: retirar el consentimiento tiene que ser tan fácil como darlo (art. 7.3 del RGPD).
 
 ## Puesta en marcha
 
@@ -48,7 +63,7 @@ Se puede repetir para añadir algo: conserva las claves que ya existan. **No gen
 ### 4. Comprobar
 
 - **Settings → Cron Jobs** muestra `/api/cron/avisos`. Con **Run** se lanza a mano; en los registros sale una línea con cuántas cuentas ha revisado y cuántos avisos ha enviado.
-- En **Ajustes → Avisos**, activa el interruptor y pulsa **Enviar un aviso de prueba**.
+- Entra en la app, acepta los avisos y, en **Ajustes → Avisos**, pulsa **Enviar un aviso de prueba**.
 - Entra en `https://app.beneficiodiario.com/api/cron/avisos` sin más: tiene que responder `401`.
 
 ## App de Android
@@ -81,9 +96,9 @@ Es para novedades de Velora. La Política de privacidad promete que nunca se usa
 
 Todo vive en `src/features/notifications/`:
 
-- `catalog.ts`, `messages.ts`: tipos y textos (es/en).
+- `catalog.ts`, `messages.ts`: destinos y textos (es/en).
 - `devices.ts`: dispositivos de cada cuenta. Una dirección de envío pertenece a una sola cuenta, la última que la activa; se quita al apagar los avisos, al cerrar sesión, al borrar la cuenta y cuando el servicio de avisos dice que ya no existe.
 - `send.ts`, `fcm.ts`: envío por Web Push y por Firebase (HTTP v1).
 - `daily.ts`: la revisión diaria. Anota lo que da por enviado **antes** de enviarlo: si algo falla, se pierde un aviso, pero nunca llega dos veces.
 - `shared.ts`, `broadcast.ts`: cuentas compartidas y avisos de administrador.
-- `push-client.ts`: permiso y registro en el dispositivo. En la web los pinta `src/components/pwa/sw.js`.
+- `push-client.ts`: permiso y registro en el dispositivo, y cuándo proponerlos (`pushToOffer`). La hoja es `components/push-offer.tsx`. En la web los pinta `src/components/pwa/sw.js`.

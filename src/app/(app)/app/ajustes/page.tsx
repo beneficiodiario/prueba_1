@@ -40,7 +40,6 @@ export default async function SettingsPage() {
           <NotificationsSection
             channels={pushChannels()}
             devices={pushDevices.map((d) => d.id)}
-            muted={settings.mutedNotifications ?? []}
             account={accountTagOf(user.id)}
             isAdmin={isPushAdmin(user)}
           />

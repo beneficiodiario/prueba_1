@@ -4,7 +4,6 @@ import { SETTINGS_KEY, kv, userKey } from "@/lib/db";
 import type { UserSettings } from "@/lib/db/schema";
 import { LOCALES } from "@/lib/i18n";
 import { SUPPORTED_CURRENCIES } from "@/lib/money";
-import { NOTIFICATION_TYPES } from "@/features/notifications/catalog";
 
 const currencyCodes = SUPPORTED_CURRENCIES.map((c) => c.code) as [string, ...string[]];
 
@@ -13,7 +12,6 @@ export const settingsInputSchema = z.object({
   locale: z.string().min(2).max(10).optional(),
   aiOcrConsent: z.boolean().optional(),
   onboardingDone: z.boolean().optional(),
-  mutedNotifications: z.array(z.enum(NOTIFICATION_TYPES)).optional(),
 });
 export type SettingsInput = z.infer<typeof settingsInputSchema>;
 

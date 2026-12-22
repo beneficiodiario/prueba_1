@@ -27,7 +27,7 @@ async function notifyMovement(ownerId: string, accountId: string, actorId: strin
     { userId: ownerId, url: ownerUrl(accountId) },
     ...members.map((m) => ({ userId: m.memberId, url: memberUrl(m.id) })),
   ].filter((p) => p.userId !== actorId);
-  await Promise.all(people.map((p) => notifyUser(p.userId, "shared", (lang) => movementMessage(who, movement, { name: account.name, url: p.url }, lang))));
+  await Promise.all(people.map((p) => notifyUser(p.userId, (lang) => movementMessage(who, movement, { name: account.name, url: p.url }, lang))));
 }
 
 /** El titular ha apuntado algo en una cuenta suya, que puede estar compartida o no. */
@@ -51,6 +51,6 @@ export function notifyJoined(userId: string, shareId: string, since: number): vo
     if (!link || link.createdAt < since) return;
     const [member, account] = await Promise.all([tables.accountMembers.get(link.ownerId, shareId), tables.accounts.get(link.ownerId, link.accountId)]);
     if (!member || !account) return;
-    await notifyUser(link.ownerId, "shared", (lang) => joinedMessage(member.name, { name: account.name, url: ownerUrl(account.id) }, lang));
+    await notifyUser(link.ownerId, (lang) => joinedMessage(member.name, { name: account.name, url: ownerUrl(account.id) }, lang));
   });
 }

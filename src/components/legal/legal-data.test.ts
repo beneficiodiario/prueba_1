@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
 import { faq } from "@/components/marketing/content";
-import { PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
+import { PUSH_ANSWER_KEY, PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { LANG_COOKIE, LANG_COOKIE_MAX_AGE } from "@/lib/i18n";
 import { legal } from "@/lib/site";
 import { CHAIN_IDS } from "@/server/chains/catalog";
@@ -101,6 +101,7 @@ describe("inventario de cookies y almacenamiento", () => {
       CONSENT_STORAGE_KEY,
       INSTALL_DISMISS_KEY,
       PUSH_STORAGE_KEY,
+      PUSH_ANSWER_KEY,
       "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
     ]);
     const layout = source("src/app/layout.tsx");
