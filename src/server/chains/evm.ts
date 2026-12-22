@@ -1,10 +1,11 @@
 import "server-only";
-import { currentLang } from "@/server/i18n";
+import { currentLang, tr } from "@/server/i18n";
 import { unitsToNumber } from "./encoding";
 import { fetchJson, jsonRpc, jsonRpcBatch, jsonRpcEach, withFallback } from "./http";
+import { isHyperCoreContract, readHyperCore } from "./hypercore";
 import { EVM_TOKENS, NATIVE_COINGECKO, type CuratedToken } from "./tokens";
 import { validateEvmAddress } from "./validate";
-import { ChainReadError, type ChainAdapter, type TokenBalance } from "./types";
+import { ChainReadError, PartialReadError, type ChainAdapter, type TokenBalance } from "./types";
 
 export interface EvmChainConfig {
   id: string;
@@ -19,6 +20,13 @@ export interface EvmChainConfig {
   batch?: false;
   /** Contrato ERC-20 que refleja la moneda nativa: se ignora para no contar dos veces el mismo saldo. */
   nativeAlias?: string;
+  /** Saldos de la misma dirección que la red guarda fuera de su EVM. */
+  companion?: {
+    name: string;
+    /** ¿Es de aquí la fila con este contrato? */
+    owns: (contract: string) => boolean;
+    read: (address: string) => Promise<{ balances: TokenBalance[]; prices: Map<string, number> }>;
+  };
 }
 
 /** Endpoints verificados en vivo el 2026-12-02. */
@@ -72,7 +80,7 @@ export const EVM_CHAINS: EvmChainConfig[] = [
     blockscout: null,
   },
   // Verificadas en vivo el 2026-12-21 (eth_chainId, saldo y lotes). Hedera tiene lector propio: `hedera.ts`.
-  { id: "hyperevm", name: "HyperEVM (Hyperliquid)", nativeSymbol: "HYPE", nativeName: "Hyperliquid", rpcs: ["https://rpc.hyperliquid.xyz/evm", "https://1rpc.io/hyperliquid"], blockscout: null },
+  { id: "hyperevm", name: "HyperEVM (Hyperliquid)", nativeSymbol: "HYPE", nativeName: "Hyperliquid", rpcs: ["https://rpc.hyperliquid.xyz/evm", "https://1rpc.io/hyperliquid"], blockscout: null, companion: { name: "Hyperliquid", owns: isHyperCoreContract, read: readHyperCore } },
   { id: "avalanche", name: "Avalanche C-Chain", nativeSymbol: "AVAX", nativeName: "Avalanche", rpcs: ["https://avalanche-c-chain-rpc.publicnode.com", "https://api.avax.network/ext/bc/C/rpc", "https://1rpc.io/avax/c"], blockscout: null },
   { id: "cronos", name: "Cronos", nativeSymbol: "CRO", nativeName: "Cronos", rpcs: ["https://cronos-evm-rpc.publicnode.com", "https://evm.cronos.org"], blockscout: "https://blockscout.cronos.com" },
   { id: "xlayer", name: "X Layer", nativeSymbol: "OKB", nativeName: "OKB", rpcs: ["https://rpc.xlayer.tech", "https://xlayerrpc.okx.com"], blockscout: null },
@@ -226,9 +234,11 @@ async function nativeBalanceWei(cfg: EvmChainConfig, address: string): Promise<s
   );
 }
 
-async function curatedTokenBalances(cfg: EvmChainConfig, address: string): Promise<TokenBalance[]> {
+/** Tokens del catálogo con saldo y, en minúsculas, los contratos que han respondido (también los que están a cero). */
+async function curatedTokenBalances(cfg: EvmChainConfig, address: string): Promise<{ balances: TokenBalance[]; answered: Set<string> }> {
   const tokens = EVM_TOKENS[cfg.id] ?? [];
-  if (tokens.length === 0) return [];
+  const answered = new Set<string>();
+  if (tokens.length === 0) return { balances: [], answered };
   const calls = tokens.map((tk) => ({ method: "eth_call", params: [{ to: tk.contract, data: balanceOfData(address) }, "latest"] }));
   const results = await withFallback(
     cfg.rpcs.map((url) => ({
@@ -249,12 +259,13 @@ async function curatedTokenBalances(cfg: EvmChainConfig, address: string): Promi
   tokens.forEach((tk, i) => {
     const raw = results[i];
     if (!raw || !/^0x[0-9a-fA-F]+$/.test(raw)) return;
+    answered.add(tk.contract.toLowerCase());
     const amount = unitsToNumber(raw.length > 66 ? `0x${raw.slice(2, 66)}` : raw, tk.decimals);
     if (amount > 0) {
       out.push({ symbol: tk.symbol, name: tk.name, amount, coingeckoId: tk.coingeckoId, contract: tk.contract, logoUrl: null, usdPrice: null });
     }
   });
-  return out;
+  return { balances: out, answered };
 }
 
 async function blockscoutNativeRate(cfg: EvmChainConfig, address: string): Promise<number | null> {
@@ -268,33 +279,59 @@ async function blockscoutNativeRate(cfg: EvmChainConfig, address: string): Promi
   }
 }
 
-async function tokenBalances(cfg: EvmChainConfig, address: string): Promise<TokenBalance[]> {
+/** Lo leído y, si una fuente no respondió, cuál y qué contratos se quedan sin leer por ello. */
+interface SourceRead {
+  balances: TokenBalance[];
+  failed: { name: string; isUnread: (contract: string) => boolean } | null;
+}
+
+async function tokenBalances(cfg: EvmChainConfig, address: string): Promise<SourceRead> {
   const curated = EVM_TOKENS[cfg.id] ?? [];
   if (cfg.blockscout) {
     try {
       const json = await fetchJson(`${cfg.blockscout}/api/v2/addresses/${address}/token-balances`, { timeoutMs: 25_000 });
       const alias = cfg.nativeAlias?.toLowerCase();
-      return parseBlockscoutTokenBalances(json, curated).filter((b) => b.contract?.toLowerCase() !== alias);
+      return { balances: parseBlockscoutTokenBalances(json, curated).filter((b) => b.contract?.toLowerCase() !== alias), failed: null };
     } catch {
-      // Blockscout caído o lento: respaldo con los tokens principales vía RPC.
+      // Blockscout caído o lento: por RPC solo se ven los tokens del catálogo.
+      const { balances, answered } = await curatedTokenBalances(cfg, address);
+      return { balances, failed: { name: "Blockscout", isUnread: (contract) => !answered.has(contract.toLowerCase()) } };
     }
   }
-  return curatedTokenBalances(cfg, address);
+  return { balances: (await curatedTokenBalances(cfg, address)).balances, failed: null };
 }
+
+async function companionBalances({ companion }: EvmChainConfig, address: string): Promise<SourceRead & { prices: Map<string, number> }> {
+  const empty = { balances: [], prices: new Map<string, number>() };
+  if (!companion) return { ...empty, failed: null };
+  try {
+    return { ...(await companion.read(address)), failed: null };
+  } catch {
+    return { ...empty, failed: { name: companion.name, isUnread: companion.owns } };
+  }
+}
+
+const partialMessage = (source: string) =>
+  tr(
+    `${source} no responde: puede haber saldos sin leer o antiguos.`,
+    `${source} isn’t responding: some balances may be missing or old.`,
+  );
 
 export function createEvmAdapter(cfg: EvmChainConfig): ChainAdapter {
   return {
     id: cfg.id,
     name: cfg.name,
     nativeSymbol: cfg.nativeSymbol,
+    catalogOnly: cfg.blockscout === null,
     validate: validateEvmAddress,
     async fetchBalances(address) {
       const v = validateEvmAddress(address, currentLang());
       if (!v.ok) throw new ChainReadError(v.reason);
-      const [wei, tokens, rate] = await Promise.all([
+      const [wei, tokens, rate, companion] = await Promise.all([
         nativeBalanceWei(cfg, v.normalized),
         tokenBalances(cfg, v.normalized),
         blockscoutNativeRate(cfg, v.normalized),
+        companionBalances(cfg, v.normalized),
       ]);
       const native: TokenBalance = {
         symbol: cfg.nativeSymbol,
@@ -305,7 +342,13 @@ export function createEvmAdapter(cfg: EvmChainConfig): ChainAdapter {
         logoUrl: null,
         usdPrice: rate,
       };
-      return [native, ...tokens];
+      const priced = (b: TokenBalance) => ({ ...b, usdPrice: b.usdPrice ?? companion.prices.get(b.coingeckoId ?? "") ?? null });
+      const balances = [...[native, ...tokens.balances].map(priced), ...companion.balances];
+      const failed = [tokens.failed, companion.failed].filter((f) => f !== null);
+      if (failed.length > 0) {
+        throw new PartialReadError(partialMessage(failed.map((f) => f.name).join(", ")), balances, (contract) => failed.some((f) => f.isUnread(contract)));
+      }
+      return balances;
     },
   };
 }

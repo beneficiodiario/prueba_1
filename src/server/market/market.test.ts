@@ -283,17 +283,37 @@ describe("getQuotes", () => {
     expect(third["yahoo:NEVER-SEEN"]).toBeNull();
   });
 
-  it("si CoinGecko no tiene el coin, usa Yahoo SYM-USD como respaldo", async () => {
-    await writeCache("meta:coingecko:fb-coin", { price: 0, currency: "", meta: { symbol: "FBC" } });
-    mockFetch(
-      (u) => (u.pathname.endsWith("/simple/price") ? { body: {} } : null),
-      (u) =>
-        u.pathname.includes("/chart/FBC-USD")
-          ? { body: yahooChartBody({ symbol: "FBC-USD", currency: "USD", price: 7, points: [["2026-12-01", 7]] }) }
-          : null,
-    );
-    const q = await getQuotes([{ provider: "coingecko", providerId: "fb-coin" }]);
-    expect(q["coingecko:fb-coin"]).toMatchObject({ price: 7, currency: "USD" });
+  describe("respaldos por símbolo cuando CoinGecko no da precio", () => {
+    /** CoinGecko limitado y los precios que dan Yahoo y Coinbase para un símbolo. */
+    async function quoteWithout(id: string, symbol: string, yahoo: number | null, coinbase: number | null) {
+      await writeCache(`meta:coingecko:${id}`, { price: 0, currency: "", meta: { symbol } });
+      mockFetch(
+        (u) => (u.pathname.endsWith("/simple/price") ? { body: {} } : null),
+        (u) =>
+          yahoo !== null && u.pathname.includes(`/chart/${symbol}-USD`)
+            ? { body: yahooChartBody({ symbol: `${symbol}-USD`, currency: "USD", price: yahoo, points: [["2026-12-01", yahoo]] }) }
+            : null,
+        (u) => (coinbase !== null && u.pathname === `/products/${symbol}-USD/stats` ? { body: { last: String(coinbase), open: String(coinbase) } } : null),
+      );
+      return (await getQuotes([{ provider: "coingecko", providerId: id }]))[`coingecko:${id}`];
+    }
+
+    it("sin precio anterior, vale si dos fuentes coinciden", async () => {
+      expect(await quoteWithout("fb-agree", "FBA", 7, 7.05)).toMatchObject({ price: 7.05, currency: "USD" });
+    });
+
+    it("sin precio anterior, una sola fuente no basta: UBTC en Yahoo es United Bitcoin, no Unit Bitcoin", async () => {
+      expect(await quoteWithout("fb-unit-bitcoin", "UBTC", 1.04, null)).toBeNull();
+    });
+
+    it("si las dos fuentes no coinciden, no se elige ninguna", async () => {
+      expect(await quoteWithout("fb-jupiter", "JUP", 0.0000049, 0.19)).toBeNull();
+    });
+
+    it("con un precio anterior de CoinGecko, se queda con la fuente que encaja", async () => {
+      await writeCache("coingecko:fb-known:latest", { price: 0.2, currency: "USD", meta: null, fetchedAt: Date.now() - 60 * 60_000 }, 60_000);
+      expect(await quoteWithout("fb-known", "FBK", 0.0000049, 0.19)).toMatchObject({ price: 0.19 });
+    });
   });
 });
 
