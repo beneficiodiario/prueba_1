@@ -3,6 +3,7 @@ import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import {
+  adCookies,
   aiProvider,
   chainDataSources,
   cookieInventory,
@@ -28,6 +29,7 @@ export interface LegalData {
   walletNetworks: readonly string[];
   chainDataSources: readonly string[];
   cookieInventory: readonly CookieEntry[];
+  adCookies: readonly CookieEntry[];
 }
 
 const own = `${site.name} (first-party)`;
@@ -135,6 +137,36 @@ const en: LegalData = {
       owner: own,
     },
   ],
+  adCookies: [
+    {
+      name: "__gads, __gpi",
+      purpose: "Show ads, measure how they perform and limit how often you see the same one.",
+      type: "Advertising cookie",
+      duration: "13 months",
+      owner: "Google (AdSense), on the beneficiodiario.com domain",
+    },
+    {
+      name: "__eoi",
+      purpose: "Security: detects fraudulent clicks and visits on ads.",
+      type: "Advertising cookie (security)",
+      duration: "6 months",
+      owner: "Google (AdSense), on the beneficiodiario.com domain",
+    },
+    {
+      name: "IDE, id, DSID",
+      purpose: "Choose and measure the ads you see on different websites. They allow personalised ads if you accept them.",
+      type: "Third-party advertising cookie",
+      duration: "13 months (DSID, 2 weeks)",
+      owner: "Google, on the doubleclick.net domain",
+    },
+    {
+      name: "FCCDCF, FCNEC",
+      purpose: "Remember what you chose in the ads consent message.",
+      type: "Technical cookie of the consent message",
+      duration: "13 months and 1 year",
+      owner: "Google, on the beneficiodiario.com domain",
+    },
+  ],
 };
 
 const es: LegalData = {
@@ -145,6 +177,7 @@ const es: LegalData = {
   walletNetworks,
   chainDataSources,
   cookieInventory,
+  adCookies,
 };
 
 export function legalDataFor(lang: Lang): LegalData {

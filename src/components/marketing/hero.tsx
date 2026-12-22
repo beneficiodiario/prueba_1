@@ -8,8 +8,8 @@ import { landingContent } from "./content-i18n";
 import { PhoneDemo } from "./phone-demo";
 
 const TRUST = {
-  es: ["Gratis", "Sin anuncios ni rastreadores", "Wallets en solo lectura"],
-  en: ["Free", "No ads, no trackers", "Read-only wallets"],
+  es: ["Gratis", "App sin anuncios ni rastreadores", "Wallets en solo lectura"],
+  en: ["Free", "No ads or trackers in the app", "Read-only wallets"],
 } as const;
 
 /** Fondo de la referencia: rejilla de 64 px con máscara radial y orbes de marca difuminados. */

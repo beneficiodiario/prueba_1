@@ -203,4 +203,4 @@ Lo que afirman y debe seguir siendo cierto:
 - **Proveedores nuevos**: si añades otro servicio que reciba datos personales (analítica, otro correo, otro almacén), añádelo a `legal-data.ts` antes de desplegar; la política, la landing y `/llms-full.txt` se actualizan solas.
 - **`public/.well-known/security.txt`**: ya apunta a `beneficiodiarioficial@gmail.com`. Renueva `Expires:` antes del 1 de diciembre de 2027 (el estándar pide como máximo un año).
 
-Si el proyecto cambiara de naturaleza (una empresa detrás, planes de pago, publicidad), los textos habría que rehacerlos: están escritos para un portal sin ánimo comercial.
+Si el proyecto cambiara de naturaleza (una empresa detrás, planes de pago), los textos habría que rehacerlos: están escritos para un portal sin ánimo comercial. La publicidad de las guías ya está descrita, pero encenderla exige además identificar al titular: [adsense.md](adsense.md).

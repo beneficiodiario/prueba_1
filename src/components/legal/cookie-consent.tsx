@@ -19,6 +19,13 @@ import {
   type CookieConsentState,
 } from "./consent-store";
 
+declare global {
+  interface Window {
+    /** Mensaje de consentimiento de los anuncios; lo define su script. */
+    googlefc?: { callbackQueue?: unknown[]; showRevocationMessage?: () => void };
+  }
+}
+
 /** Copia en memoria por si el navegador bloquea localStorage (modo privado estricto). */
 let memoryRaw: string | null = null;
 
@@ -95,14 +102,23 @@ export function useCookieConsent(): UseCookieConsent {
   };
 }
 
+/** Vuelve a abrir el mensaje de los anuncios. La cola espera a que su script esté listo. */
+function openAdChoices(): void {
+  const fc = (window.googlefc ??= {});
+  (fc.callbackQueue ??= []).push({ CONSENT_API_READY: () => fc.showRevocationMessage?.() });
+}
+
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Aviso informativo de cookies (no bloquea la navegación) + panel de preferencias.
  * Hoy solo existen la cookie técnica de la sesión y la del idioma elegido; la categoría de analítica se ofrece
  * desactivada y se guarda, pero no activa nada.
+ *
+ * `withAds`: esta página es una guía con anuncios. Ahí pregunta el mensaje certificado de la red
+ * publicitaria, así que el aviso propio no sale (serían dos) y el panel añade cómo cambiar esa elección.
  */
-export function CookieConsent() {
+export function CookieConsent({ withAds = false }: { withAds?: boolean }) {
   const { t } = useI18n();
   const { consent, ready, save } = useCookieConsent();
   const [prefsOpen, setPrefsOpen] = useState(false);
@@ -132,7 +148,7 @@ export function CookieConsent() {
   // El aviso es informativo (solo hay cookies necesarias): se muestra en las páginas
   // públicas —por las que se pasa siempre antes de entrar— y no tapa la app en uso.
   const inPrivateZone = pathname === routes.app || pathname.startsWith(`${routes.app}/`);
-  const showNotice = ready && consent === null && !prefsOpen && !inPrivateZone;
+  const showNotice = ready && consent === null && !prefsOpen && !inPrivateZone && !withAds;
 
   return (
     <>
@@ -161,8 +177,8 @@ export function CookieConsent() {
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-fg-muted">
                   {t(
-                    "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Nada de publicidad ni analítica.",
-                    "We only use the ones needed to keep you signed in and remember your settings, such as your language. No advertising and no analytics.",
+                    "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Dentro de la app no hay publicidad ni analítica.",
+                    "We only use the ones needed to keep you signed in and remember your settings, such as your language. There is no advertising or analytics inside the app.",
                   )}{" "}
                   <Link
                     href={routes.legal.cookies}
@@ -241,6 +257,28 @@ export function CookieConsent() {
               />
             </div>
           </li>
+          {withAds && (
+            <li className="rounded-card border border-line bg-surface-2 p-4">
+              <h3 className="font-display text-[15px] font-bold text-fg">{t("Publicidad", "Advertising")}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-fg-muted">
+                {t(
+                  "Esta guía muestra anuncios. Lo que elegiste en su mensaje de consentimiento se cambia aquí.",
+                  "This guide shows ads. You can change here what you chose in their consent message.",
+                )}
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-3"
+                onClick={() => {
+                  setPrefsOpen(false);
+                  openAdChoices();
+                }}
+              >
+                {t("Cambiar mi elección", "Change my choice")}
+              </Button>
+            </li>
+          )}
         </ul>
         <p className="mt-3 text-sm text-fg-muted">
           {t("Más detalle en la", "More details in the")}{" "}

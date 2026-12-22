@@ -583,6 +583,11 @@
   from { transform: scaleX(0); }
 }
 
+/* Guía sin anuncio que mostrar: el hueco desaparece entero (components/marketing/guide-unit.tsx). */
+.guide-unit:has(ins[data-ad-status="unfilled"]) {
+  display: none;
+}
+
 /* Respeto a "reducir movimiento" */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

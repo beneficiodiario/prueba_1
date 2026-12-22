@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { freshUser } from "./fixtures";
-import { dismissCookieNotice } from "./helpers";
+import { dismissCookieNotice, fakeAds } from "./helpers";
 
 // Visitante sin sesión.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -53,6 +53,7 @@ for (const [path, title] of [
 
 for (const path of ["/control-de-gastos", "/escanear-tickets", "/seguimiento-de-inversiones", "/dividir-gastos"]) {
   test(`página de función ${path}`, async ({ page }) => {
+    await fakeAds(page, "unfilled");
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);

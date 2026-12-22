@@ -9,6 +9,7 @@ import {
   storedData,
 } from "@/components/legal/legal-data";
 import {
+  ExternalLink,
   H3,
   LegalDocument,
   LegalEmail,
@@ -302,7 +303,7 @@ const sections: LegalSection[] = [
           <LegalEmail />.
         </P>
         <P>
-          No usamos tus datos para publicidad, no los vendemos y no tomamos decisiones basadas únicamente en tratamientos
+          No usamos los datos de tu cuenta para publicidad, no los vendemos y no tomamos decisiones basadas únicamente en tratamientos
           automatizados que produzcan efectos jurídicos sobre ti o te afecten de forma significativa (art. 22 RGPD). Las
           categorías que se proponen al leer un ticket son solo sugerencias que tú confirmas o cambias.
         </P>
@@ -356,6 +357,43 @@ const sections: LegalSection[] = [
         <P>
           Además, podremos comunicar datos a jueces, tribunales, al Ministerio Fiscal o a las autoridades competentes
           cuando una ley lo exija.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "publicidad",
+    title: "Anuncios en las guías públicas",
+    content: (
+      <>
+        <P>
+          Las guías públicas pueden mostrar anuncios de Google AdSense a quien las visita sin haber iniciado sesión. Con la
+          sesión iniciada no se carga ningún código publicitario, así que <strong>nada de lo que guardas en {site.name}</strong>{" "}
+          (tu correo, tus movimientos, tus inversiones o tus wallets) llega a Google ni a los anunciantes.
+        </P>
+        <UL>
+          <li>
+            <strong>Qué se trata:</strong> tu dirección IP, identificadores de cookies, datos del navegador y del dispositivo,
+            la página que ves y cómo interactúas con el anuncio. Google y otros proveedores externos usan cookies para mostrar
+            anuncios basados en tus visitas anteriores a este sitio o a otros.
+          </li>
+          <li>
+            <strong>Base jurídica:</strong> tu consentimiento (art. 6.1.a RGPD), que te pide un mensaje antes de usar las
+            cookies. Puedes rechazarlo y leer la guía igual, o retirarlo cuando quieras desde «Preferencias de cookies» en el
+            pie de la guía.
+          </li>
+          <li>
+            <strong>Quién lo recibe:</strong> Google Ireland Limited, que decide sobre esos datos como responsable
+            independiente, y los proveedores que aceptes en el mensaje. Pueden tratarlos fuera del Espacio Económico Europeo
+            con las garantías del apartado siguiente.
+          </li>
+        </UL>
+        <P>
+          Google explica cómo usa esta información en{" "}
+          <ExternalLink href="https://policies.google.com/technologies/partner-sites">su página para sitios asociados</ExternalLink>,
+          y puedes desactivar los anuncios personalizados en{" "}
+          <ExternalLink href="https://myadcenter.google.com/">Mi centro de anuncios</ExternalLink>. La lista de cookies y sus
+          plazos está en la <Link href={routes.legal.cookies}>Política de cookies</Link>.
         </P>
       </>
     ),
@@ -554,8 +592,8 @@ const sections: LegalSection[] = [
             Cookie de sesión firmada, inaccesible para JavaScript (HttpOnly), con SameSite=Lax y marcada como segura.
           </li>
           <li>
-            Política de seguridad de contenidos estricta: no se carga ningún script de terceros ni herramientas de
-            analítica.
+            Política de seguridad de contenidos estricta: en la aplicación no se carga ningún script de terceros ni
+            herramientas de analítica.
           </li>
           <li>
             Aislamiento de datos: cada consulta se limita a la cuenta con sesión iniciada; las fotos de tickets solo se

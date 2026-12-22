@@ -57,7 +57,8 @@ const sections: LegalSection[] = [
           bancarias y no puede mover fondos.
         </P>
         <P>
-          El servicio es gratuito y no muestra publicidad. Si en el futuro se ofrecieran funciones de pago, serían
+          El servicio es gratuito y no muestra publicidad dentro de la aplicación. Las guías públicas del sitio web sí
+          pueden mostrar anuncios a quien las visita sin haber iniciado sesión. Si en el futuro se ofrecieran funciones de pago, serían
           opcionales, se informaría de su precio antes de contratarlas y nunca se cobraría nada sin tu aceptación
           expresa.
         </P>

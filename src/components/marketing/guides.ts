@@ -39,12 +39,12 @@ export const guides: readonly Guide[] = [
   {
     path: routes.guides.expenses,
     label: "Control de gastos",
-    title: `App de control de gastos gratis y sin anuncios · ${site.name}`,
+    title: `App gratis de control de gastos, sin conectar tu banco · ${site.name}`,
     description:
-      "Apunta gastos e ingresos, ponles categoría y presupuesto y mira en qué se va el dinero cada mes. Gratis, sin anuncios y sin conectar tu banco.",
+      "Apunta gastos e ingresos, ponles categoría y presupuesto y mira en qué se va el dinero cada mes. Gratis y sin dar acceso a tu banco.",
     heading: "Control de gastos sin conectar tu banco",
     intro: `${site.name} es una app gratuita para apuntar gastos e ingresos y ver en qué se va tu dinero cada mes. No se conecta a tu banco: los datos los pones tú, a mano o con una foto del ticket.`,
-    updated: UPDATED,
+    updated: "2026-12-22",
     sections: [
       {
         title: "Qué puedes llevar",
@@ -74,14 +74,14 @@ export const guides: readonly Guide[] = [
       {
         title: "Tus datos",
         paragraphs: [
-          "No hay anuncios ni rastreadores de terceros. Desde Ajustes puedes descargar todo en JSON, tus movimientos en CSV para abrirlos en una hoja de cálculo, o borrar la cuenta.",
+          "Dentro de la app no hay anuncios ni rastreadores de terceros. Desde Ajustes puedes descargar todo en JSON, tus movimientos en CSV para abrirlos en una hoja de cálculo, o borrar la cuenta.",
         ],
       },
     ],
     faq: [
       {
         question: "¿La app es gratis de verdad?",
-        answer: `Sí. ${site.name} no cobra, no muestra anuncios y no vende tus datos. Para usarla solo necesitas un correo.`,
+        answer: `Sí. ${site.name} no cobra, no muestra anuncios dentro de la app y no vende tus datos. Para usarla solo necesitas un correo.`,
       },
       {
         question: "¿Tengo que dar las claves de mi banco?",

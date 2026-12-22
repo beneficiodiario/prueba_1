@@ -65,7 +65,8 @@ export const sections: LegalSection[] = [
           cannot move funds.
         </P>
         <P>
-          The service is free and shows no advertising. If paid features were offered in the future, they would be optional,
+          The service is free and shows no advertising inside the application. The public guides on the website may show ads
+          to people who visit them without being signed in. If paid features were offered in the future, they would be optional,
           you would be informed of their price before purchasing them and nothing would ever be charged without your express
           acceptance.
         </P>

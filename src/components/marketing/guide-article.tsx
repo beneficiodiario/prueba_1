@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
@@ -7,8 +8,11 @@ import { guidesFor, type Guide } from "./guides";
 
 const PROSE = "text-[17px] leading-relaxed text-fg-muted";
 
-/** Plantilla de las páginas que explican una función de la app. */
-export function GuideArticle({ guide, lang }: { guide: Guide; lang: Lang }) {
+/** El anuncio va entre dos bloques de lectura, lejos de los botones: evita clics por error. */
+const UNIT_AFTER_SECTION = 1;
+
+/** Plantilla de las páginas que explican una función de la app. `unit` es el bloque de anuncios, si toca. */
+export function GuideArticle({ guide, lang, unit }: { guide: Guide; lang: Lang; unit?: ReactNode }) {
   const t = translator(lang);
   const others = guidesFor(lang).filter((other) => other !== guide);
   const updated = new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(guide.updated));
@@ -36,29 +40,32 @@ export function GuideArticle({ guide, lang }: { guide: Guide; lang: Lang }) {
             {t("Actualizado el", "Updated on")} <time dateTime={guide.updated}>{updated}</time>
           </p>
 
-          {guide.sections.map((section) => (
-            <section key={section.title} className="mt-12">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-[28px]">{section.title}</h2>
-              {section.paragraphs?.map((text) => (
-                <p key={text} className={`${PROSE} mt-4`}>
-                  {text}
-                </p>
-              ))}
-              {section.steps && (
-                <ol className={`${PROSE} mt-4 list-decimal space-y-2.5 pl-6 marker:font-semibold marker:text-brand-fg`}>
-                  {section.steps.map((text) => (
-                    <li key={text}>{text}</li>
-                  ))}
-                </ol>
-              )}
-              {section.list && (
-                <ul className={`${PROSE} mt-4 list-disc space-y-2.5 pl-6 marker:text-brand-fg`}>
-                  {section.list.map((text) => (
-                    <li key={text}>{text}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
+          {guide.sections.map((section, index) => (
+            <Fragment key={section.title}>
+              <section className="mt-12">
+                <h2 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-[28px]">{section.title}</h2>
+                {section.paragraphs?.map((text) => (
+                  <p key={text} className={`${PROSE} mt-4`}>
+                    {text}
+                  </p>
+                ))}
+                {section.steps && (
+                  <ol className={`${PROSE} mt-4 list-decimal space-y-2.5 pl-6 marker:font-semibold marker:text-brand-fg`}>
+                    {section.steps.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ol>
+                )}
+                {section.list && (
+                  <ul className={`${PROSE} mt-4 list-disc space-y-2.5 pl-6 marker:text-brand-fg`}>
+                    {section.list.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              {index === UNIT_AFTER_SECTION && unit}
+            </Fragment>
           ))}
 
           <section className="mt-12">

@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Inter_Tight, JetBrains_Mono, Outfit } from "next/font/google";
 import "./globals.css";
 import { INTRO_SCRIPT } from "@/components/brand/velora-intro";
 import { I18nProvider } from "@/components/i18n/provider";
 import { CookieConsent } from "@/components/legal/cookie-consent";
+import { GuideNavigation } from "@/components/marketing/guide-navigation";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toast";
+import { ADS_NONCE_HEADER, adSlot } from "@/lib/ads";
 import { legal, site, siteText, social } from "@/lib/site";
 import { getI18n, getLang } from "@/server/i18n";
 
@@ -83,6 +86,8 @@ const themeScript = `(function(){try{var t=localStorage.getItem("theme")||"syste
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
+  /** Solo en una guía con anuncios (ver `src/proxy.ts`). */
+  const adsNonce = (await headers()).get(ADS_NONCE_HEADER) ?? undefined;
   return (
     <html
       lang={lang}
@@ -90,12 +95,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript + INTRO_SCRIPT }} />
+        {/* El navegador oculta el nonce al leerlo: React lo vería distinto. */}
+        <script nonce={adsNonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeScript + INTRO_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg font-body">
         <I18nProvider lang={lang}>
           {children}
-          <CookieConsent />
+          <CookieConsent withAds={adsNonce !== undefined} />
+          {adSlot() && <GuideNavigation />}
           <PwaProvider />
           <Toaster />
         </I18nProvider>

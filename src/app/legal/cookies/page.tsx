@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/legal/cookie-preferences-button";
-import { cookieInventory } from "@/components/legal/legal-data";
-import { H3, LegalDocument, LegalEmail, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
+import { adCookies, cookieInventory } from "@/components/legal/legal-data";
+import { ExternalLink, H3, LegalDocument, LegalEmail, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
 import { routes, site } from "@/lib/site";
 import { socialMeta } from "@/lib/social-meta";
 import { getI18n } from "@/server/i18n";
 import * as en from "./content-en";
 
 const title = "Política de cookies";
-const description = `${site.name} solo usa dos cookies propias, una para mantener tu sesión y otra para recordar tu idioma, y almacenamiento local para el resto de tus preferencias, sin analítica ni publicidad. Lista completa, duración y cómo gestionarlas.`;
+const description = `La aplicación ${site.name} solo usa dos cookies propias, la de tu sesión y la de tu idioma. Las guías públicas pueden mostrar anuncios, siempre con tu permiso. Lista completa, duración y cómo gestionarlas.`;
 
 const sections: LegalSection[] = [
   {
@@ -37,9 +37,11 @@ const sections: LegalSection[] = [
     content: (
       <>
         <P>
-          {site.name} usa <strong>solo cookies y almacenamiento propios</strong>: los estrictamente necesarios para el
-          servicio y los que guardan una preferencia que tú eliges. No hay cookies de análisis, de publicidad, de redes
-          sociales ni de ningún tercero, y no se carga ningún script externo. Esta es la lista completa:
+          La aplicación {site.name} usa <strong>solo cookies y almacenamiento propios</strong>: los estrictamente
+          necesarios para el servicio y los que guardan una preferencia que tú eliges. En ella no hay cookies de análisis,
+          de publicidad, de redes sociales ni de ningún tercero, y no se carga ningún script externo. La única excepción
+          son los anuncios de las guías públicas, que se explican en el apartado siguiente. Esta es la lista completa de
+          las propias:
         </P>
         <Table
           caption="Cookies y almacenamiento local utilizados"
@@ -68,8 +70,52 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: "publicidad",
+    title: "Anuncios en las guías públicas",
+    content: (
+      <>
+        <P>
+          Las guías públicas (las páginas que explican cada función) pueden mostrar anuncios de Google AdSense a quien las
+          visita <strong>sin haber iniciado sesión</strong>. No hay anuncios en la portada, en el acceso, en estos textos
+          ni dentro de la aplicación, tampoco en sus versiones para iPhone y Android.
+        </P>
+        <P>
+          Google y otros proveedores externos usan cookies para mostrar anuncios basados en tus visitas anteriores a esta
+          web o a otras. Antes de usarlas, un mensaje te pide permiso y puedes rechazarlas. Son estas:
+        </P>
+        <Table
+          caption="Cookies de los anuncios"
+          head={["Nombre", "Finalidad", "Tipo", "Duración", "Titular"]}
+          rows={adCookies.map((c) => [
+            <code key="n" className="font-mono text-[13px] text-fg">
+              {c.name}
+            </code>,
+            c.purpose,
+            c.type,
+            c.duration,
+            c.owner,
+          ])}
+        />
+        <P>
+          Si en el mensaje aceptas también a otros proveedores, cada uno puede usar las suyas: el propio mensaje enseña la
+          lista, con sus fines y sus plazos. Google explica cómo usa estos datos en{" "}
+          <ExternalLink href="https://policies.google.com/technologies/partner-sites">
+            Cómo utiliza Google la información de sitios web o aplicaciones que utilizan sus servicios
+          </ExternalLink>
+          .
+        </P>
+        <P>
+          Para cambiar tu elección, abre «Preferencias de cookies» en el pie de la guía. También puedes desactivar los
+          anuncios personalizados de Google en{" "}
+          <ExternalLink href="https://myadcenter.google.com/">Mi centro de anuncios</ExternalLink> y los de otras empresas en{" "}
+          <ExternalLink href="https://www.youronlinechoices.com/es/">Your Online Choices</ExternalLink>.
+        </P>
+      </>
+    ),
+  },
+  {
     id: "consentimiento",
-    title: "Por qué no necesitamos tu consentimiento",
+    title: "Por qué las propias no necesitan tu consentimiento",
     content: (
       <>
         <P>
@@ -166,8 +212,8 @@ const sections: LegalSection[] = [
 
 const intro = (
   <p>
-    Versión corta: solo usamos lo imprescindible para que puedas iniciar sesión y para recordar tus preferencias.
-    Sin publicidad, sin analítica, sin terceros.
+    Versión corta: en la aplicación solo usamos lo imprescindible para que puedas iniciar sesión y para recordar tus
+    preferencias, sin publicidad ni analítica. Las guías públicas pueden mostrar anuncios, y ahí te pedimos permiso antes.
   </p>
 );
 

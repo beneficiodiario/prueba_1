@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
     `${site.name} · Expense and investment tracker with receipt scanner`,
   );
   const description = t(
-    "Apunta gastos escaneando el ticket, sigue el valor de tus criptomonedas, acciones y ETF y consulta tus wallets en solo lectura. Gratis, sin anuncios y sin rastreadores.",
-    "Log expenses by scanning the receipt, follow the value of your crypto, shares and ETFs, and check your wallets in read-only mode. Free, with no ads and no trackers.",
+    "Apunta gastos escaneando el ticket, sigue el valor de tus criptomonedas, acciones y ETF y consulta tus wallets en solo lectura. Gratis y sin anuncios dentro de la app.",
+    "Log expenses by scanning the receipt, follow the value of your crypto, shares and ETFs, and check your wallets in read-only mode. Free, with no ads inside the app.",
   );
   return {
     title: { absolute: title },
