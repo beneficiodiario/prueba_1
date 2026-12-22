@@ -303,6 +303,9 @@ export class MemoryKV implements KV {
         case "hset":
           this.hash(op.key, true)![op.field] = enc(op.value);
           break;
+        case "hmset":
+          for (const [field, value] of Object.entries(op.entries)) this.hash(op.key, true)![field] = enc(value);
+          break;
         case "hdel": {
           const h = this.hash(op.key, false);
           if (h) {

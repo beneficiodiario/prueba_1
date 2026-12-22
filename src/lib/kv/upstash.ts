@@ -268,27 +268,29 @@ export class UpstashKV implements KV {
 
   async atomic(ops: KVOp[]): Promise<void> {
     if (ops.length === 0) return;
-    const commands: Command[] = ops.map((op) => {
-      switch (op.op) {
-        case "set":
-          return op.ex ? ["SET", op.key, enc(op.value), "EX", Math.max(1, Math.ceil(op.ex))] : ["SET", op.key, enc(op.value)];
-        case "del":
-          return ["DEL", op.key];
-        case "hset":
-          return ["HSET", op.key, op.field, enc(op.value)];
-        case "hdel":
-          return ["HDEL", op.key, op.field];
-        case "sadd":
-          return ["SADD", op.key, op.member];
-        case "srem":
-          return ["SREM", op.key, op.member];
-        case "expire":
-          return ["EXPIRE", op.key, Math.max(1, Math.ceil(op.seconds))];
-        case "incrby":
-          if (!Number.isSafeInteger(op.by)) throw new KVError("INCRBY: el incremento debe ser un entero.", "protocol");
-          return ["INCRBY", op.key, op.by];
-      }
-    });
+    const commands: Command[] = ops.flatMap((op) => (op.op === "hmset" ? UpstashKV.hsetCommands(op.key, op.entries) : [UpstashKV.writeCommand(op)]));
     await this.exec(commands);
+  }
+
+  private static writeCommand(op: Exclude<KVOp, { op: "hmset" }>): Command {
+    switch (op.op) {
+      case "set":
+        return op.ex ? ["SET", op.key, enc(op.value), "EX", Math.max(1, Math.ceil(op.ex))] : ["SET", op.key, enc(op.value)];
+      case "del":
+        return ["DEL", op.key];
+      case "hset":
+        return ["HSET", op.key, op.field, enc(op.value)];
+      case "hdel":
+        return ["HDEL", op.key, op.field];
+      case "sadd":
+        return ["SADD", op.key, op.member];
+      case "srem":
+        return ["SREM", op.key, op.member];
+      case "expire":
+        return ["EXPIRE", op.key, Math.max(1, Math.ceil(op.seconds))];
+      case "incrby":
+        if (!Number.isSafeInteger(op.by)) throw new KVError("INCRBY: el incremento debe ser un entero.", "protocol");
+        return ["INCRBY", op.key, op.by];
+    }
   }
 }

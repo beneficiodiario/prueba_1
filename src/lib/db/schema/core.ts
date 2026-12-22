@@ -50,6 +50,17 @@ export interface Transaction {
   updatedAt: number;
 }
 
+/** Última importación de un CSV: lo justo para deshacerla. Sus movimientos tienen por id `<id>-<n>`. */
+export interface ImportBatch {
+  id: string;
+  /** Movimientos que creó. */
+  count: number;
+  accountId: string | null;
+  /** Lo que se sumó al saldo inicial de la cuenta para que el de hoy no cambiase (0 si no se pidió). */
+  openingDeltaCents: number;
+  createdAt: number;
+}
+
 /** Categoría creada por el usuario (las predefinidas viven en `src/lib/categories.ts`). */
 export interface CustomCategory {
   id: string;

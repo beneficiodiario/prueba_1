@@ -45,6 +45,7 @@ import type {
  *   u:<userId>:inv       hash  id → invitación pendiente a una cuenta     (tables.accountInvites)
  *   u:<userId>:shm       hash  id → cuenta ajena a la que se ha unido     (tables.sharedWithMe)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
+ *   u:<userId>:imp       valor     última importación de un CSV, para deshacerla (src/features/transactions/import)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
  *   u:<userId>:imgs      hash      fichero → bytes que ocupa la foto guardada (base64)
  *   u:<userId>:profile   valor     perfil (nombre público, dirección, marco, marcos conseguidos…)
@@ -109,6 +110,7 @@ export interface UserTable<Row extends { id: string }> {
   clear(userId: string): Promise<void>;
   /** Escrituras para agrupar con `kv.atomic([...])` (varias tablas, todo o nada). */
   putOp(userId: string, row: Row): KVOp;
+  putManyOp(userId: string, rows: readonly Row[]): KVOp;
   deleteOp(userId: string, id: string): KVOp;
 }
 
@@ -147,6 +149,7 @@ function defineUserTable<Row extends { id: string }>(name: string): UserTable<Ro
       await kv.del(key(userId));
     },
     putOp: (userId, row) => ({ op: "hset", key: key(userId), field: row.id, value: row }),
+    putManyOp: (userId, rows) => ({ op: "hmset", key: key(userId), entries: Object.fromEntries(rows.map((row) => [row.id, row])) }),
     deleteOp: (userId, id) => ({ op: "hdel", key: key(userId), field: id }),
   };
 }
@@ -173,6 +176,8 @@ export const tables = {
 
 /** Claves del usuario que no son tablas. */
 export const SETTINGS_KEY = "settings";
+/** Última importación de un CSV (`ImportBatch`). */
+export const LAST_IMPORT_KEY = "imp";
 /** Prefijo de las fotos (una clave por foto: `u:<userId>:img:<fichero>`). */
 export const IMAGES_KEY = "img";
 /** Índice (hash fichero → bytes guardados) de las fotos del usuario. */
@@ -190,6 +195,7 @@ export const INVITED_BY_KEY = "invitedBy";
 export const USER_KEY_NAMES: readonly string[] = [
   ...Object.values(tables).map((t) => t.name),
   SETTINGS_KEY,
+  LAST_IMPORT_KEY,
   IMAGES_KEY,
   IMAGE_INDEX_KEY,
   PROFILE_KEY,
