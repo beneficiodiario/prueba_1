@@ -110,8 +110,11 @@ export async function runKVContract(kv: KV): Promise<void> {
     { op: "expire", key: "at:1", seconds: 60 },
     { op: "incrby", key: "at:bytes", by: 1200 },
     { op: "incrby", key: "at:bytes", by: -200 },
+    { op: "hmset", key: "at:lote", entries: many },
   ]);
   expect(await kv.get("at:bytes")).toBe(1000);
+  expect(await kv.hgetall("at:lote")).toEqual(many);
+  await kv.del("at:lote");
   await kv.atomic([
     { op: "del", key: "at:bytes-foto" },
     { op: "incrby", key: "at:bytes", by: -1000 },

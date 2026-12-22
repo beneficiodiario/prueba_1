@@ -23,6 +23,8 @@ export type KVOp =
   | { op: "set"; key: string; value: KVValue; ex?: number }
   | { op: "del"; key: string }
   | { op: "hset"; key: string; field: string; value: KVValue }
+  /** Muchos campos de un mismo hash en pocas órdenes (con `hset`, cada campo es una orden). */
+  | { op: "hmset"; key: string; entries: Record<string, KVValue> }
   | { op: "hdel"; key: string; field: string }
   | { op: "sadd"; key: string; member: string }
   | { op: "srem"; key: string; member: string }

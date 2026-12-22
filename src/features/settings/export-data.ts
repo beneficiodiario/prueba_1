@@ -1,5 +1,6 @@
 import "server-only";
 import { exportProfile } from "@/features/profile/server/lifecycle";
+import { getLastImport } from "@/features/transactions/import/service";
 import { auth } from "@/lib/auth";
 import { tables } from "@/lib/db";
 import { ApiError } from "@/server/api";
@@ -42,6 +43,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     sharedWithMe,
     pushDevices,
     profile,
+    lastImport,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
     ctx.internalAdapter.findAccounts(userId),
@@ -65,6 +67,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     tables.sharedWithMe.all(userId),
     tables.pushDevices.all(userId),
     exportProfile(userId),
+    getLastImport(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
 
@@ -94,6 +97,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
       .sort((a, b) => ms(b.updatedAt) - ms(a.updatedAt)),
     settings,
     transactions: transactions.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt),
+    lastImport,
     categories: categories.sort((a, b) => a.createdAt - b.createdAt),
     budgets: budgets.sort((a, b) => a.createdAt - b.createdAt),
     receipts: receipts.sort((a, b) => b.createdAt - a.createdAt),

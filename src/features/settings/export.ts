@@ -9,6 +9,7 @@ import type {
   Budget,
   CollectionCard,
   CustomCategory,
+  ImportBatch,
   InvestmentOp,
   MoneyAccount,
   MoneyTransfer,
@@ -63,6 +64,8 @@ export interface ExportSource {
   sessions: ExportSession[];
   settings: UserSettings | null;
   transactions: Transaction[];
+  /** Última importación de un CSV. Ausente o null si no hay ninguna que deshacer. */
+  lastImport?: ImportBatch | null;
   categories: CustomCategory[];
   budgets: Budget[];
   receipts: Receipt[];
@@ -195,6 +198,9 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
       createdAt: iso(t.createdAt),
       updatedAt: iso(t.updatedAt),
     })),
+    lastImport: source.lastImport
+      ? { id: source.lastImport.id, count: source.lastImport.count, accountId: source.lastImport.accountId, createdAt: iso(source.lastImport.createdAt) }
+      : null,
     customCategories: source.categories.map((c) => ({
       id: c.id,
       kind: c.kind,

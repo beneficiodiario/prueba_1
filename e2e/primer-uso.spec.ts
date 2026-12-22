@@ -56,6 +56,10 @@ test.describe.serial("cuenta recién creada", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.goto("/app/movimientos");
     await expect(page.getByRole("heading", { name: "Aún no tienes movimientos" })).toBeVisible();
+
+    // Traer el CSV del banco también vale para empezar.
+    await main.getByRole("link", { name: "Importar CSV" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Importar CSV" })).toBeVisible();
   });
 
   test("las pantallas vacías ofrecen una sola acción y abre lo que promete", async ({ page }) => {

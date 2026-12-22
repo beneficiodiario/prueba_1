@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FilterX, PiggyBank, Plus, ReceiptText, Search, Wallet, X } from "lucide-react";
+import { FileUp, FilterX, PiggyBank, Plus, ReceiptText, Search, Wallet, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import {
   Button,
@@ -23,7 +23,7 @@ import { categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import type { TransactionKind } from "@/lib/db/schema";
-import { BUDGETS_PATH } from "../paths";
+import { BUDGETS_PATH, IMPORT_PATH } from "../paths";
 import { formatMonthLabel, type PeriodSlug, type ResolvedPeriod } from "../period";
 import type { DayTotal, TransactionDTO } from "../types";
 import { BudgetTeaser, CategoryBreakdown, SummaryTiles, type BreakdownItem, type BudgetTeaserData, type SummaryData } from "./period-overview";
@@ -196,9 +196,15 @@ export function MovementsView(props: MovementsViewProps) {
             title={t("Aún no tienes movimientos", "No transactions yet")}
             description={t("Apunta lo último que hayas gastado y aquí irás viendo en qué se va tu dinero.", "Add the last thing you spent money on and you'll start to see where your money goes.")}
             action={
-              <Button size="lg" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
-                {t("Apuntar un gasto", "Add an expense")}
-              </Button>
+              <div className="flex flex-col items-center gap-2">
+                <Button size="lg" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
+                  {t("Apuntar un gasto", "Add an expense")}
+                </Button>
+                <Link href={IMPORT_PATH} className={buttonClasses({ variant: "ghost" })}>
+                  <FileUp aria-hidden />
+                  {t("Importar CSV", "Import CSV")}
+                </Link>
+              </div>
             }
           />
         </Card>
@@ -321,12 +327,19 @@ export function MovementsView(props: MovementsViewProps) {
             </div>
           </div>
 
-          <div className="flex min-h-6 items-center justify-between px-1 text-sm text-fg-muted" aria-live="polite">
-            <span>
+          <div className="flex min-h-6 items-center gap-3 px-1 text-sm text-fg-muted">
+            <span aria-live="polite" className="mr-auto">
               {total === 0 ? "" : `${total} ${total === 1 ? t("movimiento", "transaction") : t("movimientos", "transactions")}`}
               {selectedCategory ? ` ${t("en", "in")} ${categoryName(selectedCategory, lang)}` : ""}
             </span>
             {isPending && <Spinner size="sm" label={t("Actualizando", "Updating")} />}
+            <Link
+              href={IMPORT_PATH}
+              className="-my-2.5 -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 font-medium text-brand-fg transition-colors hover:bg-surface-sunken"
+            >
+              <FileUp aria-hidden className="size-4" />
+              {t("Importar CSV", "Import CSV")}
+            </Link>
           </div>
 
           <div className={cn("transition-opacity duration-200", isPending && "opacity-60")}>
