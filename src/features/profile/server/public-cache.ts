@@ -1,4 +1,5 @@
 import "server-only";
+import type { Referrer } from "./referrals";
 
 /**
  * Caché EN MEMORIA (por instancia) de lo que se enseña sin sesión: perfil público por dirección,
@@ -11,7 +12,7 @@ import "server-only";
  */
 export const PUBLIC_CACHE_TTL_MS = 45_000;
 
-class TtlLru<V> {
+export class TtlLru<V> {
   private readonly entries = new Map<string, { value: V; expiresAt: number }>();
 
   constructor(
@@ -33,9 +34,9 @@ class TtlLru<V> {
     return entry.value;
   }
 
-  set(key: string, value: V): void {
+  set(key: string, value: V, ttlMs: number = this.ttlMs): void {
     this.entries.delete(key);
-    this.entries.set(key, { value, expiresAt: Date.now() + this.ttlMs });
+    this.entries.set(key, { value, expiresAt: Date.now() + ttlMs });
     while (this.entries.size > this.max) {
       const oldest = this.entries.keys().next().value;
       if (oldest === undefined) break;
@@ -56,8 +57,8 @@ class TtlLru<V> {
 export const publicProfileCache = new TtlLru<unknown>(500, PUBLIC_CACHE_TTL_MS);
 /** Dirección → foto pública `{ version, bytes }` (o null). */
 export const publicAvatarCache = new TtlLru<{ version: number; bytes: Buffer } | null>(100, PUBLIC_CACHE_TTL_MS);
-/** Código de invitación → `{ displayName }` (o null si el código no existe). */
-export const referrerCache = new TtlLru<{ displayName: string | null } | null>(500, PUBLIC_CACHE_TTL_MS);
+/** Código o dirección de un enlace de invitación → quién invita (o null si no es de nadie). */
+export const referrerCache = new TtlLru<Referrer | null>(500, PUBLIC_CACHE_TTL_MS);
 
 /**
  * Olvida en esta instancia lo cacheado de esas direcciones y códigos. Se llama al guardar un
@@ -69,6 +70,7 @@ export function forgetPublic(...items: ({ handle?: string | null; referralCode?:
     if (item.handle) {
       publicProfileCache.delete(item.handle);
       publicAvatarCache.delete(item.handle);
+      referrerCache.delete(item.handle);
     }
     if (item.referralCode) referrerCache.delete(item.referralCode);
   }

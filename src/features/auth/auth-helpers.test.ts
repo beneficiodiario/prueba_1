@@ -37,8 +37,17 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/app/x/../ajustes")).toBe("/app/ajustes");
   });
 
+  it("acepta perfiles públicos: quien crea su cuenta para ver uno vuelve a él", () => {
+    expect(safeNextPath("/u/ana")).toBe("/u/ana");
+    expect(safeNextPath("/u/ana.p-1/cuenta/abc")).toBe("/u/ana.p-1/cuenta/abc");
+  });
+
   const hostile: [string, unknown][] = [
     ["vacío", ""],
+    ["perfil que escapa", "/u/../login"],
+    ["perfil que escapa codificado", "/u/%2e%2e/api/auth/sign-out"],
+    ["perfil sin dirección", "/u"],
+    ["prefijo engañoso de perfil", "/unirse/abc"],
     ["no string", 42],
     ["null", null],
     ["undefined", undefined],

@@ -1,26 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Award, CalendarDays, Flag } from "lucide-react";
+import { Award, CalendarDays, Eye, Flag } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
 import { PublicShell } from "@/components/marketing/public-shell";
 import { findFrame, frameName } from "@/features/profile/catalog";
 import { AvatarFrame } from "@/features/profile/components/avatar-frame";
-import { loadPublicProfile } from "@/features/profile/public-data";
+import { SharedDisclaimer, SharedNumbersView, SharedOutlineView } from "@/features/profile/components/shared-data";
+import { loadPublicProfile, loadSharedData } from "@/features/profile/public-data";
 import { publicAvatarUrl } from "@/features/profile/types";
-import { formatYearMonth, registerWithRef, reportMailto } from "@/features/profile/ui-logic";
+import { formatYearMonth, profilePath, registerWithRef, reportMailto, withReferral } from "@/features/profile/ui-logic";
 import { legal, routes, site, social } from "@/lib/site";
 import { getI18n } from "@/server/i18n";
+import { getCurrentUser } from "@/server/session";
 
 // Sin caché de página (si la persona hace privado su perfil, deja de verse en menos de un minuto:
 // los datos pasan por una caché en memoria de 45 s, ver `getPublicProfile`). Límite por IP en `src/proxy.ts`.
 export const dynamic = "force-dynamic";
 
-interface Props {
-  params: Promise<{ handle: string }>;
-}
+/** Con `?ver=sin-cuenta`, quien tiene sesión ve lo mismo que quien no la tiene. */
+const AS_GUEST = "sin-cuenta";
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/u/[handle]">): Promise<Metadata> {
   const { t } = await getI18n();
   const { handle } = await params;
   const profile = await loadPublicProfile(handle);
@@ -43,17 +44,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PublicProfilePage({ params }: Props) {
+export default async function PublicProfilePage({ params, searchParams }: PageProps<"/u/[handle]">) {
   const { t, lang } = await getI18n();
   const { handle } = await params;
-  const profile = await loadPublicProfile(handle);
+  const [profile, user] = await Promise.all([loadPublicProfile(handle), getCurrentUser()]);
   if (!profile) notFound();
+  const asGuest = (await searchParams).ver === AS_GUEST;
+  const { numbers, outline, isOwn, failed } = await loadSharedData(profile.handle, asGuest ? null : (user?.id ?? null));
 
+  const { displayName: name } = profile;
+  const path = profilePath(profile.handle);
   const photo = profile.avatarVersion !== null ? publicAvatarUrl(profile.handle, profile.avatarVersion) : null;
   const frame = findFrame(profile.frameId);
+  const back = `?next=${encodeURIComponent(path)}`;
 
   return (
-    <PublicShell>
+    <PublicShell referral={user ? null : profile.referralCode}>
       <div className="relative isolate">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 overflow-hidden">
           <div className="grid-bg mask-radial absolute inset-0 opacity-70" />
@@ -63,35 +69,91 @@ export default async function PublicProfilePage({ params }: Props) {
           />
         </div>
 
-        <article className="mx-auto flex w-full max-w-xl flex-col items-center px-4 pb-16 pt-10 text-center sm:pt-16">
-          <AvatarFrame
-            frameId={profile.frameId}
-            size={160}
-            name={profile.displayName}
-            src={photo}
-            label={
-              frame && profile.frameId !== "ninguno"
-                ? t(
-                    `Foto de ${profile.displayName} con el marco ${frame.name}`,
-                    `${profile.displayName}’s photo with the ${frameName(frame, lang)} frame`,
-                  )
-                : t(`Foto de ${profile.displayName}`, `${profile.displayName}’s photo`)
-            }
-          />
-          <h1 className="mt-5 break-words font-display text-[32px] font-extrabold leading-tight tracking-[-0.035em] text-fg sm:text-4xl">
-            {profile.displayName}
-          </h1>
-          <p className="mt-1 font-medium text-brand-fg">@{profile.handle}</p>
-          <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-fg-muted">
-            <CalendarDays aria-hidden className="size-4" />
-            {t(
-              `En ${site.name} desde ${formatYearMonth(profile.memberSince)}`,
-              `On ${site.name} since ${formatYearMonth(profile.memberSince, lang)}`,
-            )}
-          </p>
+        <article className="mx-auto flex w-full max-w-xl flex-col items-center gap-8 px-4 pb-16 pt-10 text-center sm:pt-16">
+          {(isOwn || asGuest) && user && (
+            <aside className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card border border-line bg-surface p-3 pl-4 text-left text-sm shadow-e1">
+              <p className="flex min-w-0 flex-1 basis-56 items-center gap-2 text-fg-muted">
+                <Eye aria-hidden className="size-4 shrink-0" />
+                {asGuest
+                  ? t("Así lo ve quien no tiene cuenta.", "This is what people without an account see.")
+                  : t("Así ve tu perfil quien tiene cuenta.", "This is what people with an account see.")}
+              </p>
+              <span className="flex flex-wrap gap-2">
+                <Link href={asGuest ? path : `${path}?ver=${AS_GUEST}`} prefetch={false} className={buttonClasses({ size: "sm", variant: "secondary" })}>
+                  {asGuest ? t("Ver con cuenta", "View with an account") : t("Ver sin cuenta", "View without one")}
+                </Link>
+                {!asGuest && (
+                  <Link href={routes.profile} className={buttonClasses({ size: "sm", variant: "soft" })}>
+                    {t("Editar", "Edit")}
+                  </Link>
+                )}
+              </span>
+            </aside>
+          )}
+
+          <header className="flex flex-col items-center">
+            <AvatarFrame
+              frameId={profile.frameId}
+              size={160}
+              name={name}
+              src={photo}
+              label={
+                frame && profile.frameId !== "ninguno"
+                  ? t(`Foto de ${name} con el marco ${frame.name}`, `${name}’s photo with the ${frameName(frame, lang)} frame`)
+                  : t(`Foto de ${name}`, `${name}’s photo`)
+              }
+            />
+            <h1 className="mt-5 break-words font-display text-[32px] font-extrabold leading-tight tracking-[-0.035em] text-fg sm:text-4xl">
+              {name}
+            </h1>
+            <p className="mt-1 font-medium text-brand-fg">@{profile.handle}</p>
+            <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-fg-muted">
+              <CalendarDays aria-hidden className="size-4" />
+              {t(`En ${site.name} desde ${formatYearMonth(profile.memberSince)}`, `On ${site.name} since ${formatYearMonth(profile.memberSince, lang)}`)}
+            </p>
+          </header>
+
+          {failed && (
+            <p role="status" className="text-fg-muted">
+              {t("Ahora mismo no podemos cargar sus datos. Prueba en un rato.", "We can’t load their data right now. Try again in a while.")}
+            </p>
+          )}
+
+          {(!user || asGuest) && (
+            <section aria-labelledby="crear-cuenta" className="w-full rounded-blob border border-line bg-surface p-6 shadow-e2">
+              <h2 id="crear-cuenta" className="font-display text-xl font-bold tracking-tight text-fg">
+                {outline
+                  ? t(`Crea tu cuenta para ver los números de ${name}`, `Create your account to see ${name}’s numbers`)
+                  : t(`Controla tus gastos e inversiones con ${site.name}`, `Keep track of your expenses and investments with ${site.name}`)}
+              </h2>
+              <p className="mt-1.5 text-[15px] text-fg-muted">
+                {outline
+                  ? t("Es gratis y vuelves aquí al terminar.", "It’s free, and you’ll come back here when you’re done.")
+                  : t("Escanea tickets y sigue tus inversiones en un solo sitio. Es gratis.", "Scan receipts and follow your investments in one place. It’s free.")}
+              </p>
+              <div className="mt-5 flex flex-col gap-2 min-[420px]:flex-row min-[420px]:justify-center">
+                <Link
+                  href={outline ? withReferral(`${routes.register}${back}`, profile.referralCode) : registerWithRef(profile.referralCode)}
+                  className={buttonClasses({ size: "lg" })}
+                >
+                  {t("Crear mi cuenta", "Create my account")}
+                </Link>
+                <Link
+                  href={withReferral(`${routes.login}${back}`, profile.referralCode)}
+                  className={buttonClasses({ size: "lg", variant: "secondary" })}
+                >
+                  {t("Ya tengo cuenta", "I already have an account")}
+                </Link>
+              </div>
+            </section>
+          )}
+
+          {outline && <SharedOutlineView outline={outline} />}
+          {numbers && <SharedNumbersView numbers={numbers} handle={profile.handle} />}
+          {(outline || numbers) && <SharedDisclaimer name={name} />}
 
           {profile.badges.length > 0 && (
-            <section aria-labelledby="logros" className="mt-8 w-full">
+            <section aria-labelledby="logros" className="w-full">
               <h2 id="logros" className="font-display text-lg font-bold text-fg">
                 {t("Logros", "Achievements")}
               </h2>
@@ -111,29 +173,9 @@ export default async function PublicProfilePage({ params }: Props) {
             </section>
           )}
 
-          <div className="mt-10 w-full rounded-blob border border-line bg-surface p-6 shadow-e2">
-            <p className="font-display text-xl font-bold tracking-tight text-fg">
-              {t("Controla tus gastos e inversiones con", "Keep track of your expenses and investments with")} {site.name}
-            </p>
-            <p className="mt-1.5 text-[15px] text-fg-muted">
-              {t(
-                "Gratis y sin publicidad. Escanea tickets y sigue tus inversiones en un solo sitio.",
-                "Free and ad-free. Scan receipts and follow your investments in one place.",
-              )}
-            </p>
-            <div className="mt-5 flex flex-col gap-2 min-[420px]:flex-row min-[420px]:justify-center">
-              <Link href={registerWithRef(profile.referralCode)} className={buttonClasses({ size: "lg" })}>
-                {t("Crear mi cuenta", "Create my account")}
-              </Link>
-              <Link href={routes.home} className={buttonClasses({ size: "lg", variant: "secondary" })}>
-                {t("Qué es", "What is")} {site.name}
-              </Link>
-            </div>
-          </div>
-
           <a
             href={reportMailto(legal.email, profile.handle, site.url, lang)}
-            className="mt-8 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3 text-sm text-fg-subtle underline-offset-4 hover:text-fg hover:underline"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3 text-sm text-fg-subtle underline-offset-4 hover:text-fg hover:underline"
           >
             <Flag aria-hidden className="size-4" />
             {t("Denunciar este perfil", "Report this profile")}

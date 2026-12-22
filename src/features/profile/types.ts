@@ -1,5 +1,6 @@
 /** Contrato entre el servidor del perfil y su interfaz. Módulo puro. */
 import type { FrameId, FrameState, MetricId, Metrics } from "./catalog";
+import type { Shareable, ShareChange, ShareSettings } from "./share";
 
 export const HANDLE_RE = /^[a-z0-9](?:[a-z0-9._-]{1,18}[a-z0-9])$/;
 export const RESERVED_HANDLES: readonly string[] = [
@@ -35,6 +36,9 @@ export interface MyProfile {
   /** Cambia cada vez que se sube una foto (para la caché); null sin foto. */
   avatarVersion: number | null;
   referralCode: string;
+  /** Quién sale en su página de invitación: el nombre que ha elegido o su @dirección. null: nadie. */
+  inviteName: string | null;
+  share: ShareSettings;
 }
 
 export interface MilestoneProgress {
@@ -56,6 +60,12 @@ export interface ProfileOverview {
   frames: { id: FrameId; state: FrameState }[];
   /** Personas invitadas que ya usan la app. */
   referrals: number;
+  /** Personas que han creado su cuenta con la invitación y aún no han apuntado nada. */
+  pendingReferrals: number;
+  /** Cuenta recién creada y sin invitación aplicada: aún puede decir quién le invitó. */
+  canClaimInvite: boolean;
+  /** Lo que tiene para enseñar en su perfil público. */
+  shareable: Shareable;
   /** Marcos conseguidos justo en esta carga (para celebrarlos). */
   newlyUnlocked: FrameId[];
 }
@@ -65,9 +75,10 @@ export interface ProfileUpdateInput {
   handle?: string | null;
   isPublic?: boolean;
   frameId?: FrameId;
+  share?: ShareChange;
 }
 
-/** Lo ÚNICO que se enseña a cualquiera en /u/<handle>. Sin correo, importes ni contadores. */
+/** Cabecera de /u/<handle>, la misma para todo el mundo. Lo que comparte va aparte (`share.ts`). */
 export interface PublicProfile {
   handle: string;
   displayName: string;

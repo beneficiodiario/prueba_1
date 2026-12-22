@@ -23,10 +23,12 @@ export interface LedgerProps {
   onRemoveTransfer?: (row: LedgerRow) => void;
   /** Dónde ver los apuntes que no caben. */
   moreHint?: string;
+  /** Enseñar el saldo que deja cada apunte. */
+  showBalance?: boolean;
 }
 
 /** Extracto de una cuenta, propia o compartida. */
-export function Ledger({ rows, total, currency, emptyText, transactionHref, onTransaction, onRemoveTransfer, moreHint }: LedgerProps) {
+export function Ledger({ rows, total, currency, emptyText, transactionHref, onTransaction, onRemoveTransfer, moreHint, showBalance = true }: LedgerProps) {
   const { t } = useI18n();
   return (
     <section aria-labelledby="extracto" className="flex flex-col gap-3">
@@ -47,6 +49,7 @@ export function Ledger({ rows, total, currency, emptyText, transactionHref, onTr
               <LedgerLine
                 row={row}
                 currency={currency}
+                showBalance={showBalance}
                 href={transactionHref?.(row.id)}
                 onOpen={onTransaction && (() => onTransaction(row.id))}
                 onRemove={onRemoveTransfer && (() => onRemoveTransfer(row))}
@@ -67,12 +70,13 @@ export function Ledger({ rows, total, currency, emptyText, transactionHref, onTr
 interface LedgerLineProps {
   row: LedgerRow;
   currency: string;
+  showBalance: boolean;
   href?: string;
   onOpen?: () => void;
   onRemove?: () => void;
 }
 
-function LedgerLine({ row, currency, href, onOpen, onRemove }: LedgerLineProps) {
+function LedgerLine({ row, currency, showBalance, href, onOpen, onRemove }: LedgerLineProps) {
   const { t, locale } = useI18n();
   const details = [row.author, formatDate(row.date, "medium", locale), row.upcoming ? t("previsto", "upcoming") : null, row.subtitle];
   const content = (
@@ -90,10 +94,12 @@ function LedgerLine({ row, currency, href, onOpen, onRemove }: LedgerLineProps) 
         <span className={cn("money block text-[15px] font-semibold", row.deltaCents > 0 ? "text-success-fg" : "text-fg")}>
           {formatMoney(row.deltaCents, currency, { locale, signed: true })}
         </span>
-        <span className="money block text-xs text-fg-subtle">
-          <span className="sr-only">{t("Saldo", "Balance")}: </span>
-          {formatMoney(row.balanceCents, currency, { locale })}
-        </span>
+        {showBalance && (
+          <span className="money block text-xs text-fg-subtle">
+            <span className="sr-only">{t("Saldo", "Balance")}: </span>
+            {formatMoney(row.balanceCents, currency, { locale })}
+          </span>
+        )}
       </span>
     </>
   );

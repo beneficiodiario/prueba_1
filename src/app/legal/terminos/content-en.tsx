@@ -55,7 +55,7 @@ export const sections: LegalSection[] = [
           <li>Check, in read-only mode, the balance of public cryptocurrency wallet addresses.</li>
           <li>
             Personalise your profile with a name, a photo and frames, unlock frames through milestones and events and, if you
-            wish, share a public profile and your invite link.
+            wish, share a public profile, with the data you choose to show on it, and your invite link.
           </li>
           <li>Export your data and delete your account whenever you want.</li>
         </UL>
@@ -160,7 +160,7 @@ export const sections: LegalSection[] = [
       <>
         <P>
           Your profile is private unless you make it public. Whatever you put in a public profile can be seen by anyone who
-          has the link, so think carefully about which photo and name you use.
+          has the link, so think carefully about which photo, name and data you show.
         </P>
         <UL>
           <li>
@@ -168,6 +168,13 @@ export const sections: LegalSection[] = [
             sexual, violent, hateful or discriminatory, that harasses or threatens, that shows other people’s personal data or
             shows minors without permission from those responsible for them, or that impersonates another person, brand or
             entity (including {site.name} and {legal.ownerName}) is not permitted, nor are advertising or misleading links.
+          </li>
+          <li>
+            <strong>Data you show.</strong> If you choose to show accounts, investments or cryptocurrencies, you do so under
+            your own responsibility and only as information about yourself. Do not publish false data to mislead other people
+            or use your profile to raise money, sell signals or recommend investments. If several people use the account, ask
+            for their permission first. {site.name} does not check or endorse that data: whatever you see in a profile was
+            entered by its owner, may be incomplete or false, and is not financial advice or a recommendation to invest.
           </li>
           <li>
             <strong>Reports.</strong> If you see a profile that breaches these rules, write to us at <LegalEmail /> stating

@@ -47,7 +47,7 @@ const sections: LegalSection[] = [
           <li>Consultar en modo solo lectura el saldo de direcciones públicas de wallets de criptomonedas.</li>
           <li>
             Personalizar tu perfil con un nombre, una foto y marcos, conseguir marcos por hitos y eventos y, si quieres,
-            compartir un perfil público y tu enlace de invitación.
+            compartir un perfil público, con los datos que elijas enseñar en él, y tu enlace de invitación.
           </li>
           <li>Exportar tus datos y borrar tu cuenta cuando quieras.</li>
         </UL>
@@ -150,7 +150,7 @@ const sections: LegalSection[] = [
       <>
         <P>
           Tu perfil es privado salvo que tú lo hagas público. Lo que pongas en un perfil público lo puede ver cualquiera
-          que tenga el enlace, así que piensa bien qué foto y qué nombre usas.
+          que tenga el enlace, así que piensa bien qué foto, qué nombre y qué datos enseñas.
         </P>
         <UL>
           <li>
@@ -158,6 +158,14 @@ const sections: LegalSection[] = [
             permiten contenidos sexuales, violentos, de odio, discriminatorios, que acosen o amenacen, que muestren datos
             personales de otras personas o a menores sin permiso de sus responsables, que suplanten a otra persona, marca
             o entidad (incluidos {site.name} y {legal.ownerName}), ni publicidad o enlaces engañosos.
+          </li>
+          <li>
+            <strong>Datos que enseñas.</strong> Si eliges enseñar cuentas, inversiones o criptomonedas, lo haces bajo tu
+            responsabilidad y solo como información tuya. No publiques datos falsos para engañar a otras personas ni uses
+            tu perfil para captar dinero, vender señales o recomendar inversiones. Si la cuenta la usáis varias personas,
+            pídeles permiso antes. {site.name} no comprueba esos datos ni los avala: lo que veas en un perfil lo ha
+            apuntado su titular, puede ser incompleto o falso, y no es asesoramiento financiero ni una recomendación para
+            invertir.
           </li>
           <li>
             <strong>Avisos.</strong> Si ves un perfil que incumple estas normas, escríbenos a <LegalEmail /> indicando su

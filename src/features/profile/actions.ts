@@ -7,7 +7,7 @@ import { runAction } from "@/server/api";
 import { assertRateLimit } from "@/server/rate-limit";
 import { requireUser } from "@/server/session";
 import type { FrameId } from "./catalog";
-import { applyReferral, claimFrame, removeAvatar, updateProfile } from "./server/service";
+import { applyReferral, claimFrame, claimInvite, removeAvatar, updateProfile } from "./server/service";
 import type { MyProfile, ProfileUpdateInput } from "./types";
 
 const PROFILE_PATH = `${routes.app}/perfil`;
@@ -55,5 +55,16 @@ export async function applyReferralAction(code: string): Promise<ActionResult<{ 
     const user = await requireUser();
     await assertRateLimit(`profile:referral:${user.id}`, { limit: 10, windowMs: 60 * 60_000 });
     return applyReferral(user.id, typeof code === "string" ? code.slice(0, 64) : "");
+  });
+}
+
+/** Dice quién le invitó (enlace, @dirección o código) si llegó sin el enlace. Con el motivo si no se puede. */
+export async function claimInviteAction(invite: string): Promise<ActionResult<{ ok: true }>> {
+  return runAction(async () => {
+    const user = await requireUser();
+    await assertRateLimit(`profile:referral:${user.id}`, { limit: 10, windowMs: 60 * 60_000 });
+    await claimInvite(user.id, typeof invite === "string" ? invite : "");
+    revalidatePath(PROFILE_PATH);
+    return { ok: true as const };
   });
 }

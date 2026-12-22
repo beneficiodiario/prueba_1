@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Logo, OwnerMark } from "@/components/brand/logo";
 import { useI18n } from "@/components/i18n/provider";
 import { guideLinks } from "@/components/marketing/guide-links";
+import { ReferralLink } from "@/components/marketing/referral-link";
 import { cn } from "@/lib/cn";
 import { legal, routes, site, social } from "@/lib/site";
 import { CookiePreferencesButton } from "./cookie-preferences-button";
@@ -59,9 +59,9 @@ export function SiteFooter({ className }: { className?: string }) {
       <div className="mx-auto w-full max-w-6xl px-4 pt-14 pb-[calc(var(--safe-bottom)+32px)] sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
           <div className="col-span-2 max-w-sm lg:col-span-1">
-            <Link href={routes.home} aria-label={t(`${site.name}, inicio`, `${site.name}, home`)} className="inline-flex rounded-xl">
+            <ReferralLink href={routes.home} aria-label={t(`${site.name}, inicio`, `${site.name}, home`)} className="inline-flex rounded-xl">
               <Logo size={32} />
-            </Link>
+            </ReferralLink>
             <p className="mt-4 text-sm leading-relaxed text-fg-muted">
               {t(
                 "Gastos, ingresos e inversiones en un solo sitio. Gratis y sin publicidad dentro de la app.",
@@ -92,9 +92,9 @@ export function SiteFooter({ className }: { className?: string }) {
             <ul className="mt-3">
               {appLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className={linkClass}>
+                  <ReferralLink href={l.href} className={linkClass}>
                     {l.label[lang]}
-                  </Link>
+                  </ReferralLink>
                 </li>
               ))}
             </ul>
@@ -105,9 +105,9 @@ export function SiteFooter({ className }: { className?: string }) {
             <ul className="mt-3">
               {accountLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className={linkClass}>
+                  <ReferralLink href={l.href} className={linkClass}>
                     {l.label[lang]}
-                  </Link>
+                  </ReferralLink>
                 </li>
               ))}
             </ul>
@@ -131,9 +131,9 @@ export function SiteFooter({ className }: { className?: string }) {
             <ul className="mt-3">
               {legalLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className={linkClass}>
+                  <ReferralLink href={l.href} className={linkClass}>
                     {l.label[lang]}
-                  </Link>
+                  </ReferralLink>
                 </li>
               ))}
               <li>

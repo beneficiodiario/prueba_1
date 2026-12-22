@@ -13,7 +13,9 @@ import { buttonClasses } from "@/components/ui";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { routes, site } from "@/lib/site";
+import { withReferral } from "@/features/profile/ui-logic";
 import { navLinks } from "./content";
+import { ReferralLink, useReferral } from "./referral-link";
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
@@ -40,16 +42,16 @@ function AuthActions({ stacked = false, onNavigate }: { stacked?: boolean; onNav
         isPending && "opacity-90",
       )}
     >
-      <Link
+      <ReferralLink
         href={routes.login}
         onClick={onNavigate}
         className={buttonClasses({ variant: stacked ? "secondary" : "ghost", size: "sm", fullWidth: stacked })}
       >
         {t("Entrar", "Sign in")}
-      </Link>
-      <Link href={routes.register} onClick={onNavigate} className={buttonClasses({ size: "sm", fullWidth: stacked })}>
+      </ReferralLink>
+      <ReferralLink href={routes.register} onClick={onNavigate} className={buttonClasses({ size: "sm", fullWidth: stacked })}>
         {t("Crear cuenta", "Create account")}
-      </Link>
+      </ReferralLink>
     </div>
   );
 }
@@ -92,7 +94,8 @@ export function SiteHeader() {
   }, [open]);
 
   const close = () => setOpen(false);
-  const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+  const referral = useReferral();
+  const href = (id: string) => (onHome ? `#${id}` : withReferral(`/#${id}`, referral));
 
   return (
     <header className="pt-safe sticky top-0 z-40 px-3 sm:px-4">
@@ -103,10 +106,10 @@ export function SiteHeader() {
         )}
       >
         <div className="flex h-[60px] items-center gap-1 pr-1.5 sm:gap-2 pl-4 sm:pl-5">
-          <Link href={routes.home} aria-label={t(`${site.name}, inicio`, `${site.name}, home`)} className="mr-auto inline-flex rounded-xl">
+          <ReferralLink href={routes.home} aria-label={t(`${site.name}, inicio`, `${site.name}, home`)} className="mr-auto inline-flex rounded-xl">
             {/* A 360 px caben justos logo, idioma, tema y menú; por debajo, solo el icono. */}
             <Logo size={30} className="max-[359px]:[&>svg]:hidden" />
-          </Link>
+          </ReferralLink>
 
           <nav aria-label={t("Secciones", "Sections")} className="hidden lg:block">
             <ul className="flex items-center gap-1">

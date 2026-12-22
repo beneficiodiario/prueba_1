@@ -186,7 +186,11 @@ describe("textos legales", () => {
   it("perfil: la privacidad explica qué enseña el perfil público, la foto y las invitaciones", () => {
     const text = publicTexts.privacidad;
     expect(text).toMatch(/privado por defecto/);
-    expect(text).toMatch(/Nunca muestra tu correo, importes/);
+    expect(text).toMatch(/Tus números no se enseñan salvo que tú lo elijas/);
+    expect(text).toMatch(/quien no haya iniciado sesión ve solo los nombres/);
+    expect(text).toMatch(/Ningún importe, cantidad ni porcentaje/);
+    expect(text).toMatch(/Nunca muestra tu correo, tus notas, las fotos de tus tickets, las direcciones ni los nombres de tus wallets/);
+    expect(text).toMatch(/aunque tu perfil sea privado/);
     expect(text).toMatch(/256 × 256/);
     expect(text).toMatch(/nunca quiénes/);
     expect(text).toMatch(/no usamos cookies/);
@@ -199,6 +203,8 @@ describe("textos legales", () => {
     expect(text).toMatch(/Fotos y nombres aceptables/);
     expect(text).toContain(`escríbenos a ${legal.email}`);
     expect(text).toMatch(/Podemos hacer privado un perfil, quitar su foto/);
+    expect(text).toMatch(/no comprueba esos datos ni los avala/);
+    expect(text).toMatch(/no es asesoramiento financiero ni una recomendación para\s+invertir/);
     expect(text).toMatch(/no tienen valor económico/);
     expect(text).toMatch(/pueden\s+cambiar o retirarse/);
     expect(text).toMatch(/la tienda aún no está abierta/);

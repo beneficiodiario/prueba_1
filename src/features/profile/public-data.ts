@@ -1,6 +1,10 @@
 import "server-only";
 import { cache } from "react";
+import { describeError } from "@/server/api";
+import type { Referrer } from "./server/referrals";
 import { findReferrer, getPublicAvatar, getPublicProfile } from "./server/service";
+import { getSharedNumbers, getSharedOutline, isOwnProfile } from "./server/shared-view";
+import { toOverview, type SharedOutline, type SharedOverview } from "./share";
 import { HANDLE_RE, type PublicProfile } from "./types";
 import { parseReferralParam } from "./ui-logic";
 import { photoDataUri } from "./components/og-cards";
@@ -27,6 +31,30 @@ export const loadPublicProfile = cache(async (raw: string): Promise<PublicProfil
   return getPublicProfile(handle);
 });
 
+export interface SharedData {
+  /** Con sesión: los números, sin los movimientos (van en la página de cada cuenta). */
+  numbers: SharedOverview | null;
+  /** Sin sesión: solo nombres. */
+  outline: SharedOutline | null;
+  isOwn: boolean;
+  /** Comparte algo, pero no se ha podido leer. */
+  failed: boolean;
+}
+
+/** Lo que enseña un perfil a quien lo mira. `viewerId` es null si no tiene sesión: entonces no hay números. */
+export async function loadSharedData(handle: string, viewerId: string | null): Promise<SharedData> {
+  const nothing: SharedData = { numbers: null, outline: null, isOwn: false, failed: false };
+  try {
+    if (!viewerId) return { ...nothing, outline: await getSharedOutline(handle) };
+    const [numbers, isOwn] = await Promise.all([getSharedNumbers(viewerId, handle), isOwnProfile(viewerId, handle)]);
+    return { ...nothing, numbers: numbers && toOverview(numbers), isOwn };
+  } catch (error) {
+    // El perfil se ve igual: solo faltan los datos.
+    console.error("[perfil] No se pudo leer lo compartido:", describeError(error));
+    return { ...nothing, failed: true };
+  }
+}
+
 /** Foto pública lista para la imagen de compartir (PNG en data URI) o null. */
 export async function loadPublicPhoto(profile: PublicProfile): Promise<string | null> {
   if (profile.avatarVersion === null) return null;
@@ -37,25 +65,33 @@ export async function loadPublicPhoto(profile: PublicProfile): Promise<string | 
   }
 }
 
-/**
- * Invitación: código válido y nombre de quien invita (null si su perfil no es público ahora mismo
- * o el código no existe). Un fallo del servidor no rompe la página: se muestra el texto genérico.
- */
-export const loadInvite = cache(async (raw: string): Promise<{ code: string | null; referrer: string | null }> => {
+export interface Invite {
+  /** Código con el que viaja la invitación hasta el registro. null: el enlace no es de nadie. */
+  code: string | null;
+  /** Nombre de quien invita, si ha elegido uno. */
+  referrer: string | null;
+  /** Su perfil, si es público. */
+  profile: Referrer["profile"];
+  /** Lo ha abierto quien invita. */
+  isOwn: boolean;
+}
+
+const NO_INVITE: Invite = { code: null, referrer: null, profile: null, isOwn: false };
+
+/** Quién invita con ese enlace (código o dirección). Un fallo del servidor no rompe la página: texto genérico. */
+export const loadInvite = cache(async (raw: string, viewerId: string | null = null): Promise<Invite> => {
   let decoded = raw;
   try {
     decoded = decodeURIComponent(raw);
   } catch {
     // Se queda tal cual y no pasará la validación.
   }
-  const code = parseReferralParam(decoded);
-  if (!code) return { code: null, referrer: null };
   try {
-    const found = await findReferrer(code);
-    if (!found) return { code: null, referrer: null };
-    return { code, referrer: found.displayName?.trim() || null };
+    const found = await findReferrer(decoded);
+    if (!found) return NO_INVITE;
+    return { code: found.code, referrer: found.name, profile: found.profile, isOwn: found.ownerId === viewerId };
   } catch {
     // Sin poder comprobarlo, el código se conserva: lo validará el servidor al aplicarlo.
-    return { code, referrer: null };
+    return { ...NO_INVITE, code: parseReferralParam(decoded) };
   }
 });

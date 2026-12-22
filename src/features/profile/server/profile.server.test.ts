@@ -20,9 +20,11 @@ import {
 } from "./avatar";
 import { GLOBAL_AVATAR_BYTES_KEY, handleKey, profileKey, referralCodeKey } from "./keys";
 import { PUBLIC_CACHE_TTL_MS, clearPublicCaches } from "./public-cache";
+import { REFERRAL_MAX_ACCOUNT_AGE_MS } from "./referrals";
 import {
   applyReferral,
   claimFrame,
+  claimInvite,
   findReferrer,
   getAvatar,
   getHeaderProfile,
@@ -366,7 +368,7 @@ describe("invitaciones", () => {
     const otherCode = await codeOf(other);
 
     const old = await createTestUser();
-    await setAccountCreatedAt(old, Date.now() - 25 * 60 * 60 * 1000);
+    await setAccountCreatedAt(old, Date.now() - REFERRAL_MAX_ACCOUNT_AGE_MS - 60_000);
     expect(await applyReferral(old, code)).toEqual({ applied: false });
 
     const fresh = await createTestUser();
@@ -405,19 +407,83 @@ describe("invitaciones", () => {
     expect((await getProfileOverview(referrer, account)).referrals).toBe(1);
   });
 
-  it("la página de invitación solo enseña el nombre si el perfil es público AHORA", async () => {
+  it("la página de invitación dice quién invita con lo que ha elegido, nunca con el nombre de la cuenta", async () => {
     const referrer = await createTestUser({ name: "Nombre Real Completo" });
     const code = await codeOf(referrer);
-    expect(await findReferrer(code)).toEqual({ displayName: null });
-    // Un nombre elegido pero con el perfil privado no se enseña.
+    expect(await findReferrer(code)).toEqual({ ownerId: referrer, code, name: null, profile: null });
+    await updateProfile(referrer, account, { handle: "invita-ana" });
+    expect((await findReferrer(code))?.name).toBe("@invita-ana");
     await updateProfile(referrer, account, { displayName: "Ana" });
-    expect(await findReferrer(code)).toEqual({ displayName: null });
-    await updateProfile(referrer, account, { handle: "invita-ana", isPublic: true });
-    expect(await findReferrer(code)).toEqual({ displayName: "Ana" });
-    // Al volver a privado deja de enseñarse al momento en esta instancia (la caché se olvida).
+    // El nombre sí sale con el perfil privado; la foto, el marco y el enlace al perfil, no.
+    expect(await findReferrer(code)).toEqual({ ownerId: referrer, code, name: "Ana", profile: null });
+    await updateProfile(referrer, account, { isPublic: true });
+    expect((await findReferrer(code))?.profile).toEqual({ handle: "invita-ana", frameId: expect.any(String), avatarVersion: null });
+    // Al volver a privado se nota al momento en esta instancia (la caché se olvida).
     await updateProfile(referrer, account, { isPublic: false });
-    expect(await findReferrer(code)).toEqual({ displayName: null });
+    expect((await findReferrer(code))?.profile).toBeNull();
     expect(await findReferrer("zzzzzzzz")).toBeNull();
+  });
+
+  it("quien publicó sin elegir nombre no enseña el de su cuenta al volver a privado", async () => {
+    const referrer = await createTestUser();
+    const code = await codeOf(referrer);
+    await updateProfile(referrer, account, { handle: "sin-elegir", isPublic: true });
+    expect((await findReferrer(code))?.name).toBe(account.name);
+    await updateProfile(referrer, account, { isPublic: false });
+    expect((await findReferrer(code))?.name).toBe("@sin-elegir");
+  });
+
+  it("una dirección que se quedó a nombre de alguien que ya no la usa no invita por nadie", async () => {
+    const referrer = await createTestUser();
+    await updateProfile(referrer, account, { handle: "suelta-nueva" });
+    await kv.set(handleKey("suelta-vieja"), referrer);
+    expect(await findReferrer("suelta-vieja")).toBeNull();
+    expect(await applyReferral(await createTestUser(), "suelta-vieja")).toEqual({ applied: false });
+  });
+
+  it("la dirección pública y los enlaces enteros también invitan", async () => {
+    const referrer = await createTestUser();
+    const code = await codeOf(referrer);
+    await updateProfile(referrer, account, { handle: "popular" });
+    expect(await findReferrer("Popular")).toMatchObject({ ownerId: referrer, code });
+    for (const written of ["popular", "@popular", "https://app.example.test/u/popular", "https://app.example.test/r/popular?utm=x", `app.example.test/r/${code}/`]) {
+      expect(await applyReferral(await createTestUser(), written), written).toEqual({ applied: true });
+    }
+    expect(await getProfileOverview(referrer, account)).toMatchObject({ referrals: 0, pendingReferrals: 5 });
+    // Al cambiar de dirección, la vieja deja de ser suya y el código sigue valiendo.
+    await updateProfile(referrer, account, { handle: "otra-popular" });
+    expect(await findReferrer("popular")).toBeNull();
+    expect(await findReferrer("otra-popular")).toMatchObject({ code });
+  });
+
+  it("nadie puede quedarse como dirección el código de otra persona", async () => {
+    const referrer = await createTestUser();
+    const code = await codeOf(referrer);
+    const thief = await createTestUser();
+    await codeOf(thief);
+    const error = await expectApiError(updateProfile(thief, account, { handle: code }), 409);
+    expect(error.message).not.toMatch(/código/);
+    expect(await findReferrer(code)).toMatchObject({ ownerId: referrer });
+  });
+
+  it("decir a mano quién te invitó: funciona una vez y explica por qué no", async () => {
+    const referrer = await createTestUser();
+    const code = await codeOf(referrer);
+    const invitee = await createTestUser();
+    expect((await getProfileOverview(invitee, account)).canClaimInvite).toBe(true);
+    expect((await expectApiError(claimInvite(invitee, "nadie-se-llama-asi"), 400)).message).toMatch(/No encontramos/);
+    expect((await expectApiError(claimInvite(invitee, await codeOf(invitee)), 400)).message).toMatch(/es el tuyo/);
+    await claimInvite(invitee, code);
+    expect((await getProfileOverview(invitee, account)).canClaimInvite).toBe(false);
+    expect((await expectApiError(claimInvite(invitee, code), 409)).message).toMatch(/Ya nos habías dicho/);
+    expect(await getProfileOverview(referrer, account)).toMatchObject({ referrals: 0, pendingReferrals: 1 });
+    await createTransaction(invitee, expense());
+    expect(await getProfileOverview(referrer, account)).toMatchObject({ referrals: 1, pendingReferrals: 0 });
+
+    const old = await createTestUser();
+    await setAccountCreatedAt(old, Date.now() - REFERRAL_MAX_ACCOUNT_AGE_MS - 60_000);
+    expect((await getProfileOverview(old, account)).canClaimInvite).toBe(false);
+    expect((await expectApiError(claimInvite(old, code), 400)).message).toMatch(/primera semana/);
   });
 
   it("carrera con la baja de quien invita (después de escribir): no deja rastro y puede usar otro código", async () => {
@@ -563,6 +629,7 @@ describe("baja y exportación", () => {
       referralCode: expect.stringMatching(/^[a-hj-np-z2-9]{8}$/),
       joinedWithInvitation: true,
       referrals: { counted: 0, total: 1 },
+      publicData: { accounts: [], concepts: false, investments: false, operations: false, wallets: false },
     });
     const text = JSON.stringify(json.profile);
     expect(text).not.toContain(referrer);
@@ -571,7 +638,7 @@ describe("baja y exportación", () => {
 });
 
 describe("coste en órdenes", () => {
-  it("cabecera: 1; perfil público: 2; foto pública: 2; página del perfil: 6", async () => {
+  it("cabecera: 1; perfil público: 2; foto pública: 2; página del perfil: 7 (8 en una cuenta nueva)", async () => {
     clearPublicCaches();
     const userId = await publicUser("medida");
     await setAvatar(userId, await photoWithExif());
@@ -579,7 +646,10 @@ describe("coste en órdenes", () => {
     expect((await countCommands(() => getHeaderProfile(userId))).calls).toHaveLength(1);
     expect((await countCommands(() => getPublicProfile("medida"))).calls).toHaveLength(2);
     expect((await countCommands(() => getPublicAvatar("medida"))).calls).toHaveLength(2);
-    expect((await countCommands(() => getProfileOverview(userId, account))).calls).toHaveLength(6);
+    expect((await countCommands(() => getProfileOverview(userId, account))).calls).toHaveLength(8);
+    const raw = await kv.get<Record<string, unknown>>(profileKey(userId));
+    await kv.set(profileKey(userId), { ...raw, memberSince: "2025-01" });
+    expect((await countCommands(() => getProfileOverview(userId, account))).calls).toHaveLength(7);
     expect((await countCommands(() => getPublicProfile("no-existe"))).calls).toHaveLength(1);
     expect((await countCommands(() => getPublicProfile("NO VALE"))).calls).toHaveLength(0);
   });
@@ -597,7 +667,8 @@ describe("páginas públicas: caché en memoria (sin coste en Redis al repetir)"
     expect((await countCommands(() => getPublicProfile("desconocida"))).calls).toHaveLength(1);
     expect((await countCommands(() => getPublicAvatar("desconocida"))).calls).toHaveLength(1);
     expect((await countCommands(() => findReferrer(code))).calls).toHaveLength(2);
-    expect((await countCommands(() => findReferrer("zzzzzzzz"))).calls).toHaveLength(1);
+    // Puede ser un código o una dirección: se miran los dos.
+    expect((await countCommands(() => findReferrer("zzzzzzzz"))).calls).toHaveLength(2);
 
     // 50 visitas anónimas más de cada cosa: ninguna orden.
     const repeated = await countCommands(async () => {
@@ -677,7 +748,7 @@ describe("moderación", () => {
     clearPublicCaches();
     expect(await getPublicProfile("retirado")).toBeNull();
     expect(await getPublicAvatar("retirado")).toBeNull();
-    expect(await findReferrer(code)).toEqual({ displayName: null });
+    expect(await findReferrer(code)).toMatchObject({ name: null, profile: null });
 
     // Restaurado (`--restaurar`): vuelve a poder publicarlo.
     await kv.set(profileKey(userId), { ...raw, moderated: false, isPublic: false });
