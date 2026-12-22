@@ -38,6 +38,15 @@ export function OwnerLink() {
   );
 }
 
+/** Enlace a la página de un tercero. */
+export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-fg underline underline-offset-4">
+      {children}
+    </a>
+  );
+}
+
 /** Párrafo y listas con el estilo de los textos legales. */
 export function P({ children }: { children: ReactNode }) {
   return <p className="mt-4 first:mt-0">{children}</p>;

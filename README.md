@@ -287,7 +287,7 @@ npm run cap:ios       # solo en un Mac
 - Topes contra el abuso: 5 correos cada 15 minutos y 12 al día por dirección y conexión, 30 al día por conexión y 280 al día en total; 120 tickets con foto y 20 MB por persona, 150 MB de fotos en total; una sola cuenta por correo aunque dos altas lleguen a la vez.
 - El modo demo («Ver mi código») solo existe en local: nunca en Vercel, ni con correo real, ni en un servidor con dirección pública o con la base de datos en la nube en modo producción.
 - Al borrar una cuenta se eliminan sus datos, sus fotos, sus sesiones y sus credenciales; un segundo barrido recoge cualquier escritura que estuviera en marcha.
-- Cabeceras estrictas: CSP solo del propio origen, sin scripts ni analítica de terceros, HSTS, `frame-ancestors 'none'`, `Permissions-Policy` (solo cámara).
+- Cabeceras estrictas: CSP solo del propio origen, sin scripts ni analítica de terceros (única excepción, las guías públicas si se encienden los anuncios: [docs/adsense.md](docs/adsense.md)), HSTS, `frame-ancestors 'none'`, `Permissions-Policy` (solo cámara).
 - Las llamadas externas (precios, cadenas, IA opcional, Brevo) las hace el servidor y solo envían lo imprescindible.
 - Wallets en solo lectura: la app detecta y bloquea frases semilla y claves privadas.
 - El service worker nunca guarda HTML, datos de la API ni nada privado.

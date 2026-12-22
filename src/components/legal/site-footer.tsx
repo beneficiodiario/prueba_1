@@ -64,8 +64,8 @@ export function SiteFooter({ className }: { className?: string }) {
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-fg-muted">
               {t(
-                "Gastos, ingresos e inversiones en un solo sitio. Gratis y sin publicidad.",
-                "Expenses, income and investments in one place. Free and ad-free.",
+                "Gastos, ingresos e inversiones en un solo sitio. Gratis y sin publicidad dentro de la app.",
+                "Expenses, income and investments in one place. Free, with no advertising inside the app.",
               )}
             </p>
             <p className="mt-3 text-sm text-fg-muted">

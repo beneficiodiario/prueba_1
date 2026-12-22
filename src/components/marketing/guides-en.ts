@@ -11,12 +11,12 @@ export const guidesEn: readonly Guide[] = [
   {
     path: routes.guides.expenses,
     label: "Expense tracking",
-    title: `Free expense tracker app with no ads · ${site.name}`,
+    title: `Free expense tracker app, no bank connection · ${site.name}`,
     description:
-      "Log expenses and income, give them a category and a budget, and see where your money goes each month. Free, ad-free and with no bank connection.",
+      "Log expenses and income, give them a category and a budget, and see where your money goes each month. Free, and without giving access to your bank.",
     heading: "Track your expenses without connecting your bank",
     intro: `${site.name} is a free app for logging expenses and income and seeing where your money goes each month. It doesn't connect to your bank: you enter the data yourself, by hand or with a photo of the receipt.`,
-    updated: UPDATED,
+    updated: "2026-12-22",
     sections: [
       {
         title: "What you can keep track of",
@@ -46,14 +46,14 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "Your data",
         paragraphs: [
-          "There are no ads and no third-party trackers. From Settings you can download everything as JSON, your transactions as CSV to open in a spreadsheet, or delete your account.",
+          "Inside the app there are no ads and no third-party trackers. From Settings you can download everything as JSON, your transactions as CSV to open in a spreadsheet, or delete your account.",
         ],
       },
     ],
     faq: [
       {
         question: "Is the app really free?",
-        answer: `Yes. ${site.name} doesn't charge, doesn't show ads and doesn't sell your data. All you need to use it is an email address.`,
+        answer: `Yes. ${site.name} doesn't charge, doesn't show ads inside the app and doesn't sell your data. All you need to use it is an email address.`,
       },
       {
         question: "Do I have to give my bank login details?",

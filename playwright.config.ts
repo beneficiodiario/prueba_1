@@ -66,6 +66,8 @@ export default defineConfig({
           AVATAR_UPLOADS_PER_IP_DAY: "500",
           NEXT_PUBLIC_APP_URL: baseURL,
           BETTER_AUTH_URL: baseURL,
+          // Anuncios encendidos con un bloque inventado: el script de Google se sustituye en las pruebas.
+          ADSENSE_SLOT: "1234567890",
           BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-0001",
         },
       },

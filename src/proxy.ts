@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+import { NATIVE_UA_MARKER } from "@/components/pwa/platform";
+import { ADS_NONCE_HEADER, adSlot, isAdPath } from "@/lib/ads";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
+import { adsCsp, APP_CSP } from "@/lib/csp";
 import { LANG_COOKIE, LANG_COOKIE_MAX_AGE, langFromHeaders, translator } from "@/lib/i18n";
 import { clientIpFrom } from "@/lib/client-ip";
 import { isPublicLimitedPath, takePublicHit } from "@/server/public-limit";
@@ -9,12 +12,15 @@ import { isPublicLimitedPath, takePublicHit } from "@/server/public-limit";
  * - `/en` y `/es`: puerta de entrada con el idioma ya elegido (para enlazar desde el portal).
  * - Páginas públicas sin sesión (perfil, invitación, sus imágenes y la foto pública): límite
  *   por IP en memoria ANTES de pintar nada ni tocar Redis (ver `src/server/public-limit.ts`).
+ * - Guías públicas: ponen aquí su política de seguridad, porque son las únicas que pueden llevar
+ *   anuncios (ver `src/lib/ads.ts`).
  * - Zona privada: comprobación optimista; si no hay cookie de sesión, redirige al login sin
  *   llegar a renderizar. La validación real de la sesión se hace siempre en el servidor
  *   (`requireUser`), nunca aquí.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (isAdPath(pathname)) return guideResponse(request);
   if (pathname === "/en" || pathname === "/es") {
     const url = request.nextUrl.clone();
     url.pathname = "/";
@@ -31,8 +37,7 @@ export function proxy(request: NextRequest) {
     });
   }
 
-  const hasSessionCookie = Boolean(getSessionCookie(request, { cookiePrefix: AUTH_COOKIE_PREFIX }));
-  if (!hasSessionCookie) {
+  if (!hasSessionCookie(request)) {
     const url = request.nextUrl.clone();
     const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
     url.pathname = "/login";
@@ -42,6 +47,40 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
+const hasSessionCookie = (request: NextRequest): boolean => Boolean(getSessionCookie(request, { cookiePrefix: AUTH_COOKIE_PREFIX }));
+
+function guideResponse(request: NextRequest): NextResponse {
+  const native = request.headers.get("user-agent")?.includes(NATIVE_UA_MARKER) ?? false;
+  const withAds = adSlot() !== null && !native && !hasSessionCookie(request);
+  const headers = new Headers(request.headers);
+  // Nunca se acepta la que llegue de fuera.
+  headers.delete(ADS_NONCE_HEADER);
+  let csp = APP_CSP;
+  if (withAds) {
+    const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+    csp = adsCsp(nonce);
+    headers.set(ADS_NONCE_HEADER, nonce);
+    // Next lee de aquí el nonce para sus propios scripts.
+    headers.set("Content-Security-Policy", csp);
+  }
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
+}
+
+// Los valores tienen que ser literales: Next los lee al compilar. Un test comprueba que están todas las guías.
 export const config = {
-  matcher: ["/en", "/es", "/app/:path*", "/u/:path*", "/r/:path*", "/unirse/:path*", "/api/public/:path*"],
+  matcher: [
+    "/en",
+    "/es",
+    "/app/:path*",
+    "/u/:path*",
+    "/r/:path*",
+    "/unirse/:path*",
+    "/api/public/:path*",
+    "/control-de-gastos",
+    "/escanear-tickets",
+    "/seguimiento-de-inversiones",
+    "/dividir-gastos",
+  ],
 };

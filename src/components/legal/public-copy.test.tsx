@@ -11,7 +11,7 @@ import TerminosPage from "@/app/legal/terminos/page";
 import { faq, heroCopy, pillars, privacyPoints, steps } from "@/components/marketing/content";
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/components/marketing/llms";
 import { legal } from "@/lib/site";
-import { cookieInventory } from "./legal-data";
+import { adCookies, cookieInventory } from "./legal-data";
 import { SiteFooter } from "./site-footer";
 
 /**
@@ -85,7 +85,9 @@ describe("texto público", () => {
 
   it.each(Object.keys(publicTexts))("%s: no ofrece inicio de sesión con Google ni con X", (name) => {
     const text = publicTexts[name];
-    expect(text).not.toMatch(/Google/);
+    expect(text).not.toMatch(/(entra\w*|acced\w*|contin\w*|sesión|cuenta) (con|de|en) Google|con Google o/i);
+    // Google solo aparece donde se explican los anuncios de las guías.
+    if (name !== "privacidad" && name !== "cookies") expect(text).not.toMatch(/Google/);
     expect(text).not.toMatch(/X \(Twitter\)|Twitter|Continuar con X|con X\b|Google o X/);
   });
 
@@ -143,9 +145,22 @@ describe("textos legales", () => {
 
   it("la política de cookies muestra exactamente el inventario", () => {
     const cookies = html.cookies;
-    for (const c of cookieInventory) expect(cookies).toContain(c.name);
+    for (const c of [...cookieInventory, ...adCookies]) expect(cookies).toContain(c.name);
     expect(cookies).not.toContain("caudal.state");
-    expect(cookies.match(/<tr class="align-top">/g)).toHaveLength(cookieInventory.length);
+    expect(cookies.match(/<tr class="align-top">/g)).toHaveLength(cookieInventory.length + adCookies.length);
+  });
+
+  it("los anuncios de las guías: qué exige Google que diga la privacidad y dónde no hay", () => {
+    for (const name of ["privacidad", "cookies"]) {
+      expect(publicTexts[name], name).toMatch(/Google y otros proveedores externos usan cookies para mostrar anuncios basados en tus visitas anteriores/);
+      expect(html[name], name).toContain("https://myadcenter.google.com/");
+      expect(html[name], name).toContain("https://policies.google.com/technologies/partner-sites");
+    }
+    expect(publicTexts["términos"]).toContain("no muestra publicidad dentro de la aplicación");
+    // Con anuncios en las guías, ningún texto puede prometer que no los hay en ningún sitio.
+    for (const [name, text] of Object.entries(publicTexts)) {
+      expect(text, name).not.toMatch(/(sin (anuncios|publicidad)|no (muestra|tiene) (anuncios|publicidad))(?! (dentro|ni rastreadores|ni analítica))/i);
+    }
   });
 
   it("los términos mantienen el aviso de que no es asesoramiento y la ley aplicable", () => {

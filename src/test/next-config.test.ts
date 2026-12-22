@@ -5,8 +5,9 @@ async function headersFor(nodeEnv: string) {
   vi.resetModules();
   const { default: config } = await import("../../next.config");
   const rules = (await config.headers?.()) ?? [];
-  const all = rules.find((r) => r.source === "/:path*");
-  return new Map((all?.headers ?? []).map((h) => [h.key, h.value]));
+  // Las que valen para todo el sitio: la CSP va en su propia regla, que deja fuera las guías (ver ads.test.ts).
+  const all = rules.filter((r) => r.source === "/:path*" || r.source.startsWith("/((?!"));
+  return new Map(all.flatMap((r) => r.headers).map((h) => [h.key, h.value]));
 }
 
 afterEach(() => {

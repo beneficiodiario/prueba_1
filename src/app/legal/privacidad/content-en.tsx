@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { legalDataFor } from "@/components/legal/legal-data-i18n";
 import { retention } from "@/components/legal/legal-data";
-import { H3, LegalEmail, OwnerLink, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
+import { ExternalLink, H3, LegalEmail, OwnerLink, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
 import { ownerDescriptionFor, routes, site } from "@/lib/site";
 
 /** Traducción de cortesía de `page.tsx`: mismas secciones, en el mismo orden y con los mismos ids. */
@@ -284,7 +284,7 @@ export const sections: LegalSection[] = [
           that stores your data and that the impact on your privacy is minimal; you can object by writing to <LegalEmail />.
         </P>
         <P>
-          We do not use your data for advertising, we do not sell it and we do not make decisions based solely on automated
+          We do not use your account data for advertising, we do not sell it and we do not make decisions based solely on automated
           processing that produce legal effects concerning you or similarly significantly affect you (art. 22 GDPR). The
           categories suggested when a receipt is read are only suggestions that you confirm or change.
         </P>
@@ -337,6 +337,43 @@ export const sections: LegalSection[] = [
         <P>
           In addition, we may disclose data to judges, courts, the Public Prosecutor’s Office or the competent authorities when
           required by law.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "publicidad",
+    title: "Ads in the public guides",
+    content: (
+      <>
+        <P>
+          The public guides may show Google AdSense ads to people who visit them without being signed in. While you are signed
+          in, no advertising code is loaded, so <strong>nothing you store in {site.name}</strong> (your email, your
+          transactions, your investments or your wallets) reaches Google or the advertisers.
+        </P>
+        <UL>
+          <li>
+            <strong>What is processed:</strong> your IP address, cookie identifiers, browser and device data, the page you are
+            viewing and how you interact with the ad. Google and other third-party vendors use cookies to show ads based on your
+            previous visits to this site or to others.
+          </li>
+          <li>
+            <strong>Legal basis:</strong> your consent (art. 6(1)(a) GDPR), which a message asks for before the cookies are
+            used. You can reject it and still read the guide, or withdraw it at any time from “Cookie preferences” in the footer
+            of the guide.
+          </li>
+          <li>
+            <strong>Who receives it:</strong> Google Ireland Limited, which decides on that data as an independent controller,
+            and the vendors you accept in the message. They may process it outside the European Economic Area with the safeguards
+            described in the next section.
+          </li>
+        </UL>
+        <P>
+          Google explains how it uses this information on{" "}
+          <ExternalLink href="https://policies.google.com/technologies/partner-sites">its page for partner sites</ExternalLink>,
+          and you can turn off personalised ads in{" "}
+          <ExternalLink href="https://myadcenter.google.com/">My Ad Center</ExternalLink>. The list of cookies and their
+          duration is in the <Link href={routes.legal.cookies}>Cookie policy</Link>.
         </P>
       </>
     ),
@@ -525,7 +562,7 @@ export const sections: LegalSection[] = [
           </li>
           <li>Passwords, if you create them, stored only as a hash with a resistant key derivation function.</li>
           <li>Signed session cookie, inaccessible to JavaScript (HttpOnly), with SameSite=Lax and marked as secure.</li>
-          <li>Strict content security policy: no third-party scripts or analytics tools are loaded.</li>
+          <li>Strict content security policy: no third-party scripts or analytics tools are loaded in the application.</li>
           <li>
             Data isolation: every query is limited to the signed-in account; receipt photos are only served to their owner after
             checking the session, and the profile photo is only shown to other people if you make your profile public.

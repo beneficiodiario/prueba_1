@@ -184,3 +184,38 @@ export const cookieInventory: readonly CookieEntry[] = [
     owner: own,
   },
 ];
+
+/**
+ * Cookies que puede crear la red de anuncios en las guías, si se acepta su mensaje. Nombres y plazos
+ * publicados por Google: https://business.safety.google/adscookies/ (revisado el 22-12-2026).
+ */
+export const adCookies: readonly CookieEntry[] = [
+  {
+    name: "__gads, __gpi",
+    purpose: "Muestran anuncios, miden su resultado y limitan las veces que ves el mismo.",
+    type: "Cookie de publicidad",
+    duration: "13 meses",
+    owner: "Google (AdSense), en el dominio beneficiodiario.com",
+  },
+  {
+    name: "__eoi",
+    purpose: "Seguridad: detecta clics y visitas fraudulentos en los anuncios.",
+    type: "Cookie de publicidad (seguridad)",
+    duration: "6 meses",
+    owner: "Google (AdSense), en el dominio beneficiodiario.com",
+  },
+  {
+    name: "IDE, id, DSID",
+    purpose: "Eligen y miden los anuncios que ves en distintas webs. Permiten personalizarlos si lo aceptas.",
+    type: "Cookie de publicidad de terceros",
+    duration: "13 meses (DSID, 2 semanas)",
+    owner: "Google, en el dominio doubleclick.net",
+  },
+  {
+    name: "FCCDCF, FCNEC",
+    purpose: "Recuerdan lo que elegiste en el mensaje de consentimiento de los anuncios.",
+    type: "Cookie técnica del mensaje de consentimiento",
+    duration: "13 meses y 1 año",
+    owner: "Google, en el dominio beneficiodiario.com",
+  },
+];
