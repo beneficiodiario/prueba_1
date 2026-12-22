@@ -10,6 +10,7 @@ import PrivacidadPage from "@/app/legal/privacidad/page";
 import TerminosPage from "@/app/legal/terminos/page";
 import { faq, heroCopy, pillars, privacyPoints, steps } from "@/components/marketing/content";
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/components/marketing/llms";
+import { INTEREST_LINKS } from "@/features/links/catalog";
 import { legal } from "@/lib/site";
 import { adCookies, cookieInventory } from "./legal-data";
 import { SiteFooter } from "./site-footer";
@@ -161,6 +162,17 @@ describe("textos legales", () => {
     for (const [name, text] of Object.entries(publicTexts)) {
       expect(text, name).not.toMatch(/(sin (anuncios|publicidad)|no (muestra|tiene) (anuncios|publicidad))(?! (dentro|ni rastreadores|ni analítica))/i);
     }
+  });
+
+  it("los enlaces de invitación: los textos legales y la portada avisan de la comisión, y nada dice que los recomendemos", () => {
+    for (const name of ["aviso legal", "términos"]) {
+      expect(publicTexts[name], name).toMatch(/si te das de alta con ellos, BeneficioDiario puede recibir una comisión de esa empresa, sin coste para ti/);
+    }
+    expect(publicTexts["aviso legal"]).toMatch(/ni respaldo\. La única excepción es la relación con las empresas de los enlaces de invitación/);
+    expect(publicTexts.privacidad).toMatch(/cuántas veces al día se pulsa cada enlace de «Links de interés»: solo el total, nunca quién lo ha pulsado/);
+    expect(faq.find((f) => f.question === "¿Es asesoramiento financiero?")?.answer).toMatch(/enlace de invitación por el que BeneficioDiario puede recibir una comisión/);
+    const linksPage = readFileSync(path.resolve(process.cwd(), "src/app/(app)/app/links/page.tsx"), "utf8");
+    expect(`${linksPage} ${JSON.stringify(INTEREST_LINKS)}`).not.toMatch(/recomend|recommend/i);
   });
 
   it("los términos mantienen el aviso de que no es asesoramiento y la ley aplicable", () => {

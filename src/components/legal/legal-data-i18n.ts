@@ -86,6 +86,7 @@ const en: LegalData = {
     "mempool.space and blockstream.info (Bitcoin)",
     "litecoinspace.org, BlockCypher and Blockchair (Litecoin and Dogecoin)",
     "Blockscout instances and each network’s public RPC nodes (Ethereum and the other supported EVM networks)",
+    "the public Hyperliquid API, api.hyperliquid.xyz (balances on the Hyperliquid exchange)",
     "Hedera Mirror Node (Hedera)",
     "public Solana RPC nodes",
     "public XRP Ledger servers",

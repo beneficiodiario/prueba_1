@@ -111,7 +111,9 @@ const sections: LegalSection[] = [
         <P>
           Las marcas, nombres comerciales y logotipos de terceros que puedan aparecer (por ejemplo, de criptomonedas,
           empresas cotizadas, fabricantes de wallets o fuentes de datos de mercado) pertenecen a sus respectivos
-          titulares y se citan solo con fines descriptivos, sin que ello implique relación, patrocinio ni respaldo.
+          titulares y se citan solo con fines descriptivos, sin que ello implique relación, patrocinio ni respaldo. La
+          única excepción es la relación con las empresas de los enlaces de invitación, que se explica en el apartado
+          «Enlaces».
         </P>
         <P>
           Los datos que introduces en tu cuenta (movimientos, fotos de tickets, operaciones) son tuyos. Las condiciones
@@ -130,6 +132,12 @@ const sections: LegalSection[] = [
           Datos). El titular no controla esos sitios ni se hace responsable de sus contenidos, de su disponibilidad ni de
           sus políticas de privacidad. Si tienes conocimiento efectivo de que un enlace remite a contenidos ilícitos,
           escríbenos a <LegalEmail /> y lo retiraremos con diligencia, conforme al artículo 17 de la LSSI-CE.
+        </P>
+        <P>
+          La sección «Links de interés» de la aplicación explica productos de otras empresas. Algunos de sus enlaces son
+          de invitación: si te das de alta con ellos, {legal.ownerName} puede recibir una comisión de esa empresa, sin
+          coste para ti. La ficha de cada producto indica si su enlace lo es. {legal.ownerName} no representa a ninguna
+          de esas empresas: lo que contrates con ellas se rige por las condiciones de su web oficial.
         </P>
         <P>
           Se permite enlazar a la página de inicio del sitio siempre que el enlace no sugiera una relación inexistente ni

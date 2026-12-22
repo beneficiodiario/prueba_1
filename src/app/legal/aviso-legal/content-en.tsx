@@ -113,7 +113,8 @@ export const sections: LegalSection[] = [
         <P>
           Third-party trade marks, trade names and logos that may appear (for example, of cryptocurrencies, listed
           companies, wallet manufacturers or market data sources) belong to their respective owners and are mentioned for
-          descriptive purposes only, without implying any relationship, sponsorship or endorsement.
+          descriptive purposes only, without implying any relationship, sponsorship or endorsement. The only exception is
+          the relationship with the companies behind the referral links, which is explained in the “Links” section.
         </P>
         <P>
           The data you enter in your account (transactions, receipt photos, trades) is yours. The conditions for its use are
@@ -132,6 +133,12 @@ export const sections: LegalSection[] = [
           does not control those sites and is not responsible for their content, their availability or their privacy
           policies. If you have actual knowledge that a link leads to unlawful content, write to us at <LegalEmail /> and we
           will remove it diligently, in accordance with article 17 of the LSSI-CE.
+        </P>
+        <P>
+          The “Useful links” section of the application explains products from other companies. Some of its links are
+          referral links: if you sign up with them, {legal.ownerName} may earn a commission from that company, at no cost to
+          you. Each product page says whether its link is one of them. {legal.ownerName} does not represent any of those
+          companies: anything you take out with them is governed by the terms on their official website.
         </P>
         <P>
           Linking to the site’s home page is permitted provided that the link does not suggest a relationship that does not

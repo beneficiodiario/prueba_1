@@ -150,7 +150,7 @@ export const faq: readonly FaqItem[] = [
   {
     question: "¿Es asesoramiento financiero?",
     answer:
-      `No. ${site.name} es una herramienta para registrar y consultar tu información. No recomienda inversiones ni da consejos financieros, fiscales o de inversión. Las decisiones con tu dinero son tuyas; si necesitas consejo, acude a un profesional autorizado.`,
+      `No. ${site.name} es una herramienta para registrar y consultar tu información. No recomienda inversiones ni da consejos financieros, fiscales o de inversión. En «Links de interés» explica productos de otras empresas, algunos con un enlace de invitación por el que ${legal.ownerName} puede recibir una comisión: que estén ahí no significa que sean adecuados para ti. Las decisiones con tu dinero son tuyas; si necesitas consejo, acude a un profesional autorizado.`,
   },
   {
     question: "¿Quién puede ver mis datos?",

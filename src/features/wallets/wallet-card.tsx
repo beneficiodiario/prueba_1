@@ -60,6 +60,7 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
   const listId = `wallet-${wallet.id}-tokens`;
   const rows = showAll ? [...wallet.balances, ...wallet.unpricedBalances] : wallet.balances;
   const tokenCount = wallet.balances.length + wallet.unpricedBalances.length;
+  const missingPrices = wallet.balances.filter((b) => b.amount !== 0 && b.valueCents === null).length;
 
   async function copyAddress() {
     try {
@@ -122,6 +123,13 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
                   : wallet.lastSyncedAt
                     ? `${t("Actualizada", "Updated")} ${formatTimeAgo(wallet.lastSyncedAt, now, locale)}`
                     : t("Pendiente de leer", "Not read yet")}
+              </span>
+            )}
+            {missingPrices > 0 && (
+              <span className="text-[13px] text-warning-fg">
+                {missingPrices === 1
+                  ? t("1 activo sin precio: no suma en el total", "1 asset has no price and isn’t in the total")
+                  : t(`${missingPrices} activos sin precio: no suman en el total`, `${missingPrices} assets have no price and aren’t in the total`)}
               </span>
             )}
           </div>
@@ -190,6 +198,22 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
                     <BalanceRow key={b.id} balance={b} chain={wallet.chain} currency={currency} />
                   ))}
                 </ul>
+              )}
+              {wallet.chain === "hyperevm" && (
+                <p className="border-t border-line/60 py-2.5 text-[13px] text-fg-subtle">
+                  {t(
+                    "Incluye HyperEVM y tu cuenta del exchange de Hyperliquid (HyperCore). Las subcuentas tienen su propia dirección: añádelas aparte.",
+                    "Includes HyperEVM and your Hyperliquid exchange account (HyperCore). Sub-accounts have their own address: add them separately.",
+                  )}
+                </p>
+              )}
+              {wallet.catalogOnly && (
+                <p className="border-t border-line/60 py-2.5 text-[13px] text-fg-subtle">
+                  {t(
+                    "En esta red solo leemos los tokens más conocidos. Si tienes otros, no aparecen aquí ni suman en el total.",
+                    "On this network we only read the best-known tokens. Any others you hold aren’t shown here or included in the total.",
+                  )}
+                </p>
               )}
               {wallet.unpricedBalances.length > 0 && (
                 <label className="mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-3 border-t border-line/60 pt-2 text-sm text-fg-muted">

@@ -24,8 +24,8 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
       <PageHeader
         title={t("Links de interés", "Useful links")}
         subtitle={t(
-          "Bancos, brókers y carteras que usamos y recomendamos, explicados en un minuto",
-          "Banks, brokers and wallets we use and recommend, explained in a minute",
+          "Bancos, brókers y carteras explicados en un minuto, con sus condiciones y sus riesgos",
+          "Banks, brokers and wallets explained in a minute, with their terms and risks",
         )}
         className="pb-0"
       />

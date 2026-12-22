@@ -62,6 +62,12 @@ const sections: LegalSection[] = [
           opcionales, se informaría de su precio antes de contratarlas y nunca se cobraría nada sin tu aceptación
           expresa.
         </P>
+        <P>
+          La sección «Links de interés» explica productos de otras empresas. Algunos de sus enlaces son de invitación: si
+          te das de alta con ellos, {legal.ownerName} puede recibir una comisión de esa empresa, sin coste para ti. La
+          ficha de cada producto indica si su enlace lo es. Usarlos es opcional, y lo que contrates será con esa empresa y
+          según sus condiciones.
+        </P>
       </>
     ),
   },
@@ -218,8 +224,9 @@ const sections: LegalSection[] = [
             personalizadas.
           </strong>{" "}
           Nada de lo que muestra (gráficos, rentabilidades, resúmenes o ejemplos) es una invitación a comprar, vender o
-          mantener ningún activo. Invertir conlleva riesgos, incluida la pérdida del capital, y las rentabilidades pasadas
-          no garantizan rentabilidades futuras.
+          mantener ningún activo. Que un producto aparezca en «Links de interés» no significa que sea adecuado para ti.
+          Invertir conlleva riesgos, incluida la pérdida del capital, y las rentabilidades pasadas no garantizan
+          rentabilidades futuras.
         </P>
         <P>
           Las decisiones sobre tu dinero son exclusivamente tuyas. Si necesitas consejo, acude a un profesional o entidad

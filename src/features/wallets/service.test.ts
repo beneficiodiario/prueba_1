@@ -29,7 +29,7 @@ vi.mock("@/server/market", async (importOriginal) => {
 
 const service = await import("./service");
 const { ApiError } = await import("@/server/api");
-const { EVM_CHAIN_IDS } = await import("@/server/chains");
+const { EVM_CHAIN_IDS, PartialReadError } = await import("@/server/chains");
 
 const BTC_ADDR = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4";
 const BTC_ADDR_2 = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
@@ -237,6 +237,120 @@ describe("alta, sincronización y valoración", () => {
     expect(w.valueCents).toBe(200_000 + 10_000 + 3_000);
   });
 
+  it("un token del catálogo sin precio se enseña sin valorar y avisa, no se esconde como posible spam", async () => {
+    const userId = await createTestUser();
+    mocks.fetchBalances.mockResolvedValueOnce([
+      native("HYPE", 0, "hyperliquid"),
+      { ...token(1, 100), symbol: "USDC" },
+      { ...token(2, 3), symbol: "kHYPE", coingeckoId: "kinetic-staked-hype" },
+    ]);
+    await service.addWallet(userId, { chain: "hyperevm", address: EVM_ADDR });
+    const w = (await service.getWallets(userId, "USD")).wallets[0];
+    expect(w.balances.find((b) => b.symbol === "kHYPE")).toMatchObject({ amount: 3, unitPrice: null, valueCents: null });
+    expect(w.unpricedBalances).toHaveLength(0);
+    expect(w.valueCents).toBe(10_000);
+    expect(await service.getWalletsSummary(userId, "USD")).toMatchObject({ needsAttention: true });
+  });
+
+  it("avisa en las redes donde solo se leen los tokens del catálogo", async () => {
+    const userId = await createTestUser();
+    mocks.fetchBalances.mockResolvedValue([native("X", 1, "ethereum")]);
+    for (const chain of ["bsc", "ethereum"]) await service.addWallet(userId, { chain, address: EVM_ADDR });
+    await service.addWallet(userId, { chain: "bitcoin", address: BTC_ADDR });
+    const { wallets } = await service.getWallets(userId, "USD");
+    expect(Object.fromEntries(wallets.map((w) => [w.chain, w.catalogOnly]))).toEqual({ bsc: true, ethereum: false, bitcoin: false });
+  });
+
+  it("un préstamo (saldo negativo) resta del valor de la wallet", async () => {
+    const userId = await createTestUser();
+    mocks.fetchBalances.mockResolvedValueOnce([
+      native("HYPE", 0, "hyperliquid"),
+      { ...token(1, 1), symbol: "UBTC", coingeckoId: "bitcoin", contract: "hypercore:spot:197" },
+      { ...token(2, -20_000), symbol: "USDC", contract: "hypercore:spot:0" },
+    ]);
+    await service.addWallet(userId, { chain: "hyperevm", address: EVM_ADDR });
+    const overview = await service.getWallets(userId, "USD");
+    expect(overview.wallets[0].balances.map((b) => [b.symbol, b.valueCents])).toEqual([["UBTC", 5_000_000], ["HYPE", null], ["USDC", -2_000_000]]);
+    expect(overview.totalCents).toBe(3_000_000);
+  });
+
+  it("lectura a medias: actualiza lo leído con su aviso y `lastSyncedAt` sigue en la última completa", async () => {
+    const partial = (amount: number) => new PartialReadError("Blockscout no responde", [native("ETH", amount, "ethereum")], () => true);
+    const userId = await createTestUser();
+    mocks.fetchBalances.mockRejectedValueOnce(partial(1));
+    const { wallet, sync } = await service.addWallet(userId, { chain: "hyperevm", address: EVM_ADDR });
+    expect(sync).toMatchObject({ ok: false, error: "Blockscout no responde" });
+    const read = async () => (await service.getWallets(userId, "USD")).wallets[0];
+    expect(await read()).toMatchObject({ valueCents: 200_000, lastSyncedAt: null, lastError: "Blockscout no responde" });
+
+    mocks.fetchBalances.mockRejectedValueOnce(partial(2));
+    await service.syncWallet(userId, wallet.id);
+    expect(await read()).toMatchObject({ valueCents: 400_000, lastSyncedAt: null });
+
+    mocks.fetchBalances.mockResolvedValueOnce([native("ETH", 3, "ethereum"), token(1, 500)]);
+    await service.syncWallet(userId, wallet.id);
+    const complete = await read();
+    expect(complete).toMatchObject({ valueCents: 650_000, lastSyncedAt: expect.any(Number), lastError: null });
+
+    // La moneda nativa se actualiza y el token que no se ha podido leer se queda como estaba.
+    mocks.fetchBalances.mockRejectedValueOnce(partial(4));
+    await service.syncWallet(userId, wallet.id);
+    expect(await read()).toMatchObject({ valueCents: 850_000, lastSyncedAt: complete.lastSyncedAt, lastError: "Blockscout no responde" });
+  });
+
+  describe("qué se conserva cuando una fuente no responde", () => {
+    /** Alta con una lectura completa y, después, una lectura a medias; devuelve lo que se ve. */
+    async function afterPartial(chain: string, full: TokenBalance[], partial: TokenBalance[], isUnread: (contract: string) => boolean) {
+      const userId = await createTestUser();
+      mocks.fetchBalances.mockResolvedValueOnce(full);
+      const { wallet } = await service.addWallet(userId, { chain, address: EVM_ADDR });
+      mocks.fetchBalances.mockRejectedValueOnce(new PartialReadError("a medias", partial, isUnread));
+      await service.syncWallet(userId, wallet.id);
+      const view = (await service.getWallets(userId, "USD")).wallets[0];
+      expect(view.lastError).toBe("a medias");
+      return [...view.balances, ...view.unpricedBalances].map((b) => [b.symbol, b.amount, b.logoUrl]);
+    }
+
+    it("Blockscout caído: un token vendido desaparece y uno fuera del catálogo se conserva", async () => {
+      const kept = { ...token(1, 50), logoUrl: "https://example.com/t1.png" };
+      const sold = token(2, 300);
+      const offCatalog = { ...token(3, 7), coingeckoId: null };
+      const catalog = [kept.contract, sold.contract];
+      const shown = await afterPartial(
+        "base",
+        [native("ETH", 1, "ethereum"), kept, sold, offCatalog],
+        [native("ETH", 2, "ethereum"), { ...kept, amount: 60, logoUrl: null }],
+        (contract) => !catalog.includes(contract),
+      );
+      // El logo solo lo daba Blockscout: tampoco se pierde.
+      expect(shown).toEqual([["ETH", 2, null], ["T1", 60, "https://example.com/t1.png"], ["T3", 7, null]]);
+    });
+
+    it("HyperCore caído: se actualiza HyperEVM y se conserva lo del exchange, préstamos incluidos", async () => {
+      const core = (i: number, amount: number): TokenBalance => ({ ...token(i, amount), contract: `hypercore:spot:${i}` });
+      const shown = await afterPartial(
+        "hyperevm",
+        [native("HYPE", 1, "ethereum"), token(1, 50), token(2, 300), core(3, 900), core(4, -100)],
+        [native("HYPE", 2, "ethereum"), token(1, 60)],
+        (contract) => contract.startsWith("hypercore:"),
+      );
+      expect(shown).toEqual([["HYPE", 2, null], ["T3", 900, null], ["T1", 60, null], ["T4", -100, null]]);
+    });
+
+    it("la siguiente lectura completa vuelve a mandar y borra lo conservado", async () => {
+      const userId = await createTestUser();
+      mocks.fetchBalances.mockResolvedValueOnce([native("ETH", 1, "ethereum"), token(1, 50)]);
+      const { wallet } = await service.addWallet(userId, { chain: "base", address: EVM_ADDR });
+      mocks.fetchBalances.mockRejectedValueOnce(new PartialReadError("a medias", [native("ETH", 1, "ethereum")], () => true));
+      await service.syncWallet(userId, wallet.id);
+      mocks.fetchBalances.mockResolvedValueOnce([native("ETH", 1, "ethereum")]);
+      await service.syncWallet(userId, wallet.id);
+      const view = (await service.getWallets(userId, "USD")).wallets[0];
+      expect(view).toMatchObject({ lastError: null, unpricedBalances: [] });
+      expect(view.balances.map((b) => b.symbol)).toEqual(["ETH"]);
+    });
+  });
+
   it("respeta el límite de wallets por usuario", async () => {
     const userId = await createTestUser();
     const now = Date.now();
@@ -285,6 +399,18 @@ describe("todas las redes EVM", () => {
     await expect(service.addWalletAllEvm(userId, { address: EVM_ADDR })).rejects.toMatchObject({ status: 502 });
     mocks.fetchBalances.mockImplementation(async () => [native("X", 0, "ethereum")]);
     await expect(service.addWalletAllEvm(userId, { address: EVM_ADDR })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("una red leída a medias se añade con su aviso si ya se ve saldo y, si no, cuenta como fallida", async () => {
+    const userId = await createTestUser();
+    mocks.fetchBalances.mockImplementation(async (chain) => {
+      if (chain === "hyperevm") throw new PartialReadError("a medias", [native("ETH", 1, "ethereum")], () => true);
+      if (chain === "base") throw new PartialReadError("a medias", [native("ETH", 0, "ethereum")], () => true);
+      return [native("X", 0, "ethereum")];
+    });
+    const r = await service.addWalletAllEvm(userId, { address: EVM_ADDR });
+    expect(r.failed).toEqual(["base"]);
+    expect((await service.getWallets(userId, "USD")).wallets).toMatchObject([{ chain: "hyperevm", valueCents: 200_000, lastSyncedAt: null, lastError: "a medias" }]);
   });
 
   it("sin saldo en ninguna red la sigue en Ethereum", async () => {

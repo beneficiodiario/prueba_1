@@ -226,6 +226,11 @@ export class UpstashKV implements KV {
     return n;
   }
 
+  async hincrby(key: string, field: string, by: number): Promise<number> {
+    if (!Number.isSafeInteger(by)) throw new KVError("HINCRBY: el incremento debe ser un entero.", "protocol");
+    return Number(await this.run(["HINCRBY", key, field, by]));
+  }
+
   async sadd(key: string, ...members: string[]): Promise<number> {
     if (members.length === 0) return 0;
     return Number(await this.run(["SADD", key, ...members]));

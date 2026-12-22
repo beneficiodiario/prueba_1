@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Badge, Card, PageHeader, buttonClasses } from "@/components/ui";
 import { INTEREST_LINKS, LINK_CATEGORIES, findInterestLink, linkTexts } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
+import { OutboundLink } from "@/features/links/components/outbound-link";
 import { formatDate } from "@/lib/dates";
 import { routes } from "@/lib/site";
 import { getI18n } from "@/server/i18n";
@@ -35,10 +36,10 @@ export default async function InterestLinkPage({ params }: Params) {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <a href={link.url} target="_blank" rel="sponsored noopener noreferrer" className={buttonClasses({ size: "lg" })}>
+        <OutboundLink slug={link.slug} href={link.url} referral={link.referral} className={buttonClasses({ size: "lg" })}>
           {t("Ir a", "Go to")} {link.name}
           <ExternalLink aria-hidden className="size-5" />
-        </a>
+        </OutboundLink>
         {link.code && (
           <span className="rounded-field border border-dashed border-line-strong px-4 py-3 font-mono text-sm text-fg">
             {t("Código", "Code")}: <strong>{link.code}</strong>
@@ -56,21 +57,33 @@ export default async function InterestLinkPage({ params }: Params) {
       <Section title={t("Condiciones", "Terms")} icon={<ListChecks className="size-5 text-info-fg" />}>
         <List items={texts.conditions} />
       </Section>
-      <Card variant="sunken" className="flex items-start gap-3">
-        <Gift aria-hidden className="mt-0.5 size-6 shrink-0 text-brand-fg" />
-        <div>
-          <h2 className="font-display text-lg font-bold text-fg">{t("Qué ganas con nuestro enlace", "What you get with our link")}</h2>
-          <p className="mt-1 text-[15px] text-fg-muted">{texts.reward}</p>
-        </div>
-      </Card>
+      {texts.reward && (
+        <Card variant="sunken" className="flex items-start gap-3">
+          <Gift aria-hidden className="mt-0.5 size-6 shrink-0 text-brand-fg" />
+          <div>
+            <h2 className="font-display text-lg font-bold text-fg">{t("Qué ganas con nuestro enlace", "What you get with our link")}</h2>
+            <p className="mt-1 text-[15px] text-fg-muted">{texts.reward.text}</p>
+          </div>
+        </Card>
+      )}
       <Section title={t("Ten en cuenta", "Keep in mind")} icon={<AlertTriangle className="size-5 text-warning-fg" />}>
-        <List items={texts.watchOut} />
+        <List items={[...(texts.reward?.watchOut ?? []), ...texts.watchOut]} />
       </Section>
 
       <p className="text-xs text-fg-subtle">
+        {t(`Revisado el ${formatDate(link.reviewedAt, "long")}.`, `Reviewed on ${formatDate(link.reviewedAt, "long", locale)}.`)}{" "}
+        {link.referral
+          ? t(
+              "Enlace de invitación: BeneficioDiario puede recibir una comisión si te das de alta, sin coste para ti.",
+              "Referral link: BeneficioDiario may earn a commission if you sign up, at no cost to you.",
+            )
+          : t(
+              "Enlace a la web oficial, sin invitación: BeneficioDiario no recibe nada por él.",
+              "Link to the official website, not a referral link: BeneficioDiario earns nothing from it.",
+            )}{" "}
         {t(
-          `Revisado el ${formatDate(link.reviewedAt, "long")}. Enlace de invitación: BeneficioDiario puede recibir una comisión si te das de alta, sin coste para ti. No es asesoramiento financiero; las condiciones pueden cambiar, consúltalas en la web oficial.`,
-          `Reviewed on ${formatDate(link.reviewedAt, "long", locale)}. Referral link: BeneficioDiario may earn a commission if you sign up, at no cost to you. This isn’t financial advice; terms may change, so check them on the official website.`,
+          "No es asesoramiento financiero; las condiciones pueden cambiar, consúltalas en la web oficial.",
+          "This isn’t financial advice; terms may change, so check them on the official website.",
         )}
       </p>
 

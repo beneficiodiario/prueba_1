@@ -14,7 +14,7 @@ export const description = `The ${site.name} application only uses two first-par
 export const intro = (
   <p>
     Short version: in the application we only use what is essential for you to sign in and to remember your preferences,
-    with no advertising or analytics. The public guides may show ads, and there we ask for your permission first.
+    with no advertising or third-party analytics. The public guides may show ads, and there we ask for your permission first.
   </p>
 );
 
@@ -178,10 +178,11 @@ export const sections: LegalSection[] = [
     content: (
       <>
         <P>
-          Today we do not use any analytics tool. The preferences panel already includes the “Analytics” category, off by
-          default, so that your choice is saved; turning it on does not install anything.
+          Today we do not use any analytics tool. The only thing we count is how many times a day each link in “Useful links”
+          is clicked, without cookies and without storing who clicks it. The preferences panel already includes the
+          “Analytics” category, off by default, so that your choice is saved; turning it on does not install anything.
         </P>
-        <P>If in the future we decided to measure how the site is used:</P>
+        <P>If in the future we decided to measure anything else:</P>
         <UL>
           <li>We would update this policy stating the tool, the specific cookies, their duration and their owner.</li>
           <li>

@@ -77,6 +77,14 @@ export async function runKVContract(kv: KV): Promise<void> {
   expect(Object.keys(await kv.hgetall("tabla")).sort()).toEqual(["r2", "r3"]);
   expect(await kv.hsetIfExists("tabla", "r1", { id: "r1", n: 1 })).toBe(false);
 
+  // Contadores dentro de una tabla: atómicos y legibles como números.
+  expect(await kv.hincrby("conteo", "a", 1)).toBe(1);
+  await Promise.all(Array.from({ length: 5 }, () => kv.hincrby("conteo", "a", 2)));
+  expect(await kv.hincrby("conteo", "b", -3)).toBe(-3);
+  expect(await kv.hgetall("conteo")).toEqual({ a: 11, b: -3 });
+  await expect(kv.hincrby("conteo", "a", 0.5)).rejects.toThrow();
+  await kv.del("conteo");
+
   // Muchos campos de golpe (más de una tanda interna): todos o ninguno.
   const many = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [`m${i}`, { id: `m${i}` }]));
   await kv.hset("muchos", many);

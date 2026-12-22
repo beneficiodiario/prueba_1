@@ -134,7 +134,7 @@ const en: LandingContent = {
     },
     {
       question: "Is it financial advice?",
-      answer: `No. ${site.name} is a tool for recording and viewing your own information. It does not recommend investments or give financial, tax or investment advice. Decisions about your money are yours; if you need advice, consult an authorised professional.`,
+      answer: `No. ${site.name} is a tool for recording and viewing your own information. It does not recommend investments or give financial, tax or investment advice. “Useful links” explains products from other companies, some with a referral link that may earn ${legal.ownerName} a commission: being listed there does not mean they are right for you. Decisions about your money are yours; if you need advice, consult an authorised professional.`,
     },
     {
       question: "Who can see my data?",

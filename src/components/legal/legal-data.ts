@@ -109,6 +109,7 @@ export const chainDataSources = [
   "mempool.space y blockstream.info (Bitcoin)",
   "litecoinspace.org, BlockCypher y Blockchair (Litecoin y Dogecoin)",
   "instancias de Blockscout y nodos RPC públicos de cada red (Ethereum y las demás redes EVM admitidas)",
+  "la API pública de Hyperliquid, api.hyperliquid.xyz (saldos del exchange de Hyperliquid)",
   "Hedera Mirror Node (Hedera)",
   "nodos RPC públicos de Solana",
   "servidores públicos del XRP Ledger",
