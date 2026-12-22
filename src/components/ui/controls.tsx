@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { cn } from "@/lib/cn";
 
 const SPRING = { type: "spring", stiffness: 600, damping: 34 } as const;

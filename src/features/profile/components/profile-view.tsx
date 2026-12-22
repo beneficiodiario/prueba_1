@@ -2,8 +2,9 @@
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Camera, CircleCheck, PartyPopper, Trash2, Upload, X } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import {
   Badge,

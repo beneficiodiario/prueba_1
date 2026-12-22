@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import { Bitcoin, Briefcase, Home, LineChart, Plus, ReceiptText, ShieldCheck, ShoppingCart, Wallet } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { AreaChart, DonutChart } from "@/components/charts";
 import { useI18n } from "@/components/i18n/provider";
 import { AnimatedNumber, Delta, IconTile } from "@/components/ui";

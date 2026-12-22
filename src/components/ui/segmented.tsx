@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { cn } from "@/lib/cn";
 
 export interface SegmentedOption<T extends string> {

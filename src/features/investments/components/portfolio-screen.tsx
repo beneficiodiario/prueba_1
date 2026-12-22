@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Plus, Sprout } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { DonutChart, Sparkline, colorAt } from "@/components/charts";
 import { useI18n } from "@/components/i18n/provider";
 import { AnimatedNumber, Button, Card, CardHeader, CardTitle, Delta, EmptyState, Money, PageHeader, SegmentedControl } from "@/components/ui";

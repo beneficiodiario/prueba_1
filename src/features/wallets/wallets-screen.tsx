@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Eye, EyeOff, Lock, Plus, RefreshCw, ShieldCheck, Trash2, Wallet } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { AnimatedNumber, Button, Card, ConfirmDialog, EmptyState, Field, IconTile, Input, PageHeader, Sheet, toast } from "@/components/ui";
 import type { Translate } from "@/lib/i18n";

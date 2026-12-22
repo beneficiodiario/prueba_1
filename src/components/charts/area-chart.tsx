@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import {
@@ -157,7 +158,7 @@ export function AreaChart({
             {activeDatum ? `${activeDatum.label}: ${formatValue(activeDatum.value)}` : ""}
           </p>
           {width > 0 && (
-            <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="overflow-visible">
+            <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="absolute top-0 left-0 overflow-visible">
               <defs>
                 <linearGradient id={ids.pos} x1="0" y1={PAD_TOP} x2="0" y2={baseY} gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor={color} stopOpacity={0.32} />
