@@ -3,12 +3,15 @@ import { isISODate } from "@/lib/dates";
 import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
 import { LANGS } from "@/lib/i18n";
-import { toCents } from "@/lib/money";
+import { SUPPORTED_CURRENCIES, toCents } from "@/lib/money";
 
 /** Lectura de las celdas de un CSV: fechas, importes, tipo, método de pago y moneda. Módulo puro. */
 
 export type DateOrder = "dmy" | "mdy" | "ymd";
 export type DecimalMark = "," | ".";
+
+/** Más largo que esto no es una fecha ni un importe: evita repasar textos enormes. */
+const MAX_VALUE_LENGTH = 60;
 
 export const DATE_ORDERS: readonly DateOrder[] = ["dmy", "mdy", "ymd"];
 
@@ -36,6 +39,7 @@ function monthNumber(token: string): number | null {
 
 /** "01/12/2026", "1-12-26", "2026-12-01 10:22", "20261201" o "1 dic 2026" → "2026-12-01". */
 export function parseDate(text: string, order: DateOrder): string | null {
+  if (text.length > MAX_VALUE_LENGTH) return null;
   // Fuera la hora, si la lleva.
   const clean = foldText(text)
     .trim()
@@ -64,6 +68,7 @@ const NUMBER: Record<DecimalMark, RegExp> = {
  * `parseAmountToCents`, no adivina el decimal: en un archivo, "1.234" se lee según el resto de la columna.
  */
 export function parseSignedCents(text: string, mark: DecimalMark, currency: string): number | null {
+  if (text.length > MAX_VALUE_LENGTH) return null;
   let s = text.normalize("NFKC").replace(/^'/, "").replace(/[\s']/g, "").replace(/−/g, "-");
   const parenthesised = /^\((.+)\)$/.exec(s);
   if (parenthesised) s = `-${parenthesised[1]}`;
@@ -90,12 +95,38 @@ export function parseKind(text: string): TransactionKind | null {
   return KIND_WORDS.income.includes(word) ? "income" : null;
 }
 
-const CURRENCY_SYMBOLS: Record<string, string> = { "€": "EUR", "£": "GBP", euro: "EUR", euros: "EUR" };
+const CURRENCY_WORDS: Record<string, string> = { euro: "EUR", euros: "EUR", us$: "USD", $: "USD" };
 
-export function parseCurrency(text: string): string | null {
+/** Código, símbolo o nombre de una moneda. Un símbolo compartido ("$", "kr") es la `preferred` si lo usa. */
+export function parseCurrency(text: string, preferred: string): string | null {
   const clean = text.trim();
   if (/^[A-Za-z]{3}$/.test(clean)) return clean.toUpperCase();
-  return CURRENCY_SYMBOLS[clean.toLowerCase()] ?? null;
+  const word = clean.toLowerCase();
+  const matches = SUPPORTED_CURRENCIES.filter((c) => c.symbol.toLowerCase() === word).map((c): string => c.code);
+  if (matches.includes(preferred)) return preferred;
+  return CURRENCY_WORDS[word] ?? (matches.length === 1 ? matches[0] : null);
+}
+
+/** Moneda escrita junto a un importe ("-100,00 USD", "€ 3"): undefined si no lleva, null si no se conoce. */
+export function currencyOfAmount(text: string, preferred: string): string | null | undefined {
+  const written = /[\p{L}\p{Sc}]+/u.exec(text)?.[0];
+  return written ? supportedCurrency(written, preferred) : undefined;
+}
+
+function supportedCurrency(word: string, preferred: string): string | null {
+  const currency = parseCurrency(word, preferred);
+  return SUPPORTED_CURRENCIES.some((c) => c.code === currency) ? currency : null;
+}
+
+/** Moneda que dice el título de una columna ("Importe (USD)", "IMPORTE €"), si dice alguna. */
+export function currencyOfTitle(title: string, preferred: string): string | null {
+  for (const word of title.split(/[^\p{L}\p{Sc}]+/u)) {
+    // Un código se escribe en mayúsculas: "pen" o "cop" podrían ser otra palabra.
+    if (/^\p{L}{3}$/u.test(word) && word !== word.toUpperCase()) continue;
+    const currency = supportedCurrency(word, preferred);
+    if (currency) return currency;
+  }
+  return null;
 }
 
 /** Método de pago con el nombre que le da la propia exportación (en español o en inglés). */

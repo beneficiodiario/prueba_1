@@ -2,8 +2,8 @@ import { categoryName, type Category } from "@/lib/categories";
 import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
 import { LANGS } from "@/lib/i18n";
-import type { ColumnRole, CsvTable, ImportFormat } from "./detect";
-import { parseCurrency, parseDate, parseKind, parseMethod, parseSignedCents, plainText } from "./values";
+import { directionSource, type ColumnMap, type ColumnRole, type CsvTable, type ImportFormat } from "./detect";
+import { currencyOfAmount, currencyOfTitle, parseCurrency, parseDate, parseKind, parseMethod, parseSignedCents, plainText } from "./values";
 
 /** Convierte las filas de un CSV en movimientos, con el formato elegido. Módulo puro. */
 
@@ -30,7 +30,7 @@ export interface ImportRow {
   repeated: boolean;
 }
 
-export type RowProblem = "date" | "amount" | "zero" | "both" | "currency";
+export type RowProblem = "date" | "amount" | "zero" | "both" | "currency" | "kind" | "cells";
 
 export interface RowIssue {
   /** Línea del archivo. */
@@ -46,15 +46,17 @@ export interface BuiltRows {
 
 type Amount = { kind: TransactionKind; amountCents: number } | { problem: RowProblem };
 
+type Cell = (role: ColumnRole) => string;
+
 /** Gasto o ingreso, según haya una columna con signo, una de tipo o dos de cargo y abono. */
-function readAmount(cell: (role: ColumnRole) => string, { columns, decimal, positiveIsExpense }: ImportFormat, currency: string): Amount {
+function readAmount(cell: Cell, { decimal, positiveIsExpense }: ImportFormat, direction: ReturnType<typeof directionSource>, currency: string): Amount {
   const cents = (role: ColumnRole) => (cell(role) ? parseSignedCents(cell(role), decimal, currency) : 0);
-  if (columns.amount !== undefined) {
+  if (direction !== "split") {
     const value = cents("amount");
     if (value === null || !cell("amount") || Math.abs(value) > MAX_CENTS) return { problem: "amount" };
     if (value === 0) return { problem: "zero" };
-    const bySign = value > 0 !== positiveIsExpense ? "income" : "expense";
-    return { kind: parseKind(cell("kind")) ?? bySign, amountCents: Math.abs(value) };
+    const kind = direction === "kind" ? parseKind(cell("kind")) : value > 0 !== positiveIsExpense ? "income" : "expense";
+    return kind ? { kind, amountCents: Math.abs(value) } : { problem: "kind" };
   }
   const debit = cents("debit");
   const credit = cents("credit");
@@ -64,6 +66,33 @@ function readAmount(cell: (role: ColumnRole) => string, { columns, decimal, posi
   if (amountCents === 0) return { problem: "zero" };
   if (amountCents > MAX_CENTS) return { problem: "amount" };
   return { kind: debit !== 0 ? "expense" : "income", amountCents };
+}
+
+const AMOUNT_ROLES = ["amount", "debit", "credit"] as const;
+
+/** Moneda de una fila: la de su columna, la escrita junto al importe o la del título. Null si no se conoce o se contradicen. */
+function readCurrency(cell: Cell, fallback: string): string | null {
+  const column = cell("currency") ? parseCurrency(cell("currency"), fallback) : undefined;
+  const written = AMOUNT_ROLES.map((role) => currencyOfAmount(cell(role), column ?? fallback)).filter((c) => c !== undefined);
+  const found = new Set([...(column === undefined ? [] : [column]), ...written]);
+  if (found.size > 1) return null;
+  return found.size === 0 ? fallback : [...found][0];
+}
+
+/** Moneda del título de las columnas de importe ("Importe (USD)"), si dice alguna. */
+function titleCurrency({ header }: CsvTable, columns: ColumnMap, preferred: string): string | null {
+  for (const role of AMOUNT_ROLES) {
+    const column = columns[role];
+    const currency = column === undefined ? null : currencyOfTitle(header?.[column] ?? "", preferred);
+    if (currency) return currency;
+  }
+  return null;
+}
+
+/** Cuentas que nombra el archivo, en el orden en que salen ("" si alguna fila no la trae). */
+export function fileAccounts(table: CsvTable, columns: ColumnMap): string[] {
+  const { account } = columns;
+  return account === undefined ? [] : [...new Set(table.rows.map((r) => plainText(r.cells[account] ?? "")))];
 }
 
 /** Categorías por nombre, en los dos idiomas: el archivo pudo exportarse en cualquiera. */
@@ -83,6 +112,8 @@ export function buildRows(
   { currency: defaultCurrency, categories }: { currency: string; categories: readonly Category[] },
 ): BuiltRows {
   const { columns, dateOrder, decimal } = format;
+  const direction = directionSource(table, format);
+  const usualCurrency = titleCurrency(table, columns, defaultCurrency) ?? defaultCurrency;
   const findCategory = categoryFinder(categories);
   const seen = new Set<string>();
   const rows: ImportRow[] = [];
@@ -95,12 +126,14 @@ export function buildRows(
     };
     const fail = (problem: RowProblem) => issues.push({ line: record.line, problem, text: record.cells.filter(Boolean).join(" · ") });
 
+    // Un separador sin comillas dentro de una celda descoloca las siguientes: "-4,50" se leería "-4".
+    if (record.cells.findLastIndex(Boolean) >= table.width) return void fail("cells");
     const date = parseDate(cell("date"), dateOrder);
     if (!date) return void fail("date");
-    const currency = cell("currency") ? parseCurrency(cell("currency")) : defaultCurrency;
-    if (!currency) return void fail("currency");
-    const amount = readAmount(cell, format, currency);
+    const currency = readCurrency(cell, usualCurrency);
+    const amount = readAmount(cell, format, direction, currency ?? usualCurrency);
     if ("problem" in amount) return void fail(amount.problem);
+    if (!currency) return void fail("currency");
 
     const raw = record.cells.join("\u0000");
     const concept = plainText(cell("concept"));
@@ -146,4 +179,28 @@ export function totalsByCurrency(rows: readonly Pick<ImportRow, "currency" | "ki
 /** Ingresos menos gastos hasta hoy: lo que cambia el saldo de la cuenta. Lo de fecha futura aún no cuenta. */
 export function netUntil(rows: readonly Pick<ImportRow, "date" | "kind" | "amountCents">[], today: string): number {
   return rows.reduce((net, row) => (row.date > today ? net : net + (row.kind === "income" ? row.amountCents : -row.amountCents)), 0);
+}
+
+/**
+ * Lo que cambia el saldo de hoy si los movimientos hasta `includedUntil` ya estaban en él: esos se
+ * compensan en el saldo inicial de la cuenta y solo cuentan los demás. Con null cuentan todos.
+ */
+export function balanceEffect(
+  rows: readonly Pick<ImportRow, "date" | "kind" | "amountCents">[],
+  includedUntil: string | null,
+  today: string,
+): { openingDeltaCents: number; changeCents: number } {
+  const cut = includedUntil !== null && includedUntil > today ? today : includedUntil;
+  const openingDeltaCents = cut === null ? 0 : -netUntil(rows, cut) || 0;
+  return { openingDeltaCents, changeCents: netUntil(rows, today) + openingDeltaCents };
+}
+
+/** Qué movimientos de los importados ya estaban en el saldo de la cuenta: ninguno, hasta un día o todos. */
+export type Coverage = "none" | "until" | "all";
+
+/** Propuesta según el día en que se puso el saldo de la cuenta: lo de ese día o anterior ya estaba dentro. */
+export function coverageOf(rows: readonly Pick<ImportRow, "date">[], createdOn: string): Coverage {
+  const before = rows.filter((r) => r.date <= createdOn).length;
+  if (before === 0) return "none";
+  return before === rows.length ? "all" : "until";
 }

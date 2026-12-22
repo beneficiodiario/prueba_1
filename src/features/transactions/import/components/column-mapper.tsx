@@ -9,6 +9,7 @@ import { detectValues, isComplete, type ColumnMap, type ColumnRole, type CsvTabl
 import type { DateOrder, DecimalMark } from "../values";
 
 const OPTIONAL: readonly ColumnRole[] = ["note", "kind", "category", "method", "tax", "currency", "account", "balance"];
+const VALUE_ROLES: readonly ColumnRole[] = ["date", "amount", "debit", "credit"];
 const MAX_OPTION = 48;
 
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
@@ -18,11 +19,14 @@ export function ColumnMapper({
   table,
   separator,
   format,
+  signed,
   onChange,
 }: {
   table: CsvTable;
   separator: string;
   format: ImportFormat;
+  /** Gasto o ingreso sale del signo del importe. */
+  signed: boolean;
   onChange: (format: ImportFormat) => void;
 }) {
   const { t } = useI18n();
@@ -51,7 +55,11 @@ export function ColumnMapper({
     return clip(example ? `${columnName(index)} (${example})` : columnName(index), MAX_OPTION);
   };
 
-  const setColumns = (next: ColumnMap) => onChange({ columns: next, ...detectValues(table, next, separator) });
+  const setColumns = (next: ColumnMap) => {
+    // Lo elegido a mano se conserva mientras las fechas y los importes salgan de las mismas columnas.
+    const same = VALUE_ROLES.every((role) => next[role] === columns[role]);
+    onChange(same ? { ...format, columns: next } : { columns: next, ...detectValues(table, next, separator) });
+  };
   const setColumn = (role: ColumnRole, index: number | undefined) => {
     // Una columna solo hace un papel: si ya tenía otro, lo pierde.
     const others = Object.entries(columns).filter(([other, column]) => other !== role && column !== index);
@@ -123,7 +131,7 @@ export function ColumnMapper({
               ]}
             />
             <div className="grid gap-4 sm:grid-cols-2">{split ? [columnField("debit", choose), columnField("credit", choose)] : columnField("amount", choose)}</div>
-            {!split && columns.amount !== undefined && columns.kind === undefined && (
+            {!split && signed && columns.amount !== undefined && (
               <Checkbox
                 checked={format.positiveIsExpense}
                 onCheckedChange={(positiveIsExpense) => onChange({ ...format, positiveIsExpense })}
@@ -156,6 +164,36 @@ export function ColumnMapper({
           </details>
         </div>
       )}
+    </Card>
+  );
+}
+
+/** Pregunta visible cuando casi todo viene en positivo y el archivo no dice si entra o sale. */
+export function PositiveMeaning({ positiveIsExpense, onChange }: { positiveIsExpense: boolean; onChange: (positiveIsExpense: boolean) => void }) {
+  const { t } = useI18n();
+  const title = t("¿Qué son los importes en positivo?", "What are the positive amounts?");
+  return (
+    <Card as="section" variant="sunken" className="flex flex-col gap-3">
+      <div>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>
+          {t(
+            "El archivo no dice si el dinero entra o sale. En una tarjeta suelen ser gastos y en una cuenta, ingresos.",
+            "The file doesn't say whether the money comes in or goes out. On a card they're usually expenses, and in an account, income.",
+          )}
+        </CardDescription>
+      </div>
+      <SegmentedControl
+        ariaLabel={title}
+        fullWidth
+        className="sm:w-fit"
+        value={positiveIsExpense ? "expense" : "income"}
+        onChange={(value) => onChange(value === "expense")}
+        options={[
+          { value: "expense", label: t("Gastos", "Expenses") },
+          { value: "income", label: t("Ingresos", "Income") },
+        ]}
+      />
     </Card>
   );
 }

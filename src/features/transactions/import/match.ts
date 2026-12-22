@@ -65,19 +65,48 @@ export function categoryHistory(transactions: readonly Pick<Transaction, "mercha
 /** Devuelve la categoría de un comercio según el historial, o null. Recuerda lo ya buscado. */
 export function categorySuggester(history: readonly MerchantCategory[]): (key: string, kind: TransactionKind) => string | null {
   const exact = new Map(history.map((h) => [`${h.kind}:${h.key}`, h.categoryId]));
-  // El nombre más largo es el más concreto: "amazon prime" antes que "amazon".
-  const byLength = [...history].sort((a, b) => b.key.length - a.key.length);
+  // Dos nombres del mismo comercio comparten alguna palabra: basta con mirar los que la tienen.
+  const byWord = new Map<string, MerchantCategory[]>();
+  for (const entry of history) {
+    for (const word of new Set(entry.key.split(" "))) {
+      const list = byWord.get(word);
+      if (list) list.push(entry);
+      else byWord.set(word, [entry]);
+    }
+  }
   const cache = new Map<string, string | null>();
   return (key, kind) => {
     if (!key) return null;
     const id = `${kind}:${key}`;
     let found = exact.get(id) ?? cache.get(id);
     if (found === undefined) {
-      found = byLength.find((h) => h.kind === kind && sameMerchant(h.key, key))?.categoryId ?? null;
+      let best: MerchantCategory | null = null;
+      for (const entry of key.split(" ").flatMap((word) => byWord.get(word) ?? [])) {
+        // El nombre más largo es el más concreto: "amazon prime" antes que "amazon".
+        if (entry.kind === kind && entry.key.length > (best?.key.length ?? 0) && sameMerchant(entry.key, key)) best = entry;
+      }
+      found = best?.categoryId ?? null;
       cache.set(id, found);
     }
     return found;
   };
+}
+
+export interface SuggestedRow extends ImportRow {
+  /** Filas que comparten categoría al cambiarla. */
+  group: string;
+  /** Categoría de los movimientos anteriores del mismo comercio, o null. */
+  suggestion: string | null;
+}
+
+/** Añade a cada fila su grupo y la categoría que sugiere el historial. */
+export function withSuggestions(rows: readonly ImportRow[], suggest: (key: string, kind: TransactionKind) => string | null): SuggestedRow[] {
+  return rows.map((row) => {
+    const key = merchantKey(row.merchant);
+    // Mismo comercio y mismo tipo comparten categoría; sin comercio, cada fila va por su cuenta. El tipo va
+    // siempre en la clave: al cambiarlo, la categoría elegida antes ya no sirve.
+    return { ...row, group: key ? `${row.kind}:${key}` : `#${row.kind}:${row.index}`, suggestion: suggest(key, row.kind) };
+  });
 }
 
 // ───────────────────────── Posibles repetidos ─────────────────────────

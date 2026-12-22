@@ -3,9 +3,10 @@ import { buildTransactionsCsv } from "@/features/settings/export";
 import { mergeCategories } from "@/lib/categories";
 import type { MoneyTransfer, Transaction } from "@/lib/db/schema";
 import { decodeCsv, fileProblem, parseCsv } from "./csv";
-import { readCsv, type ReadCsv } from "./detect";
-import { categoryHistory, categorySuggester, existingEntries, findRepeated, merchantKey } from "./match";
-import { buildRows, netUntil, totalsByCurrency } from "./rows";
+import { isDirectionUnclear, readCsv, type ReadCsv } from "./detect";
+import { MAX_COLUMNS, MAX_FILE_ROWS } from "./limits";
+import { categoryHistory, categorySuggester, existingEntries, findRepeated, merchantKey, withSuggestions } from "./match";
+import { balanceEffect, buildRows, coverageOf, fileAccounts, netUntil, totalsByCurrency } from "./rows";
 import { parseDate, parseSignedCents } from "./values";
 
 /** Todos los archivos son inventados: nunca extractos reales en el repositorio. */
@@ -18,9 +19,9 @@ function read(text: string): ReadCsv {
   return result;
 }
 
-function movements(text: string) {
+function movements(text: string, currency = "EUR") {
   const { table, format } = read(text);
-  const { rows, issues } = buildRows(table, format, { currency: "EUR", categories });
+  const { rows, issues } = buildRows(table, format, { currency, categories });
   return { rows, issues, list: rows.map((r) => [r.date, r.kind === "income" ? r.amountCents : -r.amountCents, r.merchant]) };
 }
 
@@ -210,9 +211,110 @@ describe("formatos de banco inventados", () => {
     expect(issues.map((i) => [i.line, i.problem])).toEqual([[3, "date"], [4, "amount"], [5, "both"], [6, "zero"], [7, "amount"], [8, "date"]]);
   });
 
+  it("una fila con más celdas que la cabecera es un error: sin comillas, «-4,50» se leería como -4", () => {
+    const { list, issues } = movements('Fecha,Concepto,Importe,Saldo\n01/12/2026,Bar,-4,50,95,50\n01/12/2026,Pan,"-1,20","94,30"\n01/12/2026,Luz,"-2,00","92,30",,');
+    expect(list).toEqual([["2026-12-01", -120, "Pan"], ["2026-12-01", -200, "Luz"]]);
+    expect(issues.map((i) => [i.line, i.problem])).toEqual([[2, "cells"]]);
+    // Sin cabecera manda el número de celdas que más se repite.
+    expect(movements("01/12/2026;Pan;-1,20\n02/12/2026;Luz;-2,00\n03/12/2026;Bar;de Pepe;-3,00").issues.map((i) => i.problem)).toEqual(["cells"]);
+  });
+
+  it("con cabeceras en inglés, el concepto es el nombre del otro titular y no su IBAN", () => {
+    const csv = 'Booking Date,Value Date,Partner Name,Partner Iban,Type,Payment Reference,Account Name,Amount (EUR)\n2026-12-01,2026-12-01,Bar,ES0000000000000000000000,Presentment,Ref 1,Principal,-12.50';
+    const { rows } = movements(csv);
+    expect(rows[0]).toMatchObject({ merchant: "Bar", note: "Ref 1", amountCents: 1250, kind: "expense" });
+    // Tampoco si la columna se llama de otra forma o el archivo no trae cabecera.
+    expect(read("Fecha;Beneficiario;Importe;Texto\n01/12/2026;ES00 0000 0000 0000 0000 0000;-1,00;Pan").format.columns.concept).toBe(3);
+    expect(read("Fecha;Beneficiario IBAN;Beneficiario;Importe\n01/12/2026;***0000 de la otra persona;Pan;-1,00").format.columns.concept).toBe(2);
+    expect(read("01/12/2026;ES0000000000000000000000;Pan;-1,00\n02/12/2026;ES0000000000000000000000;Luz;-2,00").format.columns.concept).toBe(2);
+  });
+
   it("un texto cualquiera no se hace pasar por un extracto", () => {
     expect(readCsv("hola\nesto no es una tabla")).toBeNull();
     expect(readCsv("")).toBeNull();
+  });
+});
+
+describe("gasto o ingreso", () => {
+  const unclear = (text: string) => {
+    const { table, format } = read(text);
+    return isDirectionUnclear(table, format);
+  };
+
+  it("en una cuenta con saldo, lo positivo es ingreso aunque no haya ningún gasto, y se pregunta", () => {
+    const csv = "Fecha;Concepto;Importe;Saldo\n02/12/2026;ABONO INTERESES;1,50;1.201,50\n01/12/2026;TRASPASO RECIBIDO;200,00;1.200,00";
+    expect(movements(csv).list).toEqual([["2026-12-02", 150, "ABONO INTERESES"], ["2026-12-01", 20000, "TRASPASO RECIBIDO"]]);
+    expect(unclear(csv)).toBe(true);
+  });
+
+  it("un «+» escrito es un ingreso, y no hay nada que preguntar", () => {
+    const csv = "Fecha;Concepto;Importe\n01/12/2026;Nómina;+2.000,00";
+    expect(movements(csv).list).toEqual([["2026-12-01", 200000, "Nómina"]]);
+    expect(unclear(csv)).toBe(false);
+  });
+
+  it("se pregunta si casi todo es positivo sin más pistas (una tarjeta con su pago), y no si está claro", () => {
+    expect(unclear("Fecha;Comercio;Importe\n01/12/2026;Tienda;30,00\n02/12/2026;Café;1,50\n03/12/2026;Pago recibido;-31,50")).toBe(true);
+    expect(unclear("Fecha;Comercio;Importe\n01/12/2026;Tienda;30,00")).toBe(true);
+    expect(unclear("Fecha;Concepto;Importe\n01/12/2026;Tienda;-30,00\n02/12/2026;Café;-1,50\n03/12/2026;Nómina;1.000,00")).toBe(false);
+    expect(unclear("Fecha;Concepto;Importe;Saldo\n01/12/2026;Nómina;30,00;30,00\n02/12/2026;Bizum;1,50;31,50\n03/12/2026;Pan;-1,00;30,50")).toBe(false);
+    expect(unclear("Fecha;Concepto;Cargo;Abono\n01/12/2026;Tienda;30,00;")).toBe(false);
+    expect(unclear("Fecha;Concepto;Importe;D/H\n01/12/2026;Tienda;30,00;D")).toBe(false);
+  });
+
+  it("si los importes llevan signo, manda sobre la columna de tipo", () => {
+    const csv = "Fecha;Tipo;Concepto;Importe\n01/12/2026;Pago;Devolución;+10,00\n02/12/2026;Pago;Tienda;-5,00";
+    expect(read(csv).format.columns.kind).toBe(1);
+    expect(movements(csv).list).toEqual([["2026-12-01", 1000, "Devolución"], ["2026-12-02", -500, "Tienda"]]);
+  });
+
+  it("sin signos, un tipo que no se reconoce es un error y no un ingreso", () => {
+    const { list, issues } = movements("Fecha;Tipo;Concepto;Importe\n01/12/2026;Cargo;Tienda;10,00\n02/12/2026;Abono;Nómina;5,00\n03/12/2026;Comisión;Banco;3,00");
+    expect(list).toEqual([["2026-12-01", -1000, "Tienda"], ["2026-12-02", 500, "Nómina"]]);
+    expect(issues.map((i) => i.problem)).toEqual(["kind"]);
+  });
+});
+
+describe("moneda", () => {
+  const currencies = (text: string, currency = "EUR") => movements(text, currency).rows.map((r) => r.currency);
+
+  it("respeta la escrita junto al importe o en el título de la columna", () => {
+    expect(currencies("Fecha;Concepto;Importe\n01/12/2026;Hotel;-100,00 USD\n02/12/2026;Pan;-1,00 €\n03/12/2026;Té;-2,00")).toEqual(["USD", "EUR", "EUR"]);
+    expect(currencies("Fecha;Concepto;Importe (USD);Saldo\n01/12/2026;Hotel;-100,00;5,00")).toEqual(["USD"]);
+    expect(currencies("Fecha;Concepto;IMPORTE EUR;Saldo\n01/12/2026;Hotel;-100,00;5,00", "USD")).toEqual(["EUR"]);
+    expect(currencies("Fecha;Concepto;Importe\n01/12/2026;Tacos;$ -100,00", "MXN")).toEqual(["MXN"]);
+    expect(movements("Fecha;Concepto;Importe\n01/12/2026;Sushi;-1.500 JPY").rows[0].amountCents).toBe(1500);
+  });
+
+  it("si no la conoce o se contradice con la columna de moneda, es un error", () => {
+    const { rows, issues } = movements("Fecha;Concepto;Importe;Moneda\n01/12/2026;Uno;-1,00 USD;EUR\n02/12/2026;Dos;-1,00 XYZ;\n03/12/2026;Tres;-1,00 USD;USD");
+    expect(rows.map((r) => r.merchant)).toEqual(["Tres"]);
+    expect(issues.map((i) => i.problem)).toEqual(["currency", "currency"]);
+  });
+});
+
+describe("archivos enormes", () => {
+  it("lee hasta un tope de filas y avisa de que hay más", () => {
+    const file = (n: number) => `Fecha;Concepto;Importe\n${"01/12/2026;Pan;-1,00\n".repeat(n)}`;
+    expect(read(file(MAX_FILE_ROWS))).toMatchObject({ table: { truncated: false, rows: { length: MAX_FILE_ROWS } } });
+    expect(read(file(MAX_FILE_ROWS + 1))).toMatchObject({ table: { truncated: true, rows: { length: MAX_FILE_ROWS } } });
+  });
+
+  it("no ofrece más columnas de la cuenta ni lee como fecha o importe una celda larguísima", () => {
+    expect(read(`Fecha;Importe${";x".repeat(500)}\n01/12/2026;-1,00`).table.columnCount).toBe(MAX_COLUMNS);
+    expect(parseSignedCents("0".repeat(1_000_000), ",", "EUR")).toBeNull();
+    expect(parseDate(`${"0".repeat(1_000_000)}1/12/2026`, "dmy")).toBeNull();
+  });
+
+  it("sugerir categorías no compara cada fila con todo el historial", () => {
+    // Letras según el número: cada comercio es distinto de los demás.
+    const name = (n: number) => Array.from(String(n), (d) => "abcdefghij"[Number(d)]).join("");
+    const { rows } = movements(`Fecha;Concepto;Importe\n${Array.from({ length: 10_000 }, (_, i) => `01/12/2026;Tienda ${name(i)};-1,00`).join("\n")}`);
+    const suggest = categorySuggester(Array.from({ length: 5_000 }, (_, i) => ({ key: `local ${name(i + 10_000)}`, kind: "expense" as const, categoryId: "ocio" })));
+    const start = performance.now();
+    withSuggestions(rows, suggest);
+    // Comparándolo todo son varios segundos; así, unas centésimas.
+    expect(performance.now() - start).toBeLessThan(1_000);
   });
 });
 
@@ -238,6 +340,13 @@ describe("CSV exportado por Velora", () => {
         kind, amountCents, currency, date, categoryId, merchant, note, paymentMethod, taxCents, account: accountId ? "Nómina" : "",
       })),
     );
+  });
+
+  it("reconoce la cuenta aunque su nombre lleve el apóstrofo de las fórmulas", () => {
+    const { table, format } = read(decodeCsv(new TextEncoder().encode(buildTransactionsCsv(original, [custom], [{ id: "acc", name: "+Ahorro" }]))).text);
+    const { rows } = buildRows(table, format, { currency: "EUR", categories });
+    expect(fileAccounts(table, format.columns)).toEqual(["+Ahorro", ""]);
+    expect(rows.filter((r) => r.account === "+Ahorro")).toHaveLength(1);
   });
 
   it("al volver a la misma cuenta, todo sale como repetido", () => {
@@ -269,6 +378,18 @@ describe("categoría sugerida", () => {
     expect(suggest(merchantKey("Superejemplos"), "expense")).toBeNull();
     expect(suggest(merchantKey("Quiosco"), "expense")).toBeNull();
     expect(suggest("", "expense")).toBeNull();
+  });
+});
+
+describe("grupos de categoría", () => {
+  it("mismo comercio y tipo van juntos; al pasar de gasto a ingreso cambia el grupo, también sin comercio", () => {
+    const { table, format } = read("Fecha;Concepto;Importe\n01/12/2026;Tienda;30,00\n02/12/2026;TIENDA;1,50\n03/12/2026;;2,00");
+    const groups = (positiveIsExpense: boolean) =>
+      withSuggestions(buildRows(table, { ...format, positiveIsExpense }, { currency: "EUR", categories }).rows, () => null).map((r) => r.group);
+    const [first, second, unnamed] = groups(true);
+    expect(first).toBe(second);
+    expect(unnamed).not.toBe(first);
+    expect(groups(false).filter((g) => [first, unnamed].includes(g))).toEqual([]);
   });
 });
 
@@ -323,5 +444,25 @@ describe("totales", () => {
       { currency: "USD", incomeCents: 0, expenseCents: 7 },
     ]);
     expect(netUntil(rows.slice(0, 3), "2026-12-22")).toBe(700);
+  });
+});
+
+describe("saldo de la cuenta", () => {
+  const movement = (date: string, cents: number) => ({ date, kind: "expense" as const, amountCents: cents });
+  // Cuenta creada el 15 con 1.000 €: los 300 del día 2 ya estaban dentro y los 50 del 20, no.
+  const rows = [movement("2026-12-20", 5000), movement("2026-12-02", 30000), movement("2026-12-30", 700)];
+
+  it("solo cambia con lo posterior a la fecha de corte; lo futuro no cuenta aún", () => {
+    expect(balanceEffect(rows, "2026-12-15", "2026-12-22")).toEqual({ openingDeltaCents: 30000, changeCents: -5000 });
+    expect(balanceEffect(rows, null, "2026-12-22")).toEqual({ openingDeltaCents: 0, changeCents: -35000 });
+    expect(balanceEffect(rows, "2026-12-22", "2026-12-22")).toEqual({ openingDeltaCents: 35000, changeCents: 0 });
+    expect(balanceEffect(rows, "2027-01-31", "2026-12-22")).toEqual({ openingDeltaCents: 35000, changeCents: 0 });
+  });
+
+  it("propone el corte según el día en que se creó la cuenta", () => {
+    expect(coverageOf(rows, "2026-12-15")).toBe("until");
+    expect(coverageOf(rows, "2026-12-01")).toBe("none");
+    expect(coverageOf(rows, "2026-12-30")).toBe("all");
+    expect(coverageOf([], "2026-12-15")).toBe("none");
   });
 });

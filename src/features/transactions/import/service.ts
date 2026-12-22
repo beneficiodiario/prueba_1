@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { listAccounts } from "@/features/accounts/service";
 import { computeBalances } from "@/features/accounts/calc";
@@ -6,14 +7,14 @@ import { activateReferralOnFirstMovement } from "@/features/profile/server/activ
 import { mergeCategories, isDefaultCategoryId, type Category } from "@/lib/categories";
 import { LAST_IMPORT_KEY, kv, tables, userKey, withUserLock, type KVOp } from "@/lib/db";
 import type { ImportBatch, Transaction } from "@/lib/db/schema";
-import { dateInTimeZone, todayISO } from "@/lib/dates";
+import { dateInTimeZone, isISODate, todayISO } from "@/lib/dates";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { getUserSettings } from "@/server/settings";
 import { MAX_TRANSACTIONS_PER_USER, MOVEMENTS_LOCK_SCOPE, loadTransactions, transactionInputSchema } from "@/server/transactions";
 import { MAX_IMPORT_ROWS } from "./limits";
 import { categoryHistory, existingEntries, type ExistingEntry, type MerchantCategory } from "./match";
-import { netUntil } from "./rows";
+import { balanceEffect } from "./rows";
 
 /**
  * Importación de movimientos desde un CSV. El archivo se lee en el navegador: aquí solo llegan los
@@ -31,8 +32,10 @@ const importSchema = z.object({
   /** Lo genera el navegador: repetir el envío de la misma importación no la duplica. */
   id: z.uuid(),
   accountId: z.string().trim().min(1).max(64).nullable(),
-  /** El saldo de hoy ya incluía estos movimientos: se ajusta el inicial para que no cambie. */
-  keepBalance: z.boolean(),
+  /** El saldo de la cuenta ya incluía los movimientos hasta este día: esos no lo cambian. */
+  includedUntil: z.string().refine(isISODate, { error: () => tr("Fecha no válida.", "That date isn't valid.") }).nullable(),
+  /** La última importación cuando se abrió la pantalla: si ya hay otra, lo que se revisó está anticuado. */
+  previousId: z.uuid().nullable(),
   rows: z
     .array(rowSchema)
     .min(1, { error: () => tr("Elige al menos un movimiento.", "Choose at least one transaction.") })
@@ -44,8 +47,42 @@ export type ImportInput = z.input<typeof importSchema>;
 const lastImportKey = (userId: string) => userKey(userId, LAST_IMPORT_KEY);
 const rowId = (batchId: string, index: number) => `${batchId}-${index}`;
 
-export function getLastImport(userId: string): Promise<ImportBatch | null> {
-  return kv.get<ImportBatch>(lastImportKey(userId));
+const readLastImport = (userId: string) => kv.get<ImportBatch>(lastImportKey(userId));
+
+/** La última importación, si aún se puede deshacer. */
+export async function getLastImport(userId: string): Promise<ImportBatch | null> {
+  const last = await readLastImport(userId);
+  return last?.undone ? null : last;
+}
+
+const digestOf = ({ accountId, includedUntil, rows }: z.output<typeof importSchema>) =>
+  createHash("sha256").update(JSON.stringify([accountId, includedUntil, rows])).digest("base64url");
+
+/**
+ * Si es un reintento de la última importación, la devuelve. Lanza 409 si lo enviado ya no vale: se
+ * guardó con otros datos o, desde que se abrió la pantalla, se ha importado o deshecho otra cosa.
+ */
+function alreadyImported(last: ImportBatch | null, data: z.output<typeof importSchema>, digest: string): ImportBatch | null {
+  if (last?.id === data.id && !last.undone) {
+    if (last.digest === digest) return last;
+    throw new ApiError(
+      409,
+      tr(
+        "Esta importación ya se guardó en el primer intento, sin los cambios que has hecho después. Recarga la página para verla o deshacerla.",
+        "This import was already saved on the first try, without the changes you've made since. Reload the page to see it or undo it.",
+      ),
+    );
+  }
+  if ((last?.id ?? null) !== data.previousId) {
+    throw new ApiError(
+      409,
+      tr(
+        "Has importado o deshecho otro archivo desde que abriste esta página. Recárgala y vuelve a elegir el archivo: lo que ya esté guardado saldrá como repetido.",
+        "You've imported or undone another file since you opened this page. Reload it and choose the file again: anything already saved will show as repeated.",
+      ),
+    );
+  }
+  return null;
 }
 
 /** Lanza 400 si alguna fila usa una categoría que no existe o es del otro tipo. */
@@ -63,18 +100,19 @@ function assertCategories(rows: readonly Pick<Transaction, "categoryId" | "kind"
  */
 export async function importTransactionsForUser(userId: string, input: unknown): Promise<ImportBatch> {
   const data = parseOrThrow(importSchema, input);
+  const digest = digestOf(data);
   return withUserLock(
     userId,
     MOVEMENTS_LOCK_SCOPE,
     async () => {
       const [last, existing, account, custom] = await Promise.all([
-        getLastImport(userId),
+        readLastImport(userId),
         tables.transactions.count(userId),
         data.accountId ? tables.accounts.get(userId, data.accountId) : null,
         data.rows.every((row) => isDefaultCategoryId(row.categoryId)) ? [] : tables.categories.all(userId),
       ]);
-      // La respuesta anterior se perdió por el camino, pero ya estaba guardado.
-      if (last?.id === data.id) return last;
+      const saved = alreadyImported(last, data, digest);
+      if (saved) return saved;
 
       if (data.accountId && !account) {
         throw new ApiError(400, tr("Esa cuenta no existe. Elige otra.", "That account doesn't exist. Choose another one."));
@@ -117,8 +155,8 @@ export async function importTransactionsForUser(userId: string, input: unknown):
           updatedAt: now,
         }),
       );
-      const openingDeltaCents = account && data.keepBalance ? -netUntil(rows, todayISO()) || 0 : 0;
-      const batch: ImportBatch = { id: data.id, count, accountId: account?.id ?? null, openingDeltaCents, createdAt: now };
+      const openingDeltaCents = account ? balanceEffect(rows, data.includedUntil, todayISO()).openingDeltaCents : 0;
+      const batch: ImportBatch = { id: data.id, count, accountId: account?.id ?? null, openingDeltaCents, digest, createdAt: now };
       const ops: KVOp[] = [tables.transactions.putManyOp(userId, rows), { op: "set", key: lastImportKey(userId), value: batch }];
       if (account && openingDeltaCents) {
         ops.push(tables.accounts.putOp(userId, { ...account, openingCents: account.openingCents + openingDeltaCents, updatedAt: now }));
@@ -133,7 +171,7 @@ export async function importTransactionsForUser(userId: string, input: unknown):
 
 /**
  * Borra todos los movimientos de la última importación, también los editados después, y devuelve a
- * la cuenta el saldo inicial que tenía. La importación se olvida al final: si algo falla a medias,
+ * la cuenta el saldo inicial que tenía. Se marca como deshecha al final: si algo falla a medias,
  * repetirlo termina el trabajo.
  */
 export async function undoLastImportForUser(userId: string, id: unknown): Promise<{ deleted: number }> {
@@ -150,7 +188,7 @@ export async function undoLastImportForUser(userId: string, id: unknown): Promis
       const account = last.accountId && last.openingDeltaCents ? await tables.accounts.get(userId, last.accountId) : null;
       await kv.atomic([
         ...(account ? [tables.accounts.putOp(userId, { ...account, openingCents: account.openingCents - last.openingDeltaCents, updatedAt: Date.now() })] : []),
-        { op: "del", key: lastImportKey(userId) },
+        { op: "set", key: lastImportKey(userId), value: { ...last, undone: true } satisfies ImportBatch },
       ]);
       return { deleted };
     },
@@ -178,18 +216,21 @@ export interface ImportPageData {
   history: MerchantCategory[];
   /** Movimientos que caben antes de llegar al tope. */
   room: number;
+  /** La última importación, si se puede deshacer. */
   lastImport: ImportBatch | null;
+  /** Id de la última importación, deshecha o no (ver `previousId`). */
+  previousId: string | null;
 }
 
 /** Todo lo que necesita la pantalla de importar: 6 órdenes a Redis, tenga lo que tenga el usuario. */
 export async function loadImportPage(userId: string): Promise<ImportPageData> {
-  const [settings, accounts, transactions, transfers, custom, lastImport] = await Promise.all([
+  const [settings, accounts, transactions, transfers, custom, last] = await Promise.all([
     getUserSettings(userId),
     listAccounts(userId),
     loadTransactions(userId),
     tables.transfers.all(userId),
     tables.categories.all(userId),
-    getLastImport(userId),
+    readLastImport(userId),
   ]);
   const balances = computeBalances(accounts, transactions, transfers, todayISO());
   return {
@@ -206,6 +247,7 @@ export async function loadImportPage(userId: string): Promise<ImportPageData> {
     existing: existingEntries(transactions, transfers),
     history: categoryHistory(transactions),
     room: Math.max(0, MAX_TRANSACTIONS_PER_USER - transactions.length),
-    lastImport,
+    lastImport: last?.undone ? null : last,
+    previousId: last?.id ?? null,
   };
 }

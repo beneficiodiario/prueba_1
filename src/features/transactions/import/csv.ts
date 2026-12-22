@@ -41,8 +41,8 @@ export function decodeCsv(bytes: Uint8Array): { text: string; encoding: CsvEncod
   }
 }
 
-/** Trocea el texto en registros. Devuelve null si unas comillas no llegan a cerrarse. */
-function split(text: string, separator: string, quotes: boolean): CsvRecord[] | null {
+/** Trocea el texto en registros, hasta `max`. Devuelve null si unas comillas no llegan a cerrarse. */
+function split(text: string, separator: string, quotes: boolean, max: number): CsvRecord[] | null {
   const records: CsvRecord[] = [];
   let cells: string[] = [];
   let cell = "";
@@ -60,7 +60,7 @@ function split(text: string, separator: string, quotes: boolean): CsvRecord[] | 
     cells = [];
   };
 
-  for (let i = 0; i < text.length; i++) {
+  for (let i = 0; i < text.length && records.length < max; i++) {
     const char = text[i];
     if (char === "\n" || (char === "\r" && text[i + 1] !== "\n")) line += 1;
     if (quoted) {
@@ -82,13 +82,13 @@ function split(text: string, separator: string, quotes: boolean): CsvRecord[] | 
     } else cell += char;
   }
   if (quoted) return null;
-  endRecord();
+  if (records.length < max) endRecord();
   return records;
 }
 
 /** Registros con alguna celda escrita. Unas comillas sueltas (p. ej. 32" en un concepto) se leen como texto. */
-export function parseCsv(text: string, separator: string): CsvRecord[] {
-  return split(text, separator, true) ?? split(text, separator, false) ?? [];
+export function parseCsv(text: string, separator: string, max = Infinity): CsvRecord[] {
+  return split(text, separator, true, max) ?? split(text, separator, false, max) ?? [];
 }
 
 export const SEPARATORS = [";", "\t", ",", "|"] as const;

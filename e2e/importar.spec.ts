@@ -7,6 +7,8 @@ const day = (daysAgo: number) => {
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 };
 
+const iso = (daysAgo: number) => day(daysAgo).split("/").reverse().join("-");
+
 async function createAccount(page: Page, name: string, balance: string) {
   await page.goto("/app/cuentas");
   await page.getByRole("button", { name: /^(Crear la primera|Nueva)$/ }).click();
@@ -17,8 +19,24 @@ async function createAccount(page: Page, name: string, balance: string) {
   await expect(dialog).toBeHidden();
 }
 
-const chooseCsv = (page: Page, text: string, encoding: BufferEncoding = "utf8", name = "movimientos.csv") =>
-  page.getByLabel("Archivo CSV").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text, encoding) });
+/** Importe distinto en cada llamada y ejecución: uno ya guardado ese día saldría como repetido. */
+let lastCents = Date.now() % 9_000_000;
+const amount = () => {
+  lastCents += 101;
+  return `${10 + Math.floor(lastCents / 100)},${String(lastCents % 100).padStart(2, "0")}`;
+};
+
+/** "1234,56" como lo pinta la app: "1.234,56 €", con el punto opcional. */
+const money = (value: string) => new RegExp(`^${value.replace(/\B(?=(\d{3})+,)/g, "\\.?")}\\s€$`);
+
+async function chooseCsv(page: Page, content: string | Buffer, name = "movimientos.csv") {
+  const input = page.getByLabel("Archivo CSV");
+  await expect(async () => {
+    await input.setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(content) });
+    // La página vacía el campo al leerlo: si sigue lleno, aún no estaba lista.
+    expect(await input.evaluateAll((inputs) => inputs.every((i) => !(i as HTMLInputElement).value))).toBe(true);
+  }).toPass();
+}
 
 test("importa el CSV del banco, avisa de lo repetido, enseña el saldo y se deshace entero", async ({ page }) => {
   const tag = Date.now().toString(36);
@@ -49,7 +67,7 @@ test("importa el CSV del banco, avisa de lo repetido, enseña el saldo y se desh
     `${day(1)};${day(1)};COMPRA TARJ. COLMADO ÑANDÚ ${tag};-10,05;500,00`,
     `fecha rara;${day(1)};CAFÉ;-1,20;510,05`,
   ].join("\r\n");
-  await chooseCsv(page, csv, "latin1");
+  await chooseCsv(page, Buffer.from(csv, "latin1"));
 
   await expect(main.getByText("Fecha: Fecha operación")).toBeVisible();
   await main.getByLabel("Cuenta de destino").selectOption({ label: account });
@@ -66,11 +84,16 @@ test("importa el CSV del banco, avisa de lo repetido, enseña el saldo y se desh
   await expect(page.getByTestId("import-totals")).toContainText(/1\.?500,00/);
   await expect(page.getByTestId("import-totals")).toContainText("10,05");
 
-  // Cuenta creada hoy: hay que elegir si el saldo ya incluía estos movimientos.
+  // Cuenta creada hoy: se propone que su saldo ya incluía estos movimientos, y se puede cambiar.
   const balance = page.getByTestId("import-balance");
-  await main.getByRole("radio", { name: "Mantenerlo" }).click();
+  await expect(main.getByRole("radio", { name: "Todos" })).toBeChecked();
   await expect(balance).toHaveText(/976,55.*976,55/);
-  await main.getByRole("radio", { name: "Cambiar saldo" }).click();
+  await main.getByRole("radio", { name: "Hasta un día" }).click();
+  await main.getByLabel("Ya incluidos hasta").fill(iso(1));
+  await expect(balance).toHaveText(/976,55.*2\.?476,55/);
+  await main.getByLabel("Ya incluidos hasta").fill("");
+  await expect(main.getByRole("button", { name: "Importar 2 movimientos" })).toBeDisabled();
+  await main.getByRole("radio", { name: "No", exact: true }).click();
   await expect(balance).toHaveText(/976,55.*2\.?466,50/);
 
   await main.getByRole("button", { name: "Importar 2 movimientos" }).click();
@@ -82,7 +105,7 @@ test("importa el CSV del banco, avisa de lo repetido, enseña el saldo y se desh
 
   // El mismo archivo otra vez: todo sale repetido.
   await page.goto("/app/movimientos/importar");
-  await chooseCsv(page, csv, "latin1");
+  await chooseCsv(page, Buffer.from(csv, "latin1"));
   await main.getByLabel("Cuenta de destino").selectOption({ label: account });
   await expect(main.getByRole("button", { name: "Nada que importar" })).toBeDisabled();
   await main.getByRole("button", { name: "Quitar este archivo" }).click();
@@ -100,7 +123,7 @@ test("se pueden corregir las columnas y las categorías antes de guardar", async
   const main = page.locator("main");
   await page.goto("/app/movimientos/importar");
 
-  await chooseCsv(page, "%PDF-1.7 inventado", "utf8", "extracto.pdf");
+  await chooseCsv(page, "%PDF-1.7 inventado", "extracto.pdf");
   await expect(main.getByRole("alert")).toContainText("No leemos PDF");
 
   // Cargo y abono en columnas separadas, sin cabecera: no se puede saber cuál es cuál.
@@ -147,7 +170,7 @@ test("el CSV que exporta Velora se reconoce sin tocar nada", async ({ page }) =>
   const exported = await page.request.get("/api/export?format=csv");
   expect(exported.ok()).toBeTruthy();
   await page.goto("/app/movimientos/importar");
-  await page.getByLabel("Archivo CSV").setInputFiles({ name: "velora.csv", mimeType: "text/csv", buffer: await exported.body() });
+  await chooseCsv(page, await exported.body(), "velora.csv");
   // Con varias cuentas en el archivo se importa una cada vez; aquí se miran todas.
   const fileAccount = main.getByLabel("Cuenta del archivo");
   if ((await fileAccount.count()) > 0) await fileAccount.selectOption({ label: "Todas" });
@@ -175,4 +198,80 @@ test("un archivo con varias cuentas se importa una cada vez, cada una en la suya
   await fileAccount.selectOption({ label: "Sin cuenta" });
   await expect(destination).toHaveText("Sin cuenta");
   await expect(main.getByRole("listitem")).toContainText(`Tres ${tag}`);
+});
+
+test("pregunta qué son los importes positivos cuando el archivo no lo dice", async ({ page }) => {
+  const tag = Date.now().toString(36);
+  const main = page.locator("main");
+  const totals = page.getByTestId("import-totals");
+  const question = main.getByRole("radiogroup", { name: "¿Qué son los importes en positivo?" });
+  await page.goto("/app/movimientos/importar");
+
+  const transfer = amount();
+  // Una cuenta con saldo en la que solo ha entrado dinero.
+  await chooseCsv(page, ["Fecha;Concepto;Importe;Saldo", `${day(2)};TRASPASO RECIBIDO ${tag};${transfer};900.000,00`].join("\n"));
+  await expect(question.getByRole("radio", { name: "Ingresos" })).toBeChecked();
+  await expect(totals.locator("dd").first()).toHaveText(money(transfer));
+  await main.getByRole("button", { name: "Quitar este archivo" }).click();
+
+  const [purchase, unnamed, payment] = [amount(), amount(), amount()];
+  // Una tarjeta: compras en positivo y el pago en negativo. La categoría elegida para una fila sin
+  // comercio no se queda puesta al pasar de ingreso a gasto.
+  await chooseCsv(page, ["Fecha;Comercio;Importe", `${day(2)};Tienda ${tag};${purchase}`, `${day(2)};;${unnamed}`, `${day(1)};Recibo ${tag};-${payment}`].join("\n"));
+  await expect(question.getByRole("radio", { name: "Ingresos" })).toBeChecked();
+  await main.getByRole("button", { name: /^Cambiar categoría de Otros/ }).click();
+  await page.getByRole("dialog").getByRole("radio", { name: "Nómina" }).click();
+  await question.getByRole("radio", { name: "Gastos" }).click();
+  await expect(totals.locator("dd").first()).toHaveText(money(payment));
+  await expect(main.getByRole("listitem").filter({ hasText: "Otros gastos" })).toHaveCount(2);
+  if ((await main.getByLabel("Cuenta de destino").count()) > 0) await main.getByLabel("Cuenta de destino").selectOption("");
+  await main.getByRole("button", { name: "Importar 3 movimientos" }).click();
+  await expect(main.getByText("Importado: 3 movimientos")).toBeVisible();
+});
+
+test("si se pierde la respuesta o hay otra pestaña, no se duplica nada", async ({ page }) => {
+  const tag = Date.now().toString(36);
+  const main = page.locator("main");
+  const file = (name: string) => ["Fecha;Concepto;Importe", `${day(2)};${name} uno ${tag};-${amount()}`, `${day(2)};${name} dos ${tag};-${amount()}`].join("\n");
+  const save = (n: number) => main.getByRole("button", { name: new RegExp(`^Importar ${n} movimiento`) });
+  const alert = main.getByRole("alert");
+
+  const other = await page.context().newPage();
+  await other.goto("/app/movimientos/importar");
+  await page.goto("/app/movimientos/importar");
+  const first = file("A");
+  await chooseCsv(other, first);
+  await chooseCsv(page, first);
+
+  // El servidor guarda, pero la respuesta no llega.
+  await page.route("**/movimientos/importar", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    await route.fetch();
+    await route.abort();
+  });
+  await save(2).click();
+  await expect(alert).toContainText("no se duplicará nada");
+  await page.unroute("**/movimientos/importar");
+
+  // Con una fila menos ya no es el mismo envío; tal cual, sí.
+  const second = main.getByRole("checkbox", { name: new RegExp(`A dos ${tag}`) });
+  await second.click();
+  await save(1).click();
+  await expect(alert).toContainText("ya se guardó en el primer intento");
+  await second.click();
+  await save(2).click();
+  await expect(main.getByText("Importado: 2 movimientos")).toBeVisible();
+
+  // La otra pestaña tenía el mismo archivo abierto desde antes.
+  await other.locator("main").getByRole("button", { name: "Importar 2 movimientos" }).click();
+  await expect(other.locator("main").getByRole("alert")).toContainText("Recárgala");
+  await other.close();
+
+  // Y desde la primera se puede seguir con otro archivo sin recargar.
+  await main.getByRole("button", { name: "Importar otro archivo" }).click();
+  await chooseCsv(page, file("B"));
+  await save(2).click();
+  await expect(main.getByText("Importado: 2 movimientos")).toBeVisible();
+  await page.goto(`/app/movimientos?periodo=todo&q=${tag}`);
+  await expect(main.getByText("4 movimientos", { exact: true }).last()).toBeVisible();
 });

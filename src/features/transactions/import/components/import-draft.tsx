@@ -3,23 +3,21 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
-import { Button, Card, CardTitle, Field, IconButton, Money, SegmentedControl, Select, toast } from "@/components/ui";
+import { Button, Card, CardTitle, Field, IconButton, Input, Money, SegmentedControl, Select } from "@/components/ui";
 import { AccountSelect } from "@/features/accounts/components/account-select";
 import { FALLBACK_CATEGORY } from "@/lib/categories";
 import { cn } from "@/lib/cn";
+import { isISODate } from "@/lib/dates";
 import type { ImportBatch } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
 import { importTransactionsAction } from "../../actions";
-import { isComplete, type ImportFormat, type ReadCsv } from "../detect";
-import { MAX_IMPORT_ROWS } from "../limits";
-import { categorySuggester, findRepeated, merchantKey } from "../match";
-import { buildRows, netUntil, totalsByCurrency, type ImportRow } from "../rows";
+import { directionSource, isComplete, isDirectionUnclear, type ImportFormat, type ReadCsv } from "../detect";
+import { MAX_FILE_ROWS, MAX_IMPORT_ROWS } from "../limits";
+import { categorySuggester, findRepeated, withSuggestions } from "../match";
+import { balanceEffect, buildRows, coverageOf, fileAccounts as accountsInFile, totalsByCurrency, type Coverage } from "../rows";
 import type { ImportPageData } from "../service";
-import { ColumnMapper, MissingColumns } from "./column-mapper";
+import { ColumnMapper, MissingColumns, PositiveMeaning } from "./column-mapper";
 import { ImportList, type ReviewRow } from "./import-list";
-
-/** Mismo comercio y mismo tipo comparten categoría; sin comercio, cada fila va por su cuenta. */
-const groupOf = (row: ImportRow, key: string) => (key ? `${row.kind}:${key}` : `#${row.index}`);
 
 const sameName = (a: string, b: string) => foldText(a).trim() === foldText(b).trim();
 
@@ -38,6 +36,9 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
   const { accounts, categories, existing, history, room, baseCurrency } = data;
   const { table, separator } = read;
   const [batchId] = useState(() => crypto.randomUUID());
+  /** La última importación al abrir el archivo: con ella se calculó lo repetido y el saldo. */
+  const [previousId] = useState(data.previousId);
+  const [failure, setFailure] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);
@@ -47,12 +48,10 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
   const [marked, setMarked] = useState<ReadonlyMap<number, boolean>>(new Map());
   const [chosenCategories, setChosenCategories] = useState<Readonly<Record<string, string>>>({});
 
-  const accountColumn = format.columns.account;
   /** Cuentas que nombra el archivo (una exportación de Velora puede traer varias). */
-  const fileAccounts = useMemo(
-    () => (accountColumn === undefined ? [] : [...new Set(table.rows.map((r) => (r.cells[accountColumn] ?? "").trim()))]),
-    [table, accountColumn],
-  );
+  const fileAccounts = useMemo(() => accountsInFile(table, format.columns), [table, format.columns]);
+  const signed = useMemo(() => directionSource(table, format) === "sign", [table, format]);
+  const unclear = useMemo(() => isDirectionUnclear(table, format), [table, format]);
   /** La cuenta con el nombre que da el archivo; si no hay ninguna (un IBAN, por ejemplo), la principal. */
   const destinationFor = (name: string | undefined) => {
     if (name === "") return null;
@@ -64,7 +63,9 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
   const fileAccount = fileAccounts.length > 1 && wantedFileAccount !== null && fileAccounts.includes(wantedFileAccount) ? wantedFileAccount : null;
   const [accountId, setAccountId] = useState(() => destinationFor(fileAccounts[0]));
   const account = accounts.find((a) => a.id === accountId) ?? null;
-  const [keepChoice, setKeepChoice] = useState<boolean | null>(null);
+  /** Qué parte del archivo ya está en el saldo de la cuenta; null sigue la propuesta. */
+  const [coverageChoice, setCoverageChoice] = useState<Coverage | null>(null);
+  const [untilChoice, setUntilChoice] = useState<string | null>(null);
 
   const complete = isComplete(format.columns);
   const currency = account?.currency ?? baseCurrency;
@@ -83,30 +84,35 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
   /** Se propone todo lo que no parece repetido, hasta donde cabe. */
   const proposed = useMemo(() => new Set(rows.filter((r) => !repeated.has(r.index)).slice(0, limit).map((r) => r.index)), [rows, repeated, limit]);
 
-  const review = useMemo((): ReviewRow[] => {
+  /** Buscar el comercio en el historial es lo más lento: no se repite al marcar filas. */
+  const suggestedRows = useMemo(() => {
     const suggest = categorySuggester(history.filter((h) => categories.some((c) => c.id === h.categoryId && c.kind === h.kind)));
-    return rows.map((row) => {
-      const key = merchantKey(row.merchant);
-      const group = groupOf(row, key);
-      const chosen = chosenCategories[group] ?? row.categoryId;
-      const suggested = chosen ? null : suggest(key, row.kind);
-      return {
-        ...row,
-        group,
-        categoryId: chosen ?? suggested ?? FALLBACK_CATEGORY[row.kind],
-        suggested: suggested !== null,
-        repeatedOn: repeated.get(row.index) ?? null,
-        selected: marked.get(row.index) ?? proposed.has(row.index),
-      };
-    });
-  }, [rows, history, categories, chosenCategories, repeated, marked, proposed]);
+    return withSuggestions(rows, suggest);
+  }, [rows, history, categories]);
+
+  const review = useMemo(
+    () =>
+      suggestedRows.map(({ suggestion, ...row }): ReviewRow => {
+        const chosen = chosenCategories[row.group] ?? row.categoryId;
+        return {
+          ...row,
+          categoryId: chosen ?? suggestion ?? FALLBACK_CATEGORY[row.kind],
+          suggested: !chosen && suggestion !== null,
+          repeatedOn: repeated.get(row.index) ?? null,
+          selected: marked.get(row.index) ?? proposed.has(row.index),
+        };
+      }),
+    [suggestedRows, chosenCategories, repeated, marked, proposed],
+  );
 
   const selected = review.filter((r) => r.selected);
   const totals = totalsByCurrency(selected);
-  const netCents = netUntil(selected, today);
-  const latest = selected.reduce((max, r) => (r.date > max ? r.date : max), "");
   // El saldo que se pone al crear la cuenta ya incluye lo anterior a ese día.
-  const keepBalance = account !== null && (keepChoice ?? (latest !== "" && latest <= account.createdOn));
+  const coverage = coverageChoice ?? (account ? coverageOf(selected, account.createdOn) : "none");
+  const until = untilChoice ?? account?.createdOn ?? today;
+  const missingDay = account !== null && coverage === "until" && !isISODate(until);
+  const includedUntil = account === null || coverage === "none" || missingDay ? null : coverage === "all" ? today : until;
+  const { changeCents } = balanceEffect(selected, includedUntil, today);
   const tooMany = selected.length > limit;
   const leftOut = rows.length - repeated.size - limit;
 
@@ -114,19 +120,25 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
     setFormat(next);
     setMarked(new Map());
   };
+  const changeAccount = (id: string | null) => {
+    setAccountId(id);
+    setCoverageChoice(null);
+    setUntilChoice(null);
+  };
   const changeFileAccount = (name: string | null) => {
     setWantedFileAccount(name);
-    setAccountId(name === null ? null : destinationFor(name));
-    setKeepChoice(null);
+    changeAccount(name === null ? null : destinationFor(name));
   };
   const mark = (indexes: readonly number[], value: boolean) => setMarked((prev) => new Map([...prev, ...indexes.map((i) => [i, value] as const)]));
 
   const save = () =>
     startTransition(async () => {
+      setFailure(null);
       const result = await importTransactionsAction({
         id: batchId,
         accountId,
-        keepBalance,
+        includedUntil,
+        previousId,
         rows: selected.map(({ kind, amountCents, currency, date, categoryId, merchant, note, paymentMethod, taxCents }) => ({
           kind,
           amountCents,
@@ -140,10 +152,11 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
         })),
       }).catch(() => null);
       if (result?.ok) onDone(result.data);
-      else toast.error(result?.error ?? t("No hemos podido confirmarlo. Comprueba tu conexión y vuelve a pulsar Importar: no se duplicará nada.", "We couldn't confirm it. Check your connection and press Import again: nothing will be duplicated."));
+      else setFailure(result?.error ?? t("No hemos podido confirmarlo. Comprueba tu conexión y vuelve a pulsar Importar: no se duplicará nada.", "We couldn't confirm it. Check your connection and press Import again: nothing will be duplicated."));
     });
 
   const count = (n: number) => n.toLocaleString(locale);
+  const coverageQuestion = t("¿Ya están en el saldo de la cuenta?", "Are they already in the account's balance?");
 
   return (
     <div className="flex flex-col gap-4 pb-4">
@@ -158,8 +171,11 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4">
-          <ColumnMapper table={table} separator={separator} format={format} onChange={changeFormat} />
+          <ColumnMapper table={table} separator={separator} format={format} signed={signed} onChange={changeFormat} />
           {!complete && <MissingColumns />}
+          {complete && unclear && (
+            <PositiveMeaning positiveIsExpense={format.positiveIsExpense} onChange={(positiveIsExpense) => changeFormat({ ...format, positiveIsExpense })} />
+          )}
         </div>
 
         {complete && (
@@ -183,10 +199,7 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
                   <AccountSelect
                     accounts={accounts}
                     value={accountId}
-                    onChange={(next) => {
-                      setAccountId(next?.id ?? null);
-                      setKeepChoice(null);
-                    }}
+                    onChange={(next) => changeAccount(next?.id ?? null)}
                   />
                 </Field>
               ) : (
@@ -204,16 +217,23 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
               )}
               {account && (
                 <div className="flex flex-col gap-3 border-t border-line pt-4">
+                  <p className="text-sm font-medium">{coverageQuestion}</p>
                   <SegmentedControl
-                    ariaLabel={t("Qué pasa con el saldo", "What happens to the balance")}
+                    ariaLabel={coverageQuestion}
                     fullWidth
-                    value={keepBalance ? "keep" : "change"}
-                    onChange={(value) => setKeepChoice(value === "keep")}
+                    value={coverage}
+                    onChange={setCoverageChoice}
                     options={[
-                      { value: "change", label: t("Cambiar saldo", "Change balance") },
-                      { value: "keep", label: t("Mantenerlo", "Keep it") },
+                      { value: "none", label: t("No", "No") },
+                      { value: "until", label: t("Hasta un día", "Up to a day") },
+                      { value: "all", label: t("Todos", "All") },
                     ]}
                   />
+                  {coverage === "until" && (
+                    <Field label={t("Ya incluidos hasta", "Already included up to")} error={missingDay ? t("Elige un día.", "Choose a day.") : undefined}>
+                      <Input type="date" value={until} max={today} onChange={(e) => setUntilChoice(e.target.value)} />
+                    </Field>
+                  )}
                   <dl className="flex items-end justify-between gap-3" data-testid="import-balance">
                     <div>
                       <dt className="text-sm text-fg-muted">{t("Saldo hoy", "Balance today")}</dt>
@@ -224,14 +244,17 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
                     <div className="text-right">
                       <dt className="text-sm text-fg-muted">{t("Después de importar", "After importing")}</dt>
                       <dd className="text-lg font-semibold">
-                        <Money cents={account.balanceCents + (keepBalance ? 0 : netCents)} currency={account.currency} />
+                        <Money cents={account.balanceCents + changeCents} currency={account.currency} />
                       </dd>
                     </div>
                   </dl>
                   <p className="text-sm text-fg-subtle">
-                    {keepBalance
-                      ? t("Para cuando el saldo de la cuenta ya incluye estos movimientos.", "For when the account's balance already includes these transactions.")
-                      : t("Para cuando el saldo de la cuenta aún no los incluye.", "For when the account's balance doesn't include them yet.")}
+                    {coverage === "none" && t("El saldo cambia con todos los que importes.", "The balance changes with everything you import.")}
+                    {coverage === "all" && t("Se guardan y el saldo de hoy no cambia.", "They're saved and today's balance doesn't change.")}
+                    {coverage === "until" &&
+                      (until === account.createdOn
+                        ? t("Ese día creaste la cuenta: el saldo solo cambia con los movimientos posteriores.", "You created the account that day: the balance only changes with later transactions.")
+                        : t("El saldo solo cambia con los movimientos posteriores a ese día.", "The balance only changes with transactions after that day."))}
                   </p>
                 </div>
               )}
@@ -262,6 +285,14 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
 
         {complete && (
           <section aria-label={t("Movimientos del archivo", "Transactions in the file")} className="flex min-w-0 flex-col gap-4 lg:col-start-1">
+            {table.truncated && (
+              <p role="status" className="rounded-card bg-warning/14 px-4 py-3 text-sm text-warning-fg">
+                {t(
+                  `El archivo es muy largo y solo leemos las primeras ${count(MAX_FILE_ROWS)} filas. Para el resto, descarga un periodo más corto.`,
+                  `The file is very long and we only read the first ${count(MAX_FILE_ROWS)} rows. For the rest, download a shorter period.`,
+                )}
+              </p>
+            )}
             {leftOut > 0 && (
               <p role="status" className="rounded-card bg-warning/14 px-4 py-3 text-sm text-warning-fg">
                 {room < MAX_IMPORT_ROWS
@@ -292,7 +323,12 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
                   {t(`Has marcado ${count(selected.length)} y el máximo es ${count(limit)}.`, `You've ticked ${count(selected.length)} and the maximum is ${count(limit)}.`)}
                 </p>
               )}
-              <Button size="lg" fullWidth loading={pending} disabled={selected.length === 0 || tooMany} onClick={save}>
+              {failure && (
+                <p role="alert" className="px-3 pt-1 text-sm text-danger-fg">
+                  {failure}
+                </p>
+              )}
+              <Button size="lg" fullWidth loading={pending} disabled={selected.length === 0 || tooMany || missingDay} onClick={save}>
                 {selected.length === 0
                   ? t("Nada que importar", "Nothing to import")
                   : `${t("Importar", "Import")} ${count(selected.length)} ${selected.length === 1 ? t("movimiento", "transaction") : t("movimientos", "transactions")}`}

@@ -201,6 +201,8 @@ function IssueRow({ issue }: { issue: RowIssue }) {
     zero: t("El importe es cero", "The amount is zero"),
     both: t("Tiene cargo y abono a la vez", "It has both money out and money in"),
     currency: t("No conocemos la moneda", "We don't know the currency"),
+    kind: t("No sabemos si es un gasto o un ingreso", "We can't tell if it's an expense or income"),
+    cells: t("Tiene más columnas que la cabecera", "It has more columns than the header"),
   };
   return (
     <li className="flex items-start gap-3 px-4 py-3">

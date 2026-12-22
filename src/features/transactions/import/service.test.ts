@@ -18,7 +18,7 @@ type Row = ImportInput["rows"][number];
 const today = todayISO();
 
 const row = (over: Partial<Row> = {}): Row => ({ kind: "expense", amountCents: 1000, currency: "EUR", date: "2026-12-01", categoryId: "otros-gastos", merchant: "Tienda inventada", ...over });
-const batch = (rows: Row[], over: Partial<ImportInput> = {}): ImportInput => ({ id: randomUUID(), accountId: null, keepBalance: false, rows, ...over });
+const batch = (rows: Row[], over: Partial<ImportInput> = {}): ImportInput => ({ id: randomUUID(), accountId: null, includedUntil: null, previousId: null, rows, ...over });
 
 const newAccount = (userId: string, name = "Banco", balanceCents = 100_000) =>
   saveAccount(userId, null, { name, kind: "bank", currency: "EUR", balanceCents, color: CHART_COLORS[0], isDefault: false });
@@ -56,10 +56,23 @@ describe("importar", () => {
     expect((await listTransactions(u)).map((t) => t.merchant)).toEqual(["C", "B", "A"]);
   });
 
+  it("si el extracto cruza el día en que se creó la cuenta, solo cambia el saldo lo posterior", async () => {
+    const u = await createTestUser();
+    const account = await newAccount(u);
+    const input = batch([row({ amountCents: 5000, date: addDays(today, -2) }), row({ amountCents: 30_000, date: addDays(today, -20) })], {
+      accountId: account.id,
+      includedUntil: addDays(today, -7),
+    });
+    expect((await importTransactionsForUser(u, input)).openingDeltaCents).toBe(30_000);
+    expect(await balanceOf(u, account.id)).toBe(95_000);
+    await undoLastImportForUser(u, input.id);
+    expect((await tables.accounts.get(u, account.id))?.openingCents).toBe(100_000);
+  });
+
   it("puede mantener el saldo de hoy; lo de fecha futura no se compensa", async () => {
     const u = await createTestUser();
     const account = await newAccount(u);
-    const input = batch([row({ amountCents: 4000 }), row({ amountCents: 700, date: addDays(today, 5) })], { accountId: account.id, keepBalance: true });
+    const input = batch([row({ amountCents: 4000 }), row({ amountCents: 700, date: addDays(today, 5) })], { accountId: account.id, includedUntil: addDays(today, 30) });
     expect((await importTransactionsForUser(u, input)).openingDeltaCents).toBe(4000);
     expect(await balanceOf(u, account.id)).toBe(100_000);
     await undoLastImportForUser(u, input.id);
@@ -73,6 +86,45 @@ describe("importar", () => {
     const first = await importTransactionsForUser(u, input);
     expect(await importTransactionsForUser(u, input)).toEqual(first);
     expect(await tables.transactions.count(u)).toBe(2);
+  });
+
+  it("si el reintento lleva otros datos, avisa en vez de dar por buenos los de antes", async () => {
+    const u = await createTestUser();
+    const account = await newAccount(u);
+    const input = batch([row(), row()]);
+    await importTransactionsForUser(u, input);
+    const changed: Partial<ImportInput>[] = [{ rows: [row()] }, { rows: [row(), row({ categoryId: "ocio" })] }, { accountId: account.id }, { includedUntil: today }];
+    for (const over of changed) {
+      await expect(importTransactionsForUser(u, { ...input, ...over })).rejects.toMatchObject({ status: 409, message: expect.stringContaining("primer intento") });
+    }
+    expect(await tables.transactions.count(u)).toBe(2);
+    expect(await balanceOf(u, account.id)).toBe(100_000);
+  });
+
+  it("reintentar una importación con otra posterior no la aplica dos veces, ni aunque esa se deshaga", async () => {
+    const u = await createTestUser();
+    const account = await newAccount(u);
+    const a = batch([row({ amountCents: 5000 })], { accountId: account.id, includedUntil: today });
+    await importTransactionsForUser(u, a);
+    const b = batch([row({ amountCents: 700 })], { previousId: a.id });
+    await importTransactionsForUser(u, b);
+
+    const retry = () => expect(importTransactionsForUser(u, a)).rejects.toMatchObject({ status: 409, message: expect.stringContaining("Recárgala") });
+    await retry();
+    await undoLastImportForUser(u, b.id);
+    await retry();
+    expect(await balanceOf(u, account.id)).toBe(100_000);
+    expect(await tables.transactions.count(u)).toBe(1);
+  });
+
+  it("dos pestañas con el mismo archivo: solo entra la primera, y tras recargar se puede seguir", async () => {
+    const u = await createTestUser();
+    const { previousId } = await loadImportPage(u);
+    const results = await Promise.allSettled([1, 2].map(() => importTransactionsForUser(u, batch([row(), row()], { previousId }))));
+    expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(await tables.transactions.count(u)).toBe(2);
+    await importTransactionsForUser(u, batch([row()], { previousId: (await loadImportPage(u)).previousId }));
+    expect(await tables.transactions.count(u)).toBe(3);
   });
 
   it("valida cada fila: si una está mal, no se guarda ninguna", async () => {
@@ -93,6 +145,7 @@ describe("importar", () => {
       batch([row()], { accountId: foreign.id }),
       batch([row(), row({ currency: "USD" })], { accountId: mine.id }),
       batch([row()], { id: "no-es-un-uuid" }),
+      batch([row()], { includedUntil: "2026-02-30" }),
       batch(Array.from({ length: MAX_IMPORT_ROWS + 1 }, () => row())),
     ];
     for (const input of bad) await expect(importTransactionsForUser(u, input)).rejects.toMatchObject({ status: 400 });
@@ -146,13 +199,14 @@ describe("deshacer", () => {
     expect((await listTransactions(u)).map((t) => t.merchant)).toEqual(["A mano"]);
     expect(await balanceOf(u, account.id)).toBe(100_000);
     expect(await getLastImport(u)).toBeNull();
+    expect(await loadImportPage(u)).toMatchObject({ lastImport: null, previousId: input.id });
     await expect(undoLastImportForUser(u, input.id)).rejects.toMatchObject({ status: 404 });
   });
 
   it("solo la última: con otra más reciente, la anterior ya no se toca", async () => {
     const u = await createTestUser();
     const first = batch([row()]);
-    const second = batch([row(), row()]);
+    const second = batch([row(), row()], { previousId: first.id });
     await importTransactionsForUser(u, first);
     await importTransactionsForUser(u, second);
     await expect(undoLastImportForUser(u, first.id)).rejects.toMatchObject({ status: 404 });
@@ -182,6 +236,7 @@ describe("pantalla y copia de datos", () => {
     expect(page.existing).toHaveLength(2);
     expect(page.room).toBe(MAX_TRANSACTIONS_PER_USER - 2);
     expect(page.lastImport?.id).toBe(input.id);
+    expect(page.previousId).toBe(input.id);
 
     const json = buildExportJson(await collectUserData(u), { generatedAt: new Date(), baseUrl: "https://velora.test", appName: "Velora" });
     expect(json.lastImport).toMatchObject({ id: input.id, count: 1, accountId: null });
