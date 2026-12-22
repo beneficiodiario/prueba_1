@@ -3,6 +3,9 @@ import { getI18n } from "@/server/i18n";
 import { PageHeader } from "@/components/ui";
 import { getSecurityOverview } from "@/features/settings/account-data";
 import { isAiOcrAvailable } from "@/features/settings/ai";
+import { NotificationsSection } from "@/features/notifications/components/notifications-section";
+import { isPushAdmin, pushChannels, pushEnabled } from "@/features/notifications/config";
+import { accountTagOf } from "@/features/notifications/devices";
 import { AiSection } from "@/features/settings/ai-section";
 import { DataSection } from "@/features/settings/data-section";
 import { InstallSection } from "@/features/settings/install-section";
@@ -11,6 +14,7 @@ import { PreferencesSection } from "@/features/settings/preferences-section";
 import { ProfileSection } from "@/features/settings/profile-section";
 import { SecuritySection } from "@/features/settings/security-section";
 import { appVersion } from "@/features/settings/version";
+import { tables } from "@/lib/db";
 import { requireUser } from "@/server/session";
 import { getUserSettings } from "@/server/settings";
 
@@ -22,7 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsPage() {
   const { t } = await getI18n();
   const user = await requireUser();
-  const [settings, security] = await Promise.all([getUserSettings(user.id), getSecurityOverview(user.id)]);
+  const push = pushEnabled();
+  const [settings, security, pushDevices] = await Promise.all([getUserSettings(user.id), getSecurityOverview(user.id), push ? tables.pushDevices.all(user.id) : []]);
   const aiAvailable = isAiOcrAvailable();
 
   return (
@@ -31,6 +36,15 @@ export default async function SettingsPage() {
       <div className="flex flex-col gap-9">
         <ProfileSection name={user.name} email={user.email} image={user.image} methods={security.methods} />
         <PreferencesSection baseCurrency={settings.baseCurrency} />
+        {push && (
+          <NotificationsSection
+            channels={pushChannels()}
+            devices={pushDevices.map((d) => d.id)}
+            muted={settings.mutedNotifications ?? []}
+            account={accountTagOf(user.id)}
+            isAdmin={isPushAdmin(user)}
+          />
+        )}
         <InstallSection />
         <AiSection available={aiAvailable} consent={settings.aiOcrConsent} />
         <SecuritySection hasPassword={security.hasPassword} codeLogin={security.codeLogin} sessions={security.sessions} />

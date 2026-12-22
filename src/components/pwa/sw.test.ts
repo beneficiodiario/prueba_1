@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { describe, expect, it } from "vitest";
+import { PLAY_STORE_URL } from "@/features/notifications/catalog";
 import { stampServiceWorker } from "./sw-source";
 
 /**
@@ -21,6 +22,9 @@ interface SwPolicy {
   staleCaches(names: string[]): string[];
   cacheName(kind: string): string;
   CACHE_LIMITS: Record<string, number>;
+  PLAY_STORE_URL: string;
+  notificationTarget(url: unknown, origin: string): string;
+  notificationFrom(payload: unknown, origin: string): { title: string; options: Record<string, unknown> };
 }
 
 const source = readFileSync(path.resolve(process.cwd(), "src/components/pwa/sw.js"), "utf8");
@@ -33,7 +37,7 @@ function loadPolicy(): SwPolicy {
   const sandbox: Record<string, unknown> = { URL };
   vm.createContext(sandbox);
   vm.runInContext(
-    `${code}\nthis.policy = { classifyRequest, isCacheableResponse, staleCaches, cacheName, CACHE_LIMITS };`,
+    `${code}\nthis.policy = { classifyRequest, isCacheableResponse, staleCaches, cacheName, CACHE_LIMITS, PLAY_STORE_URL, notificationTarget, notificationFrom };`,
     sandbox,
   );
   return sandbox.policy as SwPolicy;
@@ -167,5 +171,29 @@ describe("sw.js · aviso de versión nueva", () => {
     expect(a.endsWith(source)).toBe(true);
     expect(stampServiceWorker(source, "aaa111")).toBe(a);
     expect(stampServiceWorker(source, undefined)).toBe(stampServiceWorker(source, " "));
+  });
+});
+
+describe("avisos", () => {
+  const { PLAY_STORE_URL: play, notificationTarget, notificationFrom } = loadPolicy();
+  const origin = "https://app.beneficiodiario.com";
+
+  it("solo abren la zona privada o la ficha de Google Play", () => {
+    expect(play).toBe(PLAY_STORE_URL);
+    expect(notificationTarget("/app/movimientos?mes=2026-11", origin)).toBe(`${origin}/app/movimientos?mes=2026-11`);
+    expect(notificationTarget(PLAY_STORE_URL, origin)).toBe(PLAY_STORE_URL);
+    for (const bad of ["https://malo.com/app", "//malo.com/app", "/login", "/apps", "javascript:alert(1)", "https://play.google.com/otra", undefined, null]) {
+      expect(notificationTarget(bad, origin), String(bad)).toBe(`${origin}/app`);
+    }
+  });
+
+  it("enseñan siempre algo, aunque llegue vacío o mal formado", () => {
+    expect(notificationFrom({ title: "Hola", body: "Texto", url: "/app/cuentas", tag: "shared" }, origin)).toEqual({
+      title: "Hola",
+      options: { body: "Texto", icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: "shared", renotify: true, data: { url: `${origin}/app/cuentas` } },
+    });
+    for (const empty of [null, "texto", {}, { title: 3 }]) expect(notificationFrom(empty, origin).title).toBe("Velora");
+    // Sin etiqueta, `renotify` haría fallar `showNotification`.
+    expect(notificationFrom({}, origin).options).not.toHaveProperty("renotify");
   });
 });

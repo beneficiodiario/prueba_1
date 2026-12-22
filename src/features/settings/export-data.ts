@@ -40,6 +40,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     accountMembers,
     accountInvites,
     sharedWithMe,
+    pushDevices,
     profile,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
@@ -62,6 +63,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     tables.accountMembers.all(userId),
     tables.accountInvites.all(userId),
     tables.sharedWithMe.all(userId),
+    tables.pushDevices.all(userId),
     exportProfile(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
@@ -107,6 +109,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     accountMembers: accountMembers.sort((a, b) => a.createdAt - b.createdAt),
     accountInvites,
     sharedWithMe: sharedWithMe.sort((a, b) => a.createdAt - b.createdAt),
+    pushDevices: pushDevices.sort((a, b) => a.createdAt - b.createdAt),
     profile,
   };
 }

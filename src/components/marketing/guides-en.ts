@@ -40,7 +40,7 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         paragraphs: [
-          `${site.name} doesn't import bank transactions or read CSV files, and monthly charges aren't logged on their own: it shows you which ones are due and you confirm them. It doesn't send notifications either. If you're looking for an app that reads your bank account, this isn't the one. In return, you don't have to give anyone access to your bank.`,
+          `${site.name} doesn't import bank transactions or read CSV files, and monthly charges aren't logged on their own: it shows you which ones are due and you confirm them. If you're looking for an app that reads your bank account, this isn't the one. In return, you don't have to give anyone access to your bank.`,
         ],
       },
       {

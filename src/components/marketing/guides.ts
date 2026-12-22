@@ -68,7 +68,7 @@ export const guides: readonly Guide[] = [
       {
         title: "Qué no hace",
         paragraphs: [
-          `${site.name} no importa movimientos del banco ni lee archivos CSV, y los cargos mensuales no se apuntan solos: te enseña cuáles tocan y los confirmas tú. Tampoco envía notificaciones. Si buscas una app que lea tu cuenta bancaria, esta no es la tuya. A cambio, no tienes que dar acceso a tu banco a nadie.`,
+          `${site.name} no importa movimientos del banco ni lee archivos CSV, y los cargos mensuales no se apuntan solos: te enseña cuáles tocan y los confirmas tú. Si buscas una app que lea tu cuenta bancaria, esta no es la tuya. A cambio, no tienes que dar acceso a tu banco a nadie.`,
         ],
       },
       {

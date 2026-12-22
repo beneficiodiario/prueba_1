@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { notifyJoined, notifyMemberMovement } from "@/features/notifications/shared";
 import type { TransactionDTO } from "@/features/transactions/types";
 import type { ActionResult } from "@/lib/result";
 import { accountInviteUrl, routes, site } from "@/lib/site";
@@ -56,7 +57,9 @@ export async function acceptInviteAction(token: string, name: string): Promise<A
   return runAction(async () => {
     const user = await requireUser();
     await assertRateLimit(`share:accept:${user.id}`, { limit: 20, windowMs: HOUR_MS });
+    const since = Date.now();
     const id = await acceptInvite(user.id, token, name);
+    notifyJoined(user.id, id, since);
     revalidate();
     return { id };
   });
@@ -66,6 +69,7 @@ export async function createSharedTransactionAction(shareId: string, input: unkn
   return runAction(async () => {
     const user = await requireUser();
     const tx = await createSharedTransaction(user.id, String(shareId), input);
+    notifyMemberMovement(user.id, String(shareId), tx);
     revalidate();
     return tx;
   });

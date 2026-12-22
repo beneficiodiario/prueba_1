@@ -36,6 +36,7 @@ const ROUND = velora.roundIconSvg(690);
 const ADAPTIVE_WIDTH = 490;
 const FOREGROUND = velora.foregroundSvg(ADAPTIVE_WIDTH);
 const MONOCHROME = velora.monochromeSvg(ADAPTIVE_WIDTH);
+const BADGE = velora.monochromeSvg(940);
 
 /**
  * Accesos directos: fondo de marca con un glifo de lucide (24×24, trazo 2).
@@ -159,7 +160,7 @@ for (const size of [192, 512]) {
   // Zona segura maskable: círculo de radio 40 %.
   await out(png(MASKABLE, size, p("public", "icons", `icon-maskable-${size}.png`), { opaque: true }));
 }
-await out(png(velora.monochromeSvg(940), 96, p("public", "icons", "badge-96.png")));
+await out(png(BADGE, 96, p("public", "icons", "badge-96.png")));
 for (const [name, glyph] of [
   ["shortcut-scan", "scan"],
   ["shortcut-add", "add"],
@@ -204,6 +205,8 @@ if (await exists(res)) {
     await out(png(velora.backgroundSvg(), layer, path.join(dir, "ic_launcher_background.png"), { opaque: true }));
     await out(png(FOREGROUND, layer, path.join(dir, "ic_launcher_foreground.png")));
     await out(png(MONOCHROME, layer, path.join(dir, "ic_launcher_monochrome.png")));
+    // Avisos: silueta blanca de 24 dp para la barra de estado.
+    await out(png(BADGE, Math.round(24 * k), path.join(res, `drawable-${d}`, "ic_stat_velora.png")));
   }
   // Splash: se regeneran con las mismas dimensiones que las del proyecto, claro y oscuro (-night).
   const dirs = (await readdir(res)).filter((d) => /^drawable(-(port|land)-\w+)?$/.test(d));

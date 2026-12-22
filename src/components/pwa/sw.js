@@ -102,6 +102,38 @@ function staleCaches(names) {
   });
 }
 
+/** Ficha de la app en Google Play: el único destino de un aviso fuera de esta web. */
+var PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.beneficiodiario.controldiario";
+
+/** Dirección que abre un aviso. Lo que no sea de la zona privada (o de Google Play) lleva al inicio. */
+function notificationTarget(url, origin) {
+  if (url === PLAY_STORE_URL) return url;
+  try {
+    var target = new URL(String(url), origin);
+    if (target.origin === origin && /^\/app(\/|$)/.test(target.pathname)) return target.href;
+  } catch {
+    // Dirección mal formada: al inicio.
+  }
+  return origin + "/app";
+}
+
+/** Convierte lo recibido en el aviso que se enseña. Siempre hay algo que enseñar: el navegador lo exige. */
+function notificationFrom(payload, origin) {
+  var data = payload && typeof payload === "object" ? payload : {};
+  var options = {
+    body: typeof data.body === "string" ? data.body : "",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/badge-96.png",
+    data: { url: notificationTarget(data.url, origin) },
+  };
+  if (typeof data.tag === "string" && data.tag) {
+    options.tag = data.tag;
+    // Sustituye al anterior, pero vuelve a avisar.
+    options.renotify = true;
+  }
+  return { title: typeof data.title === "string" && data.title ? data.title : "Velora", options: options };
+}
+
 /* @classify:end */
 
 self.addEventListener("install", function (event) {
@@ -130,6 +162,32 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("message", function (event) {
   if (event.origin && event.origin !== self.location.origin) return;
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+self.addEventListener("push", function (event) {
+  var payload = null;
+  try {
+    payload = event.data ? event.data.json() : null;
+  } catch {
+    // Sin contenido legible: se enseña el aviso genérico.
+  }
+  var notification = notificationFrom(payload, self.location.origin);
+  event.waitUntil(self.registration.showNotification(notification.title, notification.options));
+});
+
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var url = notificationTarget(event.notification.data && event.notification.data.url, self.location.origin);
+  event.waitUntil(
+    (async function () {
+      var windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      // Solo se aprovecha una ventana que ya esté ahí: llevar otra a esa pantalla podría perder algo a medio escribir.
+      for (var i = 0; i < windows.length; i++) {
+        if (windows[i].url === url) return windows[i].focus();
+      }
+      return self.clients.openWindow(url);
+    })(),
+  );
 });
 
 function headersOf(request) {

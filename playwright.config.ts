@@ -1,4 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
+import { generateVAPIDKeys } from "web-push";
+import { PUSH_ADMIN_EMAIL } from "./e2e/fixtures";
 
 /**
  * Pruebas de extremo a extremo contra la aplicación REAL compilada (next start),
@@ -10,6 +12,9 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
+
+/** Claves de usar y tirar: las pruebas activan los avisos con una suscripción inventada y no envían ninguno. */
+const vapid = generateVAPIDKeys();
 
 /** Sesión del usuario principal, creada por e2e/auth.setup.ts. */
 export const STORAGE_STATE = "e2e/.auth/usuario.json";
@@ -68,6 +73,9 @@ export default defineConfig({
           BETTER_AUTH_URL: baseURL,
           // Anuncios encendidos con un bloque inventado: el script de Google se sustituye en las pruebas.
           ADSENSE_SLOT: "1234567890",
+          VAPID_PUBLIC_KEY: vapid.publicKey,
+          VAPID_PRIVATE_KEY: vapid.privateKey,
+          PUSH_ADMIN_EMAILS: PUSH_ADMIN_EMAIL,
           BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-0001",
         },
       },
