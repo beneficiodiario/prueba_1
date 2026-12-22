@@ -1,5 +1,5 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
-import { PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
+import { PUSH_ANSWER_KEY, PUSH_LATER_DAYS, PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -143,6 +143,13 @@ const en: LegalData = {
         "Remembers that you turned on notifications on this device, so that its delivery address can be renewed, or removed if you sign out. It contains no notifications and not your email address.",
       type: "Local storage (localStorage), preference requested by you",
       duration: "Until you turn notifications off, sign out or delete it from your browser",
+      owner: own,
+    },
+    {
+      name: PUSH_ANSWER_KEY,
+      purpose: `Remembers whether you turned on notifications, turned them off or tapped “Not now”, so your choice is respected when you sign in again. After “Not now” they are offered again in ${PUSH_LATER_DAYS} days. It identifies your account with a fingerprint, without your email address or your name.`,
+      type: "Local storage (localStorage), preference requested by you",
+      duration: "Until you delete it from your browser",
       owner: own,
     },
     {

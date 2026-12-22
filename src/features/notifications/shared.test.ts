@@ -4,16 +4,15 @@ import { saveAccount } from "@/features/accounts/service";
 import { acceptInvite, createInvite, createSharedTransaction } from "@/features/accounts/sharing";
 import { createTransactionForUser } from "@/features/transactions/service";
 import { todayISO } from "@/lib/dates";
-import type { NotificationType } from "@/lib/db/schema";
 import { createTestUser, setupTestDb } from "@/test/db";
 import type { PushMessage } from "./messages";
 
-const notices: { userId: string; type: NotificationType; message: PushMessage }[] = [];
+const notices: { userId: string; message: PushMessage }[] = [];
 const pending: Promise<unknown>[] = [];
 vi.mock("./send", () => ({
   notifyLater: (task: () => Promise<unknown>) => void pending.push(task()),
-  notifyUser: vi.fn(async (userId: string, type: NotificationType, messageFor: (lang: "es") => PushMessage) => {
-    notices.push({ userId, type, message: messageFor("es") });
+  notifyUser: vi.fn(async (userId: string, messageFor: (lang: "es") => PushMessage) => {
+    notices.push({ userId, message: messageFor("es") });
   }),
 }));
 

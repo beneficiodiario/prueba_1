@@ -1,7 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PushDevice } from "@/lib/db/schema";
-import { updateUserSettings } from "@/server/settings";
 import { createTestUser, setupTestDb } from "@/test/db";
 import { NEWS_BODY_MAX } from "./catalog";
 import { registerDevice, usersWithDevices } from "./devices";
@@ -52,11 +51,6 @@ describe("avisos de los administradores", () => {
   it("solo a la app de Android, y con destino Google Play", async () => {
     await sendNews(ana, news({ audience: "android", target: "play" }), "send");
     expect(sent).toMatchObject([{ channel: "android", message: { url: expect.stringMatching(/^https:\/\/play\.google\.com\//) } }]);
-  });
-
-  it("quien apagó las novedades no lo recibe", async () => {
-    await updateUserSettings(ana, { mutedNotifications: ["news"] });
-    expect(await sendNews(ana, news(), "send")).toMatchObject({ sent: 1 });
   });
 
   it("el mismo aviso no sale dos veces; la prueba solo llega a quien la pide y no lo gasta", async () => {

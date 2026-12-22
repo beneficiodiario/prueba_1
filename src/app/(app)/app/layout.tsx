@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell/app-shell";
 import { PushSync } from "@/features/notifications/components/push-sync";
-import { pushEnabled } from "@/features/notifications/config";
+import { pushChannels, pushEnabled } from "@/features/notifications/config";
 import { accountTagOf } from "@/features/notifications/devices";
 import { DEFAULT_FRAME } from "@/features/profile/catalog";
 import { getHeaderProfile } from "@/features/profile/server/service";
@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const header = await headerProfile(user.id);
   return (
     <AppShell user={{ name: user.name, email: user.email, image: user.image }} profile={header}>
-      {pushEnabled() && <PushSync account={accountTagOf(user.id)} />}
+      {pushEnabled() && <PushSync account={accountTagOf(user.id)} channels={pushChannels()} />}
       {children}
     </AppShell>
   );

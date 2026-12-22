@@ -5,17 +5,14 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { NATIVE_UA_MARKER } from "@/components/pwa/platform";
 import { parseUserAgent } from "@/features/settings/user-agent";
-import { tables, withUserLock } from "@/lib/db";
-import type { NotificationType } from "@/lib/db/schema";
+import { tables } from "@/lib/db";
 import type { ActionResult } from "@/lib/result";
 import { routes } from "@/lib/site";
 import { ApiError, parseOrThrow, runAction } from "@/server/api";
 import { currentLang, tr } from "@/server/i18n";
 import { assertRateLimit } from "@/server/rate-limit";
 import { requireUser } from "@/server/session";
-import { getUserSettings, updateUserSettings } from "@/server/settings";
 import { sendNews, type NewsReport } from "./broadcast";
-import { NOTIFICATION_TYPES } from "./catalog";
 import { isPushAdmin, pushChannels } from "./config";
 import { registerDevice, releaseTarget, removeDevices } from "./devices";
 import { testMessage } from "./messages";
@@ -81,25 +78,6 @@ export async function sendTestAction(id: unknown): Promise<ActionResult<void>> {
       revalidatePath(routes.settings);
       throw new ApiError(502, tr("No se ha podido enviar. Apaga los avisos en este dispositivo y vuelve a activarlos.", "It couldn’t be sent. Turn notifications off on this device and turn them on again."));
     }
-  });
-}
-
-const preferenceSchema = z.object({ type: z.enum(NOTIFICATION_TYPES), enabled: z.boolean() });
-
-/** Enciende o apaga un tipo de aviso en toda la cuenta. */
-export async function setNotificationTypeAction(input: unknown): Promise<ActionResult<{ muted: NotificationType[] }>> {
-  return runAction(async () => {
-    const user = await requireUser();
-    const { type, enabled } = parseOrThrow(preferenceSchema, input);
-    // Con cerrojo: dos interruptores tocados seguidos no se pisan.
-    const settings = await withUserLock(user.id, "herramientas", async () => {
-      const muted = new Set((await getUserSettings(user.id)).mutedNotifications);
-      if (enabled) muted.delete(type);
-      else muted.add(type);
-      return updateUserSettings(user.id, { mutedNotifications: [...muted] });
-    });
-    revalidatePath(routes.settings);
-    return { muted: settings.mutedNotifications ?? [] };
   });
 }
 

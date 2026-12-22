@@ -71,7 +71,7 @@ export async function sendNews(adminId: string, input: unknown, mode: "test" | "
   }
   const totals = { sent: 0, failed: 0 };
   const { pending } = await forEachUser(users, 240_000, async (userId) => {
-    const { sent, failed } = await notifyUser(userId, "news", messageFor, inAudience(news.audience));
+    const { sent, failed } = await notifyUser(userId, messageFor, inAudience(news.audience));
     totals.sent += sent;
     totals.failed += failed;
   });
