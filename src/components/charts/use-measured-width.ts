@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-/** Mide el ancho de un elemento con ResizeObserver (0 hasta el primer pintado). */
+/**
+ * Mide el ancho de un elemento con ResizeObserver (0 hasta el primer pintado). Lo que se dibuje con
+ * ese ancho debe ir en posición absoluta: si no, sujeta al elemento y ya no encoge con la ventana.
+ */
 export function useMeasuredWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(0);

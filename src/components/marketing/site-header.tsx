@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { Logo } from "@/components/brand/logo";
 import { LanguageToggle } from "@/components/i18n/language-switch";
 import { useI18n } from "@/components/i18n/provider";

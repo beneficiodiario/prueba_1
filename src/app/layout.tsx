@@ -6,6 +6,7 @@ import { INTRO_SCRIPT } from "@/components/brand/velora-intro";
 import { I18nProvider } from "@/components/i18n/provider";
 import { CookieConsent } from "@/components/legal/cookie-consent";
 import { GuideNavigation } from "@/components/marketing/guide-navigation";
+import { MotionProvider } from "@/components/motion";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toast";
 import { ADS_NONCE_HEADER, adSlot } from "@/lib/ads";
@@ -100,11 +101,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg font-body">
         <I18nProvider lang={lang}>
-          {children}
-          <CookieConsent withAds={adsNonce !== undefined} />
-          {adSlot() && <GuideNavigation />}
-          <PwaProvider />
-          <Toaster />
+          <MotionProvider>
+            {children}
+            <CookieConsent withAds={adsNonce !== undefined} />
+            {adSlot() && <GuideNavigation />}
+            <PwaProvider />
+            <Toaster />
+          </MotionProvider>
         </I18nProvider>
       </body>
     </html>

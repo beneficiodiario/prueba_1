@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { linearScale, monotonePath, type Point } from "./utils";
 
 export interface SparklineProps {

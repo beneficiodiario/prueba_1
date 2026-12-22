@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { useMeasuredWidth } from "./use-measured-width";
@@ -150,7 +151,7 @@ export function BarChart({
           </div>
         ) : (
           width > 0 && (
-            <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="overflow-visible">
+            <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="absolute top-0 left-0 overflow-visible">
               {scale.ticks.map((t) => (
                 <line
                   key={t}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import type { AccountOption } from "@/features/accounts/calc";
 import { findCategory, type Category } from "@/lib/categories";

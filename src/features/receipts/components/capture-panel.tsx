@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Camera, Images, LockKeyhole, ImageUp } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/cn";

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import { Calendar, Check, Pause, Play, ShoppingCart, Smartphone, Store } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { IconTile } from "@/components/ui";
 import { cn } from "@/lib/cn";

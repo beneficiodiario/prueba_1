@@ -2,7 +2,8 @@
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, RotateCcw, Sparkles, ZoomIn } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import type { AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
 import { formatMonthLabel, isOtherMonth } from "@/features/transactions/period";
