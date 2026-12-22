@@ -6,6 +6,8 @@
  *    así se pueden enseñar en el perfil público sin revelar nada de dinero.
  *  - Un marco conseguido se queda para siempre, aunque después se borren datos o pase la fecha.
  *  - La tienda de pago aún no cobra: sus marcos se enseñan como "Próximamente".
+ *  - Mientras `FRAME_UNLOCKS_OPEN` sea false, solo se pueden usar los marcos gratis: todos los
+ *    demás (hitos, eventos, regalos y tienda) se enseñan como "Próximamente".
  */
 
 import { translator, type Lang } from "@/lib/i18n";
@@ -109,7 +111,7 @@ export const FRAME_GROUPS: readonly { id: FrameGroup; title: string; hint: strin
   { id: "hito", title: "Por hitos", hint: "Se consiguen usando la app e invitando.", titleEn: "Milestones", hintEn: "Earn them by using the app and inviting people." },
   { id: "evento", title: "Eventos", hint: "Solo se pueden conseguir en sus fechas; luego son tuyos.", titleEn: "Events", hintEn: "Only available on certain dates; after that, they’re yours." },
   { id: "regalo", title: "Regalos", hint: "Los entrega BeneficioDiario.", titleEn: "Gifts", hintEn: "Given out by BeneficioDiario." },
-  { id: "tienda", title: "Tienda", hint: "Exclusivos de pago. Próximamente.", titleEn: "Shop", hintEn: "Paid exclusives. Coming soon." },
+  { id: "tienda", title: "Tienda", hint: "Exclusivos de pago.", titleEn: "Shop", hintEn: "Paid exclusives." },
 ];
 
 export const MILESTONES: readonly Milestone[] = [
@@ -217,6 +219,13 @@ export const MILESTONES: readonly Milestone[] = [
 
 export const DEFAULT_FRAME: FrameId = "cian";
 
+/**
+ * Lanzamiento de los marcos que se consiguen (hitos, eventos, regalos). Con false todos salen como
+ * "Próximamente" y nadie puede ponérselos ni reclamarlos, aunque ya los tenga guardados: lo
+ * conseguido no se borra y vuelve a estar disponible al pasarlo a true.
+ */
+export const FRAME_UNLOCKS_OPEN = false;
+
 /** Nombre del marco en el idioma pedido. */
 export function frameName(frame: Frame, lang: Lang = "es"): string {
   return translator(lang)(frame.name, frame.nameEn);
@@ -252,12 +261,23 @@ export type FrameState =
   /** Evento abierto: se puede conseguir ahora. */
   | "reclamable"
   | "bloqueado"
-  /** De la tienda, que aún no vende. */
+  /** Aún no se puede conseguir: la tienda no vende, o los marcos no se han lanzado. */
   | "proximamente";
 
-export function frameState(frame: Frame, unlocked: ReadonlySet<string>, today: string): FrameState {
-  if (frame.unlock.type === "free" || unlocked.has(frame.id)) return "disponible";
-  if (frame.unlock.type === "shop") return "proximamente";
+export function frameState(
+  frame: Frame,
+  unlocked: ReadonlySet<string>,
+  today: string,
+  open: boolean = FRAME_UNLOCKS_OPEN,
+): FrameState {
+  if (frame.unlock.type === "free") return "disponible";
+  if (!open || frame.unlock.type === "shop") return "proximamente";
+  if (unlocked.has(frame.id)) return "disponible";
   if (frame.unlock.type === "season" && isSeasonOpen(frame.unlock, today)) return "reclamable";
   return "bloqueado";
+}
+
+/** Marco que se enseña: el guardado si hoy se puede usar; si no, el de por defecto (lo guardado no se toca). */
+export function shownFrame(id: FrameId, open: boolean = FRAME_UNLOCKS_OPEN): FrameId {
+  return open || findFrame(id)?.unlock.type === "free" ? id : DEFAULT_FRAME;
 }

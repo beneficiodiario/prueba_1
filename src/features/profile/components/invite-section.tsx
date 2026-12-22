@@ -7,6 +7,7 @@ import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, CardDescription, CardTitle, Field, Input, toast } from "@/components/ui";
 import { site } from "@/lib/site";
 import { claimInviteAction } from "../actions";
+import { FRAME_UNLOCKS_OPEN } from "../catalog";
 import type { MyProfile } from "../types";
 import { invitedLabel, inviteUrl, pendingLabel } from "../ui-logic";
 import { ShareLink } from "./share-links";
@@ -25,7 +26,7 @@ export function InviteSection({ profile, origin, referrals, pending, canClaim }:
   return (
     <section aria-labelledby="perfil-invitar" className="flex flex-col gap-3">
       <h2 id="perfil-invitar" className="px-1 font-display text-lg font-bold tracking-tight text-fg">
-        {t("Invita y consigue marcos", "Invite people and earn frames")}
+        {FRAME_UNLOCKS_OPEN ? t("Invita y consigue marcos", "Invite people and earn frames") : t("Invita y suma hitos", "Invite people and reach milestones")}
       </h2>
       <Card padding="md" className="flex flex-col gap-4">
         <div className="flex items-start gap-3">

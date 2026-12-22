@@ -189,7 +189,7 @@ Nombre visible: **Velora**, una app de BeneficioDiario. Logo en `public/brand/` 
 - **Mi perfil** (`/app/perfil`): foto, marco, nombre y dirección pública, hitos y enlace de invitación.
 - **Perfil público** (`/u/<dirección>`): apagado por defecto. Solo enseña nombre, foto, marco, hitos y desde cuándo se usa la app.
 - **Invitaciones** (`/r/<código>`): cuentan cuando la persona invitada apunta su primer movimiento. Sin cookies.
-- **Catálogo** de marcos e hitos: `src/features/profile/catalog.ts`. Las fechas de los eventos se cambian ahí. Los marcos de tienda aparecen como «Próximamente»: no hay pagos.
+- **Catálogo** de marcos e hitos: `src/features/profile/catalog.ts`. Las fechas de los eventos se cambian ahí. Los marcos de tienda aparecen como «Próximamente»: no hay pagos. Mientras `FRAME_UNLOCKS_OPEN` sea `false` en ese archivo, también los de hitos, eventos y regalos: solo se pueden usar los gratis.
 
 Comandos de administración (usan las credenciales de `.env.local`). **En este equipo `.env.local` apunta a los datos de pruebas: para actuar sobre producción añade `--prefix caudal`.** Prueba primero con `--dry-run`.
 

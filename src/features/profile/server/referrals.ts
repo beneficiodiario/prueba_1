@@ -2,6 +2,7 @@ import "server-only";
 import { kv, tables } from "@/lib/db";
 import { ApiError } from "@/server/api";
 import { tr } from "@/server/i18n";
+import { FRAME_UNLOCKS_OPEN, shownFrame } from "../catalog";
 import { REFERRAL_CODE_RE, type PublicProfile } from "../types";
 import { normalizeInviteKey } from "../ui-logic";
 import { activateReferral } from "./activation";
@@ -62,7 +63,7 @@ export function inviteNameOf({ displayName, nameChosen, isPublic, handle, modera
 function toReferrer(ownerId: string, stored: StoredProfile): Referrer | null {
   const { referralCode, isPublic, handle, frameId, avatarVersion } = stored;
   if (!referralCode) return null;
-  return { ownerId, code: referralCode, name: inviteNameOf(stored), profile: isPublic && handle ? { handle, frameId, avatarVersion } : null };
+  return { ownerId, code: referralCode, name: inviteNameOf(stored), profile: isPublic && handle ? { handle, frameId: shownFrame(frameId, FRAME_UNLOCKS_OPEN), avatarVersion } : null };
 }
 
 /** Quién invita con ese enlace, o null si no es de nadie. Con caché en memoria de 45 s, también de los que no existen. */
