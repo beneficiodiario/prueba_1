@@ -5,6 +5,7 @@ import {
   chainDataSources,
   infrastructureProviders,
   marketDataSources,
+  pushServices,
   retention,
   storedData,
 } from "@/components/legal/legal-data";
@@ -148,9 +149,20 @@ const sections: LegalSection[] = [
             idioma también antes de entrar.
           </li>
           <li>
-            En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies y si
-            has descartado la invitación a instalar la app. Lo detalla la{" "}
+            En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies, si
+            has descartado la invitación a instalar la app y si has activado los avisos en ese dispositivo. Lo detalla la{" "}
             <Link href={routes.legal.cookies}>Política de cookies</Link>.
+          </li>
+        </UL>
+        <H3>Avisos en tus dispositivos</H3>
+        <UL>
+          <li>
+            Solo si los activas: la dirección de envío que da tu navegador o Android a cada dispositivo, con sus claves de
+            cifrado, el navegador y el sistema operativo, el idioma y la fecha, qué tipos de aviso has apagado y cuáles se te han enviado ya.
+          </li>
+          <li>
+            Los avisos pueden nombrar un gasto recurrente, una categoría, un comercio, una cuenta compartida o a quien ha apuntado
+            algo en ella. <strong>Nunca llevan importes, saldos ni totales</strong>, porque se ven con la pantalla bloqueada.
           </li>
         </UL>
         <H3>Datos técnicos y de seguridad</H3>
@@ -275,6 +287,11 @@ const sections: LegalSection[] = [
               "Ejecución del contrato (art. 6.1.b)",
             ],
             [
+              "Enviarte avisos: cargos recurrentes, cuentas compartidas, presupuestos, resumen del mes, recordatorios y novedades de la aplicación. Opcional y desactivado por defecto. Nunca se usan para promocionar a otras empresas.",
+              "Dirección de envío e idioma de cada dispositivo; los nombres que aparecen en el aviso, sin importes",
+              "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento, del todo o por tipos, en Ajustes",
+            ],
+            [
               "Consultar precios de mercado y tipos de cambio.",
               "Símbolos de los activos y divisas (ningún dato tuyo)",
               "Ejecución del contrato (art. 6.1.b)",
@@ -340,6 +357,12 @@ const sections: LegalSection[] = [
             nuestro servidor la foto del ticket ya sin metadatos y devuelve los campos leídos; no recibe tu nombre ni tu
             correo. Actúa como encargado del tratamiento según sus condiciones comerciales y su acuerdo de tratamiento de
             datos.
+          </li>
+          <li>
+            <strong>Servicios que entregan los avisos</strong>, solo si los activas. En la web, el de tu navegador:{" "}
+            {pushServices.web}. El aviso les llega cifrado y no pueden leerlo; actúan de forma independiente, según las
+            condiciones de tu navegador. En la app de Android, {pushServices.android}, que recibe el identificador que asigna a la
+            app en tu dispositivo y el texto del aviso para entregarlo, como encargado del tratamiento según sus condiciones.
           </li>
           <li>
             <strong>Fuentes de datos de mercado</strong>: {marketDataSources.join("; ")}. Las consultas salen de nuestro
@@ -422,6 +445,7 @@ const sections: LegalSection[] = [
           <li>
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), solo si activas la lectura con IA.
           </li>
+          <li>Los servicios que entregan los avisos citados en el apartado anterior, solo si los activas.</li>
           <li>
             Algunas fuentes de precios y servicios de cadenas de bloques citados en el apartado anterior, que pueden
             estar fuera del EEE. A ellos solo les llegan símbolos de activos o direcciones públicas de wallets, nunca tu
@@ -465,6 +489,10 @@ const sections: LegalSection[] = [
             <strong>Cuentas compartidas</strong>: la cuenta pertenece a quien la creó. Si la elimina, o borra su cuenta de
             usuario, desaparece para todas las personas. Si sales tú o borras tu cuenta de usuario, se elimina tu nombre
             de ella, pero los movimientos que apuntaste se quedan, porque forman parte de sus cuentas.
+          </li>
+          <li>
+            <strong>Avisos</strong>: los datos de cada dispositivo, hasta que los apagas en él, cierras sesión o su navegador deja
+            de aceptarlos. No guardamos los avisos enviados, solo cuáles se te han enviado ya.
           </li>
           <li>
             <strong>Códigos de acceso</strong>: caducan a los {retention.accessCodeMinutes} minutos y solo sirven una vez.
@@ -528,7 +556,7 @@ const sections: LegalSection[] = [
             tomamos).
           </li>
           <li>
-            <strong>Retirar tu consentimiento</strong> a la lectura con IA cuando quieras, sin que ello afecte a la
+            <strong>Retirar tu consentimiento</strong> a la lectura con IA o a los avisos cuando quieras, sin que ello afecte a la
             licitud del tratamiento anterior.
           </li>
         </UL>

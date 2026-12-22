@@ -10,6 +10,7 @@ import type {
   CustomCategory,
   MoneyAccount,
   MoneyTransfer,
+  PushDevice,
   RecurringExpense,
   SharedAccountLink,
   SplitExpense,
@@ -38,6 +39,7 @@ import type {
  *   u:<userId>:wbal      hash  id → saldo de wallet      (tables.walletBalances)
  *   u:<userId>:rec       hash  id → gasto recurrente     (tables.recurring)
  *   u:<userId>:spl       hash  id → gasto compartido     (tables.splits)
+ *   u:<userId>:push      hash  id → dispositivo con avisos (tables.pushDevices)
  *   u:<userId>:crd       hash  id → carta de colección   (tables.cards)
  *   u:<userId>:acc       hash  id → cuenta de dinero     (tables.accounts)
  *   u:<userId>:trf       hash  id → traspaso             (tables.transfers)
@@ -172,6 +174,7 @@ export const tables = {
   accountMembers: defineUserTable<AccountMember>("mbr"),
   accountInvites: defineUserTable<AccountInvite>("inv"),
   sharedWithMe: defineUserTable<SharedAccountLink>("shm"),
+  pushDevices: defineUserTable<PushDevice>("push"),
 } as const;
 
 /** Claves del usuario que no son tablas. */
@@ -190,6 +193,8 @@ export const AVATAR_KEY = "avatar";
 export const REFERRALS_KEY = "refs";
 /** Quién invitó al usuario. */
 export const INVITED_BY_KEY = "invitedBy";
+/** Avisos ya enviados (`PushState`). */
+export const PUSH_STATE_KEY = "pushed";
 
 /** Todos los sufijos de clave con datos de un usuario (para borrar la cuenta y para exportar). */
 export const USER_KEY_NAMES: readonly string[] = [
@@ -202,6 +207,7 @@ export const USER_KEY_NAMES: readonly string[] = [
   AVATAR_KEY,
   REFERRALS_KEY,
   INVITED_BY_KEY,
+  PUSH_STATE_KEY,
 ];
 
 /**

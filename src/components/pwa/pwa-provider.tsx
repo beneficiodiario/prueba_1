@@ -51,6 +51,11 @@ function useServiceWorker() {
         action: {
           label: t("Actualizar", "Update"),
           onClick: () => {
+            // Al activar los avisos ya entra la versión nueva: solo falta recargar.
+            if (worker.state !== "installed") {
+              window.location.reload();
+              return;
+            }
             userAskedUpdate = true;
             worker.postMessage({ type: "SKIP_WAITING" });
           },

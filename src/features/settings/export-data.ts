@@ -41,6 +41,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     accountMembers,
     accountInvites,
     sharedWithMe,
+    pushDevices,
     profile,
     lastImport,
   ] = await Promise.all([
@@ -64,6 +65,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     tables.accountMembers.all(userId),
     tables.accountInvites.all(userId),
     tables.sharedWithMe.all(userId),
+    tables.pushDevices.all(userId),
     exportProfile(userId),
     getLastImport(userId),
   ]);
@@ -111,6 +113,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     accountMembers: accountMembers.sort((a, b) => a.createdAt - b.createdAt),
     accountInvites,
     sharedWithMe: sharedWithMe.sort((a, b) => a.createdAt - b.createdAt),
+    pushDevices: pushDevices.sort((a, b) => a.createdAt - b.createdAt),
     profile,
   };
 }

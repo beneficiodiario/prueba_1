@@ -63,6 +63,10 @@ const config: CapacitorConfig = {
       "*.twitter.com",
     ],
   },
+  plugins: {
+    // Con la app abierta, Android no enseña los avisos salvo que se pida.
+    PushNotifications: { presentationOptions: ["alert", "sound"] },
+  },
   android: {
     backgroundColor: site.themeColor.dark,
     allowMixedContent: false,

@@ -9,9 +9,12 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Al volver desde Recientes, Android repite el enlace con el que se abrió la app: ya está usado.
+        // Al volver desde Recientes, Android repite el enlace o el aviso con el que se abrió la app: ya está usado.
         boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        if (savedInstanceState != null || fromHistory) getIntent().setData(null);
+        if (savedInstanceState != null || fromHistory) {
+            getIntent().setData(null);
+            getIntent().replaceExtras((Bundle) null);
+        }
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

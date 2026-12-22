@@ -5,6 +5,8 @@
  * Las marcas de tiempo son números (milisegundos desde 1970), no objetos Date.
  */
 
+import type { NotificationType } from "./notifications";
+
 /** Preferencias por usuario (una por usuario; se crea al primer acceso). */
 export interface UserSettings {
   userId: string;
@@ -14,6 +16,8 @@ export interface UserSettings {
   /** Consentimiento para enviar la imagen del ticket a un servicio de IA (si está configurado). */
   aiOcrConsent: boolean;
   onboardingDone: boolean;
+  /** Tipos de aviso que ha apagado. Sin nada, los recibe todos en los dispositivos que active. */
+  mutedNotifications?: NotificationType[];
   createdAt: number;
   updatedAt: number;
 }

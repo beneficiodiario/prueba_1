@@ -131,6 +131,17 @@ Por defecto el ticket se lee en el dispositivo con Tesseract y la foto solo lleg
 | --- | --- | --- | --- |
 | `COINGECKO_API_KEY` | Clave «demo» gratuita de CoinGecko para ampliar el límite de peticiones. | Opcional | No |
 
+### Avisos push
+
+Las genera `npm run avisos:claves`. Guía: [docs/notificaciones.md](docs/notificaciones.md).
+
+| Variable | Qué hace | Vercel | Local |
+| --- | --- | --- | --- |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Avisos en el navegador. Sin ellas no se ofrecen. | Para avisos en la web | No |
+| `FIREBASE_SERVICE_ACCOUNT` | Avisos en la app de Android (cuenta de servicio de Firebase, JSON o base64). | Para avisos en Android | No |
+| `CRON_SECRET` | Autoriza a Vercel a lanzar la revisión diaria (`/api/cron/avisos`). | Con cualquiera de los dos | No |
+| `PUSH_ADMIN_EMAILS` | Correos que pueden enviar un aviso a todo el mundo, separados por comas. | Opcional | No |
+
 ### Detrás de un proxy propio
 
 | Variable | Qué hace | Vercel | Local |
@@ -243,6 +254,7 @@ Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para
 | `npm run test:watch` | Vitest en modo vigilancia. |
 | `npm run typecheck` | Comprobación de tipos (TypeScript). |
 | `npm run e2e` | Compila y ejecuta los tests de extremo a extremo (Playwright, con el Edge instalado). |
+| `npm run avisos:claves` | Genera las claves de los avisos push en `.env.avisos`, para importarlas en Vercel. |
 | `npm run icons` | Regenera todos los iconos y splash desde el símbolo de marca. |
 | `npm run cap:sync` | Prepara la carcasa móvil y sincroniza Android e iOS. |
 | `npm run cap:android` / `npm run cap:ios` | Abre el proyecto en Android Studio / Xcode. |
@@ -264,9 +276,9 @@ public/                offline.html, icons/, tesseract/ (motor OCR)
 mobile/                Carcasa de Capacitor (www/, assets/, shell/)
 android/, ios/         Proyectos nativos generados por Capacitor
 scripts/               generate-icons.mjs, tesseract-assets.mjs
-docs/                  Guías largas (despliegue, móvil)
+docs/                  Guías largas (despliegue, móvil, avisos)
 data/                  (local, ignorado por git) almacén en fichero y secreto local
-vercel.json            Región de las funciones (Frankfurt)
+vercel.json            Región de las funciones (Frankfurt) y revisión diaria de los avisos
 ```
 
 Nombre de la app, rutas y datos del titular: `src/lib/site.ts`.

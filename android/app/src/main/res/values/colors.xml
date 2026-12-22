@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Color del icono de los avisos: brand-600 de src/app/globals.css. -->
+    <color name="notification">#0096C7</color>
+</resources>
