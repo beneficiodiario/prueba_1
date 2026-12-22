@@ -26,6 +26,7 @@ export interface DashboardMovementBlocks {
   categories: Promise<Category[]>;
   recent: Promise<Transaction[]>;
   totalCount: Promise<number>;
+  hasExpense: Promise<boolean>;
   budgets: Promise<BudgetWithProgress[]>;
   accounts: Promise<AccountsOverview>;
   /** Saldo total de las cuentas en el tiempo. `firstDates`: inicio de lo que no son cuentas (inversiones). */
@@ -54,6 +55,7 @@ export function startDashboardMovements(userId: string): (currency: string, toda
       categories: withData((d) => getUserCategories(userId, d)),
       recent: withData((d) => listTransactions(userId, { limit: 5 }, d.transactions)),
       totalCount: withData((d) => d.transactions.length),
+      hasExpense: withData((d) => d.transactions.some((tx) => tx.kind === "expense")),
       budgets: withData((d) => getBudgetsWithProgress(userId, monthKey(today), currency, d)),
       accounts: withData((d) => getAccountsOverview(userId, currency, d.transactions)),
       accountsHistory: (overview, firstDates) =>

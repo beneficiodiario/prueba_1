@@ -78,7 +78,7 @@ export const guides: readonly Guide[] = [
       {
         title: "Qué no hace",
         paragraphs: [
-          `${site.name} no se conecta a tu banco: el CSV lo descargas y lo eliges tú cada vez. No lee extractos en PDF, Excel ni Norma 43. Los cargos mensuales no se apuntan solos: te enseña cuáles tocan y los confirmas tú. Tampoco envía notificaciones. Si buscas una app que lea tu cuenta bancaria sola, esta no es la tuya. A cambio, no tienes que dar acceso a tu banco a nadie.`,
+          `${site.name} no se conecta a tu banco: el CSV lo descargas y lo eliges tú cada vez. No lee extractos en PDF, Excel ni Norma 43. Los cargos mensuales no se apuntan solos: te enseña cuáles tocan y los confirmas tú. Si buscas una app que lea tu cuenta bancaria sola, esta no es la tuya. A cambio, no tienes que dar acceso a tu banco a nadie.`,
         ],
       },
       {

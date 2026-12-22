@@ -216,7 +216,7 @@ export function directionSource(table: CsvTable, { columns, decimal }: Pick<Impo
 }
 
 /**
- * ¿Hay que preguntar si lo positivo entra o sale? Sí cuando casi todo es positivo y nada lo aclara:
+ * ¿Hay que preguntar si lo positivo entra o sale? Sí cuando la mitad o más es positivo y nada lo aclara:
  * ni un "+" ni una columna de saldo con importes de los dos signos, que solo lleva una cuenta.
  */
 export function isDirectionUnclear(table: CsvTable, format: Pick<ImportFormat, "columns" | "decimal">): boolean {
@@ -225,7 +225,7 @@ export function isDirectionUnclear(table: CsvTable, format: Pick<ImportFormat, "
   if (amounts.some((cell) => cell.includes("+"))) return false;
   const signs = amounts.map((cell) => Math.sign(parseSignedCents(cell, format.decimal, "EUR") ?? 0));
   if (format.columns.balance !== undefined && signs.includes(-1)) return false;
-  return signs.reduce((sum, sign) => sum + sign, 0) > 0;
+  return signs.includes(1) && signs.reduce((sum, sign) => sum + sign, 0) >= 0;
 }
 
 export interface ReadCsv {

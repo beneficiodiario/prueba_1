@@ -68,6 +68,7 @@ test("deslizar el inicio enseña el patrimonio total y vuelve al panel", async (
   const actions = page.getByRole("navigation", { name: "Acciones rápidas" });
   // La vista vecina también es "visible" mientras entra: se espera a que se asiente.
   await expect(page.locator('[data-view="net-worth"]')).toBeHidden();
+  await actions.scrollIntoViewIfNeeded();
   const box = await actions.boundingBox();
   const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
   await swipe(page, { x: 330, y }, { x: 80, y });

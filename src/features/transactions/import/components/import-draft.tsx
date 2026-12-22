@@ -169,7 +169,7 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
         </IconButton>
       </div>
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4">
           <ColumnMapper table={table} separator={separator} format={format} signed={signed} onChange={changeFormat} />
           {!complete && <MissingColumns />}

@@ -50,7 +50,7 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         paragraphs: [
-          `${site.name} doesn't connect to your bank: you download the CSV and choose it yourself each time. It doesn't read PDF, Excel or Norma 43 statements. Monthly charges aren't logged on their own: it shows you which ones are due and you confirm them. It doesn't send notifications either. If you're looking for an app that reads your bank account by itself, this isn't the one. In return, you don't have to give anyone access to your bank.`,
+          `${site.name} doesn't connect to your bank: you download the CSV and choose it yourself each time. It doesn't read PDF, Excel or Norma 43 statements. Monthly charges aren't logged on their own: it shows you which ones are due and you confirm them. If you're looking for an app that reads your bank account by itself, this isn't the one. In return, you don't have to give anyone access to your bank.`,
         ],
       },
       {

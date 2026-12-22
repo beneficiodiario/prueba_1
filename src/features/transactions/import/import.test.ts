@@ -256,6 +256,7 @@ describe("gasto o ingreso", () => {
   it("se pregunta si casi todo es positivo sin más pistas (una tarjeta con su pago), y no si está claro", () => {
     expect(unclear("Fecha;Comercio;Importe\n01/12/2026;Tienda;30,00\n02/12/2026;Café;1,50\n03/12/2026;Pago recibido;-31,50")).toBe(true);
     expect(unclear("Fecha;Comercio;Importe\n01/12/2026;Tienda;30,00")).toBe(true);
+    expect(unclear("Fecha;Comercio;Importe\n01/12/2026;Tienda;30,00\n03/12/2026;Pago recibido;-30,00")).toBe(true);
     expect(unclear("Fecha;Concepto;Importe\n01/12/2026;Tienda;-30,00\n02/12/2026;Café;-1,50\n03/12/2026;Nómina;1.000,00")).toBe(false);
     expect(unclear("Fecha;Concepto;Importe;Saldo\n01/12/2026;Nómina;30,00;30,00\n02/12/2026;Bizum;1,50;31,50\n03/12/2026;Pan;-1,00;30,50")).toBe(false);
     expect(unclear("Fecha;Concepto;Cargo;Abono\n01/12/2026;Tienda;30,00;")).toBe(false);
