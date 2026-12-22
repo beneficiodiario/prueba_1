@@ -236,7 +236,7 @@ describe("adaptadores con fetch simulado", () => {
     });
     const error = await getAdapter("base")!.fetchBalances(VITALIK).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(PartialReadError);
-    expect((error as PartialReadError).message).toMatch(/todos los saldos: Blockscout no responde/);
+    expect((error as PartialReadError).message).toMatch(/^Blockscout no responde: puede haber saldos sin leer/);
     const out = (error as PartialReadError).balances;
     expect(out[0]).toMatchObject({ symbol: "ETH", usdPrice: null });
     expect(out[0].amount).toBeCloseTo(3.129, 3);
@@ -244,6 +244,28 @@ describe("adaptadores con fetch simulado", () => {
       { symbol: "USDC", name: "USD Coin", amount: 81.816625, coingeckoId: "usd-coin", contract: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", logoUrl: null, usdPrice: null },
     ]);
     expect(calls.some((c) => Array.isArray(c.body))).toBe(true);
+  });
+
+  it("EVM: con Blockscout caído distingue un token a cero de uno que no se ha podido leer", async () => {
+    const [usdc, reverted, ...others] = EVM_TOKENS.base;
+    mockFetch((url, body) => {
+      if (url.includes("blockscout")) return { status: 403, text: "challenge" };
+      if (!Array.isArray(body)) return { json: { jsonrpc: "2.0", id: 1, result: "0x0" } };
+      return {
+        json: (body as { id: number; params: [{ to: string }] }[]).map((c) => ({
+          jsonrpc: "2.0",
+          id: c.id,
+          ...(c.params[0].to === reverted.contract ? { error: { code: 3, message: "execution reverted" } } : { result: c.params[0].to === usdc.contract ? "0xf4240" : "0x0" }),
+        })),
+      };
+    });
+    const error = await getAdapter("base")!.fetchBalances(VITALIK).catch((e: unknown) => e);
+    if (!(error instanceof PartialReadError)) throw new Error("se esperaba una lectura a medias");
+    expect(error.balances.map((b) => b.symbol)).toEqual(["ETH", usdc.symbol]);
+    expect(others.length).toBeGreaterThan(0);
+    for (const read of [usdc, ...others]) expect(error.isUnread(read.contract.toLowerCase()), read.symbol).toBe(false);
+    expect(error.isUnread(reverted.contract)).toBe(true);
+    expect(error.isUnread("0x000000000000000000000000000000000000dEaD")).toBe(true);
   });
 
   describe("lotes JSON-RPC a medias", () => {

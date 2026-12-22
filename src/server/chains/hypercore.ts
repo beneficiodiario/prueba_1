@@ -13,6 +13,10 @@ import { HYPERCORE_NAMES, type TokenBalance } from "./types";
  */
 const INFO_URL = "https://api.hyperliquid.xyz/info";
 
+/** Prefijo de los contratos de estas filas: las distingue de los tokens de HyperEVM. */
+const CONTRACT_PREFIX = "hypercore:";
+export const isHyperCoreContract = (contract: string) => contract.startsWith(CONTRACT_PREFIX);
+
 /** Índices de token en HyperCore. */
 const USDC = 0;
 const STHYPE = 119;
@@ -96,7 +100,7 @@ export function parseSpotBalances(json: unknown, market: Map<number, SpotAsset>)
         name: amount < 0 ? HYPERCORE_NAMES.loan : HYPERCORE_NAMES.spot,
         amount,
         coingeckoId: asset?.coingeckoId ?? null,
-        contract: `hypercore:spot:${row.token}`,
+        contract: `${CONTRACT_PREFIX}spot:${row.token}`,
         logoUrl: null,
         usdPrice: asset?.usdPrice ?? null,
       },
@@ -145,10 +149,10 @@ export async function readHyperCore(user: string): Promise<HyperCoreAccount> {
   const staked = decimal(delegated) + decimal(undelegated) + decimal(totalPendingWithdrawal);
   const balances = [
     ...parseSpotBalances(spot, assets),
-    ...usdc(HYPERCORE_NAMES.perps, "hypercore:perps", perpsInsideSpot ? 0 : await perpsValue(user)),
-    ...usdc(HYPERCORE_NAMES.vaults, "hypercore:vaults", sum(list<{ equity?: unknown }>(vaults).map((v) => decimal(v.equity)))),
+    ...usdc(HYPERCORE_NAMES.perps, `${CONTRACT_PREFIX}perps`, perpsInsideSpot ? 0 : await perpsValue(user)),
+    ...usdc(HYPERCORE_NAMES.vaults, `${CONTRACT_PREFIX}vaults`, sum(list<{ equity?: unknown }>(vaults).map((v) => decimal(v.equity)))),
     ...(staked > 0
-      ? [{ symbol: "HYPE", name: HYPERCORE_NAMES.staking, amount: staked, coingeckoId: NATIVE_COINGECKO.hyperevm, contract: "hypercore:staking", logoUrl: null, usdPrice: assets.get(HYPE)?.usdPrice ?? null }]
+      ? [{ symbol: "HYPE", name: HYPERCORE_NAMES.staking, amount: staked, coingeckoId: NATIVE_COINGECKO.hyperevm, contract: `${CONTRACT_PREFIX}staking`, logoUrl: null, usdPrice: assets.get(HYPE)?.usdPrice ?? null }]
       : []),
   ];
   const prices = new Map([...assets.values()].flatMap((a) => (a.coingeckoId && a.usdPrice !== null ? [[a.coingeckoId, a.usdPrice] as const] : [])));

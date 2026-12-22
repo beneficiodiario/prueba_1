@@ -65,13 +65,15 @@ export class ChainReadError extends Error {
 }
 
 /**
- * Faltó una de las fuentes de la red. Lo leído sirve para no dejar vacía un alta, siempre con
- * su aviso; nunca sustituye al último saldo completo.
+ * Faltó una de las fuentes de la red. Lo leído vale; lo que dependía de esa fuente no se sabe, así
+ * que quien guarda los saldos conserva el anterior (con su aviso) en vez de darlo por cero.
  */
 export class PartialReadError extends ChainReadError {
   constructor(
     message: string,
     public readonly balances: TokenBalance[],
+    /** ¿Se ha quedado sin leer el saldo de este contrato? La moneda nativa siempre se lee. */
+    public readonly isUnread: (contract: string) => boolean,
   ) {
     super(message);
     this.name = "PartialReadError";

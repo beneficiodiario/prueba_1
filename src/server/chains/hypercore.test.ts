@@ -168,8 +168,10 @@ describe("lector de HyperEVM", () => {
   it("si HyperCore no responde avisa de que la lectura es parcial y conserva lo leído en la EVM", async () => {
     mockHyperliquid(() => undefined);
     const error = await getAdapter("hyperevm")!.fetchBalances(USER).catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(PartialReadError);
-    expect(error).toMatchObject({ message: expect.stringMatching(/Hyperliquid no responde/), balances: [{ symbol: "HYPE", amount: 2 }] });
+    if (!(error instanceof PartialReadError)) throw new Error("se esperaba una lectura a medias");
+    expect(error).toMatchObject({ message: expect.stringMatching(/^Hyperliquid no responde/), balances: [{ symbol: "HYPE", amount: 2 }] });
+    // Solo queda sin leer lo del exchange: kHYPE está a cero de verdad.
+    expect(["hypercore:spot:150", "hypercore:perps", "hypercore:vaults", "hypercore:staking", KHYPE].map(error.isUnread)).toEqual([true, true, true, true, false]);
   });
 
   it("wstHYPE no se lee: es el mismo saldo que stHYPE y se contaría dos veces", () => {

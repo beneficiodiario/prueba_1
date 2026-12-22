@@ -259,22 +259,37 @@ function replaceBalanceOps(userId: string, walletId: string, current: WalletBala
 }
 
 /**
- * Guarda una lectura: saldos + `lastSyncedAt` en un único grupo atómico. Con `partialError` es una
- * lectura a medias: queda el aviso y la wallet sigue contando como pendiente de leer.
+ * Completa una lectura a medias con lo guardado: las filas que no se han podido leer se conservan y,
+ * en las leídas, el logo y el precio de respaldo que solo daba la fuente caída.
+ */
+function mergePartial(previous: WalletBalance[], read: WalletBalance[], partial: PartialReadError): WalletBalance[] {
+  const old = new Map(previous.map((b) => [b.id, b]));
+  const readIds = new Set(read.map((b) => b.id));
+  return [
+    ...read.map((b) => ({ ...b, logoUrl: b.logoUrl ?? old.get(b.id)?.logoUrl ?? null, usdPrice: b.usdPrice ?? old.get(b.id)?.usdPrice ?? null })),
+    ...previous.filter((b) => !readIds.has(b.id) && b.contract !== null && partial.isUnread(b.contract)),
+  ];
+}
+
+/**
+ * Guarda una lectura: saldos + `lastSyncedAt` en un único grupo atómico. Con `partial` es una lectura
+ * a medias: queda el aviso y `lastSyncedAt` sigue marcando la última completa.
  * Devuelve false si la wallet se borró mientras se leía la cadena (no se resucita).
  */
-async function storeBalances(userId: string, walletId: string, balances: TokenBalance[], now: number, partialError: string | null = null): Promise<boolean> {
+async function storeBalances(userId: string, walletId: string, balances: TokenBalance[], now: number, partial: PartialReadError | null = null): Promise<boolean> {
   return lock(userId, async () => {
     const [wallet, current] = await Promise.all([tables.wallets.get(userId, walletId), tables.walletBalances.all(userId)]);
     if (!wallet) return false;
-    const ops = replaceBalanceOps(userId, walletId, current, balanceRows(wallet, balances, now));
-    ops.push(tables.wallets.putOp(userId, { ...wallet, lastSyncedAt: partialError ? wallet.lastSyncedAt : now, lastError: partialError }));
+    const read = balanceRows(wallet, balances, now);
+    const next = partial ? mergePartial(current.filter((b) => b.walletId === walletId), read, partial) : read;
+    const ops = replaceBalanceOps(userId, walletId, current, next);
+    ops.push(tables.wallets.putOp(userId, { ...wallet, lastSyncedAt: partial ? wallet.lastSyncedAt : now, lastError: partial?.message ?? null }));
     await kv.atomic(ops);
     return true;
   });
 }
 
-/** Anota el fallo de lectura sin tocar el último saldo completo. */
+/** Anota el fallo de lectura sin tocar los saldos guardados. */
 async function storeError(userId: string, walletId: string, message: string): Promise<void> {
   await lock(userId, async () => {
     const wallet = await tables.wallets.get(userId, walletId);
@@ -291,8 +306,8 @@ type SyncOutcome = SyncResult & { cut?: boolean };
 const inFlight = new Map<string, Promise<SyncOutcome>>();
 
 /**
- * Lee la cadena (fuera del cerrojo) y sustituye los saldos guardados. Un fallo o una
- * lectura parcial nunca pisa el último saldo completo. Nunca lanza.
+ * Lee la cadena (fuera del cerrojo) y sustituye los saldos guardados. Un fallo no los toca y una
+ * lectura a medias solo actualiza lo que sí se ha leído. Nunca lanza.
  * `budgetCut`: si el corte por tiempo es del presupuesto del lote (no de la red), no se anota error.
  */
 function runSync(wallet: Wallet, timeoutMs: number, budgetCut = false): Promise<SyncOutcome> {
@@ -305,10 +320,9 @@ function runSync(wallet: Wallet, timeoutMs: number, budgetCut = false): Promise<
     } catch (error) {
       if (budgetCut && error instanceof DeadlineError) return { ok: false, error: readTimeoutMessage(), cut: true };
       const message = errorMessage(error);
-      // Sin ningún saldo completo anterior que proteger, lo leído a medias (con su aviso) es mejor que nada.
       const saved =
-        error instanceof PartialReadError && wallet.lastSyncedAt === null
-          ? storeBalances(wallet.userId, wallet.id, error.balances, Date.now(), message)
+        error instanceof PartialReadError
+          ? storeBalances(wallet.userId, wallet.id, error.balances, Date.now(), error)
           : storeError(wallet.userId, wallet.id, message);
       await saved.catch((e: unknown) => {
         console.error("[wallets] no se pudo anotar el fallo", e instanceof Error ? e.name : "error");
@@ -735,7 +749,7 @@ export async function getWalletsSummary(userId: string, baseCurrency: string): P
         (w) =>
           w.lastSyncedAt === null ||
           w.valueCents === null ||
-          // La última lectura falló: el saldo mostrado es el anterior.
+          // La última lectura falló, entera o en parte: hay saldos de una lectura anterior.
           w.lastError !== null ||
           // Un activo que debería tener precio (p. ej. la moneda nativa) no lo tiene: el total se queda corto.
           w.balances.some((b) => b.amount !== 0 && b.valueCents === null),
