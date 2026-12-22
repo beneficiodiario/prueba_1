@@ -20,7 +20,7 @@ vi.mock("./send", () => ({
   }),
 }));
 
-import { budgetAlerts, dueReminder, runDailyNotifications } from "./daily";
+import { budgetAlerts, dueReminder, runDailyNotifications, secondsLeftToday } from "./daily";
 
 const TODAY = "2026-12-22";
 const at = (day: string) => new Date(`${day}T12:00:00+01:00`).getTime();
@@ -71,6 +71,15 @@ describe("cargos recurrentes", () => {
     expect(await run()).toEqual({ users: 1, sent: 1, failed: 0, pending: 0 });
     expect(titles()).toEqual(["Mañana se cobra Alquiler"]);
     expect(await run()).toMatchObject({ sent: 0 });
+  });
+
+  it("«mañana se cobra» no se entrega al día siguiente: caduca a medianoche en Madrid", async () => {
+    expect(secondsLeftToday(new Date("2026-12-22T08:00:00Z"))).toBe(15 * 3600);
+    expect(secondsLeftToday(new Date("2026-07-22T08:00:00Z"))).toBe(14 * 3600);
+    expect(secondsLeftToday(new Date("2026-12-22T23:00:00Z"))).toBe(24 * 3600);
+    await recurring("Alquiler", 23);
+    await run();
+    expect(sent[0].message.ttl).toBeLessThanOrEqual(24 * 3600);
   });
 
   it("si un día no hubo revisión, avisa también de los de hoy", async () => {
@@ -150,16 +159,29 @@ describe("recordatorio", () => {
 
   it("a los 7 días sin apuntar, otro a los 14 y ninguno más hasta que se apunte algo", () => {
     expect(plan("2026-12-10", "2026-12-16")).toBeNull();
-    expect(plan("2026-12-10", "2026-12-17")).toEqual({ since: "2026-12-10", count: 1 });
-    expect(plan("2026-12-10", "2026-12-18", { since: "2026-12-10", count: 1 })).toBeNull();
-    expect(plan("2026-12-10", "2026-12-24", { since: "2026-12-10", count: 1 })).toEqual({ since: "2026-12-10", count: 2 });
-    expect(plan("2026-12-10", "2027-03-01", { since: "2026-12-10", count: 2 })).toBeNull();
-    expect(plan("2026-12-20", "2026-12-27", { since: "2026-12-10", count: 2 })).toEqual({ since: "2026-12-20", count: 1 });
+    expect(plan("2026-12-10", "2026-12-17")).toEqual({ since: "2026-12-10", count: 1, sentOn: "2026-12-17" });
+    expect(plan("2026-12-10", "2026-12-18", { since: "2026-12-10", count: 1, sentOn: "2026-12-17" })).toBeNull();
+    expect(plan("2026-12-10", "2026-12-24", { since: "2026-12-10", count: 1, sentOn: "2026-12-17" })).toEqual({ since: "2026-12-10", count: 2, sentOn: "2026-12-24" });
+    expect(plan("2026-12-10", "2027-03-01", { since: "2026-12-10", count: 2, sentOn: "2026-12-24" })).toBeNull();
+    expect(plan("2026-12-25", "2027-01-01", { since: "2026-12-10", count: 2, sentOn: "2026-12-24" })).toEqual({ since: "2026-12-25", count: 1, sentOn: "2027-01-01" });
+  });
+
+  it("nunca dos en la misma semana, aunque haga mucho que no se apunta nada", () => {
+    const first = plan("2026-12-02", "2026-12-22");
+    expect(first).toEqual({ since: "2026-12-02", count: 1, sentOn: "2026-12-22" });
+    expect(plan("2026-12-02", "2026-12-23", first!)).toBeNull();
+    expect(plan("2026-12-02", "2026-12-29", first!)).toMatchObject({ count: 2 });
+  });
+
+  it("borrar un movimiento o cambiar de dispositivo no vuelve a empezar la cuenta", () => {
+    const done = { since: "2026-12-10", count: 2, sentOn: "2026-12-24" };
+    expect(plan("2026-12-05", "2027-01-20", done)).toBeNull();
+    expect(dueReminder([], [device(at("2027-01-01"))], "2027-01-20", done)).toBeNull();
   });
 
   it("quien acaba de activar los avisos no lo recibe por lo que no apuntó antes, y lo que apunta otra persona no cuenta", () => {
     expect(dueReminder([], [device(at("2026-12-20"))], TODAY, undefined)).toBeNull();
-    expect(dueReminder([tx(at("2026-12-21"), "miembro")], [device(at("2026-12-10"))], TODAY, undefined)).toEqual({ since: "2026-12-10", count: 1 });
+    expect(dueReminder([tx(at("2026-12-21"), "miembro")], [device(at("2026-12-10"))], TODAY, undefined)).toMatchObject({ since: "2026-12-10", count: 1 });
   });
 
   it("no molesta a quien apunta en la cuenta de otra persona", async () => {

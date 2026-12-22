@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
+import { withUserLock } from "@/lib/db";
 import { purgeUserData } from "@/server/purge";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
-import { MAX_DEVICES, deviceIdOf, isPushEndpoint, registerDevice, releaseTarget, removeDevices, usersWithDevices } from "./devices";
+import { MAX_DEVICES, deviceIdOf, isPushEndpoint, registerDevice, releaseTarget, removeAllDevices, removeDevices, usersWithDevices } from "./devices";
 
 const details = { lang: "es", label: "Edge en Windows" } as const;
 const web = (name: string) => ({
@@ -54,8 +55,10 @@ describe("dispositivos de una cuenta", () => {
   it("se registran una vez, se ponen al día y se quitan sin dejar rastro", async () => {
     const target = web("a");
     const first = await registerDevice(ana, target, details);
+    await tables.pushDevices.update(ana, first.id, { createdAt: 5 });
     await registerDevice(ana, target, { ...details, lang: "en" });
-    expect(await tables.pushDevices.all(ana)).toMatchObject([{ id: first.id, lang: "en", channel: "web" }]);
+    // Sigue contando desde que se activó: cambiar de idioma no reinicia los recordatorios.
+    expect(await tables.pushDevices.all(ana)).toMatchObject([{ id: first.id, lang: "en", channel: "web", createdAt: 5 }]);
     expect(first.id).toBe(deviceIdOf(target));
     expect(await usersWithDevices()).toEqual([ana]);
     await removeDevices(ana, [first.id]);
@@ -86,6 +89,13 @@ describe("dispositivos de una cuenta", () => {
     expect(left).toHaveLength(MAX_DEVICES);
     expect(left).not.toContain(devices[0]);
     expect(await kv.get(`push:dev:${devices[0]}`)).toBeNull();
+  });
+
+  it("al restablecer la contraseña se olvidan todos sin esperar a otra operación en curso", async () => {
+    await registerDevice(ana, web("a"), details);
+    await withUserLock(ana, "herramientas", () => removeAllDevices(ana));
+    expect(await tables.pushDevices.count(ana)).toBe(0);
+    expect(await kv.keys("push:*")).toEqual([]);
   });
 
   it("quitar uno no toca los demás, y borrar la cuenta los quita todos", async () => {

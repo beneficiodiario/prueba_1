@@ -9,7 +9,7 @@ import { getUserSettings } from "@/server/settings";
 import { firebaseAccount, pushEnabled, vapidKeys } from "./config";
 import { removeDevices } from "./devices";
 import { sendAndroid } from "./fcm";
-import type { PushMessage } from "./messages";
+import { DEFAULT_TTL, type PushMessage } from "./messages";
 
 /** `gone`: el dispositivo ya no existe y hay que olvidarlo. `off`: el servidor no tiene las claves de ese canal. */
 export type Delivery = "sent" | "gone" | "off";
@@ -19,14 +19,12 @@ export interface SendTotals {
   failed: number;
 }
 
-const DAY_SECONDS = 24 * 60 * 60;
-
-async function sendWeb({ endpoint, p256dh, auth }: WebPushDevice, message: PushMessage): Promise<Delivery> {
+async function sendWeb({ endpoint, p256dh, auth }: WebPushDevice, { ttl = DEFAULT_TTL, ...message }: PushMessage): Promise<Delivery> {
   const keys = vapidKeys();
   if (!keys) return "off";
   try {
     // Va cifrado con las claves del dispositivo: el servicio de avisos del navegador no puede leerlo.
-    await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(message), { vapidDetails: keys, TTL: DAY_SECONDS, timeout: 10_000 });
+    await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(message), { vapidDetails: keys, TTL: ttl, timeout: 10_000 });
     return "sent";
   } catch (error) {
     if (error instanceof WebPushError) {

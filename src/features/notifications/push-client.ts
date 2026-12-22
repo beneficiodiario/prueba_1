@@ -108,8 +108,13 @@ async function androidTarget(plugin: PushNotificationsPlugin): Promise<DeviceTar
       resolve = ok;
       reject = fail;
     });
-    handles.push(await plugin.addListener("registration", ({ value }) => resolve(value)));
-    handles.push(await plugin.addListener("registrationError", ({ error }) => reject(new Error(error))));
+    let asked = false;
+    handles.push(await plugin.addListener("registration", ({ value }) => asked && resolve(value)));
+    handles.push(await plugin.addListener("registrationError", ({ error }) => asked && reject(new Error(error))));
+    // Capacitor guarda los eventos que nadie escuchaba y los entrega ahora: un token de antes puede estar ya
+    // borrado. Con una ida y vuelta al plugin se dejan pasar, y solo vale lo que llegue tras pedir el registro.
+    await plugin.checkPermissions();
+    asked = true;
     await plugin.register();
     return { channel: "android", token: await withTimeout(token) };
   } finally {
@@ -135,11 +140,16 @@ async function targetId(target: DeviceTarget): Promise<string> {
   return Array.from(digest.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Id de este dispositivo si aquí hay avisos activados, sin salir a la red. */
-export async function currentDeviceId(): Promise<string | null> {
+/** Id de la dirección que haya en este dispositivo, sin salir a la red y aunque se haya retirado el permiso. */
+async function localDeviceId(): Promise<string | null> {
   if (isNativeShell()) return readRecord()?.id ?? null;
   const subscription = await currentSubscription();
-  return subscription && Notification.permission === "granted" ? targetId(webTarget(subscription)) : null;
+  return subscription ? targetId(webTarget(subscription)) : null;
+}
+
+/** Id de este dispositivo si aquí hay avisos activados. */
+export async function currentDeviceId(): Promise<string | null> {
+  return isNativeShell() || Notification.permission === "granted" ? localDeviceId() : null;
 }
 
 /** Borra la dirección en el dispositivo: aunque el servidor no se entere, ya no llega nada. */
@@ -154,10 +164,32 @@ export async function forgetTarget(): Promise<void> {
 
 const isBrave = () => "brave" in navigator;
 
+/** Sube al cerrar sesión: una activación que estuviera a medias no puede terminar después. */
+let signOuts = 0;
+
+/**
+ * Una versión nueva del service worker espera a que se cierren todas las pestañas. La anterior puede no
+ * saber qué hacer con un aviso, y se perdería sin enseñarse: aquí entra ya la nueva. No recarga la página.
+ */
+async function activateLatestWorker(registration: ServiceWorkerRegistration): Promise<void> {
+  await registration.update().catch(() => undefined);
+  const worker = registration.installing ?? registration.waiting;
+  if (!worker) return;
+  await new Promise<void>((resolve) => {
+    const check = () => {
+      if (worker.state === "installed") worker.postMessage({ type: "SKIP_WAITING" });
+      if (worker.state === "activated" || worker.state === "redundant") resolve();
+    };
+    worker.addEventListener("statechange", check);
+    check();
+  });
+}
+
 async function createWebTarget(publicKey: string): Promise<DeviceTarget | PushProblem> {
   // Lo primero, antes de cualquier espera: Safari solo deja preguntar justo después de un toque.
   if ((await Notification.requestPermission()) !== "granted") return "denied";
   const registration = await withTimeout(navigator.serviceWorker.ready);
+  await withTimeout(activateLatestWorker(registration));
   // Si quedaba una de antes, el servidor ya no la conoce o usa otra clave: se empieza de cero.
   await (await registration.pushManager.getSubscription())?.unsubscribe();
   try {
@@ -175,6 +207,7 @@ async function createAndroidTarget(plugin: PushNotificationsPlugin, channelName:
 }
 
 export async function enablePush(options: { support: "web" | "android"; publicKey: string | null; account: string; lang: Lang; channelName: string }): Promise<EnableResult> {
+  const started = signOuts;
   try {
     let target: DeviceTarget | PushProblem = "failed";
     if (options.support === "web") {
@@ -184,14 +217,16 @@ export async function enablePush(options: { support: "web" | "android"; publicKe
       if (plugin) target = await createAndroidTarget(plugin, options.channelName);
     }
     if (typeof target === "string") return { ok: false, problem: target };
-    const result = await registerDeviceAction(target);
-    if (!result.ok) {
-      await forgetTarget();
-      return { ok: false, problem: "failed", message: result.error };
-    }
-    writeRecord({ id: result.data.id, account: options.account, lang: options.lang });
-    return { ok: true, id: result.data.id };
+    // Se anota antes de contárselo al servidor: si se cierra sesión a la vez, hay que saber qué quitar.
+    const id = await targetId(target);
+    writeRecord({ id, account: options.account, lang: options.lang });
+    const result = started === signOuts ? await registerDeviceAction(target) : null;
+    if (result?.ok && started === signOuts) return { ok: true, id };
+    await forgetTarget();
+    return { ok: false, problem: "failed", message: result && !result.ok ? result.error : undefined };
   } catch {
+    // Puede que el servidor lo registrara y se perdiera la respuesta: sin dirección en el dispositivo no llega nada.
+    await forgetTarget().catch(() => undefined);
     return { ok: false, problem: "failed" };
   }
 }
@@ -213,11 +248,11 @@ export async function disablePush(id: string): Promise<{ ok: true } | { ok: fals
  */
 export async function syncPush(account: string, lang: Lang): Promise<void> {
   const record = readRecord();
-  if (!record) return;
+  // Sin anotación pero con dirección, alguien la dejó a medias: tampoco se sabe de quién es.
+  if (!record && (isNativeShell() || !(await currentSubscription()))) return;
   const target = await currentTarget();
-  if (record.account !== account) {
-    if (target) await releaseDeviceAction(target);
-    await forgetTarget();
+  if (record?.account !== account) {
+    await Promise.allSettled([target && releaseDeviceAction(target), forgetTarget()]);
     return;
   }
   if (!target) {
@@ -234,17 +269,21 @@ export async function syncPush(account: string, lang: Lang): Promise<void> {
 
 /** Antes de cerrar sesión: aquí ya no deben salir avisos de esta cuenta. Nunca impide salir ni lo retrasa mucho. */
 export async function releasePush(): Promise<void> {
-  const record = readRecord();
-  if (!record) return;
-  await withTimeout(
-    Promise.allSettled([removeDeviceAction(record.id), forgetTarget()]),
-    4000,
-  ).catch(() => undefined);
+  signOuts++;
+  const release = async () => {
+    const id = readRecord()?.id ?? (await localDeviceId());
+    if (id) await Promise.allSettled([removeDeviceAction(id), forgetTarget()]);
+  };
+  await withTimeout(release(), 4000).catch(() => undefined);
 }
 
-/** Al cerrar las demás sesiones: esos dispositivos tampoco siguen recibiendo avisos. */
-export async function releaseOtherDevices(): Promise<void> {
-  await removeOtherDevicesAction(await currentDeviceId().catch(() => null)).catch(() => undefined);
+/** Al cerrar las demás sesiones: esos dispositivos tampoco siguen recibiendo avisos. `false` si no se ha podido. */
+export async function releaseOtherDevices(): Promise<boolean> {
+  const id = await currentDeviceId().catch(() => null);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (await removeOtherDevicesAction(id).then((result) => result.ok, () => false)) return true;
+  }
+  return false;
 }
 
 /** App de Android: qué hacer al tocar un aviso. Si el toque abrió la app, llega en cuanto se escucha. */

@@ -37,6 +37,6 @@ export interface PushState {
   budgets?: { month: string; levels: Record<string, 1 | 2> };
   /** Último mes ("YYYY-MM") cuyo resumen se ha enviado. */
   summaryMonth?: string;
-  /** Recordatorios enviados desde el último movimiento apuntado (`since`, "YYYY-MM-DD"). */
-  reminders?: { since: string; count: number };
+  /** Recordatorios enviados desde lo último que se apuntó, y el día en que se contaba y el del último envío ("YYYY-MM-DD"). */
+  reminders?: { since: string; count: number; sentOn: string };
 }

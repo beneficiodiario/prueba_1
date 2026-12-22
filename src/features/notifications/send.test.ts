@@ -105,6 +105,15 @@ describe("envío", () => {
     });
   });
 
+  it("un aviso con caducidad la lleva al servicio, no al texto", async () => {
+    await addWeb();
+    await addAndroid();
+    await notifyUser(ana, "recurring", (lang) => ({ ...testMessage(lang), ttl: 600 }));
+    expect(sendNotification.mock.calls[0][2]).toMatchObject({ TTL: 600 });
+    expect(JSON.parse(sendNotification.mock.calls[0][1] as string)).toEqual(testMessage("es"));
+    expect(JSON.parse(requests.at(-1)!.init.body as string)).toMatchObject({ message: { android: { ttl: "600s" } } });
+  });
+
   it("Android: olvida la app desinstalada, pero no borra a nadie si el proyecto está mal puesto", async () => {
     await addAndroid();
     fcm = () => Response.json({ error: { status: "NOT_FOUND" } }, { status: 404 });

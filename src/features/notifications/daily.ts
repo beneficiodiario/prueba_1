@@ -5,7 +5,7 @@ import { isChargedOn } from "@/features/recurring/calc";
 import { shiftMonth } from "@/features/transactions/period";
 import { getBudgetsWithProgress, type BudgetWithProgress } from "@/features/transactions/queries";
 import { categoryName } from "@/lib/categories";
-import { addDays, dateInTimeZone, daysBetween, monthKey, todayISO, type ISODate } from "@/lib/dates";
+import { APP_TIME_ZONE, addDays, dateInTimeZone, daysBetween, monthKey, todayISO, type ISODate } from "@/lib/dates";
 import type { Lang } from "@/lib/i18n";
 import { getUserSettings } from "@/server/settings";
 import { loadTransactions } from "@/server/transactions";
@@ -30,6 +30,12 @@ const SUMMARY_LAST_DAY = 3;
 
 type MessageFor = (lang: Lang) => PushMessage;
 
+/** Segundos hasta la medianoche: «mañana se cobra» deja de ser verdad al día siguiente. */
+export function secondsLeftToday(now = new Date()): number {
+  const [h, m, s] = new Intl.DateTimeFormat("en-GB", { timeZone: APP_TIME_ZONE, timeStyle: "medium", hourCycle: "h23" }).format(now).split(":").map(Number);
+  return 24 * 60 * 60 - (h * 60 * 60 + m * 60 + s);
+}
+
 export function dueCharges(rows: RecurringExpense[], today: ISODate, lastDay: ISODate | undefined): { name: string; date: ISODate }[] {
   const tomorrow = addDays(today, 1);
   // Si ayer no hubo revisión, nadie avisó de los de hoy.
@@ -52,13 +58,18 @@ export function budgetAlerts(progress: BudgetWithProgress[], month: string, prev
   return { over, near, state: { month, levels } };
 }
 
-/** Recordatorio que toca hoy, contando desde lo último que apuntó la persona (o desde que activó los avisos). */
+/**
+ * Recordatorio que toca hoy, contando desde lo último que apuntó la persona (o desde que activó los avisos).
+ * La cuenta solo vuelve a empezar al apuntar algo: ni borrar un movimiento ni cambiar de dispositivo la reinician.
+ */
 export function dueReminder(transactions: readonly Transaction[], devices: PushDevice[], today: ISODate, previous: PushState["reminders"]): PushState["reminders"] | null {
-  const lastEntry = Math.max(0, ...transactions.filter((tx) => !tx.createdBy).map((tx) => tx.createdAt));
-  const since = dateInTimeZone(new Date(Math.max(lastEntry, Math.min(...devices.map((d) => d.createdAt)))));
-  const count = previous?.since === since ? previous.count : 0;
+  const lastEntry = dateInTimeZone(new Date(transactions.reduce((last, tx) => (tx.createdBy ? last : Math.max(last, tx.createdAt)), 0)));
+  const enabledOn = dateInTimeZone(new Date(Math.min(...devices.map((d) => d.createdAt))));
+  const since = lastEntry > enabledOn ? lastEntry : enabledOn;
+  const count = previous && lastEntry <= previous.since ? previous.count : 0;
   if (count >= MAX_REMINDERS || daysBetween(since, today) < REMINDER_EVERY_DAYS * (count + 1)) return null;
-  return { since, count: count + 1 };
+  if (previous && daysBetween(previous.sentOn, today) < REMINDER_EVERY_DAYS) return null;
+  return { since, count: count + 1, sentOn: today };
 }
 
 async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
@@ -81,7 +92,7 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
   const messages: MessageFor[] = [];
 
   const charges = dueCharges(recurring, today, stored?.lastDay);
-  if (charges.length > 0) messages.push((lang) => chargesMessage(charges, today, lang));
+  if (charges.length > 0) messages.push((lang) => ({ ...chargesMessage(charges, today, lang), ttl: secondsLeftToday() }));
 
   if (budgets.length > 0) {
     const progress = await getBudgetsWithProgress(userId, month, settings.baseCurrency, { transactions, customCategories, budgets, fxCache: new Map() });
@@ -107,13 +118,9 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
   }
 
   await kv.set(stateKey, next);
-  const totals = { sent: 0, failed: 0 };
-  for (const messageFor of messages) {
-    const { sent, failed } = await sendToDevices(userId, devices, messageFor);
-    totals.sent += sent;
-    totals.failed += failed;
-  }
-  return totals;
+  // A la vez: de uno en uno, con un servicio lento, una sola cuenta podría pasarse del tiempo de la tarea.
+  const results = await Promise.all(messages.map((messageFor) => sendToDevices(userId, devices, messageFor)));
+  return { sent: results.reduce((n, r) => n + r.sent, 0), failed: results.reduce((n, r) => n + r.failed, 0) };
 }
 
 export interface DailyReport {

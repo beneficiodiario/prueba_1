@@ -36,7 +36,7 @@ npm run avisos:claves -- --firebase "C:\ruta\a\la-clave-descargada.json" --admin
 
 Escribe `.env.avisos` (ignorado por git) sin enseñar su contenido. `--admin` es el correo con el que entras en Velora; esa cuenta podrá enviar avisos a todo el mundo. Para varios, edita el fichero y sepáralos con comas.
 
-Se puede repetir para añadir algo: conserva las claves que ya existan. **No generes unas claves VAPID nuevas con la app en marcha**: quien ya recibe avisos en el navegador dejaría de recibirlos hasta volver a entrar.
+Se puede repetir para añadir algo: conserva las claves que ya existan. **No generes unas claves VAPID nuevas con la app en marcha**: quien ya recibe avisos en el navegador dejaría de recibirlos hasta apagarlos y volver a activarlos.
 
 ### 3. Llevarlas a Vercel
 

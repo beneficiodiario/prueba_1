@@ -64,11 +64,13 @@ export async function sendNews(adminId: string, input: unknown, mode: "test" | "
     return { ...(await sendToDevices(adminId, devices, messageFor)), pending: 0 };
   }
 
+  // Antes de darlo por enviado: si esta lectura falla, se tiene que poder repetir.
+  const users = await usersWithDevices();
   if (!(await kv.set(`push:news:${news.id}`, Date.now(), { nx: true, ex: 7 * 24 * 60 * 60 }))) {
     throw new ApiError(409, tr("Este aviso ya se ha enviado.", "This notification has already been sent."));
   }
   const totals = { sent: 0, failed: 0 };
-  const { pending } = await forEachUser(await usersWithDevices(), 240_000, async (userId) => {
+  const { pending } = await forEachUser(users, 240_000, async (userId) => {
     const { sent, failed } = await notifyUser(userId, "news", messageFor, inAudience(news.audience));
     totals.sent += sent;
     totals.failed += failed;

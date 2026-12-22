@@ -76,7 +76,7 @@ const en: LegalData = {
     "investment trades",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",
-    "if you turn on notifications, for each device: the address they are sent to, which is provided by its browser or by Android, the type of browser, the language and the date; and which notifications you have already been sent, so they are not repeated",
+    "if you turn on notifications, for each device: the address they are sent to, which is provided by its browser or by Android, the browser and operating system, the language and the date; and which notifications you have already been sent, so they are not repeated",
     "the link you add in the “Share your links” preview: only you can see it, and it is deleted 30 days after your last change",
     "your receipt photos, recompressed and without EXIF metadata or GPS location",
     "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, and your invite code",

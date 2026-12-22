@@ -158,7 +158,7 @@ const sections: LegalSection[] = [
         <UL>
           <li>
             Solo si los activas: la dirección de envío que da tu navegador o Android a cada dispositivo, con sus claves de
-            cifrado, el tipo de navegador, el idioma y la fecha, qué tipos de aviso has apagado y cuáles se te han enviado ya.
+            cifrado, el navegador y el sistema operativo, el idioma y la fecha, qué tipos de aviso has apagado y cuáles se te han enviado ya.
           </li>
           <li>
             Los avisos pueden nombrar un gasto recurrente, una categoría, un comercio, una cuenta compartida o a quien ha apuntado

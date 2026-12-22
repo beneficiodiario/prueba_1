@@ -4,7 +4,7 @@ import type { PushDevice } from "@/lib/db/schema";
 import { updateUserSettings } from "@/server/settings";
 import { createTestUser, setupTestDb } from "@/test/db";
 import { NEWS_BODY_MAX } from "./catalog";
-import { registerDevice } from "./devices";
+import { registerDevice, usersWithDevices } from "./devices";
 import type { PushMessage } from "./messages";
 
 const sent: { channel: string; message: PushMessage }[] = [];
@@ -13,6 +13,10 @@ vi.mock("web-push", () => ({
   WebPushError: class extends Error {},
   sendNotification: vi.fn(async (_: unknown, payload: string) => void sent.push({ channel: "web", message: JSON.parse(payload) as PushMessage })),
 }));
+vi.mock("./devices", async (original) => {
+  const devices = await original<typeof import("./devices")>();
+  return { ...devices, usersWithDevices: vi.fn(devices.usersWithDevices) };
+});
 vi.mock("./config", () => ({ vapidKeys: () => ({}), firebaseAccount: () => ({}), pushEnabled: () => true }));
 
 import { countDevices, sendNews } from "./broadcast";
@@ -61,6 +65,14 @@ describe("avisos de los administradores", () => {
     expect(await sendNews(ana, input, "send")).toMatchObject({ sent: 3 });
     await expect(sendNews(ana, input, "send")).rejects.toMatchObject({ status: 409 });
     expect(sent).toHaveLength(4);
+  });
+
+  it("si falla la lectura de la lista de personas, se puede repetir", async () => {
+    const input = news();
+    vi.mocked(usersWithDevices).mockRejectedValueOnce(new Error("caída"));
+    await expect(sendNews(ana, input, "send")).rejects.toThrow("caída");
+    expect(sent).toEqual([]);
+    expect(await sendNews(ana, input, "send")).toMatchObject({ sent: 3 });
   });
 
   it("rechaza textos vacíos o largos y destinos de fuera", async () => {

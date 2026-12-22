@@ -11,7 +11,7 @@ import { authErrorMessage, callAuth } from "@/features/auth/errors";
 import { FormAlert, focusFirstInvalid } from "@/features/auth/form-alert";
 import { PasswordInput } from "@/features/auth/password-input";
 import { useEmailCode } from "@/features/auth/use-email-code";
-import { forgetTarget } from "@/features/notifications/push-client";
+import { forgetTarget, releasePush } from "@/features/notifications/push-client";
 import { authClient } from "@/lib/auth-client";
 import { routes, site } from "@/lib/site";
 
@@ -236,6 +236,7 @@ function DeleteAccountSheet({
   }
 
   async function reauthenticate() {
+    await releasePush();
     await callAuth(() => authClient.signOut());
     router.replace(`${routes.login}?next=${encodeURIComponent(routes.settings)}`);
     router.refresh();

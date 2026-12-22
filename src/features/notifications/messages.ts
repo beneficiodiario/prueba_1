@@ -15,7 +15,11 @@ export interface PushMessage {
   url: string;
   /** Dos avisos con la misma etiqueta no se acumulan: el nuevo sustituye al anterior. */
   tag: string;
+  /** Segundos que vale si el dispositivo está apagado. Por defecto, un día. */
+  ttl?: number;
 }
+
+export const DEFAULT_TTL = 24 * 60 * 60;
 
 const longDate = (date: ISODate, options: Intl.DateTimeFormatOptions, lang: Lang) =>
   new Intl.DateTimeFormat(LOCALES[lang], { ...options, timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));

@@ -143,7 +143,7 @@ export const sections: LegalSection[] = [
         <UL>
           <li>
             Only if you turn them on: the delivery address that your browser or Android gives each device, with its encryption
-            keys, the type of browser, the language and the date, which types of notification you have turned off and which ones
+            keys, the browser and operating system, the language and the date, which types of notification you have turned off and which ones
             you have already been sent.
           </li>
           <li>

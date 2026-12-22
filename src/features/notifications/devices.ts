@@ -62,8 +62,10 @@ export async function registerDevice(userId: string, input: unknown, details: { 
   const previousOwner = await kv.get<string>(ownerKey(id));
   if (previousOwner && previousOwner !== userId) await removeDevices(previousOwner, [id]);
   return withUserLock(userId, "herramientas", async () => {
-    const others = (await tables.pushDevices.all(userId)).filter((d) => d.id !== id).sort((a, b) => b.createdAt - a.createdAt);
-    const device: PushDevice = { ...target, id, userId, label: details.label, lang: details.lang, createdAt: Date.now() };
+    const devices = await tables.pushDevices.all(userId);
+    const others = devices.filter((d) => d.id !== id).sort((a, b) => b.createdAt - a.createdAt);
+    const createdAt = devices.find((d) => d.id === id)?.createdAt ?? Date.now();
+    const device: PushDevice = { ...target, id, userId, label: details.label, lang: details.lang, createdAt };
     await kv.atomic([
       ...others.slice(MAX_DEVICES - 1).flatMap(removeOps),
       tables.pushDevices.putOp(userId, device),
@@ -96,8 +98,11 @@ export async function releaseTarget(input: unknown): Promise<void> {
 
 export const usersWithDevices = (): Promise<string[]> => kv.smembers(USERS_KEY);
 
-/** Baja de la cuenta: lo que sus dispositivos tienen fuera de `u:<id>:*`. Sin cerrojo: la baja ya los tiene todos. */
-export async function purgePushTraces(userId: string): Promise<void> {
+/**
+ * Olvida todos los dispositivos de una cuenta. Sin cerrojo: al darse de baja ya están tomados todos, y al
+ * restablecer la contraseña esperarlo podría hacer fallar un cambio que ya está hecho.
+ */
+export async function removeAllDevices(userId: string): Promise<void> {
   const devices = await tables.pushDevices.all(userId);
-  await kv.atomic([...devices.map((d) => ({ op: "del" as const, key: ownerKey(d.id) })), { op: "srem", key: USERS_KEY, member: userId }]);
+  await kv.atomic([...devices.flatMap(removeOps), { op: "srem", key: USERS_KEY, member: userId }]);
 }

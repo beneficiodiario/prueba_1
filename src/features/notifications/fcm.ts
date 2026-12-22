@@ -2,7 +2,7 @@ import "server-only";
 import { createSign } from "node:crypto";
 import type { AndroidPushDevice } from "@/lib/db/schema";
 import type { ServiceAccount } from "./config";
-import type { PushMessage } from "./messages";
+import { DEFAULT_TTL, type PushMessage } from "./messages";
 import type { Delivery } from "./send";
 
 /**
@@ -45,7 +45,7 @@ export async function sendAndroid(device: AndroidPushDevice, message: PushMessag
         token: device.token,
         notification: { title: message.title, body: message.body },
         data: { url: message.url },
-        android: { ttl: "86400s", notification: { channel_id: ANDROID_CHANNEL, tag: message.tag } },
+        android: { ttl: `${message.ttl ?? DEFAULT_TTL}s`, notification: { channel_id: ANDROID_CHANNEL, tag: message.tag } },
       },
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
