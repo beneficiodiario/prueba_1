@@ -5,10 +5,12 @@ import {
   chainDataSources,
   infrastructureProviders,
   marketDataSources,
+  pushServices,
   retention,
   storedData,
 } from "@/components/legal/legal-data";
 import {
+  ExternalLink,
   H3,
   LegalDocument,
   LegalEmail,
@@ -120,7 +122,7 @@ const sections: LegalSection[] = [
         <UL>
           <li>
             Si personalizas tu perfil: el nombre público que elijas, la dirección pública de tu perfil, el marco que
-            usas y los que has conseguido, y si el perfil es público o privado. Si no eliges un nombre, se usa el de tu
+            usas y los que has conseguido, si el perfil es público o privado y qué datos eliges enseñar en él. Si no eliges un nombre, se usa el de tu
             cuenta o «Persona usuaria»; nunca se saca de tu correo.
           </li>
           <li>
@@ -134,9 +136,11 @@ const sections: LegalSection[] = [
           </li>
           <li>
             Tu código de invitación. Si entras con el enlace de invitación de otra persona, guardamos que te invitó, para
-            contarlo cuando apuntes tu primer movimiento. Quien invita solo ve cuántas personas han empezado a usar la
-            app con su código, nunca quiénes. El código viaja en el propio enlace: no usamos cookies ni almacenamiento
-            del navegador para ello.
+            contarlo cuando apuntes tu primer movimiento. Quien invita solo ve cuántas personas se han unido con su enlace
+            y cuántas han empezado a usar la app, nunca quiénes. Tu enlace de invitación enseña a quien lo abra el nombre
+            público que hayas elegido o, si no, tu dirección pública, aunque tu perfil sea privado; si no has elegido
+            ninguno de los dos, no enseña ningún nombre. El código viaja en el propio enlace: no usamos cookies ni
+            almacenamiento del navegador para ello.
           </li>
         </UL>
         <H3>Preferencias</H3>
@@ -147,9 +151,20 @@ const sections: LegalSection[] = [
             idioma también antes de entrar.
           </li>
           <li>
-            En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies y si
-            has descartado la invitación a instalar la app. Lo detalla la{" "}
+            En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies, si
+            has descartado la invitación a instalar la app y si has activado los avisos en ese dispositivo. Lo detalla la{" "}
             <Link href={routes.legal.cookies}>Política de cookies</Link>.
+          </li>
+        </UL>
+        <H3>Avisos en tus dispositivos</H3>
+        <UL>
+          <li>
+            Solo si los activas: la dirección de envío que da tu navegador o Android a cada dispositivo, con sus claves de
+            cifrado, el navegador y el sistema operativo, el idioma y la fecha, qué tipos de aviso has apagado y cuáles se te han enviado ya.
+          </li>
+          <li>
+            Los avisos pueden nombrar un gasto recurrente, una categoría, un comercio, una cuenta compartida o a quien ha apuntado
+            algo en ella. <strong>Nunca llevan importes, saldos ni totales</strong>, porque se ven con la pantalla bloqueada.
           </li>
         </UL>
         <H3>Datos técnicos y de seguridad</H3>
@@ -191,7 +206,8 @@ const sections: LegalSection[] = [
           ))}
         </UL>
         <P>
-          Además guarda, sin ningún dato tuyo, una caché temporal de precios de mercado que caduca sola. La aplicación se
+          Además guarda, sin ningún dato tuyo, una caché temporal de precios de mercado que caduca sola y cuántas veces al
+          día se pulsa cada enlace de «Links de interés»: solo el total, nunca quién lo ha pulsado. La aplicación se
           ejecuta en funciones de servidor de Vercel, también en la región de Fráncfort.
         </P>
       </>
@@ -204,7 +220,7 @@ const sections: LegalSection[] = [
       <>
         <P>
           Tu perfil es <strong>privado por defecto</strong>. Solo si tú lo haces público, cualquiera que tenga el enlace
-          (en {site.url}/u/ seguido de la dirección que elijas) puede ver exclusivamente:
+          (en {site.url}/u/ seguido de la dirección que elijas) puede ver:
         </P>
         <UL>
           <li>tu nombre público, tu foto de perfil y el marco que uses;</li>
@@ -213,12 +229,38 @@ const sections: LegalSection[] = [
           <li>tu código de invitación, para que quien lo visite pueda unirse con él.</li>
         </UL>
         <P>
-          Nunca muestra tu correo, importes, comercios, categorías, contadores ni identificadores internos. La página pide
+          <strong>Tus números no se enseñan salvo que tú lo elijas.</strong> En tu perfil puedes decidir, uno a uno, si
+          enseñas cada una de tus cuentas, tus movimientos sin cuenta, tus inversiones y las criptomonedas de tus wallets.
+          Todo empieza apagado. Con lo que enciendas:
+        </P>
+        <UL>
+          <li>
+            quien no haya iniciado sesión ve solo los nombres: de tus cuentas y las categorías en las que gastas, de tus
+            inversiones y de tus criptomonedas. Ningún importe, cantidad ni porcentaje;
+          </li>
+          <li>
+            cualquier persona con cuenta en {site.name}, y crearla es gratis, ve además los números: de cada cuenta, su
+            saldo, sus ingresos y gastos y la fecha, la categoría y el importe de cada movimiento; de tus inversiones, qué
+            tienes, cuánto y su resultado; de tus wallets, cantidades redondeadas de cada criptomoneda y sus redes;
+          </li>
+          <li>
+            el comercio o concepto de los movimientos y tus compras y ventas de inversión solo se ven si los enciendes
+            aparte. El concepto puede contener nombres de otras personas: tenlo en cuenta antes de encenderlo.
+          </li>
+        </UL>
+        <P>
+          Es solo lectura: nadie puede cambiar nada desde tu perfil. Si enseñas una cuenta que compartes con otras personas,
+          también se ven los movimientos que ellas apunten en ella, sin decir quién los apuntó.
+        </P>
+        <P>
+          Nunca muestra tu correo, tus notas, las fotos de tus tickets, las direcciones ni los nombres de tus wallets, ni
+          identificadores internos de tu cuenta. La página pide
           a los buscadores que no la indexen, pero quien tenga el enlace puede verla y compartirla, y las redes sociales o
           aplicaciones de mensajería pueden mostrar una vista previa con tu nombre y tu foto. Puedes volver a hacerlo
           privado en cualquier momento: la página deja de verse en menos de un minuto, aunque la foto y la imagen de
           vista previa pueden seguir unos minutos en las cachés de los navegadores, de la red de distribución y de las
-          propias redes sociales.
+          propias redes sociales. Apagar cualquiera de los datos funciona igual. Lo que alguien haya visto, copiado o
+          capturado mientras estaba público no lo podemos recuperar.
         </P>
       </>
     ),
@@ -259,8 +301,8 @@ const sections: LegalSection[] = [
             ],
             [
               "Mostrar tu perfil público a quien tenga el enlace. Opcional y desactivado por defecto.",
-              "Nombre público, foto, marco, insignias, mes de alta y código de invitación",
-              "Consentimiento (art. 6.1.a), que retiras haciendo privado el perfil",
+              "Nombre público, foto, marco, insignias, mes de alta y código de invitación; y las cuentas, inversiones y criptomonedas que elijas enseñar",
+              "Consentimiento (art. 6.1.a), que retiras haciendo privado el perfil o apagando cada dato",
             ],
             [
               "Invitaciones: contar las personas que se unen con tu código y evitar abusos (solo cuentas nuevas, una vez por cuenta).",
@@ -271,6 +313,11 @@ const sections: LegalSection[] = [
               "Compartir una cuenta con las personas a las que tú envíes el enlace de invitación. Opcional.",
               "Nombre de la cuenta, saldo y movimientos de esa cuenta, y el nombre de quienes participan",
               "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Enviarte avisos: cargos recurrentes, cuentas compartidas, presupuestos, resumen del mes, recordatorios y novedades de la aplicación. Opcional y desactivado por defecto. Nunca se usan para promocionar a otras empresas.",
+              "Dirección de envío e idioma de cada dispositivo; los nombres que aparecen en el aviso, sin importes",
+              "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento, del todo o por tipos, en Ajustes",
             ],
             [
               "Consultar precios de mercado y tipos de cambio.",
@@ -302,7 +349,7 @@ const sections: LegalSection[] = [
           <LegalEmail />.
         </P>
         <P>
-          No usamos tus datos para publicidad, no los vendemos y no tomamos decisiones basadas únicamente en tratamientos
+          No usamos los datos de tu cuenta para publicidad, no los vendemos y no tomamos decisiones basadas únicamente en tratamientos
           automatizados que produzcan efectos jurídicos sobre ti o te afecten de forma significativa (art. 22 RGPD). Las
           categorías que se proponen al leer un ticket son solo sugerencias que tú confirmas o cambias.
         </P>
@@ -320,6 +367,10 @@ const sections: LegalSection[] = [
           pueden añadir, editar y borrar movimientos en ella. No ven tus otras cuentas, tus tickets, tus inversiones ni tu
           correo. El enlace sirve una sola vez, caduca a los 7 días y puedes anularlo; a una persona que ya está dentro
           puedes quitarla cuando quieras.
+        </P>
+        <P>
+          <strong>Si haces público tu perfil</strong>, lo que elijas enseñar lo ve quien tenga el enlace, como se explica en
+          «Perfil público».
         </P>
         <P>
           No cedemos tus datos a terceros salvo obligación legal. Para prestar el servicio intervienen los siguientes
@@ -340,6 +391,12 @@ const sections: LegalSection[] = [
             datos.
           </li>
           <li>
+            <strong>Servicios que entregan los avisos</strong>, solo si los activas. En la web, el de tu navegador:{" "}
+            {pushServices.web}. El aviso les llega cifrado y no pueden leerlo; actúan de forma independiente, según las
+            condiciones de tu navegador. En la app de Android, {pushServices.android}, que recibe el identificador que asigna a la
+            app en tu dispositivo y el texto del aviso para entregarlo, como encargado del tratamiento según sus condiciones.
+          </li>
+          <li>
             <strong>Fuentes de datos de mercado</strong>: {marketDataSources.join("; ")}. Las consultas salen de nuestro
             servidor y solo contienen símbolos de activos y divisas: <strong>no reciben ningún dato tuyo</strong>, ni
             siquiera tu dirección IP (ven la del servidor).
@@ -354,8 +411,49 @@ const sections: LegalSection[] = [
           </li>
         </UL>
         <P>
+          Los enlaces de «Links de interés» te llevan a la web de otra empresa, que trata tus datos según su propia
+          política de privacidad. Nosotros no le enviamos ninguno: los enlaces de invitación solo llevan nuestro código.
+        </P>
+        <P>
           Además, podremos comunicar datos a jueces, tribunales, al Ministerio Fiscal o a las autoridades competentes
           cuando una ley lo exija.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "publicidad",
+    title: "Anuncios en las guías públicas",
+    content: (
+      <>
+        <P>
+          Las guías públicas pueden mostrar anuncios de Google AdSense a quien las visita sin haber iniciado sesión. Con la
+          sesión iniciada no se carga ningún código publicitario, así que <strong>nada de lo que guardas en {site.name}</strong>{" "}
+          (tu correo, tus movimientos, tus inversiones o tus wallets) llega a Google ni a los anunciantes.
+        </P>
+        <UL>
+          <li>
+            <strong>Qué se trata:</strong> tu dirección IP, identificadores de cookies, datos del navegador y del dispositivo,
+            la página que ves y cómo interactúas con el anuncio. Google y otros proveedores externos usan cookies para mostrar
+            anuncios basados en tus visitas anteriores a este sitio o a otros.
+          </li>
+          <li>
+            <strong>Base jurídica:</strong> tu consentimiento (art. 6.1.a RGPD), que te pide un mensaje antes de usar las
+            cookies. Puedes rechazarlo y leer la guía igual, o retirarlo cuando quieras desde «Preferencias de cookies» en el
+            pie de la guía.
+          </li>
+          <li>
+            <strong>Quién lo recibe:</strong> Google Ireland Limited, que decide sobre esos datos como responsable
+            independiente, y los proveedores que aceptes en el mensaje. Pueden tratarlos fuera del Espacio Económico Europeo
+            con las garantías del apartado siguiente.
+          </li>
+        </UL>
+        <P>
+          Google explica cómo usa esta información en{" "}
+          <ExternalLink href="https://policies.google.com/technologies/partner-sites">su página para sitios asociados</ExternalLink>,
+          y puedes desactivar los anuncios personalizados en{" "}
+          <ExternalLink href="https://myadcenter.google.com/">Mi centro de anuncios</ExternalLink>. La lista de cookies y sus
+          plazos está en la <Link href={routes.legal.cookies}>Política de cookies</Link>.
         </P>
       </>
     ),
@@ -379,6 +477,7 @@ const sections: LegalSection[] = [
           <li>
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), solo si activas la lectura con IA.
           </li>
+          <li>Los servicios que entregan los avisos citados en el apartado anterior, solo si los activas.</li>
           <li>
             Algunas fuentes de precios y servicios de cadenas de bloques citados en el apartado anterior, que pueden
             estar fuera del EEE. A ellos solo les llegan símbolos de activos o direcciones públicas de wallets, nunca tu
@@ -422,6 +521,10 @@ const sections: LegalSection[] = [
             <strong>Cuentas compartidas</strong>: la cuenta pertenece a quien la creó. Si la elimina, o borra su cuenta de
             usuario, desaparece para todas las personas. Si sales tú o borras tu cuenta de usuario, se elimina tu nombre
             de ella, pero los movimientos que apuntaste se quedan, porque forman parte de sus cuentas.
+          </li>
+          <li>
+            <strong>Avisos</strong>: los datos de cada dispositivo, hasta que los apagas en él, cierras sesión o su navegador deja
+            de aceptarlos. No guardamos los avisos enviados, solo cuáles se te han enviado ya.
           </li>
           <li>
             <strong>Códigos de acceso</strong>: caducan a los {retention.accessCodeMinutes} minutos y solo sirven una vez.
@@ -485,7 +588,7 @@ const sections: LegalSection[] = [
             tomamos).
           </li>
           <li>
-            <strong>Retirar tu consentimiento</strong> a la lectura con IA cuando quieras, sin que ello afecte a la
+            <strong>Retirar tu consentimiento</strong> a la lectura con IA o a los avisos cuando quieras, sin que ello afecte a la
             licitud del tratamiento anterior.
           </li>
         </UL>
@@ -554,11 +657,12 @@ const sections: LegalSection[] = [
             Cookie de sesión firmada, inaccesible para JavaScript (HttpOnly), con SameSite=Lax y marcada como segura.
           </li>
           <li>
-            Política de seguridad de contenidos estricta: no se carga ningún script de terceros ni herramientas de
-            analítica.
+            Política de seguridad de contenidos estricta: en la aplicación no se carga ningún script de terceros ni
+            herramientas de analítica.
           </li>
           <li>
-            Aislamiento de datos: cada consulta se limita a la cuenta con sesión iniciada; las fotos de tickets solo se
+            Aislamiento de datos: cada consulta se limita a la cuenta con sesión iniciada, salvo lo que cada persona elige
+            enseñar en su perfil público, que se filtra en nuestro servidor antes de enviarse; las fotos de tickets solo se
             sirven a su propietario tras comprobar la sesión, y la foto de perfil solo se muestra a otras personas si
             haces público tu perfil.
           </li>

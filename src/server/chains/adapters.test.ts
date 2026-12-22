@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getAdapter } from "./index";
+import { PartialReadError, getAdapter } from "./index";
 import { MAX_RESPONSE_BYTES, resetCircuitBreakers } from "./http";
 import { balanceOfData, isSuspiciousToken, parseBlockscoutTokenBalances } from "./evm";
 import { parseSplTokenAccounts } from "./solana";
@@ -216,7 +216,7 @@ describe("adaptadores con fetch simulado", () => {
     expect(out[1]).toMatchObject({ symbol: "USDT", coingeckoId: "tether", amount: 336.241912 });
   });
 
-  it("EVM: con Blockscout caído usa los tokens principales vía RPC (lotes) y el RPC de respaldo", async () => {
+  it("EVM: con Blockscout caído lee los tokens principales vía RPC (lotes, con respaldo) y avisa de que la lectura es parcial", async () => {
     const calls = mockFetch((url, body) => {
       if (url.includes("blockscout")) return { status: 503, text: "down" };
       if (url === "https://base-rpc.publicnode.com") return { status: 500, text: "error" };
@@ -234,13 +234,69 @@ describe("adaptadores con fetch simulado", () => {
         return { json: { jsonrpc: "2.0", id: 1, result: "0x2b6c785ef5f3cd68" } };
       }
     });
-    const out = await getAdapter("base")!.fetchBalances(VITALIK);
+    const error = await getAdapter("base")!.fetchBalances(VITALIK).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(PartialReadError);
+    expect((error as PartialReadError).message).toMatch(/^Blockscout no responde: puede haber saldos sin leer/);
+    const out = (error as PartialReadError).balances;
     expect(out[0]).toMatchObject({ symbol: "ETH", usdPrice: null });
     expect(out[0].amount).toBeCloseTo(3.129, 3);
     expect(out.slice(1)).toEqual([
       { symbol: "USDC", name: "USD Coin", amount: 81.816625, coingeckoId: "usd-coin", contract: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", logoUrl: null, usdPrice: null },
     ]);
     expect(calls.some((c) => Array.isArray(c.body))).toBe(true);
+  });
+
+  it("EVM: con Blockscout caído distingue un token a cero de uno que no se ha podido leer", async () => {
+    const [usdc, reverted, ...others] = EVM_TOKENS.base;
+    mockFetch((url, body) => {
+      if (url.includes("blockscout")) return { status: 403, text: "challenge" };
+      if (!Array.isArray(body)) return { json: { jsonrpc: "2.0", id: 1, result: "0x0" } };
+      return {
+        json: (body as { id: number; params: [{ to: string }] }[]).map((c) => ({
+          jsonrpc: "2.0",
+          id: c.id,
+          ...(c.params[0].to === reverted.contract ? { error: { code: 3, message: "execution reverted" } } : { result: c.params[0].to === usdc.contract ? "0xf4240" : "0x0" }),
+        })),
+      };
+    });
+    const error = await getAdapter("base")!.fetchBalances(VITALIK).catch((e: unknown) => e);
+    if (!(error instanceof PartialReadError)) throw new Error("se esperaba una lectura a medias");
+    expect(error.balances.map((b) => b.symbol)).toEqual(["ETH", usdc.symbol]);
+    expect(others.length).toBeGreaterThan(0);
+    for (const read of [usdc, ...others]) expect(error.isUnread(read.contract.toLowerCase()), read.symbol).toBe(false);
+    expect(error.isUnread(reverted.contract)).toBe(true);
+    expect(error.isUnread("0x000000000000000000000000000000000000dEaD")).toBe(true);
+  });
+
+  describe("lotes JSON-RPC a medias", () => {
+    const AVAX_USDC = "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E";
+    const AVAX_USDT = "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7";
+    type Call = { id: number; params: [{ to: string }] };
+    const answer = (body: unknown, reply: (to: string) => object | null) =>
+      Array.isArray(body)
+        ? { json: (body as Call[]).flatMap((c) => (reply(c.params[0].to) ? [{ jsonrpc: "2.0", id: c.id, ...reply(c.params[0].to) }] : [])) }
+        : { json: { jsonrpc: "2.0", id: 1, result: "0x0" } };
+    const good = (to: string) => ({ result: to === AVAX_USDC ? "0xf4240" : to === AVAX_USDT ? "0x1e8480" : "0x0" });
+
+    it.each([
+      ["límite de peticiones en una llamada", (to: string) => (to === AVAX_USDC ? { error: { code: -32005, message: "rate limited" } } : good(to))],
+      ["una llamada sin respuesta", (to: string) => (to === AVAX_USDC ? null : good(to))],
+    ])("%s: no se da por cero, se repite en el siguiente nodo", async (_case, broken) => {
+      mockFetch((url, body) => answer(body, url.includes("publicnode") ? broken : good));
+      const out = await getAdapter("avalanche")!.fetchBalances(VITALIK);
+      expect(out.map((b) => [b.symbol, b.amount])).toEqual([["AVAX", 0], ["USDC", 1], ["USDT", 2]]);
+    });
+
+    it("si ningún nodo responde a todo, la lectura falla en vez de perder saldos en silencio", async () => {
+      mockFetch((_url, body) => answer(body, (to) => (to === AVAX_USDC ? { error: { code: -32005, message: "rate limited" } } : good(to))));
+      await expect(getAdapter("avalanche")!.fetchBalances(VITALIK)).rejects.toThrow(/No hemos podido leer/);
+    });
+
+    it("un contrato que rechaza la llamada no tumba la lectura de los demás", async () => {
+      mockFetch((_url, body) => answer(body, (to) => (to === AVAX_USDC ? { error: { code: 3, message: "execution reverted" } } : good(to))));
+      const out = await getAdapter("avalanche")!.fetchBalances(VITALIK);
+      expect(out.map((b) => [b.symbol, b.amount])).toEqual([["AVAX", 0], ["USDT", 2]]);
+    });
   });
 
   it("Solana: SOL + SPL de ambos programas; mints desconocidos sin precio", async () => {
@@ -263,6 +319,56 @@ describe("adaptadores con fetch simulado", () => {
     expect(syms).toContainEqual(["USDC", "usd-coin"]);
     expect(syms).toContainEqual(["PYUSD", "paypal-usd"]);
     expect(syms).toContainEqual(["4UAK…NbUT", null]);
+  });
+
+  it("Hedera: HBAR + HTS catalogados por id de cuenta; una dirección sin cuenta tiene saldo 0", async () => {
+    const calls = mockFetch((url) => {
+      if (url.includes("/accounts/0.0.7290960?")) {
+        return { json: { balance: { balance: 7911677920, tokens: [{ token_id: "0.0.456858", balance: 2500000 }, { token_id: "0.0.7893707", balance: 9 }] } } };
+      }
+    });
+    const out = await getAdapter("hedera")!.fetchBalances("0.0.7290960");
+    expect(out.map((b) => [b.symbol, b.amount, b.coingeckoId])).toEqual([
+      ["HBAR", 79.1167792, "hedera-hashgraph"],
+      ["USDC", 2.5, "usd-coin"],
+    ]);
+    expect(await getAdapter("hedera")!.fetchBalances(VITALIK)).toMatchObject([{ symbol: "HBAR", amount: 0 }]);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("Hedera: con la lista de tokens llena pide los del catálogo uno a uno", async () => {
+    const full = Array.from({ length: 100 }, (_, i) => ({ token_id: `0.0.${9_000_000 + i}`, balance: 1 }));
+    mockFetch((url) => {
+      if (url.includes("/tokens?token.id=0.0.456858&")) return { json: { tokens: [{ token_id: "0.0.456858", balance: 1000000 }] } };
+      if (url.includes("/tokens?")) return { json: { tokens: [] } };
+      return { json: { balance: { balance: 100000000, tokens: full } } };
+    });
+    const out = await getAdapter("hedera")!.fetchBalances("0.0.5");
+    expect(out.map((b) => [b.symbol, b.amount])).toEqual([["HBAR", 1], ["USDC", 1]]);
+  });
+
+  it("Celo: el contrato que refleja CELO no se cuenta dos veces", async () => {
+    mockFetch((url) => {
+      if (url.endsWith("/token-balances")) {
+        const token = (address_hash: string, symbol: string, decimals: string) => ({ value: "1000000000000000000", token: { address_hash, symbol, name: symbol, decimals, type: "ERC-20" } });
+        return { json: [token("0x471EcE3750Da237f93B8E339c536989b8978a438", "CELO", "18"), token("0xD221812de1BD094f35587EE8E174B07B6167D9Af", "WETH", "18")] };
+      }
+      if (url.includes("celo-rpc")) return { json: { jsonrpc: "2.0", id: 1, result: "0xde0b6b3a7640000" } };
+    });
+    const out = await getAdapter("celo")!.fetchBalances(VITALIK);
+    expect(out.map((b) => [b.symbol, b.amount])).toEqual([["CELO", 1], ["WETH", 1]]);
+  });
+
+  it("Ronin: su nodo no admite lotes, los tokens se piden de uno en uno", async () => {
+    const calls = mockFetch((_url, body) => {
+      if (Array.isArray(body)) return { status: 400, json: {} };
+      const b = body as { method: string; params: [{ to: string }] };
+      const axs = b.method === "eth_call" && b.params[0].to === "0x97a9107C1793BC407d6F527b77e7fff4D812bece";
+      return { json: { jsonrpc: "2.0", id: 1, result: axs ? "0x1bc16d674ec80000" : "0x0" } };
+    });
+    const out = await getAdapter("ronin")!.fetchBalances(VITALIK);
+    expect(out.map((b) => [b.symbol, b.amount])).toEqual([["RON", 0], ["AXS", 2]]);
+    expect(calls.some((c) => Array.isArray(c.body))).toBe(false);
   });
 
   it("Dogecoin: BlockCypher limitado → Blockchair", async () => {

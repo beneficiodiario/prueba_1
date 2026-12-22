@@ -5,6 +5,8 @@
  * Las marcas de tiempo son números (milisegundos desde 1970), no objetos Date.
  */
 
+import type { NotificationType } from "./notifications";
+
 /** Preferencias por usuario (una por usuario; se crea al primer acceso). */
 export interface UserSettings {
   userId: string;
@@ -14,6 +16,8 @@ export interface UserSettings {
   /** Consentimiento para enviar la imagen del ticket a un servicio de IA (si está configurado). */
   aiOcrConsent: boolean;
   onboardingDone: boolean;
+  /** Tipos de aviso que ha apagado. Sin nada, los recibe todos en los dispositivos que active. */
+  mutedNotifications?: NotificationType[];
   createdAt: number;
   updatedAt: number;
 }
@@ -48,6 +52,21 @@ export interface Transaction {
   createdBy?: string | null;
   createdAt: number;
   updatedAt: number;
+}
+
+/** Última importación de un CSV: lo justo para deshacerla. Sus movimientos tienen por id `<id>-<n>`. */
+export interface ImportBatch {
+  id: string;
+  /** Movimientos que creó. */
+  count: number;
+  accountId: string | null;
+  /** Lo que se sumó al saldo inicial de la cuenta por los movimientos que ya incluía (0 si ninguno). */
+  openingDeltaCents: number;
+  /** Huella de lo enviado: dice si un reintento pide lo mismo. */
+  digest: string;
+  /** Ya deshecha. Se conserva para que una pantalla abierta de antes no la repita. */
+  undone?: true;
+  createdAt: number;
 }
 
 /** Categoría creada por el usuario (las predefinidas viven en `src/lib/categories.ts`). */

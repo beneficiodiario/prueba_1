@@ -131,6 +131,17 @@ Por defecto el ticket se lee en el dispositivo con Tesseract y la foto solo lleg
 | --- | --- | --- | --- |
 | `COINGECKO_API_KEY` | Clave «demo» gratuita de CoinGecko para ampliar el límite de peticiones. | Opcional | No |
 
+### Avisos push
+
+Las genera `npm run avisos:claves`. Guía: [docs/notificaciones.md](docs/notificaciones.md).
+
+| Variable | Qué hace | Vercel | Local |
+| --- | --- | --- | --- |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Avisos en el navegador. Sin ellas no se ofrecen. | Para avisos en la web | No |
+| `FIREBASE_SERVICE_ACCOUNT` | Avisos en la app de Android (cuenta de servicio de Firebase, JSON o base64). | Para avisos en Android | No |
+| `CRON_SECRET` | Autoriza a Vercel a lanzar la revisión diaria (`/api/cron/avisos`). | Con cualquiera de los dos | No |
+| `PUSH_ADMIN_EMAILS` | Correos que pueden enviar un aviso a todo el mundo, separados por comas. | Opcional | No |
+
 ### Detrás de un proxy propio
 
 | Variable | Qué hace | Vercel | Local |
@@ -165,6 +176,14 @@ Nombre visible: **Velora**, una app de BeneficioDiario. Logo en `public/brand/` 
 
 ---
 
+## Primer uso
+
+- **«Por dónde empezar»** (`src/features/onboarding`): en una cuenta vacía es lo primero del inicio, con «Apuntar un gasto» como acción principal y sin cifras a cero. Con algo ya apuntado encoge y marca lo hecho. Se va al completar los tres pasos (gasto, inversión y wallet) o al ocultarla, y queda guardado en `onboardingDone`.
+- Las cuentas anteriores a `GUIDE_SINCE` (`guide.ts`) solo la ven si están vacías.
+- **Vista de ejemplo** (`/app/ejemplo`): datos inventados en `sample.ts`, que se calculan al pintar. No lee ni escribe en la cuenta.
+
+---
+
 ## Perfil, marcos e invitaciones
 
 - **Mi perfil** (`/app/perfil`): foto, marco, nombre y dirección pública, hitos y enlace de invitación.
@@ -184,6 +203,14 @@ node scripts/moderar-perfil.mjs direccion --ocultar --prefix caudal --dry-run
 
 `--ocultar` retira el perfil y la foto y no deja volver a publicarlo; `--restaurar` quita esa marca.
 
+**Cuántas cuentas hay y cuántas se usan.** Solo lee y solo imprime totales (altas, visitas de los últimos 7 y 30 días, funciones usadas y clics en cada link de interés):
+
+```powershell
+node scripts/contar-usuarios.mjs --prefix caudal
+```
+
+Para este basta el *Readonly Token* de la consola de Upstash: ponlo en `.env.local` como `BD_DB_KV_REST_API_READ_ONLY_TOKEN`, junto a `BD_DB_KV_REST_API_URL`. No puede escribir, pero sí leer los datos de todo el mundo: trátalo como un secreto.
+
 ---
 
 ## Cuentas compartidas
@@ -199,7 +226,7 @@ Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para
 
 ## Arquitectura
 
-- **Redis, sin SQL.** Todo vive en Upstash Redis. Cada usuario tiene sus propias claves (`u:<userId>:tx`, `:cat`, `:bud`, `:rcp`, `:ast`, `:ops`, `:wal`, `:wbal`, `:settings`, y las fotos en `:img:<fichero>` con su índice `:imgs`): hashes `id → fila`, de modo que una consulta nunca puede tocar datos de otra persona (salvo en una cuenta compartida, a través de `src/features/accounts/sharing.ts`). Hay claves globales para cuentas y sesiones (`ba:*`), caché de precios (`pc:*`), límites de uso (`rl:*`), cerrojos (`lock:*`), el contador de espacio de fotos (`stats:img:bytes`) y el buzón del modo demo (`outbox:*`). Todas llevan delante `KV_PREFIX`.
+- **Redis, sin SQL.** Todo vive en Upstash Redis. Cada usuario tiene sus propias claves (`u:<userId>:tx`, `:cat`, `:bud`, `:rcp`, `:ast`, `:ops`, `:wal`, `:wbal`, `:settings`, y las fotos en `:img:<fichero>` con su índice `:imgs`): hashes `id → fila`, de modo que una consulta nunca puede tocar datos de otra persona (salvo en una cuenta compartida, a través de `src/features/accounts/sharing.ts`). Hay claves globales para cuentas y sesiones (`ba:*`), caché de precios (`pc:*`), límites de uso (`rl:*`), cerrojos (`lock:*`), el contador de espacio de fotos (`stats:img:bytes`), los clics en los links de interés por enlace y día, sin quién pulsa (`links:clicks`) y el buzón del modo demo (`outbox:*`). Todas llevan delante `KV_PREFIX`.
 - **Por qué no SQL.** Un usuario tiene como mucho unos miles de filas: cada tabla se lee entera de una vez (una sola orden a Redis) y se filtra, ordena y agrega en memoria. Evita migraciones y un servicio más, y encaja con el almacén gratuito de Vercel. Detalle de claves y API: `src/lib/db/index.ts`; capa de almacenamiento y drivers: `src/lib/kv/`.
 - **Drivers del almacén.** `upstash` (producción), `file` (local, `./data/kv.json`) y `memory` (tests).
 - **Tests.** `npm test` ejecuta Vitest con el almacén **en memoria**: no tocan ninguna base de datos. `npm run e2e` compila la app y la ejecuta con Playwright (Microsoft Edge del sistema) en el puerto 3100, con su propio almacén en fichero (`./data/e2e/kv.json`) y el modo demo: tampoco toca Upstash, aunque `.env.local` tenga las credenciales. Pruebas contra la base real de Upstash (solo cuando quieras comprobar la conexión):
@@ -227,6 +254,7 @@ Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para
 | `npm run test:watch` | Vitest en modo vigilancia. |
 | `npm run typecheck` | Comprobación de tipos (TypeScript). |
 | `npm run e2e` | Compila y ejecuta los tests de extremo a extremo (Playwright, con el Edge instalado). |
+| `npm run avisos:claves` | Genera las claves de los avisos push en `.env.avisos`, para importarlas en Vercel. |
 | `npm run icons` | Regenera todos los iconos y splash desde el símbolo de marca. |
 | `npm run cap:sync` | Prepara la carcasa móvil y sincroniza Android e iOS. |
 | `npm run cap:android` / `npm run cap:ios` | Abre el proyecto en Android Studio / Xcode. |
@@ -248,9 +276,9 @@ public/                offline.html, icons/, tesseract/ (motor OCR)
 mobile/                Carcasa de Capacitor (www/, assets/, shell/)
 android/, ios/         Proyectos nativos generados por Capacitor
 scripts/               generate-icons.mjs, tesseract-assets.mjs
-docs/                  Guías largas (despliegue, móvil)
+docs/                  Guías largas (despliegue, móvil, avisos)
 data/                  (local, ignorado por git) almacén en fichero y secreto local
-vercel.json            Región de las funciones (Frankfurt)
+vercel.json            Región de las funciones (Frankfurt) y revisión diaria de los avisos
 ```
 
 Nombre de la app, rutas y datos del titular: `src/lib/site.ts`.
@@ -279,7 +307,7 @@ npm run cap:ios       # solo en un Mac
 - Topes contra el abuso: 5 correos cada 15 minutos y 12 al día por dirección y conexión, 30 al día por conexión y 280 al día en total; 120 tickets con foto y 20 MB por persona, 150 MB de fotos en total; una sola cuenta por correo aunque dos altas lleguen a la vez.
 - El modo demo («Ver mi código») solo existe en local: nunca en Vercel, ni con correo real, ni en un servidor con dirección pública o con la base de datos en la nube en modo producción.
 - Al borrar una cuenta se eliminan sus datos, sus fotos, sus sesiones y sus credenciales; un segundo barrido recoge cualquier escritura que estuviera en marcha.
-- Cabeceras estrictas: CSP solo del propio origen, sin scripts ni analítica de terceros, HSTS, `frame-ancestors 'none'`, `Permissions-Policy` (solo cámara).
+- Cabeceras estrictas: CSP solo del propio origen, sin scripts ni analítica de terceros (única excepción, las guías públicas si se encienden los anuncios: [docs/adsense.md](docs/adsense.md)), HSTS, `frame-ancestors 'none'`, `Permissions-Policy` (solo cámara).
 - Las llamadas externas (precios, cadenas, IA opcional, Brevo) las hace el servidor y solo envían lo imprescindible.
 - Wallets en solo lectura: la app detecta y bloquea frases semilla y claves privadas.
 - El service worker nunca guarda HTML, datos de la API ni nada privado.

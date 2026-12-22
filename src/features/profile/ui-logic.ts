@@ -225,8 +225,12 @@ export function frameHowTo(
 
 /* ───────────── Compartir y referidos ───────────── */
 
-export const inviteUrl = (origin: string, code: string) => `${origin}/r/${encodeURIComponent(code)}`;
-export const profileUrl = (origin: string, handle: string) => `${origin}/u/${encodeURIComponent(handle)}`;
+/** Enlace de invitación, con la dirección pública si la tiene o con su código. */
+export const inviteUrl = (origin: string, key: string) => `${origin}/r/${encodeURIComponent(key)}`;
+export const profilePath = (handle: string) => `/u/${encodeURIComponent(handle)}`;
+export const profileUrl = (origin: string, handle: string) => `${origin}${profilePath(handle)}`;
+/** Una cuenta que alguien comparte en su perfil público. */
+export const sharedAccountPath = (handle: string, accountId: string) => `${profilePath(handle)}/cuenta/${encodeURIComponent(accountId)}`;
 export const registerWithRef = (code: string) => `/registro?${REFERRAL_PARAM}=${encodeURIComponent(code)}`;
 
 /** Código de referido de un parámetro de URL, o null si no tiene el formato. */
@@ -237,10 +241,23 @@ export function parseReferralParam(value: unknown): string | null {
   return REFERRAL_CODE_RE.test(code) ? code : null;
 }
 
-/** Añade `ref=<code>` a una ruta interna (respeta la query que ya tenga). */
+/** Añade `ref=<code>` a una ruta interna (respeta la query y el ancla que ya tenga). */
 export function withReferral(href: string, code: string | null): string {
   if (!code) return href;
-  return `${href}${href.includes("?") ? "&" : "?"}${REFERRAL_PARAM}=${encodeURIComponent(code)}`;
+  const [path, hash] = href.split("#", 2);
+  return `${path}${path.includes("?") ? "&" : "?"}${REFERRAL_PARAM}=${encodeURIComponent(code)}${hash === undefined ? "" : `#${hash}`}`;
+}
+
+/**
+ * De lo que escribe o abre una persona a la clave de quien invita: vale el enlace entero (de
+ * invitación o de perfil), la @dirección o el código. null si no puede ser ninguna de esas cosas.
+ */
+export function normalizeInviteKey(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 300) return null;
+  const path = value.trim().replace(/^[a-z]+:\/\/[^/]*/i, "").split(/[?#]/, 1)[0].replace(/\/+$/, "");
+  const key = path.slice(path.lastIndexOf("/") + 1).replace(/^@+/, "").toLowerCase();
+  // Los códigos caben en el formato de las direcciones.
+  return HANDLE_RE.test(key) ? key : null;
 }
 
 export function invitedLabel(count: number, lang: Lang = "es"): string {
@@ -248,6 +265,13 @@ export function invitedLabel(count: number, lang: Lang = "es"): string {
   if (count <= 0) return t("Aún no hay nadie que haya empezado a usar la app con tu invitación.", "No one has started using the app with your invite yet.");
   if (count === 1) return t("1 persona invitada por ti ya usa Velora.", "1 person you invited is already using Velora.");
   return t(`${count} personas invitadas por ti ya usan Velora.`, `${count} people you invited are already using Velora.`);
+}
+
+/** Personas que han creado su cuenta y aún no han apuntado nada. */
+export function pendingLabel(count: number, lang: Lang = "es"): string {
+  const t = translator(lang);
+  if (count === 1) return t("1 persona se ha registrado y aún no ha apuntado nada: contará cuando lo haga.", "1 person has signed up but hasn’t added anything yet: they’ll count once they do.");
+  return t(`${count} personas se han registrado y aún no han apuntado nada: contarán cuando lo hagan.`, `${count} people have signed up but haven’t added anything yet: they’ll count once they do.`);
 }
 
 /**

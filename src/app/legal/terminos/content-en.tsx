@@ -55,7 +55,7 @@ export const sections: LegalSection[] = [
           <li>Check, in read-only mode, the balance of public cryptocurrency wallet addresses.</li>
           <li>
             Personalise your profile with a name, a photo and frames, unlock frames through milestones and events and, if you
-            wish, share a public profile and your invite link.
+            wish, share a public profile, with the data you choose to show on it, and your invite link.
           </li>
           <li>Export your data and delete your account whenever you want.</li>
         </UL>
@@ -65,9 +65,16 @@ export const sections: LegalSection[] = [
           cannot move funds.
         </P>
         <P>
-          The service is free and shows no advertising. If paid features were offered in the future, they would be optional,
+          The service is free and shows no advertising inside the application. The public guides on the website may show ads
+          to people who visit them without being signed in. If paid features were offered in the future, they would be optional,
           you would be informed of their price before purchasing them and nothing would ever be charged without your express
           acceptance.
+        </P>
+        <P>
+          The “Useful links” section explains products from other companies. Some of its links are referral links: if you
+          sign up with them, {legal.ownerName} may earn a commission from that company, at no cost to you. Each product page
+          says whether its link is one of them. Using them is optional, and anything you take out will be with that company
+          and under its terms.
         </P>
       </>
     ),
@@ -153,7 +160,7 @@ export const sections: LegalSection[] = [
       <>
         <P>
           Your profile is private unless you make it public. Whatever you put in a public profile can be seen by anyone who
-          has the link, so think carefully about which photo and name you use.
+          has the link, so think carefully about which photo, name and data you show.
         </P>
         <UL>
           <li>
@@ -161,6 +168,13 @@ export const sections: LegalSection[] = [
             sexual, violent, hateful or discriminatory, that harasses or threatens, that shows other people’s personal data or
             shows minors without permission from those responsible for them, or that impersonates another person, brand or
             entity (including {site.name} and {legal.ownerName}) is not permitted, nor are advertising or misleading links.
+          </li>
+          <li>
+            <strong>Data you show.</strong> If you choose to show accounts, investments or cryptocurrencies, you do so under
+            your own responsibility and only as information about yourself. Do not publish false data to mislead other people
+            or use your profile to raise money, sell signals or recommend investments. If several people use the account, ask
+            for their permission first. {site.name} does not check or endorse that data: whatever you see in a profile was
+            entered by its owner, may be incomplete or false, and is not financial advice or a recommendation to invest.
           </li>
           <li>
             <strong>Reports.</strong> If you see a profile that breaches these rules, write to us at <LegalEmail /> stating
@@ -225,8 +239,9 @@ export const sections: LegalSection[] = [
             {site.name} does not provide financial, investment, tax or legal advice, nor does it make personalised
             recommendations.
           </strong>{" "}
-          Nothing it shows (charts, returns, summaries or examples) is an invitation to buy, sell or hold any asset. Investing
-          carries risks, including the loss of capital, and past performance does not guarantee future returns.
+          Nothing it shows (charts, returns, summaries or examples) is an invitation to buy, sell or hold any asset. A
+          product being listed in “Useful links” does not mean it is right for you. Investing carries risks, including the
+          loss of capital, and past performance does not guarantee future returns.
         </P>
         <P>
           Decisions about your money are exclusively yours. If you need advice, consult a professional or entity authorised by

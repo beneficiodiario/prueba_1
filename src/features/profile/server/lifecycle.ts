@@ -1,6 +1,7 @@
 import "server-only";
 import { kv, type KVOp } from "@/lib/db";
 import { DEFAULT_FRAME } from "../catalog";
+import { parseShareSettings, type ShareSettings } from "../share";
 import {
   avatarKey,
   GLOBAL_AVATAR_BYTES_KEY,
@@ -38,6 +39,8 @@ export async function purgeProfileTraces(userId: string): Promise<void> {
   forgetPublic(profile);
   if (profile?.handle) await kv.compareAndDelete(handleKey(profile.handle), userId);
   if (profile?.referralCode) await kv.compareAndDelete(referralCodeKey(profile.referralCode), userId);
+  // Otra vez: una visita entre medias ha podido volver a guardar el perfil en memoria.
+  forgetPublic(profile);
   const invitees = await kv.hkeys(referralsKey(userId));
   const ops: KVOp[] = [];
   if (invitedBy && typeof invitedBy.by === "string" && invitedBy.by !== userId) {
@@ -75,6 +78,8 @@ export interface ProfileExport {
   referrals: { counted: number; total: number };
   createdAt: number | null;
   updatedAt: number | null;
+  /** Qué datos enseña en su perfil público (mientras lo sea). */
+  share: ShareSettings;
 }
 
 /** Dos órdenes (MGET perfil + invitación, HVALS invitaciones). null si nunca abrió su perfil ni le invitaron. */
@@ -99,5 +104,6 @@ export async function exportProfile(userId: string): Promise<ProfileExport | nul
     referrals: { counted: referrals.filter((v) => Number(v) === REFERRAL_ACTIVE).length, total: referrals.length },
     createdAt: profile?.createdAt || null,
     updatedAt: profile?.updatedAt || null,
+    share: profile?.share ?? parseShareSettings(null),
   };
 }

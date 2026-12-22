@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Check } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
 import { translator, type Lang } from "@/lib/i18n";
@@ -6,10 +5,11 @@ import { routes } from "@/lib/site";
 import { sectionIds } from "./content";
 import { landingContent } from "./content-i18n";
 import { PhoneDemo } from "./phone-demo";
+import { ReferralLink } from "./referral-link";
 
 const TRUST = {
-  es: ["Gratis", "Sin anuncios ni rastreadores", "Wallets en solo lectura"],
-  en: ["Free", "No ads, no trackers", "Read-only wallets"],
+  es: ["Gratis", "App sin anuncios ni rastreadores", "Wallets en solo lectura"],
+  en: ["Free", "No ads or trackers in the app", "Read-only wallets"],
 } as const;
 
 /** Fondo de la referencia: rejilla de 64 px con máscara radial y orbes de marca difuminados. */
@@ -43,9 +43,9 @@ export function Hero({ lang }: { lang: Lang }) {
             {heroCopy.lead}
           </p>
           <div className="animate-rise mt-8 flex flex-col gap-3 [animation-delay:240ms] min-[440px]:flex-row">
-            <Link href={routes.register} className={buttonClasses({ size: "lg" })}>
+            <ReferralLink href={routes.register} className={buttonClasses({ size: "lg" })}>
               {t("Crear cuenta gratis", "Create a free account")}
-            </Link>
+            </ReferralLink>
             <a href={`#${sectionIds.how}`} className={buttonClasses({ size: "lg", variant: "secondary" })}>
               {t("Ver cómo funciona", "See how it works")}
             </a>

@@ -1,7 +1,9 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
+import { PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE } from "@/lib/i18n";
 import { site } from "@/lib/site";
+import { CHAINS } from "@/server/chains/catalog";
 
 /**
  * Datos que alimentan los textos legales, la landing y /llms-full.txt. Edita aquí
@@ -72,6 +74,15 @@ export const aiProvider = {
   entity: "Anthropic, PBC, Estados Unidos",
 } as const;
 
+/**
+ * Quién entrega los avisos en el dispositivo. En la web lo decide el navegador de cada persona
+ * (direcciones admitidas en src/features/notifications/devices.ts); en la app de Android, Firebase.
+ */
+export const pushServices = {
+  web: "Google (Chrome, Brave, Opera), Mozilla (Firefox), Apple (Safari) o Microsoft (Edge)",
+  android: "Firebase Cloud Messaging, de Google",
+} as const;
+
 /** Qué guarda la base de datos (Upstash Redis). No hay otro almacenamiento de ficheros. */
 export const storedData = [
   "tu cuenta: nombre, correo electrónico y, solo si decides crear una, la contraseña transformada en un hash",
@@ -83,8 +94,10 @@ export const storedData = [
   "operaciones de inversión",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",
+  "si activas los avisos, de cada dispositivo: la dirección a la que se envían, que le da su navegador o Android, el navegador y el sistema operativo, el idioma y la fecha; y qué avisos se te han enviado ya, para no repetirlos",
+  "el link que pongas en la vista previa de «Comparte tus links»: solo lo ves tú y se borra a los 30 días de tu último cambio",
   "las fotos de los tickets, recomprimidas y sin metadatos EXIF ni ubicación GPS",
-  "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado y tu código de invitación",
+  "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado, qué datos eliges enseñar en él y tu código de invitación",
   "la foto de perfil, si subes una, recortada a 256 × 256 píxeles, recomprimida y sin metadatos EXIF ni ubicación GPS",
   "las invitaciones: quién te invitó, si entraste con un código, y a qué cuentas invitaste tú, solo para contarlas y para borrar ese vínculo cuando se elimina cualquiera de las dos cuentas",
 ] as const;
@@ -99,27 +112,16 @@ export const marketDataSources = [
   "las API públicas de Coinbase y Binance (precios de criptomonedas cuando CoinGecko no responde)",
 ] as const;
 
-/** Redes de wallets admitidas (src/server/chains/validate.ts). */
-export const walletNetworks = [
-  "Bitcoin (dirección o xpub)",
-  "Ethereum",
-  "Arbitrum One",
-  "OP Mainnet",
-  "Base",
-  "Polygon",
-  "BNB Chain",
-  "Solana",
-  "Litecoin",
-  "Dogecoin",
-  "XRP Ledger",
-  "Tron",
-] as const;
+/** Redes de wallets admitidas (src/server/chains/catalog.ts). */
+export const walletNetworks: readonly string[] = CHAINS.map((c) => (c.supportsXpub ? `${c.name} (dirección o xpub)` : c.name));
 
 /** Servicios públicos de cadenas de bloques que consulta el servidor (src/server/chains). */
 export const chainDataSources = [
   "mempool.space y blockstream.info (Bitcoin)",
   "litecoinspace.org, BlockCypher y Blockchair (Litecoin y Dogecoin)",
-  "instancias de Blockscout y nodos RPC públicos (Ethereum, Arbitrum, Optimism, Base, Polygon y BNB Chain)",
+  "instancias de Blockscout y nodos RPC públicos de cada red (Ethereum y las demás redes EVM admitidas)",
+  "la API pública de Hyperliquid, api.hyperliquid.xyz (saldos del exchange de Hyperliquid)",
+  "Hedera Mirror Node (Hedera)",
   "nodos RPC públicos de Solana",
   "servidores públicos del XRP Ledger",
   "TronGrid (Tron)",
@@ -186,11 +188,54 @@ export const cookieInventory: readonly CookieEntry[] = [
     owner: own,
   },
   {
+    name: PUSH_STORAGE_KEY,
+    purpose:
+      "Recuerda que activaste los avisos en este dispositivo, para renovar su dirección de envío o darla de baja si cierras sesión. No contiene ningún aviso ni tu correo.",
+    type: "Almacenamiento local (localStorage), preferencia solicitada por ti",
+    duration: "Hasta que apagues los avisos, cierres sesión o lo borres desde el navegador",
+    owner: own,
+  },
+  {
     name: "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
     purpose:
       "Caché del service worker con el código de la app, los iconos, el motor de lectura de tickets y la página sin conexión, para que cargue más rápido. No contiene datos personales ni financieros.",
     type: "Almacenamiento de caché del navegador (Cache Storage), técnico necesario",
     duration: "Hasta que se publique una versión nueva de la app o la borres desde el navegador",
     owner: own,
+  },
+];
+
+/**
+ * Cookies que puede crear la red de anuncios en las guías, si se acepta su mensaje. Nombres y plazos
+ * publicados por Google: https://business.safety.google/adscookies/ (revisado el 22-12-2026).
+ */
+export const adCookies: readonly CookieEntry[] = [
+  {
+    name: "__gads, __gpi",
+    purpose: "Muestran anuncios, miden su resultado y limitan las veces que ves el mismo.",
+    type: "Cookie de publicidad",
+    duration: "13 meses",
+    owner: "Google (AdSense), en el dominio beneficiodiario.com",
+  },
+  {
+    name: "__eoi",
+    purpose: "Seguridad: detecta clics y visitas fraudulentos en los anuncios.",
+    type: "Cookie de publicidad (seguridad)",
+    duration: "6 meses",
+    owner: "Google (AdSense), en el dominio beneficiodiario.com",
+  },
+  {
+    name: "IDE, id, DSID",
+    purpose: "Eligen y miden los anuncios que ves en distintas webs. Permiten personalizarlos si lo aceptas.",
+    type: "Cookie de publicidad de terceros",
+    duration: "13 meses (DSID, 2 semanas)",
+    owner: "Google, en el dominio doubleclick.net",
+  },
+  {
+    name: "FCCDCF, FCNEC",
+    purpose: "Recuerdan lo que elegiste en el mensaje de consentimiento de los anuncios.",
+    type: "Cookie técnica del mensaje de consentimiento",
+    duration: "13 meses y 1 año",
+    owner: "Google, en el dominio beneficiodiario.com",
   },
 ];

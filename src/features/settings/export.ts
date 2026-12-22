@@ -9,9 +9,11 @@ import type {
   Budget,
   CollectionCard,
   CustomCategory,
+  ImportBatch,
   InvestmentOp,
   MoneyAccount,
   MoneyTransfer,
+  PushDevice,
   RecurringExpense,
   SharedAccountLink,
   SplitExpense,
@@ -62,6 +64,8 @@ export interface ExportSource {
   sessions: ExportSession[];
   settings: UserSettings | null;
   transactions: Transaction[];
+  /** Última importación de un CSV. Ausente o null si no hay ninguna que deshacer. */
+  lastImport?: ImportBatch | null;
   categories: CustomCategory[];
   budgets: Budget[];
   receipts: Receipt[];
@@ -79,6 +83,8 @@ export interface ExportSource {
   accountMembers?: AccountMember[];
   accountInvites?: AccountInvite[];
   sharedWithMe?: SharedAccountLink[];
+  /** Dispositivos con avisos. */
+  pushDevices?: PushDevice[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
   profile?: ProfileExport | null;
 }
@@ -147,10 +153,13 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
           locale: source.settings.locale,
           aiOcrConsent: source.settings.aiOcrConsent,
           onboardingDone: source.settings.onboardingDone,
+          mutedNotifications: source.settings.mutedNotifications ?? [],
           createdAt: iso(source.settings.createdAt),
           updatedAt: iso(source.settings.updatedAt),
         }
       : null,
+    /** Sin la dirección de envío ni sus claves: con ellas se podrían mandar avisos a tu dispositivo. */
+    notificationDevices: (source.pushDevices ?? []).map((d) => ({ channel: d.channel, device: d.label, language: d.lang, addedAt: iso(d.createdAt) })),
     profile: source.profile
       ? {
           displayName: source.profile.displayName,
@@ -165,6 +174,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
           memberSince: source.profile.memberSince,
           joinedWithInvitation: source.profile.joinedWithInvitation,
           referrals: source.profile.referrals,
+          publicData: source.profile.share,
           createdAt: iso(source.profile.createdAt),
           updatedAt: iso(source.profile.updatedAt),
         }
@@ -189,6 +199,9 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
       createdAt: iso(t.createdAt),
       updatedAt: iso(t.updatedAt),
     })),
+    lastImport: source.lastImport
+      ? { id: source.lastImport.id, count: source.lastImport.count, accountId: source.lastImport.accountId, createdAt: iso(source.lastImport.createdAt) }
+      : null,
     customCategories: source.categories.map((c) => ({
       id: c.id,
       kind: c.kind,

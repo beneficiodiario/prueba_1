@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Landmark, Layers, Link2, PiggyBank, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Landmark, Layers, Link2, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { colorAt } from "@/components/charts";
 import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/ui";
@@ -16,8 +16,12 @@ import { listSharedAccounts } from "@/features/accounts/sharing";
 import { AssetLogo } from "@/features/investments/components/bits";
 import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
+import { ShareTile } from "@/features/links/components/share-tile";
+import { getSlotView } from "@/features/links/server";
 import { nextCharge, summarize as summarizeRecurring } from "@/features/recurring/calc";
 import { listRecurring } from "@/features/recurring/service";
+import { FirstSteps } from "@/features/onboarding/components/first-steps";
+import { guideStatus, type GuideSteps } from "@/features/onboarding/guide";
 import { summarizeSplits } from "@/features/splits/calc";
 import { listSplits } from "@/features/splits/service";
 import { tables } from "@/lib/db";
@@ -34,8 +38,8 @@ import { formatMoney } from "@/lib/money";
 import { COLLECTION_ENABLED, routes, site } from "@/lib/site";
 import { describeError } from "@/server/api";
 import { getI18n, withLang } from "@/server/i18n";
-import { requireUser } from "@/server/session";
-import { getUserSettings } from "@/server/settings";
+import { getSession, requireUser } from "@/server/session";
+import { getUserSettings, updateUserSettings } from "@/server/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -83,7 +87,7 @@ export default async function DashboardPage() {
   const today = todayISO();
   const m = movementBlocks(currency, today);
 
-  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, cardCount] = await Promise.all([
+  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, linkSlot, cardCount, hasExpense, session] = await Promise.all([
     safe(m.cashflow, {
       incomeCents: 0,
       expenseCents: 0,
@@ -104,7 +108,10 @@ export default async function DashboardPage() {
     safe(listSharedAccounts(user.id), []),
     safe(listRecurring(user.id), []),
     safe(listSplits(user.id), []),
+    safe(getSlotView(user.id), null),
     COLLECTION_ENABLED ? safe(tables.cards.count(user.id), 0) : 0,
+    safe(m.hasExpense, false),
+    getSession(),
   ]);
 
   const portfolioFailed = portfolioOrNull === null;
@@ -121,7 +128,22 @@ export default async function DashboardPage() {
   const hasAssets = hasInvestments || hasWallets;
   const hasWealth = hasAssets || hasAccounts;
   const loadFailed = portfolioFailed || walletsFailed || accountsFailed;
-  const isNewUser = totalCount === 0 && !hasWealth && !loadFailed;
+
+  // ── Primeros pasos ──────────────────────────────────────────────────────────
+  const steps: GuideSteps = { expense: hasExpense, investment: hasInvestments, wallet: hasWallets };
+  const guide = guideStatus({
+    done: settings.onboardingDone,
+    accountCreatedAt: session ? new Date(session.user.createdAt).getTime() : 0,
+    empty: totalCount === 0 && !hasWealth && recurring.length === 0 && splits.length === 0 && cardCount === 0,
+    loadFailed,
+    steps,
+  });
+  // Terminada: se guarda una sola vez, para que no vuelva si más adelante borra algo.
+  if (guide === "completed") {
+    after(() => updateUserSettings(user.id, { onboardingDone: true }).then(() => undefined, () => undefined));
+  }
+  /** Cuenta vacía: el inicio se queda con la guía, sin cifras a cero ni otros botones que compitan. */
+  const starting = guide === "start";
 
   // ── Cifra principal ─────────────────────────────────────────────────────────
   const cells: HeroCell[] = hasWealth
@@ -326,44 +348,50 @@ export default async function DashboardPage() {
         <p className="text-fg-muted first-letter:uppercase">{formatDate(today, "long", locale)}</p>
       </header>
 
-      <DashboardHero
-        label={
-          hasAccounts
-            ? t("Todo tu dinero, hoy", "All your money, today")
-            : hasWealth
-              ? t("Inversiones y carteras, a precio de hoy", "Investments and wallets, at today's prices")
-              : t(`Balance de ${monthName(today, locale, true)}`, `${monthName(today, locale, true)} balance`)
-        }
-        valueCents={hasWealth ? totalCents : cashflow.netCents}
-        currency={currency}
-        deltaRatio={hasInvestments ? portfolio.pnlRatio : null}
-        deltaCents={hasInvestments ? portfolio.pnlCents : null}
-        deltaCaption={hasInvestments ? (hasAccounts ? t("en tus inversiones", "on your investments") : t("desde que invertiste", "since you invested")) : undefined}
-        note={heroNote}
-        cells={cells}
-        calm={!hasWealth && cashflow.netCents < 0}
-      />
+      {guide === "start" || guide === "progress" ? <FirstSteps view={guide} steps={steps} /> : null}
 
-      {/* Accesos rápidos */}
-      <nav data-no-swipe aria-label={t("Acciones rápidas", "Quick actions")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <QuickLink href={routes.scan} icon={<ScanLine className="size-[18px]" />} label={t("Escanear ticket", "Scan receipt")} primary />
-        <QuickLink
-          href={`${routes.transactions}?nuevo=gasto`}
-          icon={<ArrowUpRight className="size-[18px]" />}
-          label={t("Gasto", "Expense")}
-        />
-        <QuickLink
-          href={`${routes.transactions}?nuevo=ingreso`}
-          icon={<ArrowDownLeft className="size-[18px]" />}
-          label={t("Ingreso", "Income")}
-        />
-        <QuickLink
-          href={`${routes.investments}?nueva=1`}
-          icon={<TrendingUp className="size-[18px]" />}
-          label={t("Inversión", "Investment")}
-        />
-        <QuickLink href={`${routes.wallets}?nueva=1`} icon={<Wallet className="size-[18px]" />} label="Wallet" />
-      </nav>
+      {starting ? null : (
+        <>
+          <DashboardHero
+            label={
+              hasAccounts
+                ? t("Todo tu dinero, hoy", "All your money, today")
+                : hasWealth
+                  ? t("Inversiones y carteras, a precio de hoy", "Investments and wallets, at today's prices")
+                  : t(`Balance de ${monthName(today, locale, true)}`, `${monthName(today, locale, true)} balance`)
+            }
+            valueCents={hasWealth ? totalCents : cashflow.netCents}
+            currency={currency}
+            deltaRatio={hasInvestments ? portfolio.pnlRatio : null}
+            deltaCents={hasInvestments ? portfolio.pnlCents : null}
+            deltaCaption={hasInvestments ? (hasAccounts ? t("en tus inversiones", "on your investments") : t("desde que invertiste", "since you invested")) : undefined}
+            note={heroNote}
+            cells={cells}
+            calm={!hasWealth && cashflow.netCents < 0}
+          />
+
+          {/* Accesos rápidos */}
+          <nav data-no-swipe aria-label={t("Acciones rápidas", "Quick actions")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <QuickLink href={routes.scan} icon={<ScanLine className="size-[18px]" />} label={t("Escanear ticket", "Scan receipt")} primary />
+            <QuickLink
+              href={`${routes.transactions}?nuevo=gasto`}
+              icon={<ArrowUpRight className="size-[18px]" />}
+              label={t("Gasto", "Expense")}
+            />
+            <QuickLink
+              href={`${routes.transactions}?nuevo=ingreso`}
+              icon={<ArrowDownLeft className="size-[18px]" />}
+              label={t("Ingreso", "Income")}
+            />
+            <QuickLink
+              href={`${routes.investments}?nueva=1`}
+              icon={<TrendingUp className="size-[18px]" />}
+              label={t("Inversión", "Investment")}
+            />
+            <QuickLink href={`${routes.wallets}?nueva=1`} icon={<Wallet className="size-[18px]" />} label="Wallet" />
+          </nav>
+        </>
+      )}
 
       <SharedAccountsList accounts={sharedAccounts} />
 
@@ -389,204 +417,206 @@ export default async function DashboardPage() {
         </ul>
       </section>
 
-      {isNewUser ? <FirstSteps /> : null}
-
       {/* min-w-0 en cada tarjeta: sin él, el ancho medido de los gráficos impide que la columna encoja.
           Dos columnas desde xl: entre 1024 y 1280 px, con el lateral, cada tarjeta se quedaba en ~330 px
           y los importes se partían en dos líneas. */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-6 [&>*]:min-w-0">
-        {/* Ingresos y gastos */}
-        <Card radius="blob" padding="lg" className="flex flex-col gap-5">
-          <SectionHeading title={t("Ingresos y gastos", "Income and expenses")} href={routes.transactions} linkLabel={t("Ver movimientos", "View transactions")} />
-          {/* min-w-0 + overflow-wrap: "12.345,67 €" no tiene espacios partibles y a 360 px desbordaba la tarjeta. */}
-          <dl className="grid grid-cols-2 gap-3">
-            <div className="min-w-0 rounded-card bg-surface-sunken p-4">
-              <dt className="text-sm text-fg-muted">{t(`Ingresos de ${monthName(today, locale)}`, `${monthName(today, locale)} income`)}</dt>
-              <dd className="money mt-1 text-xl font-bold text-success-fg [overflow-wrap:anywhere] sm:text-2xl">
-                {formatMoney(cashflow.incomeCents, currency, { locale, trimZeros: true })}
-              </dd>
-            </div>
-            <div className="min-w-0 rounded-card bg-surface-sunken p-4">
-              <dt className="text-sm text-fg-muted">{t(`Gastos de ${monthName(today, locale)}`, `${monthName(today, locale)} expenses`)}</dt>
-              <dd className="money mt-1 text-xl font-bold text-fg [overflow-wrap:anywhere] sm:text-2xl">
-                {formatMoney(cashflow.expenseCents, currency, { locale, trimZeros: true })}
-              </dd>
-            </div>
-          </dl>
-          {hasHistory ? (
-            <CashflowBars months={monthsForChart} currency={currency} />
-          ) : (
-            <InlineEmpty
-              text={t("Cuando apuntes ingresos y gastos, aquí verás cómo evoluciona cada mes.", "Once you add income and expenses, you'll see how each month compares here.")}
-              href={`${routes.transactions}?nuevo=gasto`}
-              cta={t("Añadir el primero", "Add your first")}
-            />
-          )}
-          {cashflow.approximate ? (
-            <p className="text-xs text-fg-subtle">
-              {t("Hay movimientos en otra moneda sin tipo de cambio disponible: el total es aproximado.", "Some transactions are in a currency with no exchange rate available, so the total is approximate.")}
-            </p>
-          ) : null}
-        </Card>
-
-        {/* Reparto del gasto */}
-        <Card radius="blob" padding="lg" className="flex flex-col gap-5">
-          <SectionHeading title={t(`En qué se va ${monthName(today, locale)}`, `Your ${monthName(today, locale)} spending`)} href={routes.transactions} linkLabel={t("Ver detalle", "View details")} />
-          {donutSegments.length > 0 ? (
-            <div className="flex flex-col items-center gap-5 sm:max-xl:flex-row sm:max-xl:items-center">
-              <div className="shrink-0">
-                <CategoryDonut segments={donutSegments} totalCents={cashflow.expenseCents} currency={currency} />
+      {starting ? null : (
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-6 [&>*]:min-w-0">
+          {/* Ingresos y gastos */}
+          <Card radius="blob" padding="lg" className="flex flex-col gap-5">
+            <SectionHeading title={t("Ingresos y gastos", "Income and expenses")} href={routes.transactions} linkLabel={t("Ver movimientos", "View transactions")} />
+            {/* min-w-0 + overflow-wrap: "12.345,67 €" no tiene espacios partibles y a 360 px desbordaba la tarjeta. */}
+            <dl className="grid grid-cols-2 gap-3">
+              <div className="min-w-0 rounded-card bg-surface-sunken p-4">
+                <dt className="text-sm text-fg-muted">{t(`Ingresos de ${monthName(today, locale)}`, `${monthName(today, locale)} income`)}</dt>
+                <dd className="money mt-1 text-xl font-bold text-success-fg [overflow-wrap:anywhere] sm:text-2xl">
+                  {formatMoney(cashflow.incomeCents, currency, { locale, trimZeros: true })}
+                </dd>
               </div>
-              <ul className="flex w-full min-w-0 flex-col gap-2.5">
-                {topCategories.map((item) => {
-                  const category = findCategory(item.categoryId, categories, "expense");
-                  return (
-                    <li key={item.categoryId}>
-                      <Link
-                        href={`${routes.transactions}?categoria=${encodeURIComponent(item.categoryId)}`}
-                        className="group flex items-center gap-3 rounded-btn py-1 transition-colors"
-                      >
-                        <IconTile
-                          icon={<CategoryIcon name={category.icon} className="size-4" />}
-                          color={category.color}
-                          size="sm"
-                        />
-                        <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-fg group-hover:text-brand-fg">
-                          {categoryName(category, lang)}
-                        </span>
-                        <span className="tabular text-sm text-fg-subtle">{t(`${Math.round(item.share * 100)} %`, `${Math.round(item.share * 100)}%`)}</span>
-                        <span className="money shrink-0 text-right text-[15px] font-bold text-fg">
-                          {formatMoney(item.totalCents, currency, { locale, trimZeros: true })}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : (
-            <InlineEmpty
-              text={t("Sin gastos este mes. Escanea un ticket y aparecerá aquí clasificado.", "No expenses this month. Scan a receipt and it will show up here, sorted by category.")}
-              href={routes.scan}
-              cta={t("Escanear ticket", "Scan receipt")}
-            />
-          )}
-        </Card>
-
-        {/* Últimos movimientos */}
-        <Card radius="blob" padding="none" className="flex flex-col overflow-hidden">
-          <div className="px-6 pt-6">
-            <SectionHeading title={t("Últimos movimientos", "Latest transactions")} href={routes.transactions} linkLabel={t("Ver todos", "View all")} />
-          </div>
-          {recent.length > 0 ? (
-            <ul className="mt-2 flex flex-col divide-y divide-line pb-2">
-              {recent.map((tx) => (
-                <li key={tx.id}>
-                  <TransactionRow
-                    transaction={toTransactionDTO(tx)}
-                    category={findCategory(tx.categoryId, categories, tx.kind)}
-                    href={`${routes.transactions}?editar=${encodeURIComponent(tx.id)}`}
-                    showDate
-                    lang={lang}
-                    className="px-6"
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="p-6 pt-4">
+              <div className="min-w-0 rounded-card bg-surface-sunken p-4">
+                <dt className="text-sm text-fg-muted">{t(`Gastos de ${monthName(today, locale)}`, `${monthName(today, locale)} expenses`)}</dt>
+                <dd className="money mt-1 text-xl font-bold text-fg [overflow-wrap:anywhere] sm:text-2xl">
+                  {formatMoney(cashflow.expenseCents, currency, { locale, trimZeros: true })}
+                </dd>
+              </div>
+            </dl>
+            {hasHistory ? (
+              <CashflowBars months={monthsForChart} currency={currency} />
+            ) : (
               <InlineEmpty
-                text={t("Todavía no has apuntado nada.", "You haven't added anything yet.")}
+                text={t("Cuando apuntes ingresos y gastos, aquí verás cómo evoluciona cada mes.", "Once you add income and expenses, you'll see how each month compares here.")}
                 href={`${routes.transactions}?nuevo=gasto`}
-                cta={t("Añadir un gasto", "Add an expense")}
+                cta={t("Añadir el primero", "Add your first")}
               />
-            </div>
-          )}
-        </Card>
-
-        {/* Inversiones */}
-        <Card radius="blob" padding="lg" className="flex flex-col gap-4">
-          <SectionHeading title={t("Tus inversiones", "Your investments")} href={routes.investments} linkLabel={t("Ver cartera", "View portfolio")} />
-          {topPositions.length > 0 ? (
-            <ul className="flex flex-col gap-1">
-              {topPositions.map((position) => (
-                <li key={position.assetId}>
-                  <Link
-                    href={`${routes.investments}/${encodeURIComponent(position.assetId)}`}
-                    className="group flex min-h-[56px] items-center gap-3 rounded-btn py-1.5"
-                  >
-                    {/* Logo con referrerPolicy="no-referrer" y baldosa de respaldo si la imagen remota falla. */}
-                    <AssetLogo logoUrl={position.logoUrl} kind={position.kind} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-semibold text-fg group-hover:text-brand-fg">
-                        {position.name}
-                      </span>
-                      <span className="block font-mono text-xs uppercase text-fg-subtle">{position.symbol}</span>
-                    </span>
-                    <span className="flex flex-col items-end gap-1">
-                      <span className="money text-[15px] font-bold text-fg">
-                        {formatMoney(position.valueCents, currency, { locale })}
-                      </span>
-                      <Delta ratio={position.pnlRatio} size="sm" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : portfolioFailed ? (
-            <InlineEmpty
-              text={t("No hemos podido cargar tus inversiones ahora mismo. Vuelve a intentarlo en un momento.", "We couldn't load your investments just now. Try again in a moment.")}
-              href={routes.investments}
-              cta={t("Abrir inversiones", "Open investments")}
-            />
-          ) : (
-            <InlineEmpty
-              text={t(
-                `Apunta cuánto invertiste y cuándo: ${site.name} te dice cuánto vale hoy.`,
-                `Enter how much you invested and when, and ${site.name} tells you what it's worth today.`,
-              )}
-              href={`${routes.investments}?nueva=1`}
-              cta={t("Añadir inversión", "Add investment")}
-            />
-          )}
-        </Card>
-
-        {/* Presupuestos */}
-        {budgetsAtRisk.length > 0 ? (
-          <Card radius="blob" padding="lg" className="flex flex-col gap-4 xl:col-span-2">
-            <SectionHeading title={t("Presupuestos del mes", "This month's budgets")} href={BUDGETS_PATH} linkLabel={t("Gestionar", "Manage")} />
-            <ul className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-              {budgetsAtRisk.map(({ budget, category, spentCents, limitCents, ratio }) => (
-                <li key={budget.id} className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <IconTile
-                      icon={<CategoryIcon name={category.icon} className="size-4" />}
-                      color={category.color}
-                      size="sm"
-                    />
-                    <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-fg">{categoryName(category, lang)}</span>
-                    <span className="tabular text-sm text-fg-muted">
-                      {formatMoney(spentCents, currency, { locale, trimZeros: true })} {t("de", "of")}{" "}
-                      {formatMoney(limitCents, currency, { locale, trimZeros: true })}
-                    </span>
-                  </div>
-                  <ProgressBar value={ratio} autoTone ariaLabel={t(`Presupuesto de ${categoryName(category, lang)}`, `${categoryName(category, lang)} budget`)} />
-                </li>
-              ))}
-            </ul>
+            )}
+            {cashflow.approximate ? (
+              <p className="text-xs text-fg-subtle">
+                {t("Hay movimientos en otra moneda sin tipo de cambio disponible: el total es aproximado.", "Some transactions are in a currency with no exchange rate available, so the total is approximate.")}
+              </p>
+            ) : null}
           </Card>
-        ) : null}
-      </div>
+
+          {/* Reparto del gasto */}
+          <Card radius="blob" padding="lg" className="flex flex-col gap-5">
+            <SectionHeading title={t(`En qué se va ${monthName(today, locale)}`, `Your ${monthName(today, locale)} spending`)} href={routes.transactions} linkLabel={t("Ver detalle", "View details")} />
+            {donutSegments.length > 0 ? (
+              <div className="flex flex-col items-center gap-5 sm:max-xl:flex-row sm:max-xl:items-center">
+                <div className="shrink-0">
+                  <CategoryDonut segments={donutSegments} totalCents={cashflow.expenseCents} currency={currency} />
+                </div>
+                <ul className="flex w-full min-w-0 flex-col gap-2.5">
+                  {topCategories.map((item) => {
+                    const category = findCategory(item.categoryId, categories, "expense");
+                    return (
+                      <li key={item.categoryId}>
+                        <Link
+                          href={`${routes.transactions}?categoria=${encodeURIComponent(item.categoryId)}`}
+                          className="group flex items-center gap-3 rounded-btn py-1 transition-colors"
+                        >
+                          <IconTile
+                            icon={<CategoryIcon name={category.icon} className="size-4" />}
+                            color={category.color}
+                            size="sm"
+                          />
+                          <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-fg group-hover:text-brand-fg">
+                            {categoryName(category, lang)}
+                          </span>
+                          <span className="tabular text-sm text-fg-subtle">{t(`${Math.round(item.share * 100)} %`, `${Math.round(item.share * 100)}%`)}</span>
+                          <span className="money shrink-0 text-right text-[15px] font-bold text-fg">
+                            {formatMoney(item.totalCents, currency, { locale, trimZeros: true })}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : (
+              <InlineEmpty
+                text={t("Sin gastos este mes. Escanea un ticket y aparecerá aquí clasificado.", "No expenses this month. Scan a receipt and it will show up here, sorted by category.")}
+                href={routes.scan}
+                cta={t("Escanear ticket", "Scan receipt")}
+              />
+            )}
+          </Card>
+
+          {/* Últimos movimientos */}
+          <Card radius="blob" padding="none" className="flex flex-col overflow-hidden">
+            <div className="px-6 pt-6">
+              <SectionHeading title={t("Últimos movimientos", "Latest transactions")} href={routes.transactions} linkLabel={t("Ver todos", "View all")} />
+            </div>
+            {recent.length > 0 ? (
+              <ul className="mt-2 flex flex-col divide-y divide-line pb-2">
+                {recent.map((tx) => (
+                  <li key={tx.id}>
+                    <TransactionRow
+                      transaction={toTransactionDTO(tx)}
+                      category={findCategory(tx.categoryId, categories, tx.kind)}
+                      href={`${routes.transactions}?editar=${encodeURIComponent(tx.id)}`}
+                      showDate
+                      lang={lang}
+                      className="px-6"
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="p-6 pt-4">
+                <InlineEmpty
+                  text={t("Todavía no has apuntado nada.", "You haven't added anything yet.")}
+                  href={`${routes.transactions}?nuevo=gasto`}
+                  cta={t("Añadir un gasto", "Add an expense")}
+                />
+              </div>
+            )}
+          </Card>
+
+          {/* Inversiones */}
+          <Card radius="blob" padding="lg" className="flex flex-col gap-4">
+            <SectionHeading title={t("Tus inversiones", "Your investments")} href={routes.investments} linkLabel={t("Ver cartera", "View portfolio")} />
+            {topPositions.length > 0 ? (
+              <ul className="flex flex-col gap-1">
+                {topPositions.map((position) => (
+                  <li key={position.assetId}>
+                    <Link
+                      href={`${routes.investments}/${encodeURIComponent(position.assetId)}`}
+                      className="group flex min-h-[56px] items-center gap-3 rounded-btn py-1.5"
+                    >
+                      {/* Logo con referrerPolicy="no-referrer" y baldosa de respaldo si la imagen remota falla. */}
+                      <AssetLogo logoUrl={position.logoUrl} kind={position.kind} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold text-fg group-hover:text-brand-fg">
+                          {position.name}
+                        </span>
+                        <span className="block font-mono text-xs uppercase text-fg-subtle">{position.symbol}</span>
+                      </span>
+                      <span className="flex flex-col items-end gap-1">
+                        <span className="money text-[15px] font-bold text-fg">
+                          {formatMoney(position.valueCents, currency, { locale })}
+                        </span>
+                        <Delta ratio={position.pnlRatio} size="sm" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : portfolioFailed ? (
+              <InlineEmpty
+                text={t("No hemos podido cargar tus inversiones ahora mismo. Vuelve a intentarlo en un momento.", "We couldn't load your investments just now. Try again in a moment.")}
+                href={routes.investments}
+                cta={t("Abrir inversiones", "Open investments")}
+              />
+            ) : (
+              <InlineEmpty
+                text={t(
+                  `Apunta cuánto invertiste y cuándo: ${site.name} te dice cuánto vale hoy.`,
+                  `Enter how much you invested and when, and ${site.name} tells you what it's worth today.`,
+                )}
+                href={`${routes.investments}?nueva=1`}
+                cta={t("Añadir inversión", "Add investment")}
+              />
+            )}
+          </Card>
+
+          {/* Presupuestos */}
+          {budgetsAtRisk.length > 0 ? (
+            <Card radius="blob" padding="lg" className="flex flex-col gap-4 xl:col-span-2">
+              <SectionHeading title={t("Presupuestos del mes", "This month's budgets")} href={BUDGETS_PATH} linkLabel={t("Gestionar", "Manage")} />
+              <ul className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+                {budgetsAtRisk.map(({ budget, category, spentCents, limitCents, ratio }) => (
+                  <li key={budget.id} className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <IconTile
+                        icon={<CategoryIcon name={category.icon} className="size-4" />}
+                        color={category.color}
+                        size="sm"
+                      />
+                      <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-fg">{categoryName(category, lang)}</span>
+                      <span className="tabular text-sm text-fg-muted">
+                        {formatMoney(spentCents, currency, { locale, trimZeros: true })} {t("de", "of")}{" "}
+                        {formatMoney(limitCents, currency, { locale, trimZeros: true })}
+                      </span>
+                    </div>
+                    <ProgressBar value={ratio} autoTone ariaLabel={t(`Presupuesto de ${categoryName(category, lang)}`, `${categoryName(category, lang)} budget`)} />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+        </div>
+      )}
 
       {/* Links de interés: siempre al final */}
       <section aria-labelledby="links-interes" className="flex flex-col gap-3">
         <SectionHeading title={t("Links de interés", "Useful links")} href={routes.links} linkLabel={t("Ver todos", "View all")} id="links-interes" />
-        <LinksGrid links={INTEREST_LINKS} compact className="xl:grid-cols-4" />
+        <LinksGrid links={INTEREST_LINKS} compact className="xl:grid-cols-3">
+          <ShareTile slot={linkSlot} compact />
+        </LinksGrid>
       </section>
     </div>
   );
 
-  return <HomePager home={homeView} netWorth={netWorthView} />;
+  return starting ? homeView : <HomePager home={homeView} netWorth={netWorthView} />;
 }
 
 interface ToolTile {
@@ -648,55 +678,5 @@ function InlineEmpty({ text, href, cta }: { text: string; href: string; cta: str
         {cta}
       </Link>
     </div>
-  );
-}
-
-/** Bienvenida para cuentas recién creadas: tres caminos reales para empezar. */
-async function FirstSteps() {
-  const { t } = await getI18n();
-  const steps = [
-    {
-      href: routes.scan,
-      icon: <ScanLine className="size-5" />,
-      color: "var(--brand-500)",
-      title: t("Escanea tu primer ticket", "Scan your first receipt"),
-      text: t("Haz una foto y el gasto se rellena solo.", "Take a photo and the expense fills itself in."),
-    },
-    {
-      href: `${routes.investments}?nueva=1`,
-      icon: <PiggyBank className="size-5" />,
-      color: "var(--info)",
-      title: t("Apunta una inversión", "Add an investment"),
-      text: t("Dinos cuánto pusiste y cuándo; verás lo que vale hoy.", "Tell us how much you put in and when, and see what it's worth today."),
-    },
-    {
-      href: `${routes.wallets}?nueva=1`,
-      icon: <Wallet className="size-5" />,
-      color: "var(--warning)",
-      title: t("Conecta una wallet", "Connect a wallet"),
-      text: t("Solo con tu dirección pública, en modo lectura.", "Just your public address, read-only."),
-    },
-  ];
-  return (
-    <section aria-labelledby="primeros-pasos" className="flex flex-col gap-3">
-      <h2 id="primeros-pasos" className="text-xl font-bold">
-        {t("Por dónde empezar", "Where to start")}
-      </h2>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {steps.map((step) => (
-          <li key={step.href}>
-            <Link href={step.href} className="block h-full">
-              <Card interactive padding="md" className="flex h-full items-start gap-3">
-                <IconTile icon={step.icon} color={step.color} />
-                <span className="min-w-0">
-                  <span className="block font-display text-base font-bold text-fg">{step.title}</span>
-                  <span className="block text-sm text-fg-muted">{step.text}</span>
-                </span>
-              </Card>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

@@ -10,8 +10,9 @@ import PrivacidadPage from "@/app/legal/privacidad/page";
 import TerminosPage from "@/app/legal/terminos/page";
 import { faq, heroCopy, pillars, privacyPoints, steps } from "@/components/marketing/content";
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/components/marketing/llms";
+import { INTEREST_LINKS } from "@/features/links/catalog";
 import { legal } from "@/lib/site";
-import { cookieInventory } from "./legal-data";
+import { adCookies, cookieInventory } from "./legal-data";
 import { SiteFooter } from "./site-footer";
 
 /**
@@ -85,7 +86,9 @@ describe("texto público", () => {
 
   it.each(Object.keys(publicTexts))("%s: no ofrece inicio de sesión con Google ni con X", (name) => {
     const text = publicTexts[name];
-    expect(text).not.toMatch(/Google/);
+    expect(text).not.toMatch(/(entra\w*|acced\w*|contin\w*|sesión|cuenta) (con|de|en) Google|con Google o/i);
+    // Google solo aparece donde se explican los anuncios de las guías.
+    if (name !== "privacidad" && name !== "cookies") expect(text).not.toMatch(/Google/);
     expect(text).not.toMatch(/X \(Twitter\)|Twitter|Continuar con X|con X\b|Google o X/);
   });
 
@@ -143,9 +146,33 @@ describe("textos legales", () => {
 
   it("la política de cookies muestra exactamente el inventario", () => {
     const cookies = html.cookies;
-    for (const c of cookieInventory) expect(cookies).toContain(c.name);
+    for (const c of [...cookieInventory, ...adCookies]) expect(cookies).toContain(c.name);
     expect(cookies).not.toContain("caudal.state");
-    expect(cookies.match(/<tr class="align-top">/g)).toHaveLength(cookieInventory.length);
+    expect(cookies.match(/<tr class="align-top">/g)).toHaveLength(cookieInventory.length + adCookies.length);
+  });
+
+  it("los anuncios de las guías: qué exige Google que diga la privacidad y dónde no hay", () => {
+    for (const name of ["privacidad", "cookies"]) {
+      expect(publicTexts[name], name).toMatch(/Google y otros proveedores externos usan cookies para mostrar anuncios basados en tus visitas anteriores/);
+      expect(html[name], name).toContain("https://myadcenter.google.com/");
+      expect(html[name], name).toContain("https://policies.google.com/technologies/partner-sites");
+    }
+    expect(publicTexts["términos"]).toContain("no muestra publicidad dentro de la aplicación");
+    // Con anuncios en las guías, ningún texto puede prometer que no los hay en ningún sitio.
+    for (const [name, text] of Object.entries(publicTexts)) {
+      expect(text, name).not.toMatch(/(sin (anuncios|publicidad)|no (muestra|tiene) (anuncios|publicidad))(?! (dentro|ni rastreadores|ni analítica))/i);
+    }
+  });
+
+  it("los enlaces de invitación: los textos legales y la portada avisan de la comisión, y nada dice que los recomendemos", () => {
+    for (const name of ["aviso legal", "términos"]) {
+      expect(publicTexts[name], name).toMatch(/si te das de alta con ellos, BeneficioDiario puede recibir una comisión de esa empresa, sin coste para ti/);
+    }
+    expect(publicTexts["aviso legal"]).toMatch(/ni respaldo\. La única excepción es la relación con las empresas de los enlaces de invitación/);
+    expect(publicTexts.privacidad).toMatch(/cuántas veces al día se pulsa cada enlace de «Links de interés»: solo el total, nunca quién lo ha pulsado/);
+    expect(faq.find((f) => f.question === "¿Es asesoramiento financiero?")?.answer).toMatch(/enlace de invitación por el que BeneficioDiario puede recibir una comisión/);
+    const linksPage = readFileSync(path.resolve(process.cwd(), "src/app/(app)/app/links/page.tsx"), "utf8");
+    expect(`${linksPage} ${JSON.stringify(INTEREST_LINKS)}`).not.toMatch(/recomend|recommend/i);
   });
 
   it("los términos mantienen el aviso de que no es asesoramiento y la ley aplicable", () => {
@@ -159,7 +186,11 @@ describe("textos legales", () => {
   it("perfil: la privacidad explica qué enseña el perfil público, la foto y las invitaciones", () => {
     const text = publicTexts.privacidad;
     expect(text).toMatch(/privado por defecto/);
-    expect(text).toMatch(/Nunca muestra tu correo, importes/);
+    expect(text).toMatch(/Tus números no se enseñan salvo que tú lo elijas/);
+    expect(text).toMatch(/quien no haya iniciado sesión ve solo los nombres/);
+    expect(text).toMatch(/Ningún importe, cantidad ni porcentaje/);
+    expect(text).toMatch(/Nunca muestra tu correo, tus notas, las fotos de tus tickets, las direcciones ni los nombres de tus wallets/);
+    expect(text).toMatch(/aunque tu perfil sea privado/);
     expect(text).toMatch(/256 × 256/);
     expect(text).toMatch(/nunca quiénes/);
     expect(text).toMatch(/no usamos cookies/);
@@ -172,6 +203,8 @@ describe("textos legales", () => {
     expect(text).toMatch(/Fotos y nombres aceptables/);
     expect(text).toContain(`escríbenos a ${legal.email}`);
     expect(text).toMatch(/Podemos hacer privado un perfil, quitar su foto/);
+    expect(text).toMatch(/no comprueba esos datos ni los avala/);
+    expect(text).toMatch(/no es asesoramiento financiero ni una recomendación para\s+invertir/);
     expect(text).toMatch(/no tienen valor económico/);
     expect(text).toMatch(/pueden\s+cambiar o retirarse/);
     expect(text).toMatch(/la tienda aún no está abierta/);

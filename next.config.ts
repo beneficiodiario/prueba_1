@@ -1,29 +1,10 @@
 import type { NextConfig } from "next";
+import { APP_CSP } from "./src/lib/csp";
+import { routes } from "./src/lib/site";
 
 const isDev = process.env.NODE_ENV !== "production";
 
-/**
- * Política de seguridad de contenidos.
- * - 'wasm-unsafe-eval' y blob: son necesarios para el OCR en el dispositivo (Tesseract WASM + worker).
- * - No se permite ningún origen de terceros para scripts.
- */
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} blob:`,
-  "worker-src 'self' blob:",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  `connect-src 'self' data: blob:${isDev ? " ws: wss:" : ""}`,
-  "media-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self' https://accounts.google.com https://x.com https://twitter.com",
-  "frame-ancestors 'none'",
-].join("; ");
-
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -35,6 +16,9 @@ const securityHeaders = [
   // Ninguna respuesta (fotos de tickets, exportaciones, API) se puede incrustar desde otro origen.
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
+
+/** Las guías pueden llevar anuncios: su política la pone `src/proxy.ts` en cada visita. */
+const guideSlugs = Object.values(routes.guides).map((path) => path.slice(1)).join("|");
 
 const nextConfig: NextConfig = {
   // Modelo de render clásico: las páginas que leen cookies son dinámicas por petición.
@@ -66,6 +50,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: `/((?!(?:${guideSlugs})$).*)`, headers: [{ key: "Content-Security-Policy", value: APP_CSP }] },
       // El logo, los iconos y las imágenes para compartir son públicos: redes sociales y
       // clientes de correo tienen que poder mostrarlos desde otro origen.
       // Igual la foto de un perfil PÚBLICO (la ruta ya responde 404 si el perfil es privado).

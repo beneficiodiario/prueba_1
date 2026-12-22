@@ -235,6 +235,16 @@ export class MemoryKV implements KV {
     return true;
   }
 
+  async hincrby(key: string, field: string, by: number): Promise<number> {
+    if (!Number.isSafeInteger(by)) throw new KVError("HINCRBY: el incremento debe ser un entero.");
+    const h = this.hash(key, true)!;
+    const value = field in h ? Number(JSON.parse(h[field])) : 0;
+    if (!Number.isSafeInteger(value)) throw new KVError("HINCRBY: el valor no es un entero.");
+    h[field] = enc(value + by);
+    this.touch();
+    return value + by;
+  }
+
   async hdel(key: string, ...fields: string[]): Promise<number> {
     const h = this.hash(key, false);
     if (!h) return 0;
@@ -302,6 +312,9 @@ export class MemoryKV implements KV {
           break;
         case "hset":
           this.hash(op.key, true)![op.field] = enc(op.value);
+          break;
+        case "hmset":
+          for (const [field, value] of Object.entries(op.entries)) this.hash(op.key, true)![field] = enc(value);
           break;
         case "hdel": {
           const h = this.hash(op.key, false);

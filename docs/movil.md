@@ -7,6 +7,7 @@ Hay dos formas de tener Velora como app. Las dos usan el mismo código y el mism
 | Dónde se consigue | Desde la web, sin tiendas | Google Play y App Store |
 | Actualizaciones | Al instante | Al instante (la app carga la web desplegada) |
 | Cámara para tickets | Sí | Sí |
+| Avisos | Sí (en iPhone, solo instalada) | Android sí; iOS no |
 | Acceso | Código de 6 cifras por correo | Código de 6 cifras por correo |
 | Coste | Ninguno | Cuentas de desarrollador (Google 25 USD una vez; Apple 99 USD/año) |
 
@@ -98,7 +99,7 @@ El identificador es `com.beneficiodiario.controldiario`. Si quieres uno propio (
 
 ### Configuración nativa aplicada
 
-- **Android** (`android/app/src/main/AndroidManifest.xml`): permiso `CAMERA` (se pide al pulsar Escanear), `uses-feature` de cámara no obligatorio, `<queries>` para que el selector de ficheros encuentre la app de cámara (Android 11+), orientación vertical, `allowBackup="false"` (las cookies de sesión no se copian a la nube de Google).
+- **Android** (`android/app/src/main/AndroidManifest.xml`): permiso `CAMERA` (se pide al pulsar Escanear) y `POST_NOTIFICATIONS` (se pide al activar los avisos en Ajustes), icono, color y canal de los avisos, Firebase sin registro automático ni analítica, `uses-feature` de cámara no obligatorio, `<queries>` para que el selector de ficheros encuentre la app de cámara (Android 11+), orientación vertical, `allowBackup="false"` (las cookies de sesión no se copian a la nube de Google).
 - **iOS** (`ios/App/App/Info.plist`): `NSCameraUsageDescription` y `NSPhotoLibraryUsageDescription` en español, región de desarrollo `es`, orientación vertical en iPhone, `ITSAppUsesNonExemptEncryption = false` (solo usa el cifrado estándar de HTTPS).
 - **Iconos y splash**: generados por `npm run icons` (icono adaptativo de Android con degradado de marca y capa monocroma para iconos temáticos; splash claro y oscuro en Android e iOS). Si prefieres la herramienta oficial, los originales están en `mobile/assets/` y se usan con `npx @capacitor/assets generate --assetPath mobile/assets` (requiere instalar `@capacitor/assets`).
 
@@ -117,13 +118,14 @@ Común:
 
 Google Play (Play Console):
 
+- [ ] **Avisos**: `android/app/google-services.json` en su sitio (sin él la compilación de publicación falla) y las claves en Vercel. Guía: [notificaciones.md](notificaciones.md).
 - [ ] Versión: `versionCode` (entero que sube en cada envío) y `versionName` en `android/app/build.gradle`.
 - [ ] Clave de firma: Android Studio → **Build → Generate Signed App Bundle** → crea un keystore (guárdalo fuera del repositorio con sus contraseñas: si lo pierdes no podrás actualizar) y activa **Play App Signing**.
 - [ ] **Enlaces de invitación**: pon en `public/.well-known/assetlinks.json` la huella SHA-256 del certificado de firma de la app (Play Console → **Integridad de la app**) y quita la de depuración.
 - [ ] Sube el `.aab` a una pista de prueba interna primero.
-- [ ] **Seguridad de los datos**: declara datos personales (correo, nombre), información financiera (movimientos, inversiones introducidas por el usuario), fotos (tickets, solo si el usuario las sube); cifrados en tránsito; el usuario puede pedir su eliminación (borrar cuenta en Ajustes). Sin publicidad. Revisa con cuidado qué cuenta como «compartir»: la foto del ticket va a Anthropic si el usuario activa la lectura con IA, y las direcciones públicas de wallets se consultan en exploradores y nodos públicos de cada red.
+- [ ] **Seguridad de los datos**: declara datos personales (correo, nombre), información financiera (movimientos, inversiones introducidas por el usuario), fotos (tickets, solo si el usuario las sube), identificadores del dispositivo (el de los avisos, solo si el usuario los activa; finalidad: funciones de la app y comunicaciones del desarrollador); cifrados en tránsito; el usuario puede pedir su eliminación (borrar cuenta en Ajustes). Sin publicidad. Revisa con cuidado qué cuenta como «compartir»: la foto del ticket va a Anthropic si el usuario activa la lectura con IA, y las direcciones públicas de wallets se consultan en exploradores y nodos públicos de cada red.
 - [ ] **Enlace web para eliminar la cuenta**: Google Play exige una URL donde pedir el borrado sin reinstalar la app. Puedes indicar `<APP_URL>/legal/privacidad#derechos` (explica cómo borrarla en Ajustes o por correo).
-- [ ] Clasificación de contenido, público objetivo (los Términos permiten usarla desde los 14 años; elige los grupos de edad en coherencia), categoría **Finanzas**, permisos: cámara.
+- [ ] Clasificación de contenido, público objetivo (los Términos permiten usarla desde los 14 años; elige los grupos de edad en coherencia), categoría **Finanzas**, permisos: cámara y notificaciones.
 - [ ] Las apps financieras pueden requerir la declaración de **Funciones financieras** en Play Console: Velora es un gestor de finanzas personales sin préstamos ni operaciones.
 
 App Store (App Store Connect, desde un Mac):

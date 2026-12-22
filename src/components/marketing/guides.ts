@@ -39,12 +39,12 @@ export const guides: readonly Guide[] = [
   {
     path: routes.guides.expenses,
     label: "Control de gastos",
-    title: `App de control de gastos gratis y sin anuncios · ${site.name}`,
+    title: `App gratis de control de gastos, sin conectar tu banco · ${site.name}`,
     description:
-      "Apunta gastos e ingresos, ponles categoría y presupuesto y mira en qué se va el dinero cada mes. Gratis, sin anuncios y sin conectar tu banco.",
+      "Apunta gastos e ingresos, ponles categoría y presupuesto y mira en qué se va el dinero cada mes. Gratis y sin dar acceso a tu banco.",
     heading: "Control de gastos sin conectar tu banco",
-    intro: `${site.name} es una app gratuita para apuntar gastos e ingresos y ver en qué se va tu dinero cada mes. No se conecta a tu banco: los datos los pones tú, a mano o con una foto del ticket.`,
-    updated: UPDATED,
+    intro: `${site.name} es una app gratuita para apuntar gastos e ingresos y ver en qué se va tu dinero cada mes. No se conecta a tu banco: los datos los pones tú, a mano, con una foto del ticket o con el CSV que descargas de tu banco.`,
+    updated: "2026-12-22",
     sections: [
       {
         title: "Qué puedes llevar",
@@ -54,6 +54,16 @@ export const guides: readonly Guide[] = [
           "Cuentas de banco, ahorro, efectivo y tarjeta, cada una con su saldo, y los traspasos entre ellas.",
           "Cargos mensuales, como el alquiler, un préstamo o una suscripción, con la fecha del próximo cobro y lo que te queda por pagar.",
           "Importes en 17 divisas, con los totales convertidos a tu moneda.",
+        ],
+      },
+      {
+        title: "Cómo importar el CSV de tu banco",
+        steps: [
+          "Descarga los movimientos en CSV desde la web de tu banco. Si solo te da un Excel, ábrelo y guárdalo como CSV.",
+          "En Movimientos, pulsa Importar CSV y elige el archivo. Se lee en tu dispositivo: solo se envían los movimientos que confirmes.",
+          "Comprueba qué columna es la fecha, el concepto y el importe. La app lo propone y tú puedes cambiarlo.",
+          "Revisa la lista. Lo que parece repetido viene desmarcado, y la categoría se sugiere si ya habías apuntado algo de ese comercio.",
+          "Elige la cuenta, mira cómo queda su saldo y confirma. Puedes deshacer la última importación entera.",
         ],
       },
       {
@@ -68,20 +78,20 @@ export const guides: readonly Guide[] = [
       {
         title: "Qué no hace",
         paragraphs: [
-          `${site.name} no importa movimientos del banco ni lee archivos CSV, y los cargos mensuales no se apuntan solos: te enseña cuáles tocan y los confirmas tú. Tampoco envía notificaciones. Si buscas una app que lea tu cuenta bancaria, esta no es la tuya. A cambio, no tienes que dar acceso a tu banco a nadie.`,
+          `${site.name} no se conecta a tu banco: el CSV lo descargas y lo eliges tú cada vez. No lee extractos en PDF, Excel ni Norma 43. Los cargos mensuales no se apuntan solos: te enseña cuáles tocan y los confirmas tú. Si buscas una app que lea tu cuenta bancaria sola, esta no es la tuya. A cambio, no tienes que dar acceso a tu banco a nadie.`,
         ],
       },
       {
         title: "Tus datos",
         paragraphs: [
-          "No hay anuncios ni rastreadores de terceros. Desde Ajustes puedes descargar todo en JSON, tus movimientos en CSV para abrirlos en una hoja de cálculo, o borrar la cuenta.",
+          "Dentro de la app no hay anuncios ni rastreadores de terceros. Desde Ajustes puedes descargar todo en JSON, tus movimientos en CSV para abrirlos en una hoja de cálculo, o borrar la cuenta.",
         ],
       },
     ],
     faq: [
       {
         question: "¿La app es gratis de verdad?",
-        answer: `Sí. ${site.name} no cobra, no muestra anuncios y no vende tus datos. Para usarla solo necesitas un correo.`,
+        answer: `Sí. ${site.name} no cobra, no muestra anuncios dentro de la app y no vende tus datos. Para usarla solo necesitas un correo.`,
       },
       {
         question: "¿Tengo que dar las claves de mi banco?",
@@ -90,6 +100,10 @@ export const guides: readonly Guide[] = [
       {
         question: "¿Funciona sin conexión?",
         answer: "No. Necesitas internet para consultar y guardar tus movimientos.",
+      },
+      {
+        question: "¿Puedo importar los movimientos de mi banco?",
+        answer: "Sí, si tu banco te deja descargarlos en CSV. Se importan hasta 2.000 de una vez y los revisas antes de guardarlos.",
       },
       {
         question: "¿Puedo pasar mis datos a Excel?",

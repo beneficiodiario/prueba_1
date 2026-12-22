@@ -5,6 +5,7 @@ import { dateInTimeZone } from "@/lib/dates";
 import { ApiError } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { DEFAULT_FRAME, isFrameId, type FrameId } from "../catalog";
+import { applyShareChange, LOOSE_ACCOUNT_ID, parseShareSettings, type ShareSettings } from "../share";
 import { HANDLE_RE, MAX_DISPLAY_NAME, REFERRAL_CODE_RE } from "../types";
 import { profileKey, referralCodeKey } from "./keys";
 import { forgetPublic } from "./public-cache";
@@ -13,6 +14,11 @@ import { forgetPublic } from "./public-cache";
 export interface StoredProfile {
   /** null: aún no lo ha elegido (se usa el nombre de la cuenta o "Persona usuaria"). */
   displayName: string | null;
+  /**
+   * `displayName` lo ha escrito la persona. Al publicar sin elegir nombre se guarda ahí el de la
+   * cuenta: ese solo se enseña mientras el perfil es público.
+   */
+  nameChosen: boolean;
   handle: string | null;
   isPublic: boolean;
   frameId: FrameId;
@@ -29,6 +35,8 @@ export interface StoredProfile {
    * público ni subir foto hasta que se restaure (`--restaurar`).
    */
   moderated: boolean;
+  /** Qué datos enseña en su perfil público. Solo cuenta mientras es público. */
+  share: ShareSettings;
   createdAt: number;
   updatedAt: number;
 }
@@ -50,6 +58,7 @@ export function parseStoredProfile(raw: unknown): StoredProfile | null {
   const moderated = r.moderated === true;
   return {
     displayName: typeof r.displayName === "string" && r.displayName.trim() ? r.displayName.slice(0, MAX_DISPLAY_NAME) : null,
+    nameChosen: r.nameChosen === true,
     handle,
     isPublic: r.isPublic === true && handle !== null && !moderated,
     frameId: isFrameId(r.frameId) ? r.frameId : DEFAULT_FRAME,
@@ -59,6 +68,7 @@ export function parseStoredProfile(raw: unknown): StoredProfile | null {
     unlocked,
     memberSince: typeof r.memberSince === "string" && /^\d{4}-\d{2}$/.test(r.memberSince) ? r.memberSince : null,
     moderated,
+    share: parseShareSettings(r.share),
     createdAt: num(r.createdAt) ?? 0,
     updatedAt: num(r.updatedAt) ?? 0,
   };
@@ -108,10 +118,15 @@ const toMs = (value: unknown): number => {
   return Number.isFinite(ms) ? ms : 0;
 };
 
-/** Fecha de alta de la cuenta (registro de better-auth, `ba:user:<id>`): una orden. 0 si no existe. */
+/** Registro de la cuenta (better-auth). */
+export const accountRecordKey = (userId: string) => `ba:user:${userId}`;
+
+/** Fecha de alta que lleva ese registro. 0 si no existe. */
+export const accountCreatedAt = (record: unknown): number => toMs((record as { createdAt?: unknown } | null)?.createdAt);
+
+/** Fecha de alta de la cuenta: una orden. 0 si no existe. */
 export async function readAccountCreatedAt(userId: string): Promise<number> {
-  const record = await kv.get<{ createdAt?: unknown }>(`ba:user:${userId}`);
-  return toMs(record?.createdAt);
+  return accountCreatedAt(await kv.get(accountRecordKey(userId)));
 }
 
 /**
@@ -136,6 +151,7 @@ export async function ensureProfileLocked(userId: string): Promise<StoredProfile
     const createdAt = (await readAccountCreatedAt(userId)) || now;
     const next: StoredProfile = {
       displayName: null,
+      nameChosen: false,
       handle: null,
       isPublic: false,
       frameId: DEFAULT_FRAME,
@@ -143,6 +159,7 @@ export async function ensureProfileLocked(userId: string): Promise<StoredProfile
       avatarBytes: 0,
       unlocked: [],
       moderated: false,
+      share: parseShareSettings(null),
       ...fresh,
       createdAt: fresh?.createdAt || now,
       referralCode,
@@ -165,4 +182,17 @@ export async function ensureProfileLocked(userId: string): Promise<StoredProfile
 export async function writeProfile(userId: string, profile: StoredProfile): Promise<void> {
   await kv.set(profileKey(userId), { ...profile, updatedAt: Date.now() });
   forgetPublic(profile);
+}
+
+/**
+ * Deja de enseñar los movimientos sin cuenta, si los enseñaba. Se llama antes de borrar una cuenta:
+ * los suyos pasan a no tener ninguna y, sin esto, se harían públicos sin que nadie lo pidiera.
+ */
+export async function stopSharingLooseMovements(userId: string): Promise<boolean> {
+  if (!(await readProfile(userId))?.share.accounts.includes(LOOSE_ACCOUNT_ID)) return false;
+  await withProfileLock(userId, async () => {
+    const profile = await ensureProfileLocked(userId);
+    await writeProfile(userId, { ...profile, share: applyShareChange(profile.share, { accounts: { [LOOSE_ACCOUNT_ID]: false } }) });
+  });
+  return true;
 }

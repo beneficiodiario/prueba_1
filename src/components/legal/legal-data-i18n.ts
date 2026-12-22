@@ -1,13 +1,16 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
+import { PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import {
+  adCookies,
   aiProvider,
   chainDataSources,
   cookieInventory,
   infrastructureProviders,
   marketDataSources,
+  pushServices,
   retention,
   storedData,
   walletNetworks,
@@ -23,11 +26,13 @@ import {
 export interface LegalData {
   infrastructureProviders: readonly ServiceProvider[];
   aiProvider: { name: string; entity: string };
+  pushServices: { web: string; android: string };
   storedData: readonly string[];
   marketDataSources: readonly string[];
   walletNetworks: readonly string[];
   chainDataSources: readonly string[];
   cookieInventory: readonly CookieEntry[];
+  adCookies: readonly CookieEntry[];
 }
 
 const own = `${site.name} (first-party)`;
@@ -57,6 +62,10 @@ const en: LegalData = {
     },
   ],
   aiProvider: { name: "Anthropic", entity: "Anthropic, PBC, United States" },
+  pushServices: {
+    web: "Google (Chrome, Brave, Opera), Mozilla (Firefox), Apple (Safari) or Microsoft (Edge)",
+    android: "Google’s Firebase Cloud Messaging",
+  },
   storedData: [
     "your account: name, email address and, only if you decide to create one, your password transformed into a hash",
     "single-use access codes, also as a hash, until they expire",
@@ -67,8 +76,10 @@ const en: LegalData = {
     "investment trades",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",
+    "if you turn on notifications, for each device: the address they are sent to, which is provided by its browser or by Android, the browser and operating system, the language and the date; and which notifications you have already been sent, so they are not repeated",
+    "the link you add in the “Share your links” preview: only you can see it, and it is deleted 30 days after your last change",
     "your receipt photos, recompressed and without EXIF metadata or GPS location",
-    "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, and your invite code",
+    "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, which data you choose to show on it, and your invite code",
     "your profile photo, if you upload one, cropped to 256 × 256 pixels, recompressed and without EXIF metadata or GPS location",
     "invitations: who invited you, if you joined with a code, and which accounts you invited, only to count them and to delete that link when either of the two accounts is deleted",
   ],
@@ -82,7 +93,9 @@ const en: LegalData = {
   chainDataSources: [
     "mempool.space and blockstream.info (Bitcoin)",
     "litecoinspace.org, BlockCypher and Blockchair (Litecoin and Dogecoin)",
-    "Blockscout instances and public RPC nodes (Ethereum, Arbitrum, Optimism, Base, Polygon and BNB Chain)",
+    "Blockscout instances and each network’s public RPC nodes (Ethereum and the other supported EVM networks)",
+    "the public Hyperliquid API, api.hyperliquid.xyz (balances on the Hyperliquid exchange)",
+    "Hedera Mirror Node (Hedera)",
     "public Solana RPC nodes",
     "public XRP Ledger servers",
     "TronGrid (Tron)",
@@ -125,12 +138,50 @@ const en: LegalData = {
       owner: own,
     },
     {
+      name: PUSH_STORAGE_KEY,
+      purpose:
+        "Remembers that you turned on notifications on this device, so that its delivery address can be renewed, or removed if you sign out. It contains no notifications and not your email address.",
+      type: "Local storage (localStorage), preference requested by you",
+      duration: "Until you turn notifications off, sign out or delete it from your browser",
+      owner: own,
+    },
+    {
       name: "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
       purpose:
         "Service worker cache with the app code, the icons, the receipt reading engine and the offline page, so that it loads faster. It contains no personal or financial data.",
       type: "Browser cache storage (Cache Storage), strictly necessary",
       duration: "Until a new version of the app is published or you delete it from your browser",
       owner: own,
+    },
+  ],
+  adCookies: [
+    {
+      name: "__gads, __gpi",
+      purpose: "Show ads, measure how they perform and limit how often you see the same one.",
+      type: "Advertising cookie",
+      duration: "13 months",
+      owner: "Google (AdSense), on the beneficiodiario.com domain",
+    },
+    {
+      name: "__eoi",
+      purpose: "Security: detects fraudulent clicks and visits on ads.",
+      type: "Advertising cookie (security)",
+      duration: "6 months",
+      owner: "Google (AdSense), on the beneficiodiario.com domain",
+    },
+    {
+      name: "IDE, id, DSID",
+      purpose: "Choose and measure the ads you see on different websites. They allow personalised ads if you accept them.",
+      type: "Third-party advertising cookie",
+      duration: "13 months (DSID, 2 weeks)",
+      owner: "Google, on the doubleclick.net domain",
+    },
+    {
+      name: "FCCDCF, FCNEC",
+      purpose: "Remember what you chose in the ads consent message.",
+      type: "Technical cookie of the consent message",
+      duration: "13 months and 1 year",
+      owner: "Google, on the beneficiodiario.com domain",
     },
   ],
 };
@@ -140,9 +191,11 @@ const es: LegalData = {
   aiProvider,
   storedData,
   marketDataSources,
+  pushServices,
   walletNetworks,
   chainDataSources,
   cookieInventory,
+  adCookies,
 };
 
 export function legalDataFor(lang: Lang): LegalData {

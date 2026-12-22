@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { Budget, CustomCategory } from "@/lib/db/schema";
+import type { Budget, CustomCategory, ImportBatch } from "@/lib/db/schema";
 import type { ActionResult } from "@/lib/result";
 import { routes } from "@/lib/site";
 import { runAction } from "@/server/api";
+import { assertRateLimit } from "@/server/rate-limit";
 import { requireUser } from "@/server/session";
-import { BUDGETS_PATH, CATEGORIES_PATH } from "./paths";
+import { importTransactionsForUser, undoLastImportForUser, type ImportInput } from "./import/service";
+import { BUDGETS_PATH, CATEGORIES_PATH, IMPORT_PATH } from "./paths";
 import {
   createCategoryForUser,
   createTransactionForUser,
@@ -27,6 +29,7 @@ function revalidateFeature() {
   revalidatePath(routes.transactions);
   revalidatePath(BUDGETS_PATH);
   revalidatePath(CATEGORIES_PATH);
+  revalidatePath(IMPORT_PATH);
   revalidatePath(routes.accounts, "layout");
 }
 
@@ -64,6 +67,26 @@ export async function restoreTransactionAction(snapshot: TransactionDTO): Promis
     const tx = await restoreTransactionForUser(user.id, snapshot);
     revalidateFeature();
     return tx;
+  });
+}
+
+/** Guarda los movimientos confirmados de un CSV (el archivo se lee en el navegador y no llega aquí). */
+export async function importTransactionsAction(input: ImportInput): Promise<ActionResult<ImportBatch>> {
+  return runAction(async () => {
+    const user = await requireUser();
+    await assertRateLimit(`import:${user.id}`, { limit: 20, windowMs: 10 * 60_000 });
+    const batch = await importTransactionsForUser(user.id, input);
+    revalidateFeature();
+    return batch;
+  });
+}
+
+export async function undoLastImportAction(id: string): Promise<ActionResult<{ deleted: number }>> {
+  return runAction(async () => {
+    const user = await requireUser();
+    const result = await undoLastImportForUser(user.id, id);
+    revalidateFeature();
+    return result;
   });
 }
 

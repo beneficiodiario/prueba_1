@@ -1,17 +1,24 @@
 /**
- * Reglas del hueco "Añade tu link" (puras, sin servidor):
- * - Hueco vacío: ponerlo cuesta 1 €.
- * - Ocupado: cualquiera lo quita pagando lo último que se pagó + 1 € (1, 2, 3 €…).
- * - Protección: 7 € por 30 días; mientras dura, nadie puede quitar el link. Solo la compra quien lo tiene.
- * - Temporada: todo caduca el 31 de diciembre a las 24:00 (hora de Madrid) y el precio vuelve a 1 €.
+ * Reglas del hueco "Comparte tus links" (puras, sin servidor). Es un único hueco:
+ * - Libre: ponerlo cuesta 1 €.
+ * - Ocupado: se lo queda quien puje al menos 1 € más que la puja actual. Se puede pujar por encima.
+ * - Protección: 4,99 € por un mes natural completo; mientras dura, nadie puede quitar el link. Solo la compra quien lo tiene.
+ * - Temporada: todo se borra el 31 de diciembre al acabar las 23:59 (hora de Madrid) y vuelve a costar 1 €.
+ *   Los links de BeneficioDiario (`catalog.ts`) no pasan por aquí: no se reinician nunca.
  */
 
 import { translator, type Lang } from "@/lib/i18n";
 
 export const BASE_PRICE_CENTS = 100;
 export const STEP_CENTS = 100;
-export const PROTECTION_CENTS = 700;
-export const PROTECTION_MS = 30 * 24 * 60 * 60 * 1000;
+/** Lo máximo que se admite por encima de la puja mínima: frena un cero de más al teclear. */
+export const MAX_OVERBID_CENTS = 10_000;
+export const PROTECTION_CENTS = 499;
+
+/** Ancla de la sección de pujas en la página de links. */
+export const SHARE_ANCHOR = "comparte";
+
+const TIME_ZONE = "Europe/Madrid";
 
 export interface SlotHolder {
   userId: string;
@@ -25,30 +32,51 @@ export interface SlotState {
   /** Año de la temporada en la que se compró (se reinicia al acabar el año). */
   season: number;
   holder: SlotHolder | null;
+  /** A quién se lo quitó el titular actual, para avisarle y que pueda recuperarlo sin reescribirlo. */
+  previous: SlotHolder | null;
   /** Lo que pagó quien lo tiene ahora. */
   priceCents: number;
+  /** Primer instante en el que ya no está protegido. */
   protectedUntil: number | null;
   /** Veces que ha cambiado de manos esta temporada. */
   takeovers: number;
 }
 
-/** Año de la temporada para un instante (calendario de Madrid). */
-export function seasonOf(now: number): number {
-  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric" }).format(now));
+const partsFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23" });
+
+function madridParts(instant: number): { year: number; month: number; day: number; hour: number } {
+  const parts = partsFmt.formatToParts(instant);
+  const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
+  return { year: get("year"), month: get("month"), day: get("day"), hour: get("hour") };
 }
 
-/**
- * Fin de la temporada: 1 de enero del año siguiente a las 00:00 de Madrid (en diciembre, UTC+1),
- * es decir, el final del 31 de diciembre.
- */
+/** Medianoche (Madrid) del día 1. `month` va de 1 a 12; 13 es enero del año siguiente. */
+export function monthStart(year: number, month: number): number {
+  const utc = Date.UTC(year, month - 1, 1);
+  // A las 00:00 UTC en Madrid es la 1 o las 2 del mismo día: esa hora es justo la diferencia.
+  return utc - madridParts(utc).hour * 60 * 60 * 1000;
+}
+
+/** Día 1 del mes siguiente a un instante. */
+export function nextMonthStart(now: number): number {
+  const { year, month } = madridParts(now);
+  return monthStart(year, month + 1);
+}
+
+/** Año de la temporada para un instante (calendario de Madrid). */
+export function seasonOf(now: number): number {
+  return madridParts(now).year;
+}
+
+/** Fin de la temporada: cuando acaba el minuto 23:59 del 31 de diciembre en Madrid. */
 export function seasonEnd(season: number): number {
-  return Date.UTC(season, 11, 31, 23, 0, 0);
+  return monthStart(season + 1, 1);
 }
 
 /** Estado vigente: si es de una temporada anterior, el hueco está vacío. */
 export function currentSlot(stored: SlotState | null, now: number): SlotState {
   const season = seasonOf(now);
-  if (!stored || stored.season !== season) return { season, holder: null, priceCents: 0, protectedUntil: null, takeovers: 0 };
+  if (!stored || stored.season !== season) return { season, holder: null, previous: null, priceCents: 0, protectedUntil: null, takeovers: 0 };
   return stored;
 }
 
@@ -56,8 +84,8 @@ export function isProtected(slot: SlotState, now: number): boolean {
   return slot.holder !== null && slot.protectedUntil !== null && slot.protectedUntil > now;
 }
 
-/** Precio para quedarse con el hueco ahora mismo. */
-export function takePrice(slot: SlotState): number {
+/** Puja mínima para quedarse con el hueco ahora mismo. */
+export function minBid(slot: SlotState): number {
   return slot.holder ? slot.priceCents + STEP_CENTS : BASE_PRICE_CENTS;
 }
 
@@ -66,10 +94,11 @@ export type PurchaseKind = "take" | "protect";
 export interface PurchaseCheck {
   ok: boolean;
   reason?: string;
+  /** En una puja, el mínimo; en la protección, su precio. */
   amountCents: number;
 }
 
-/** ¿Puede `userId` hacer esta compra con el estado actual? Devuelve el importe a cobrar. */
+/** ¿Puede `userId` hacer esta compra con el estado actual? */
 export function checkPurchase(slot: SlotState, kind: PurchaseKind, userId: string, now: number, lang: Lang = "es"): PurchaseCheck {
   const t = translator(lang);
   if (kind === "take") {
@@ -79,7 +108,7 @@ export function checkPurchase(slot: SlotState, kind: PurchaseKind, userId: strin
         "The current link is protected. You’ll be able to replace it when its protection ends.",
       ), amountCents: 0 };
     }
-    return { ok: true, amountCents: takePrice(slot) };
+    return { ok: true, amountCents: minBid(slot) };
   }
   if (!slot.holder || slot.holder.userId !== userId) {
     return { ok: false, reason: t(
@@ -87,19 +116,26 @@ export function checkPurchase(slot: SlotState, kind: PurchaseKind, userId: strin
       "Only the person who owns the current link can protect it.",
     ), amountCents: 0 };
   }
-  if (protectionEnd(slot, now) <= (slot.protectedUntil ?? 0)) {
+  if (protectionEnd(slot, now) === null) {
     return { ok: false, reason: t(
-      "Tu protección ya llega hasta el final de la temporada.",
-      "Your protection already runs until the end of the season.",
+      "Ya no cabe un mes completo de protección antes del reinicio del 31 de diciembre.",
+      "There isn’t a full month of protection left before the reset on 31 December.",
     ), amountCents: 0 };
   }
   return { ok: true, amountCents: PROTECTION_CENTS };
 }
 
-/** Hasta cuándo quedaría protegido si se compra ahora (se suma a la que quede, sin pasar del 31 de diciembre). */
-export function protectionEnd(slot: SlotState, now: number): number {
-  const from = Math.max(now, slot.protectedUntil ?? 0);
-  return Math.min(from + PROTECTION_MS, seasonEnd(slot.season));
+/**
+ * Hasta cuándo quedaría protegido si se compra ahora: un mes natural completo, del día 1 al último.
+ * Si se compra a mitad de mes cubre también lo que quede de ese mes, para que no haya días al
+ * descubierto; si ya hay protección, el mes nuevo va detrás.
+ * `null` si ese mes completo no cabe antes del reinicio: no se vende lo que no se puede dar.
+ */
+export function protectionEnd(slot: SlotState, now: number): number | null {
+  const { year, month, day } = madridParts(Math.max(now, slot.protectedUntil ?? 0));
+  const fullMonth = day === 1 ? month : month + 1;
+  const end = monthStart(year, fullMonth + 1);
+  return end <= seasonEnd(slot.season) ? end : null;
 }
 
 /** Aplica una compra ya cobrada. Lanza si ya no es válida (hay que devolver el dinero). */
@@ -112,15 +148,16 @@ export function applyPurchase(
   const t = translator(lang);
   const check = checkPurchase(slot, purchase.kind, purchase.userId, now, lang);
   if (!check.ok) throw new SlotConflictError(check.reason ?? t("La compra ya no es válida.", "This purchase is no longer valid."));
-  if (purchase.amountCents < check.amountCents) throw new SlotConflictError(t("Alguien ha pujado antes: el precio ha subido.", "Someone got there first: the price has gone up."));
+  if (purchase.amountCents < check.amountCents) throw new SlotConflictError(t("Alguien ha pujado antes que tú y tu puja ya no es suficiente.", "Someone bid before you and your bid is no longer enough."));
   if (purchase.kind === "protect") return { ...slot, protectedUntil: protectionEnd(slot, now) };
   if (!purchase.title || !purchase.url) throw new SlotConflictError(t("Faltan los datos del link.", "The link details are missing."));
   const sameOwner = slot.holder?.userId === purchase.userId;
   return {
     season: slot.season,
+    previous: sameOwner ? slot.previous : slot.holder,
     holder: { userId: purchase.userId, title: purchase.title, description: purchase.description ?? "", url: purchase.url, since: now },
     priceCents: purchase.amountCents,
-    // Quien sube su propio precio conserva su protección; quien lo arrebata empieza sin ella.
+    // Quien sube su propia puja conserva su protección; quien lo arrebata empieza sin ella.
     protectedUntil: sameOwner ? slot.protectedUntil : null,
     takeovers: slot.takeovers + (slot.holder && !sameOwner ? 1 : 0),
   };

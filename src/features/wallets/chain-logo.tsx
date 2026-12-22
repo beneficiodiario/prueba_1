@@ -3,8 +3,8 @@ import { cn } from "@/lib/cn";
 import { getChainMeta } from "@/server/chains/validate";
 
 /**
- * Logotipos simplificados de cada red, dibujados como SVG en línea
- * (sin recursos externos). Fondo circular con el color de la marca.
+ * Logotipo circular de cada red, sin recursos externos: las primeras redes van dibujadas como
+ * SVG en línea y el resto usa su logo oficial en `/public/chains/<id>.webp` (96 × 96).
  */
 export function ChainLogo({ chain, size = 44, className }: { chain: string; size?: number; className?: string }) {
   const gid = useId().replace(/:/g, "");
@@ -112,9 +112,11 @@ export function ChainLogo({ chain, size = 44, className }: { chain: string; size
       glyph = <path d="M11 12.5 29.5 16 19.5 30Z M11 12.5 19.5 30 M29.5 16 18 19" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinejoin="round" />;
       break;
     default:
-      glyph = (
+      glyph = meta ? (
+        <image href={`/chains/${meta.id}.webp`} width="40" height="40" style={{ clipPath: "circle(50%)" }} />
+      ) : (
         <text x="20" y="25" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" fontFamily="system-ui, sans-serif">
-          {(meta?.nativeSymbol ?? "?").slice(0, 3)}
+          ?
         </text>
       );
   }

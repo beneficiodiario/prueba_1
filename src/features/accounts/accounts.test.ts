@@ -181,7 +181,7 @@ describe("eliminar una cuenta", () => {
     });
     const snapshot = await deleteTransactionForUser(u, (await createTransactionForUser(u, expense(a.id, 1))).id);
 
-    expect(await deleteAccount(u, a.id)).toEqual({ unlinked: 1 });
+    expect(await deleteAccount(u, a.id)).toEqual({ unlinked: 1, stoppedSharing: false });
     expect(await balancesOf(u)).toEqual({ B: 2_000 });
     expect((await tables.transactions.get(u, tx.id))?.accountId).toBeNull();
     expect((await restoreTransactionForUser(u, snapshot)).accountId).toBeNull();

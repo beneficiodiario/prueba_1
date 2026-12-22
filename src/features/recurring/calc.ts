@@ -60,6 +60,14 @@ export function nextCharge(row: Row, today: ISODate): ISODate | null {
   return date;
 }
 
+/** ¿Se carga ese día? No si ya terminó o si el cargo de ese mes ya se ha apuntado. */
+export function isChargedOn(row: Row, date: ISODate): boolean {
+  const month = monthKey(date);
+  if (isFinished(row, date) || month < monthKey(row.startDate)) return false;
+  if (row.lastPaidMonth && row.lastPaidMonth >= month) return false;
+  return chargeDateIn(month, row.chargeDay) === date;
+}
+
 /** Cuotas que quedan (incluida la próxima). null = sin fecha de fin ni saldo que lo acote. */
 export function remainingPayments(row: Row, today: ISODate): number | null {
   const next = nextCharge(row, today);

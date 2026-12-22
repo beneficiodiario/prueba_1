@@ -7,6 +7,7 @@ import { useI18n } from "@/components/i18n/provider";
 import { SignatureLine } from "@/components/legal/site-footer";
 import { Button, IconTile, ListGroup, ListRow, toast } from "@/components/ui";
 import { authErrorMessage, callAuth } from "@/features/auth/errors";
+import { releasePush } from "@/features/notifications/push-client";
 import { authClient } from "@/lib/auth-client";
 import { routes, site } from "@/lib/site";
 
@@ -24,6 +25,7 @@ export function LegalSection({ version }: { version: string }) {
 
   async function signOut() {
     setSigningOut(true);
+    await releasePush();
     const { error } = await callAuth(() => authClient.signOut());
     if (error) {
       setSigningOut(false);

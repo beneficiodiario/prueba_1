@@ -7,7 +7,8 @@ import { ApiError, parseOrThrow } from "@/server/api";
 import {
   ChainReadError,
   EVM_CHAIN_IDS,
-  UNLISTED_SPL_NAME,
+  PartialReadError,
+  STORED_NAMES_EN,
   detectSecret,
   getAdapter,
   getChainMeta,
@@ -39,7 +40,8 @@ import {
  * `withUserLock(userId, "carteras")`; las llamadas a las cadenas, siempre fuera.
  */
 
-export const MAX_WALLETS_PER_USER = 50;
+/** Una sola dirección 0x… puede ocupar más de 40 (una por red EVM con saldo). */
+export const MAX_WALLETS_PER_USER = 150;
 /** Una cartera se considera desactualizada a partir de este tiempo. */
 export const STALE_AFTER_MS = STALE_MS;
 const SUMMARY_STALE_MS = 30 * 60_000;
@@ -205,7 +207,7 @@ function balanceRows(wallet: Pick<Wallet, "id" | "userId">, balances: TokenBalan
   const seen = new Set<string>();
   const rows: WalletBalance[] = [];
   for (const b of balances) {
-    if (!Number.isFinite(b.amount) || b.amount < 0) continue;
+    if (!Number.isFinite(b.amount)) continue;
     let id = `${wallet.id}:${b.contract ? b.contract.toLowerCase().slice(0, 100) : "native"}`;
     for (let n = 2; seen.has(id); n++) id = `${wallet.id}:${b.contract ? b.contract.toLowerCase().slice(0, 100) : "native"}:${n}`;
     seen.add(id);
@@ -257,21 +259,37 @@ function replaceBalanceOps(userId: string, walletId: string, current: WalletBala
 }
 
 /**
- * Guarda una lectura COMPLETA: saldos + `lastSyncedAt` en un único grupo atómico.
+ * Completa una lectura a medias con lo guardado: las filas que no se han podido leer se conservan y,
+ * en las leídas, el logo y el precio de respaldo que solo daba la fuente caída.
+ */
+function mergePartial(previous: WalletBalance[], read: WalletBalance[], partial: PartialReadError): WalletBalance[] {
+  const old = new Map(previous.map((b) => [b.id, b]));
+  const readIds = new Set(read.map((b) => b.id));
+  return [
+    ...read.map((b) => ({ ...b, logoUrl: b.logoUrl ?? old.get(b.id)?.logoUrl ?? null, usdPrice: b.usdPrice ?? old.get(b.id)?.usdPrice ?? null })),
+    ...previous.filter((b) => !readIds.has(b.id) && b.contract !== null && partial.isUnread(b.contract)),
+  ];
+}
+
+/**
+ * Guarda una lectura: saldos + `lastSyncedAt` en un único grupo atómico. Con `partial` es una lectura
+ * a medias: queda el aviso y `lastSyncedAt` sigue marcando la última completa.
  * Devuelve false si la wallet se borró mientras se leía la cadena (no se resucita).
  */
-async function storeBalances(userId: string, walletId: string, balances: TokenBalance[], now: number): Promise<boolean> {
+async function storeBalances(userId: string, walletId: string, balances: TokenBalance[], now: number, partial: PartialReadError | null = null): Promise<boolean> {
   return lock(userId, async () => {
     const [wallet, current] = await Promise.all([tables.wallets.get(userId, walletId), tables.walletBalances.all(userId)]);
     if (!wallet) return false;
-    const ops = replaceBalanceOps(userId, walletId, current, balanceRows(wallet, balances, now));
-    ops.push(tables.wallets.putOp(userId, { ...wallet, lastSyncedAt: now, lastError: null }));
+    const read = balanceRows(wallet, balances, now);
+    const next = partial ? mergePartial(current.filter((b) => b.walletId === walletId), read, partial) : read;
+    const ops = replaceBalanceOps(userId, walletId, current, next);
+    ops.push(tables.wallets.putOp(userId, { ...wallet, lastSyncedAt: partial ? wallet.lastSyncedAt : now, lastError: partial?.message ?? null }));
     await kv.atomic(ops);
     return true;
   });
 }
 
-/** Anota el fallo de lectura sin tocar el último saldo completo. */
+/** Anota el fallo de lectura sin tocar los saldos guardados. */
 async function storeError(userId: string, walletId: string, message: string): Promise<void> {
   await lock(userId, async () => {
     const wallet = await tables.wallets.get(userId, walletId);
@@ -288,8 +306,8 @@ type SyncOutcome = SyncResult & { cut?: boolean };
 const inFlight = new Map<string, Promise<SyncOutcome>>();
 
 /**
- * Lee la cadena (fuera del cerrojo) y sustituye los saldos guardados. Un fallo o una
- * lectura parcial nunca pisa el último saldo completo. Nunca lanza.
+ * Lee la cadena (fuera del cerrojo) y sustituye los saldos guardados. Un fallo no los toca y una
+ * lectura a medias solo actualiza lo que sí se ha leído. Nunca lanza.
  * `budgetCut`: si el corte por tiempo es del presupuesto del lote (no de la red), no se anota error.
  */
 function runSync(wallet: Wallet, timeoutMs: number, budgetCut = false): Promise<SyncOutcome> {
@@ -302,7 +320,11 @@ function runSync(wallet: Wallet, timeoutMs: number, budgetCut = false): Promise<
     } catch (error) {
       if (budgetCut && error instanceof DeadlineError) return { ok: false, error: readTimeoutMessage(), cut: true };
       const message = errorMessage(error);
-      await storeError(wallet.userId, wallet.id, message).catch((e: unknown) => {
+      const saved =
+        error instanceof PartialReadError
+          ? storeBalances(wallet.userId, wallet.id, error.balances, Date.now(), error)
+          : storeError(wallet.userId, wallet.id, message);
+      await saved.catch((e: unknown) => {
         console.error("[wallets] no se pudo anotar el fallo", e instanceof Error ? e.name : "error");
       });
       return { ok: false, error: message };
@@ -418,6 +440,7 @@ async function addWalletUnsafe(userId: string, input: unknown): Promise<{ wallet
     balances = await fetchChain(data.chain, address, CHAIN_READ_TIMEOUT_MS);
     sync = { ok: true };
   } catch (error) {
+    if (error instanceof PartialReadError) balances = error.balances;
     sync = { ok: false, error: errorMessage(error) };
   }
 
@@ -432,7 +455,7 @@ async function addWalletUnsafe(userId: string, input: unknown): Promise<{ wallet
       address,
       label: data.label?.trim() || defaultLabel(data.source, meta.name),
       source: data.source,
-      lastSyncedAt: balances ? now : null,
+      lastSyncedAt: sync.ok ? now : null,
       lastError: sync.ok ? null : (sync.error ?? null),
       createdAt: nextCreatedAt(current, now),
     };
@@ -475,13 +498,15 @@ async function addWalletAllEvmUnsafe(userId: string, input: unknown): Promise<{ 
 
   const deadline = Date.now() + EVM_FANOUT_BUDGET_MS;
   const results = await Promise.allSettled(pending.map((chain) => fetchChain(chain, address, deadline - Date.now())));
-  const withBalance: { chain: string; balances: TokenBalance[] }[] = [];
+  const withBalance: { chain: string; balances: TokenBalance[]; error: string | null }[] = [];
   const skipped: string[] = [];
   const failed: string[] = [];
   results.forEach((r, i) => {
     if (r.status === "fulfilled") {
-      if (hasValue(r.value)) withBalance.push({ chain: pending[i], balances: r.value });
+      if (hasValue(r.value)) withBalance.push({ chain: pending[i], balances: r.value, error: null });
       else skipped.push(pending[i]);
+    } else if (r.reason instanceof PartialReadError && hasValue(r.reason.balances)) {
+      withBalance.push({ chain: pending[i], balances: r.reason.balances, error: r.reason.message });
     } else {
       failed.push(pending[i]);
     }
@@ -489,7 +514,7 @@ async function addWalletAllEvmUnsafe(userId: string, input: unknown): Promise<{ 
   // Sin saldo en ninguna red: se sigue en Ethereum si Ethereum respondió (aunque otra red esté caída).
   const eth = results[pending.indexOf("ethereum")];
   if (withBalance.length === 0 && already.size === 0 && eth?.status === "fulfilled") {
-    withBalance.push({ chain: "ethereum", balances: eth.value });
+    withBalance.push({ chain: "ethereum", balances: eth.value, error: null });
     skipped.splice(skipped.indexOf("ethereum"), 1);
   }
   if (withBalance.length === 0) {
@@ -515,7 +540,7 @@ async function addWalletAllEvmUnsafe(userId: string, input: unknown): Promise<{ 
     let createdAt = nextCreatedAt(current, now);
     const ops: KVOp[] = [];
     const ids: string[] = [];
-    for (const { chain, balances } of toAdd) {
+    for (const { chain, balances, error } of toAdd) {
       const meta = getChainMeta(chain)!;
       const row: Wallet = {
         id: newId(),
@@ -524,8 +549,8 @@ async function addWalletAllEvmUnsafe(userId: string, input: unknown): Promise<{ 
         address,
         label: data.label?.trim() ? `${data.label.trim()} · ${meta.name}`.slice(0, 60) : defaultLabel(data.source, meta.name),
         source: data.source,
-        lastSyncedAt: now,
-        lastError: null,
+        lastSyncedAt: error ? null : now,
+        lastError: error,
         createdAt: createdAt++,
       };
       ops.push(tables.wallets.putOp(userId, row));
@@ -628,7 +653,7 @@ function valueOf(amount: number, unitPrice: number | null, currency: string): nu
 }
 
 function walletValue(views: WalletBalanceView[]): number | null {
-  const nonZero = views.filter((v) => v.amount > 0);
+  const nonZero = views.filter((v) => v.amount !== 0);
   const priced = nonZero.filter((v) => v.valueCents !== null);
   if (nonZero.length > 0 && priced.length === 0) return null;
   return priced.reduce((sum, v) => sum + (v.valueCents ?? 0), 0);
@@ -662,12 +687,15 @@ export async function getWallets(userId: string, baseCurrency: string): Promise<
   let totalCents = 0;
   const views: WalletView[] = wallets.map((w) => {
     const meta = getChainMeta(w.chain);
+    // Tokens del catálogo: si les falta el precio es un fallo que hay que enseñar, no un posible spam.
+    const listed = new Set<string>();
     const rows = (byWallet.get(w.id) ?? []).map<WalletBalanceView>((b) => {
+      if (b.coingeckoId) listed.add(b.id);
       const unitPrice = pricer.unitPrice(b);
       return {
         id: b.id,
         symbol: b.symbol,
-        name: b.name === UNLISTED_SPL_NAME ? tr(b.name, "Unlisted SPL token") : b.name,
+        name: tr(b.name, STORED_NAMES_EN[b.name] ?? b.name),
         amount: b.amount,
         contract: b.contract,
         logoUrl: b.logoUrl,
@@ -680,8 +708,9 @@ export async function getWallets(userId: string, baseCurrency: string): Promise<
       (a, b) =>
         (b.valueCents ?? -1) - (a.valueCents ?? -1) || Number(b.native) - Number(a.native) || a.symbol.localeCompare(b.symbol),
     );
-    const shown = rows.filter((r) => r.native || r.unitPrice !== null);
-    const hidden = rows.filter((r) => !r.native && r.unitPrice === null);
+    const isShown = (r: WalletBalanceView) => r.native || r.unitPrice !== null || listed.has(r.id);
+    const shown = rows.filter(isShown);
+    const hidden = rows.filter((r) => !isShown(r));
     const valueCents = walletValue(rows);
     totalCents += valueCents ?? 0;
     return {
@@ -699,6 +728,7 @@ export async function getWallets(userId: string, baseCurrency: string): Promise<
       valueCents,
       balances: shown,
       unpricedBalances: hidden,
+      catalogOnly: getAdapter(w.chain)?.catalogOnly ?? false,
     };
   });
   return { currency, totalCents, asOf: Date.now(), pricesAvailable: pricer.pricesAvailable, wallets: views };
@@ -719,10 +749,10 @@ export async function getWalletsSummary(userId: string, baseCurrency: string): P
         (w) =>
           w.lastSyncedAt === null ||
           w.valueCents === null ||
-          // La última lectura falló: el saldo mostrado es el anterior.
+          // La última lectura falló, entera o en parte: hay saldos de una lectura anterior.
           w.lastError !== null ||
           // Un activo que debería tener precio (p. ej. la moneda nativa) no lo tiene: el total se queda corto.
-          w.balances.some((b) => b.amount > 0 && b.valueCents === null),
+          w.balances.some((b) => b.amount !== 0 && b.valueCents === null),
       );
     // Saldo antiguo: los precios son de ahora, pero la cadena se leyó hace un rato.
     const outdated = overview.wallets.some((w) => w.lastSyncedAt !== null && now - w.lastSyncedAt > SUMMARY_STALE_MS);

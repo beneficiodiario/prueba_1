@@ -117,6 +117,7 @@ Resumen de lo que hay que tocar a mano. La tabla completa está en el [README](.
 | `MAIL_FROM` | No | Por defecto, un remitente verificado de Brevo (antes los de un dominio autenticado). |
 | `ANTHROPIC_API_KEY` | No | Lectura de tickets con IA. |
 | `COINGECKO_API_KEY` | No | Más límite de precios. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `FIREBASE_SERVICE_ACCOUNT`, `PUSH_ADMIN_EMAILS` | No | Avisos push, solo en Production: [notificaciones.md](notificaciones.md). |
 | `MAIL_DAILY_LIMIT` | No | Tope de correos al día (280). Súbelo si amplías el plan de Brevo. |
 | `PHOTO_STORAGE_BUDGET_MB` | No | Espacio para fotos de todos los usuarios (150). Súbelo si amplías el plan de Upstash. |
 | `KV_PREFIX` | **No definir** | `caudal` en producción, `caudal:preview` en vistas previas. |
@@ -203,4 +204,4 @@ Lo que afirman y debe seguir siendo cierto:
 - **Proveedores nuevos**: si añades otro servicio que reciba datos personales (analítica, otro correo, otro almacén), añádelo a `legal-data.ts` antes de desplegar; la política, la landing y `/llms-full.txt` se actualizan solas.
 - **`public/.well-known/security.txt`**: ya apunta a `beneficiodiarioficial@gmail.com`. Renueva `Expires:` antes del 1 de diciembre de 2027 (el estándar pide como máximo un año).
 
-Si el proyecto cambiara de naturaleza (una empresa detrás, planes de pago, publicidad), los textos habría que rehacerlos: están escritos para un portal sin ánimo comercial.
+Si el proyecto cambiara de naturaleza (una empresa detrás, planes de pago), los textos habría que rehacerlos: están escritos para un portal sin ánimo comercial. La publicidad de las guías ya está descrita, pero encenderla exige además identificar al titular: [adsense.md](adsense.md).

@@ -63,7 +63,7 @@ describe("versión inglesa", () => {
   it("los datos legales y los textos de la landing tienen las mismas entradas", () => {
     const [es, en] = [legalDataFor("es"), legalDataFor("en")];
     expect(en.infrastructureProviders.map((p) => [p.name, p.outsideEea])).toEqual(es.infrastructureProviders.map((p) => [p.name, p.outsideEea]));
-    expect(en.cookieInventory.map((c) => c.name)).toEqual(es.cookieInventory.map((c) => c.name));
+    for (const key of ["cookieInventory", "adCookies"] as const) expect(en[key].map((c) => c.name)).toEqual(es[key].map((c) => c.name));
     for (const key of ["storedData", "marketDataSources", "walletNetworks", "chainDataSources"] as const) {
       expect(en[key], key).toHaveLength(es[key].length);
     }

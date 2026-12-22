@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { legalDataFor } from "@/components/legal/legal-data-i18n";
 import { retention } from "@/components/legal/legal-data";
-import { H3, LegalEmail, OwnerLink, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
+import { ExternalLink, H3, LegalEmail, OwnerLink, P, Table, UL, type LegalSection } from "@/components/legal/legal-document";
 import { ownerDescriptionFor, routes, site } from "@/lib/site";
 
 /** Traducción de cortesía de `page.tsx`: mismas secciones, en el mismo orden y con los mismos ids. */
 
-const { aiProvider, chainDataSources, infrastructureProviders, marketDataSources, storedData } = legalDataFor("en");
+const { aiProvider, chainDataSources, infrastructureProviders, marketDataSources, pushServices, storedData } = legalDataFor("en");
 
 export const title = "Privacy policy";
 export const description = `What data ${site.name} processes, what for, on what legal basis, where it is stored, who it is shared with, how long it is kept and how to exercise your rights (GDPR and LOPDGDD).`;
@@ -106,7 +106,7 @@ export const sections: LegalSection[] = [
         <UL>
           <li>
             If you personalise your profile: the public name you choose, the public address of your profile, the frame you use
-            and those you have unlocked, and whether the profile is public or private. If you do not choose a name, the one on
+            and those you have unlocked, whether the profile is public or private, and which data you choose to show on it. If you do not choose a name, the one on
             your account or “User” is used; it is never taken from your email.
           </li>
           <li>
@@ -120,9 +120,11 @@ export const sections: LegalSection[] = [
           </li>
           <li>
             Your invite code. If you join through another person’s invite link, we store that they invited you, in order to
-            count it when you log your first transaction. The person who invites only sees how many people have started using
-            the app with their code, never who they are. The code travels in the link itself: we do not use cookies or browser
-            storage for this.
+            count it when you log your first transaction. The person who invites only sees how many people have joined with
+            their link and how many have started using the app, never who they are. Your invite link shows whoever opens it the
+            public name you have chosen or, failing that, your public address, even if your profile is private; if you have
+            chosen neither, it shows no name. The code travels in the link itself: we do not use cookies or browser storage for
+            this.
           </li>
         </UL>
         <H3>Preferences</H3>
@@ -133,9 +135,22 @@ export const sections: LegalSection[] = [
             language even before you sign in.
           </li>
           <li>
-            In your browser (not on our servers): the light or dark theme, your choice in the cookie notice and whether you
-            have dismissed the invitation to install the app. The details are in the{" "}
+            In your browser (not on our servers): the light or dark theme, your choice in the cookie notice, whether you
+            have dismissed the invitation to install the app, and whether you have turned on notifications on that device. The
+            details are in the{" "}
             <Link href={routes.legal.cookies}>Cookie policy</Link>.
+          </li>
+        </UL>
+        <H3>Notifications on your devices</H3>
+        <UL>
+          <li>
+            Only if you turn them on: the delivery address that your browser or Android gives each device, with its encryption
+            keys, the browser and operating system, the language and the date, which types of notification you have turned off and which ones
+            you have already been sent.
+          </li>
+          <li>
+            Notifications may name a recurring payment, a category, a merchant, a shared account or the person who added something
+            to it. <strong>They never include amounts, balances or totals</strong>, because they show on your lock screen.
           </li>
         </UL>
         <H3>Technical and security data</H3>
@@ -175,8 +190,9 @@ export const sections: LegalSection[] = [
           ))}
         </UL>
         <P>
-          It also stores, without any of your data, a temporary cache of market prices that expires on its own. The application
-          runs on Vercel server functions, also in the Frankfurt region.
+          It also stores, without any of your data, a temporary cache of market prices that expires on its own and how many
+          times a day each link in “Useful links” is clicked: only the total, never who clicked it. The application runs on
+          Vercel server functions, also in the Frankfurt region.
         </P>
       </>
     ),
@@ -188,7 +204,7 @@ export const sections: LegalSection[] = [
       <>
         <P>
           Your profile is <strong>private by default</strong>. Only if you make it public can anyone who has the link (at{" "}
-          {site.url}/u/ followed by the address you choose) see, exclusively:
+          {site.url}/u/ followed by the address you choose) see:
         </P>
         <UL>
           <li>your public name, your profile photo and the frame you use;</li>
@@ -197,11 +213,37 @@ export const sections: LegalSection[] = [
           <li>your invite code, so that anyone who visits it can join with it.</li>
         </UL>
         <P>
-          It never shows your email, amounts, merchants, categories, counters or internal identifiers. The page asks search
+          <strong>Your numbers are not shown unless you choose to show them.</strong> In your profile you can decide, one by
+          one, whether to show each of your accounts, your transactions with no account, your investments and the
+          cryptocurrencies in your wallets. Everything starts switched off. For whatever you switch on:
+        </P>
+        <UL>
+          <li>
+            anyone who is not signed in only sees the names: of your accounts and the categories you spend on, of your
+            investments and of your cryptocurrencies. No amounts, quantities or percentages;
+          </li>
+          <li>
+            anyone with a {site.name} account, and creating one is free, also sees the numbers: for each account, its balance,
+            its income and expenses, and the date, category and amount of each transaction; for your investments, what you
+            hold, how much and how it is doing; for your wallets, rounded amounts of each cryptocurrency and its networks;
+          </li>
+          <li>
+            the merchant or description of your transactions and your investment buys and sells are only shown if you switch
+            them on separately. Descriptions may contain other people’s names: bear this in mind before switching them on.
+          </li>
+        </UL>
+        <P>
+          It is read-only: nobody can change anything from your profile. If you show an account that you share with other
+          people, the transactions they add to it are also shown, without saying who added them.
+        </P>
+        <P>
+          It never shows your email, your notes, your receipt photos, the addresses or names of your wallets, or internal
+          identifiers of your account. The page asks search
           engines not to index it, but anyone who has the link can see and share it, and social networks or messaging apps may
           show a preview with your name and your photo. You can make it private again at any time: the page stops being visible
           in less than a minute, although the photo and the preview image may remain for a few minutes in the caches of
-          browsers, of the distribution network and of the social networks themselves.
+          browsers, of the distribution network and of the social networks themselves. Switching off any of the data works the same way. We
+          cannot take back what someone has already seen, copied or captured while it was public.
         </P>
       </>
     ),
@@ -242,8 +284,8 @@ export const sections: LegalSection[] = [
             ],
             [
               "Show your public profile to anyone who has the link. Optional and off by default.",
-              "Public name, photo, frame, badges, month you joined and invite code",
-              "Consent (art. 6(1)(a)), which you withdraw by making the profile private",
+              "Public name, photo, frame, badges, month you joined and invite code; and the accounts, investments and cryptocurrencies you choose to show",
+              "Consent (art. 6(1)(a)), which you withdraw by making the profile private or switching off each item",
             ],
             [
               "Share an account with the people you send the invite link to. Optional.",
@@ -254,6 +296,11 @@ export const sections: LegalSection[] = [
               "Invitations: count the people who join with your code and prevent abuse (new accounts only, once per account).",
               "Invite code and link between the two accounts",
               "Performance of the contract (art. 6(1)(b)) and legitimate interest in preventing abuse (art. 6(1)(f))",
+            ],
+            [
+              "Send you notifications: recurring payments, shared accounts, budgets, monthly summary, reminders and application news. Optional and off by default. Never used to promote other companies.",
+              "Delivery address and language of each device; the names that appear in the notification, without amounts",
+              "Consent (art. 6(1)(a)), which you can withdraw at any time, entirely or by type, in Settings",
             ],
             [
               "Look up market prices and exchange rates.",
@@ -284,7 +331,7 @@ export const sections: LegalSection[] = [
           that stores your data and that the impact on your privacy is minimal; you can object by writing to <LegalEmail />.
         </P>
         <P>
-          We do not use your data for advertising, we do not sell it and we do not make decisions based solely on automated
+          We do not use your account data for advertising, we do not sell it and we do not make decisions based solely on automated
           processing that produce legal effects concerning you or similarly significantly affect you (art. 22 GDPR). The
           categories suggested when a receipt is read are only suggestions that you confirm or change.
         </P>
@@ -304,6 +351,10 @@ export const sections: LegalSection[] = [
           remove someone who has already joined whenever you like.
         </P>
         <P>
+          <strong>If you make your profile public</strong>, whatever you choose to show can be seen by anyone who has the
+          link, as explained in “Public profile”.
+        </P>
+        <P>
           We do not disclose your data to third parties except where legally required. The following providers are involved in
           delivering the service; they process the data on our behalf as data processors (art. 28 GDPR) under their terms of
           service and data processing terms, or act independently where indicated:
@@ -321,6 +372,12 @@ export const sections: LegalSection[] = [
             processor under its commercial terms and its data processing agreement.
           </li>
           <li>
+            <strong>Services that deliver notifications</strong>, only if you turn them on. On the web, your browser’s:{" "}
+            {pushServices.web}. The notification reaches them encrypted and they cannot read it; they act independently, under your
+            browser’s terms. In the Android app, {pushServices.android}, which receives the identifier it assigns to the app on
+            your device and the text of the notification in order to deliver it, as a data processor under its terms.
+          </li>
+          <li>
             <strong>Market data sources</strong>: {marketDataSources.join("; ")}. Queries are made from our server and only
             contain asset and currency symbols: <strong>they do not receive any of your data</strong>, not even your IP address
             (they see the server’s).
@@ -335,8 +392,49 @@ export const sections: LegalSection[] = [
           </li>
         </UL>
         <P>
+          The links in “Useful links” take you to another company’s website, which processes your data under its own privacy
+          policy. We do not send it any of your data: referral links only carry our code.
+        </P>
+        <P>
           In addition, we may disclose data to judges, courts, the Public Prosecutor’s Office or the competent authorities when
           required by law.
+        </P>
+      </>
+    ),
+  },
+  {
+    id: "publicidad",
+    title: "Ads in the public guides",
+    content: (
+      <>
+        <P>
+          The public guides may show Google AdSense ads to people who visit them without being signed in. While you are signed
+          in, no advertising code is loaded, so <strong>nothing you store in {site.name}</strong> (your email, your
+          transactions, your investments or your wallets) reaches Google or the advertisers.
+        </P>
+        <UL>
+          <li>
+            <strong>What is processed:</strong> your IP address, cookie identifiers, browser and device data, the page you are
+            viewing and how you interact with the ad. Google and other third-party vendors use cookies to show ads based on your
+            previous visits to this site or to others.
+          </li>
+          <li>
+            <strong>Legal basis:</strong> your consent (art. 6(1)(a) GDPR), which a message asks for before the cookies are
+            used. You can reject it and still read the guide, or withdraw it at any time from “Cookie preferences” in the footer
+            of the guide.
+          </li>
+          <li>
+            <strong>Who receives it:</strong> Google Ireland Limited, which decides on that data as an independent controller,
+            and the vendors you accept in the message. They may process it outside the European Economic Area with the safeguards
+            described in the next section.
+          </li>
+        </UL>
+        <P>
+          Google explains how it uses this information on{" "}
+          <ExternalLink href="https://policies.google.com/technologies/partner-sites">its page for partner sites</ExternalLink>,
+          and you can turn off personalised ads in{" "}
+          <ExternalLink href="https://myadcenter.google.com/">My Ad Center</ExternalLink>. The list of cookies and their
+          duration is in the <Link href={routes.legal.cookies}>Cookie policy</Link>.
         </P>
       </>
     ),
@@ -360,6 +458,7 @@ export const sections: LegalSection[] = [
           <li>
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), only if you turn on AI reading.
           </li>
+          <li>The services that deliver notifications mentioned in the previous section, only if you turn them on.</li>
           <li>
             Some of the price sources and blockchain services mentioned in the previous section, which may be outside the EEA.
             They only receive asset symbols or public wallet addresses, never your name, your email or your IP.
@@ -401,6 +500,10 @@ export const sections: LegalSection[] = [
             <strong>Shared accounts</strong>: the account belongs to whoever created it. If they delete it, or delete their
             user account, it disappears for everyone. If you leave or delete your user account, your name is removed from it,
             but the transactions you added stay, because they are part of its records.
+          </li>
+          <li>
+            <strong>Notifications</strong>: the data of each device, until you turn them off on it, sign out or its browser stops
+            accepting them. We do not store the notifications sent, only which ones you have already been sent.
           </li>
           <li>
             <strong>Access codes</strong>: they expire after {retention.accessCodeMinutes} minutes and can only be used once.
@@ -462,7 +565,7 @@ export const sections: LegalSection[] = [
             <strong>Not to be subject to automated decisions</strong> with legal or significant effects (we do not make any).
           </li>
           <li>
-            <strong>Withdraw your consent</strong> to AI reading whenever you want, without affecting the lawfulness of prior
+            <strong>Withdraw your consent</strong> to AI reading or to notifications whenever you want, without affecting the lawfulness of prior
             processing.
           </li>
         </UL>
@@ -525,9 +628,10 @@ export const sections: LegalSection[] = [
           </li>
           <li>Passwords, if you create them, stored only as a hash with a resistant key derivation function.</li>
           <li>Signed session cookie, inaccessible to JavaScript (HttpOnly), with SameSite=Lax and marked as secure.</li>
-          <li>Strict content security policy: no third-party scripts or analytics tools are loaded.</li>
+          <li>Strict content security policy: no third-party scripts or analytics tools are loaded in the application.</li>
           <li>
-            Data isolation: every query is limited to the signed-in account; receipt photos are only served to their owner after
+            Data isolation: every query is limited to the signed-in account, except for what each person chooses to show on
+            their public profile, which is filtered on our server before it is sent; receipt photos are only served to their owner after
             checking the session, and the profile photo is only shown to other people if you make your profile public.
           </li>
           <li>

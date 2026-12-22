@@ -8,8 +8,9 @@ const FORBIDDEN_CHARS = new RegExp(
   "[\u0000-\u0020\u007F-\u009F\u00A0\u1680\u2000-\u200F\u2028\u2029\u202F\u205F\u3000\uFEFF]",
 );
 
-function isUnderApp(pathname: string): boolean {
-  return pathname === routes.app || pathname.startsWith(`${routes.app}/`);
+/** La zona privada y los perfiles públicos: quien crea su cuenta para ver uno vuelve a él. */
+function isAllowed(pathname: string): boolean {
+  return pathname === routes.app || pathname.startsWith(`${routes.app}/`) || pathname.startsWith("/u/");
 }
 
 /** Decodifica hasta `rounds` veces (para detectar variantes doble o triplemente codificadas). */
@@ -40,9 +41,10 @@ function looksHostile(variant: string): boolean {
 
 /**
  * Destino seguro tras iniciar sesión a partir de `?next=`.
- * Solo acepta rutas relativas del mismo origen dentro de `/app` (p. ej. "/app/movimientos?nuevo=gasto").
+ * Solo acepta rutas relativas del mismo origen dentro de `/app` (p. ej. "/app/movimientos?nuevo=gasto")
+ * o de un perfil público ("/u/ana").
  * Cualquier otra cosa (URL absoluta, "//evil.com", "/\\evil.com", "javascript:", variantes
- * codificadas, rutas fuera de /app o que escapan con "..") devuelve `routes.app`.
+ * codificadas, otras rutas o las que escapan con "..") devuelve `routes.app`.
  */
 export function safeNextPath(input: unknown): string {
   if (typeof input !== "string") return routes.app;
@@ -66,7 +68,7 @@ export function safeNextPath(input: unknown): string {
   if (url.username || url.password) return routes.app;
 
   // El pathname ya viene normalizado ("/app/../x" → "/x", "%2e%2e" incluido).
-  // Y cada variante decodificada, vuelta a normalizar, debe seguir dentro de /app
+  // Y cada variante decodificada, vuelta a normalizar, debe seguir en un sitio permitido
   // ("/app/..%2Fadmin" → "/app/../admin" → "/admin" se rechaza).
   const pathnameVariants = decodeVariants(url.pathname);
   if (!pathnameVariants || pathnameVariants.some(looksHostile)) return routes.app;
@@ -77,7 +79,7 @@ export function safeNextPath(input: unknown): string {
     } catch {
       return routes.app;
     }
-    if (!isUnderApp(variant) || !isUnderApp(normalized)) return routes.app;
+    if (!isAllowed(variant) || !isAllowed(normalized)) return routes.app;
   }
 
   return `${url.pathname}${url.search}${url.hash}`;

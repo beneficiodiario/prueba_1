@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { p2wpkh } from "@scure/btc-signer/payment.js";
 import { HDKey } from "@scure/bip32";
+import { existsSync } from "node:fs";
 import { toChecksumAddress, unitsToNumber } from "./encoding";
+import { getAdapter } from "./index";
+import { EVM_TOKENS, NATIVE_COINGECKO } from "./tokens";
 import { CHAINS, EVM_CHAIN_IDS, detectChains, validateEvmAddress, validateForChain } from "./validate";
 
 const ok = (chain: string, input: string) => validateForChain(chain, input).ok;
@@ -92,7 +95,8 @@ describe("EVM y EIP-55", () => {
 
   it("una dirección 0x es válida en todas las redes EVM", () => {
     expect(detectChains("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045")).toEqual(EVM_CHAIN_IDS);
-    expect(EVM_CHAIN_IDS).toEqual(["ethereum", "arbitrum", "optimism", "base", "polygon", "bsc"]);
+    expect(EVM_CHAIN_IDS.slice(0, 6)).toEqual(["ethereum", "arbitrum", "optimism", "base", "polygon", "bsc"]);
+    expect(EVM_CHAIN_IDS).toEqual(expect.arrayContaining(["avalanche", "hyperevm", "hedera", "cronos", "mantle", "sonic", "linea"]));
   });
 });
 
@@ -133,8 +137,37 @@ describe("Solana, XRP y Tron", () => {
     expect(detectChains("hola")).toEqual([]);
   });
 
-  it("todas las redes tienen metadatos coherentes", () => {
+  it("Hedera: id de cuenta 0.0.x (con o sin código de control) o dirección 0x…", () => {
+    expect(detectChains("0.0.7290960")).toEqual(["hedera"]);
+    expect(validateForChain("hedera", "0.0.7290960-abcde")).toEqual({ ok: true, normalized: "0.0.7290960", kind: "address" });
+    expect(ok("hedera", "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045")).toBe(true);
+    for (const bad of ["0.0.0", "0.0.012", "0.0.", "1.0.5", "0.0.5/../x"]) expect(ok("hedera", bad), bad).toBe(false);
+    const wrong = validateForChain("ethereum", "0.0.7290960");
+    expect(wrong.ok).toBe(false);
+    if (!wrong.ok) expect(wrong.reason).toMatch(/es de Hedera, no de Ethereum/);
+  });
+
+  it("todas las redes tienen metadatos coherentes, lector y precio de su moneda", () => {
     expect(new Set(CHAINS.map((c) => c.id)).size).toBe(CHAINS.length);
+    for (const c of CHAINS) {
+      const adapter = getAdapter(c.id);
+      expect([adapter?.name, adapter?.nativeSymbol], c.id).toEqual([c.name, c.nativeSymbol]);
+      expect(NATIVE_COINGECKO[c.id], c.id).toBeTruthy();
+      expect(c.explorer, c.id).toMatch(/^https:\/\/.+\{a\}$/);
+    }
+  });
+
+  it("las redes sin logo dibujado tienen su imagen en public/chains", () => {
+    const drawn = ["bitcoin", "ethereum", "arbitrum", "optimism", "base", "polygon", "bsc", "solana", "litecoin", "dogecoin", "xrp", "tron"];
+    for (const c of CHAINS) if (!drawn.includes(c.id)) expect(existsSync(`public/chains/${c.id}.webp`), c.id).toBe(true);
+  });
+
+  it("los tokens catalogados tienen contrato válido y sin repetir en su red", () => {
+    for (const [chain, tokens] of Object.entries(EVM_TOKENS)) {
+      expect(EVM_CHAIN_IDS).toContain(chain);
+      for (const tk of tokens) expect(validateEvmAddress(tk.contract), `${chain} ${tk.symbol}`).toMatchObject({ ok: true, normalized: tk.contract });
+      expect(new Set(tokens.map((tk) => tk.contract)).size, chain).toBe(tokens.length);
+    }
   });
 });
 

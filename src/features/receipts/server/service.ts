@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { assertAccountForUser } from "@/features/accounts/service";
+import { notifyOwnMovement } from "@/features/notifications/shared";
 import { getUserCategories } from "@/features/transactions/queries";
 import { DEFAULT_CATEGORIES, isDefaultCategoryId } from "@/lib/categories";
 import { tables, withUserLock } from "@/lib/db";
@@ -176,6 +177,7 @@ export async function saveScannedReceipt(userId: string, image: Uint8Array, rawF
         "You deleted this receipt while it was being saved. Scan it again if you need it.",
       ));
     }
+    notifyOwnMovement(userId, tx);
     return { receiptId, transactionId: tx.id };
   } catch (error) {
     // Compensación en orden inverso; los fallos de limpieza no ocultan el error original.

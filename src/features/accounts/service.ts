@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { CHART_COLORS } from "@/components/charts/palette";
 import { createFxConverter } from "@/features/transactions/queries";
+import { stopSharingLooseMovements } from "@/features/profile/server/store";
 import { kv, newId, tables, withUserLock, type KVOp } from "@/lib/db";
 import type { MoneyAccount, MoneyTransfer, Transaction } from "@/lib/db/schema";
 import { isISODate, todayISO } from "@/lib/dates";
@@ -187,10 +188,12 @@ export async function saveAccount(userId: string, id: string | null, input: unkn
 /**
  * Elimina una cuenta. Sus movimientos se conservan sin cuenta, y los traspasos con otras cuentas
  * también (para no descuadrarlas), sin el lado eliminado. Si estaba compartida, quienes se
- * habían unido pierden el acceso y el enlace pendiente deja de valer. La cuenta se borra al final: si algo
- * falla a medias, sigue existiendo y repetir el borrado termina el trabajo.
+ * habían unido pierden el acceso y el enlace pendiente deja de valer. Si su perfil público enseñaba
+ * los movimientos sin cuenta, deja de hacerlo (`stoppedSharing`): si no, saldrían también estos.
+ * La cuenta se borra al final: si algo falla a medias, sigue existiendo y repetir el borrado termina
+ * el trabajo.
  */
-export async function deleteAccount(userId: string, id: unknown): Promise<{ unlinked: number }> {
+export async function deleteAccount(userId: string, id: unknown): Promise<{ unlinked: number; stoppedSharing: boolean }> {
   const accountId = parseOrThrow(idSchema, id);
   return withUserLock(
     userId,
@@ -206,6 +209,7 @@ export async function deleteAccount(userId: string, id: unknown): Promise<{ unli
 
       const now = Date.now();
       const linked = transactions.filter((tx) => tx.accountId === accountId);
+      const stoppedSharing = linked.length > 0 && (await stopSharingLooseMovements(userId));
       const unlink = (side: string | null) => (side === accountId ? null : side);
       const ops: KVOp[] = [
         ...linked.map((tx) => tables.transactions.putOp(userId, { ...tx, accountId: null, updatedAt: now })),
@@ -222,7 +226,7 @@ export async function deleteAccount(userId: string, id: unknown): Promise<{ unli
         ...(heir ? [tables.accounts.putOp(userId, { ...heir, isDefault: true, updatedAt: now })] : []),
         tables.accounts.deleteOp(userId, accountId),
       ]);
-      return { unlinked: linked.length };
+      return { unlinked: linked.length, stoppedSharing };
     },
     { ttlMs: 30_000 },
   );

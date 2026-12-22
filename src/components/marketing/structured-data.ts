@@ -46,6 +46,7 @@ export function organizationJsonLd(lang: Lang = "es") {
 const FEATURES_ES = [
   "Acceso con un código enviado por correo, sin contraseña obligatoria",
   "Registro de gastos e ingresos",
+  "Importación de movimientos desde un CSV del banco",
   "Lectura de tickets por foto en el propio dispositivo",
   "Presupuestos y categorías",
   "Valor actual de criptomonedas, acciones y ETF",
@@ -57,6 +58,7 @@ const FEATURES_ES = [
 const FEATURES_EN = [
   "Sign in with a code sent by email, no password required",
   "Expense and income tracking",
+  "Transaction import from a bank CSV",
   "Receipt reading from a photo, on the device itself",
   "Budgets and categories",
   "Current value of cryptocurrencies, shares and ETFs",

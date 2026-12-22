@@ -3,12 +3,24 @@ import { freshUser } from "./fixtures";
 
 export const RECEIPT_PHOTO = "e2e/fixtures/ticket.jpg";
 
-/** Crea una cuenta por la API; el contexto que hace la petición queda con la sesión iniciada. */
+/** Visitante que no ha entrado en ninguna cuenta. */
+export const STORAGE_WITHOUT_SESSION = { cookies: [], origins: [] };
+
+/**
+ * Crea una cuenta por la API; el contexto que hace la petición queda con la sesión iniciada.
+ * Las altas están limitadas por minuto e IP: si otras pruebas las han agotado, espera lo que pide
+ * el servidor y lo intenta una vez más.
+ */
 export async function apiSignUp(request: APIRequestContext, tag: string) {
   const user = freshUser(tag);
-  const res = await request.post("/api/auth/sign-up/email", {
-    data: { name: user.name, email: user.email, password: user.password },
-  });
+  const signUp = () =>
+    request.post("/api/auth/sign-up/email", { data: { name: user.name, email: user.email, password: user.password } });
+  let res = await signUp();
+  if (res.status() === 429) {
+    const seconds = Number(res.headers()["x-retry-after"]) || 60;
+    await new Promise((resolve) => setTimeout(resolve, (seconds + 1) * 1000));
+    res = await signUp();
+  }
   expect(res.ok(), `alta de usuario (${res.status()})`).toBeTruthy();
   return user;
 }
@@ -57,4 +69,38 @@ export async function scanAndSaveReceipt(page: Page): Promise<void> {
   await expect(save).toBeVisible({ timeout: 100_000 });
   await save.click();
   await expect(page.getByRole("heading", { name: "Gasto guardado" })).toBeVisible({ timeout: 40_000 });
+}
+
+/**
+ * Sustituye el script de AdSense por uno de prueba: nada llega a Google. Imita lo que hace el real
+ * con el bloque (rellenarlo o marcarlo vacío) y con el mensaje de consentimiento. Devuelve las
+ * peticiones recibidas.
+ */
+export async function fakeAds(page: Page, status: "filled" | "unfilled" = "filled"): Promise<string[]> {
+  const requests: string[] = [];
+  await page.route(/googlesyndication\.com|doubleclick\.net|googleadservices\.com/, async (route) => {
+    requests.push(route.request().url());
+    await route.fulfill({
+      contentType: "text/javascript",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: `
+        const unit = document.querySelector("ins.adsbygoogle");
+        unit.dataset.adStatus = "${status}";
+        if ("${status}" === "filled") {
+          const frame = document.createElement("iframe");
+          frame.title = "Anuncio de prueba";
+          frame.srcdoc = "<body style='margin:0;display:grid;place-items:center;height:100vh;background:#cbd5e1;font:16px sans-serif'>Anuncio de prueba</body>";
+          frame.style.cssText = "width:100%;height:280px;border:0";
+          unit.append(frame);
+        }
+        const fc = (window.googlefc ??= {});
+        fc.showRevocationMessage = () => { document.documentElement.dataset.adChoices = "open"; };
+        const run = (item) => (typeof item === "function" ? item() : item.CONSENT_API_READY?.());
+        const queue = fc.callbackQueue ?? [];
+        fc.callbackQueue = { push: run };
+        queue.forEach(run);
+      `,
+    });
+  });
+  return requests;
 }

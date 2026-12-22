@@ -3,6 +3,7 @@ import { z } from "zod";
 import { newId, tables, type UserLockScope } from "@/lib/db";
 import type { Transaction } from "@/lib/db/schema";
 import { isISODate } from "@/lib/dates";
+import { foldText } from "@/lib/fold";
 import { activateReferralOnFirstMovement } from "@/features/profile/server/activation";
 import { ApiError } from "./api";
 import { tr } from "./i18n";
@@ -160,14 +161,6 @@ export interface TransactionFilter {
   search?: string;
   limit?: number;
   offset?: number;
-}
-
-/** Texto en minúsculas y sin tildes, para comparar ("Café Álvaro" → "cafe alvaro"). */
-export function foldText(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLocaleLowerCase("es-ES");
 }
 
 /**

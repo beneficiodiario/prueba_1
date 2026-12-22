@@ -189,17 +189,39 @@ export async function jsonRpc<T>(url: string, method: string, params: unknown, t
   return res.result as T;
 }
 
-/** Lote JSON-RPC; devuelve los resultados en el orden de las llamadas (null si esa llamada falló). */
+/** El contrato rechaza la llamada: es su respuesta definitiva, no un fallo del nodo. */
+const isRevert = (code: number, message: string) => code === 3 || /revert/i.test(message);
+
+/**
+ * Lote JSON-RPC; devuelve los resultados en el orden de las llamadas (null si el contrato la rechaza).
+ * Si el nodo deja alguna sin responder (límite de peticiones, lote cortado) lanza: un saldo que no se
+ * ha podido leer no es un saldo a cero.
+ */
 export async function jsonRpcBatch<T>(url: string, calls: { method: string; params: unknown }[], timeoutMs?: number): Promise<(T | null)[]> {
   if (calls.length === 0) return [];
   const body = calls.map((c, i) => ({ jsonrpc: "2.0", id: i, method: c.method, params: c.params }));
   const res = await fetchJson<RpcResponse<T>[]>(url, { body, timeoutMs });
   if (!Array.isArray(res)) throw new Error("Respuesta no válida");
-  const out: (T | null)[] = calls.map(() => null);
-  for (const item of res) {
-    if (typeof item?.id === "number" && item.id >= 0 && item.id < calls.length && !item.error && item.result !== undefined) {
-      out[item.id] = item.result;
+  const byId = new Map(res.map((item) => [item?.id, item]));
+  return calls.map((_, i) => {
+    const item = byId.get(i);
+    if (item?.error) {
+      if (isRevert(item.error.code, item.error.message)) return null;
+      throw new RpcError(item.error.code, item.error.message);
     }
-  }
-  return out;
+    if (item?.result === undefined) throw new Error("Respuesta incompleta");
+    return item.result;
+  });
+}
+
+/** Como `jsonRpcBatch`, para nodos sin lotes: una petición por llamada. */
+export async function jsonRpcEach<T>(url: string, calls: { method: string; params: unknown }[], timeoutMs?: number): Promise<(T | null)[]> {
+  return Promise.all(
+    calls.map((c) =>
+      jsonRpc<T>(url, c.method, c.params, timeoutMs).catch((error: unknown) => {
+        if (error instanceof RpcError && isRevert(error.code, error.message)) return null;
+        throw error;
+      }),
+    ),
+  );
 }

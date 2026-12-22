@@ -3,7 +3,7 @@ import { guides } from "@/components/marketing/guides";
 import { legal, routes, site } from "@/lib/site";
 
 /** Última vez que cambió el contenido de la portada. Cámbiala al editarla, no en cada despliegue. */
-const HOME_UPDATED = "2026-12-15";
+const HOME_UPDATED = "2026-12-22";
 
 /**
  * Todas las URL públicas e indexables. Ni la zona privada (/app) ni las pantallas

@@ -4,6 +4,7 @@ import { createTransaction } from "@/server/transactions";
 import { createTestUser, kv, setupTestDb } from "@/test/db";
 import { FRAMES, FRAME_UNLOCKS_OPEN, frameState, shownFrame } from "../catalog";
 import { profileKey } from "./keys";
+import { findReferrer } from "./referrals";
 import { claimFrame, getHeaderProfile, getProfileOverview, getPublicProfile, updateProfile } from "./service";
 
 const account = { name: "Ana Pérez", email: "ana@example.test" };
@@ -68,6 +69,7 @@ describe("marcos sin lanzar: todo lo que no es gratis sale como «Próximamente�
     expect((await getHeaderProfile(userId)).frameId).toBe("cian");
     expect((await getProfileOverview(userId, account)).profile.frameId).toBe("cian");
     expect((await getPublicProfile("con-navidad"))?.frameId).toBe("cian");
+    expect((await findReferrer("con-navidad"))?.profile?.frameId).toBe("cian");
     expect((await kv.get<{ frameId: string }>(key))?.frameId).toBe("navidad");
   });
 });

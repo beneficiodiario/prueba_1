@@ -13,6 +13,8 @@ import {
   inviteUrl,
   invitedLabel,
   normalizeHandleInput,
+  normalizeInviteKey,
+  pendingLabel,
   profileFormChanges,
   parseReferralParam,
   photoFileError,
@@ -130,6 +132,25 @@ describe("enlaces y referidos", () => {
     expect(registerWithRef("abcdefgh")).toBe("/registro?ref=abcdefgh");
     expect(withReferral("/login?next=%2Fapp%2Fperfil", "abcdefgh")).toBe("/login?next=%2Fapp%2Fperfil&ref=abcdefgh");
     expect(withReferral("/login", null)).toBe("/login");
+    // El ancla va siempre al final.
+    expect(withReferral("/#como-funciona", "abcdefgh")).toBe("/?ref=abcdefgh#como-funciona");
+    expect(withReferral("/#", "abcdefgh")).toBe("/?ref=abcdefgh#");
+  });
+
+  it("entiende el enlace, la @dirección o el código de quien invita", () => {
+    for (const written of ["ana.p", " @Ana.P ", "https://app.example.test/u/ana.p", "app.example.test/r/ana.p/?utm_source=x#y"]) {
+      expect(normalizeInviteKey(written), written).toBe("ana.p");
+    }
+    expect(normalizeInviteKey("ABCDEFGH")).toBe("abcdefgh");
+    for (const wrong of ["", "  ", "ana p", "https://app.example.test/", "https://app.example.test/r/", "a".repeat(301), 7, null, undefined, {}]) {
+      expect(normalizeInviteKey(wrong), String(wrong)).toBeNull();
+    }
+  });
+
+  it("dice cuántas personas se han registrado sin empezar", () => {
+    expect(pendingLabel(1)).toMatch(/^1 persona se ha registrado/);
+    expect(pendingLabel(3)).toMatch(/^3 personas se han registrado/);
+    expect(pendingLabel(3, "en")).toMatch(/^3 people/);
   });
 
   it("solo acepta códigos con formato", () => {
