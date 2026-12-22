@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { kv, LockTimeoutError, tables, withUserLock } from "@/lib/db";
 import { listAccounts } from "@/features/accounts/service";
+import { ASSET_KINDS } from "@/features/investments/types";
 import { addDays, dateInTimeZone, todayISO } from "@/lib/dates";
 import { legal } from "@/lib/site";
 import { ApiError, parseOrThrow } from "@/server/api";
@@ -19,7 +20,16 @@ import {
   type ProfileUpdateInput,
   type PublicProfile,
 } from "../types";
-import { applyShareChange, LOOSE_ACCOUNT_ID, MAX_SHARED_ACCOUNTS, type ShareSettings } from "../share";
+import {
+  applyShareChange,
+  LOOSE_ACCOUNT_ID,
+  MAX_SHARED_ACCOUNTS,
+  MAX_SHARED_WALLETS,
+  sharesWallet,
+  type Shareable,
+  type ShareChange,
+  type ShareSettings,
+} from "../share";
 import { avatarKey, handleKey, invitedByKey, profileKey, referralCodeKey } from "./keys";
 import { forgetPublic, publicAvatarCache, publicProfileCache } from "./public-cache";
 import { countReferrals, inviteNameOf, isNewAccount } from "./referrals";
@@ -38,11 +48,13 @@ import {
   type StoredProfile,
 } from "./store";
 
+const switches = (max: number) => z.record(z.string().max(64), z.boolean()).refine((v) => Object.keys(v).length <= max);
+
 /*
  * Servidor del perfil. Coste en órdenes de Redis:
  *  - cabecera de la app (`getHeaderProfile`): 1 (GET del perfil);
- *  - página del perfil (`getProfileOverview`): 7 (perfil, movimientos, cuentas, y HLEN/HVALS de
- *    operaciones, wallets, presupuestos e invitaciones); +1 en una cuenta nueva; +3-4 la primera vez (crea el perfil y
+ *  - página del perfil (`getProfileOverview`): 8 (perfil, movimientos, cuentas, activos, wallets, y
+ *    HLEN/HVALS de operaciones, presupuestos e invitaciones); +1 en una cuenta nueva; +3-4 la primera vez (crea el perfil y
  *    su código) y +4 cuando se consigue un marco (cerrojo, lectura, escritura, soltar cerrojo);
  *  - perfil público (`getPublicProfile`): 2 (dirección → id, perfil); su foto, otras 2. Ambos
  *    pasan por una caché en memoria de 45 s (también para direcciones que no existen, ver
@@ -110,11 +122,11 @@ const updateSchema = z
     share: z
       .object(
         {
-          accounts: z.record(z.string().max(64), z.boolean()).refine((v) => Object.keys(v).length <= MAX_SHARED_ACCOUNTS).optional(),
+          accounts: switches(MAX_SHARED_ACCOUNTS).optional(),
           concepts: z.boolean().optional(),
-          investments: z.boolean().optional(),
+          investments: z.partialRecord(z.enum(ASSET_KINDS), z.boolean()).optional(),
           operations: z.boolean().optional(),
-          wallets: z.boolean().optional(),
+          wallets: switches(MAX_SHARED_WALLETS).optional(),
         },
         { error: () => tr("Valor no válido.", "Invalid value.") },
       )
@@ -137,16 +149,16 @@ function toMyProfile(stored: StoredProfile, account: { name: string }): MyProfil
 interface Activity {
   metrics: Metrics;
   pendingReferrals: number;
-  /** Tiene movimientos que no están en ninguna cuenta. */
-  looseMovements: boolean;
+  shareable: Omit<Shareable, "accounts">;
 }
 
-/** Métricas de los hitos: hábitos, nunca importes. 5 órdenes. */
+/** Métricas de los hitos: hábitos, nunca importes; y lo que puede enseñar. 6 órdenes. */
 async function loadActivity(userId: string): Promise<Activity> {
-  const [transactions, inversiones, wallets, presupuestos, referidos] = await Promise.all([
+  const [transactions, inversiones, assets, wallets, presupuestos, referidos] = await Promise.all([
     tables.transactions.all(userId),
     tables.investmentOps.count(userId),
-    tables.wallets.count(userId),
+    tables.assets.all(userId),
+    tables.wallets.all(userId),
     tables.budgets.count(userId),
     countReferrals(userId),
   ]);
@@ -166,12 +178,16 @@ async function loadActivity(userId: string): Promise<Activity> {
       dias: days.size,
       meses: months.size,
       inversiones,
-      wallets,
+      wallets: wallets.length,
       presupuestos,
       referidos: referidos.active,
     },
     pendingReferrals: referidos.pending,
-    looseMovements: transactions.some((tx) => !tx.accountId),
+    shareable: {
+      looseMovements: transactions.some((tx) => !tx.accountId),
+      investments: ASSET_KINDS.filter((kind) => assets.some((a) => a.kind === kind)),
+      wallets: wallets.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)).map(({ id, label, chain, address }) => ({ id, label, chain, address })),
+    },
   };
 }
 
@@ -199,7 +215,7 @@ async function persistUnlocked(userId: string, frames: FrameId[]): Promise<Store
 }
 
 export async function getProfileOverview(userId: string, account: { name: string; email: string }): Promise<ProfileOverview> {
-  const [stored, { metrics, pendingReferrals, looseMovements }, accounts] = await Promise.all([readProfile(userId), loadActivity(userId), listAccounts(userId)]);
+  const [stored, { metrics, pendingReferrals, shareable }, accounts] = await Promise.all([readProfile(userId), loadActivity(userId), listAccounts(userId)]);
   let profile = await ensureProfile(userId, stored);
   const reached = reachedMilestones(metrics).map((m) => m.frameId);
   const newlyUnlocked = reached.filter((f) => !profile.unlocked.includes(f));
@@ -227,12 +243,7 @@ export async function getProfileOverview(userId: string, account: { name: string
     referrals: metrics.referidos,
     pendingReferrals,
     canClaimInvite: await canClaimInvite(userId, profile.memberSince),
-    shareable: {
-      accounts: accounts.map(({ id, name, kind, color }) => ({ id, name, kind, color })),
-      looseMovements,
-      investments: metrics.inversiones > 0,
-      wallets: metrics.wallets > 0,
-    },
+    shareable: { ...shareable, accounts: accounts.map(({ id, name, kind, color }) => ({ id, name, kind, color })) },
     newlyUnlocked,
   };
 }
@@ -288,11 +299,17 @@ async function claimHandle(userId: string, handle: string): Promise<void> {
   });
 }
 
-/** Solo sus propias cuentas: un id que no es suyo (o de una cuenta que ya borró) se descarta. */
-async function ownShareSettings(userId: string, share: ShareSettings): Promise<ShareSettings> {
-  if (share.accounts.length === 0) return share;
-  const own = new Set([LOOSE_ACCOUNT_ID, ...(await listAccounts(userId)).map((a) => a.id)]);
-  return { ...share, accounts: share.accounts.filter((id) => own.has(id)) };
+/** Aplica el cambio dejando solo sus propias cuentas y wallets: un id que no es suyo (o que ya borró) se descarta. */
+async function changeShare(userId: string, share: ShareSettings, change: ShareChange): Promise<ShareSettings> {
+  const [accounts, wallets] = await Promise.all([listAccounts(userId), tables.wallets.all(userId)]);
+  const ownAccounts = new Set([LOOSE_ACCOUNT_ID, ...accounts.map((a) => a.id)]);
+  const ownWallets = wallets.map((w) => w.id);
+  const next = applyShareChange({ ...share, wallets: ownWallets.filter((id) => sharesWallet(share, id)) }, change);
+  return {
+    ...next,
+    accounts: next.accounts.filter((id) => ownAccounts.has(id)),
+    wallets: next.wallets.filter((id) => ownWallets.includes(id)),
+  };
 }
 
 export async function updateProfile(userId: string, account: { name: string; email: string }, input: ProfileUpdateInput): Promise<MyProfile> {
@@ -328,7 +345,7 @@ export async function updateProfile(userId: string, account: { name: string; ema
       }
       next.isPublic = false;
     }
-    if (data.share) next.share = await ownShareSettings(userId, applyShareChange(current.share, data.share));
+    if (data.share) next.share = await changeShare(userId, current.share, data.share);
     // Al hacerlo público se fija el nombre que se enseña (el de la cuenta si no ha elegido otro).
     if (next.isPublic && !next.displayName) next.displayName = resolveDisplayName(null, account.name);
 

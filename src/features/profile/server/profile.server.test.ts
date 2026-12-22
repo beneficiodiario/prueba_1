@@ -629,7 +629,7 @@ describe("baja y exportación", () => {
       referralCode: expect.stringMatching(/^[a-hj-np-z2-9]{8}$/),
       joinedWithInvitation: true,
       referrals: { counted: 0, total: 1 },
-      publicData: { accounts: [], concepts: false, investments: false, operations: false, wallets: false },
+      publicData: { accounts: [], concepts: false, investments: [], operations: false, wallets: [] },
     });
     const text = JSON.stringify(json.profile);
     expect(text).not.toContain(referrer);
@@ -638,7 +638,7 @@ describe("baja y exportación", () => {
 });
 
 describe("coste en órdenes", () => {
-  it("cabecera: 1; perfil público: 2; foto pública: 2; página del perfil: 7 (8 en una cuenta nueva)", async () => {
+  it("cabecera: 1; perfil público: 2; foto pública: 2; página del perfil: 8 (9 en una cuenta nueva)", async () => {
     clearPublicCaches();
     const userId = await publicUser("medida");
     await setAvatar(userId, await photoWithExif());
@@ -646,10 +646,10 @@ describe("coste en órdenes", () => {
     expect((await countCommands(() => getHeaderProfile(userId))).calls).toHaveLength(1);
     expect((await countCommands(() => getPublicProfile("medida"))).calls).toHaveLength(2);
     expect((await countCommands(() => getPublicAvatar("medida"))).calls).toHaveLength(2);
-    expect((await countCommands(() => getProfileOverview(userId, account))).calls).toHaveLength(8);
+    expect((await countCommands(() => getProfileOverview(userId, account))).calls).toHaveLength(9);
     const raw = await kv.get<Record<string, unknown>>(profileKey(userId));
     await kv.set(profileKey(userId), { ...raw, memberSince: "2025-01" });
-    expect((await countCommands(() => getProfileOverview(userId, account))).calls).toHaveLength(7);
+    expect((await countCommands(() => getProfileOverview(userId, account))).calls).toHaveLength(8);
     expect((await countCommands(() => getPublicProfile("no-existe"))).calls).toHaveLength(1);
     expect((await countCommands(() => getPublicProfile("NO VALE"))).calls).toHaveLength(0);
   });
