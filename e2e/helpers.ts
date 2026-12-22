@@ -6,12 +6,21 @@ export const RECEIPT_PHOTO = "e2e/fixtures/ticket.jpg";
 /** Visitante que no ha entrado en ninguna cuenta. */
 export const STORAGE_WITHOUT_SESSION = { cookies: [], origins: [] };
 
-/** Crea una cuenta por la API; el contexto que hace la petición queda con la sesión iniciada. */
+/**
+ * Crea una cuenta por la API; el contexto que hace la petición queda con la sesión iniciada.
+ * Las altas están limitadas por minuto e IP: si otras pruebas las han agotado, espera lo que pide
+ * el servidor y lo intenta una vez más.
+ */
 export async function apiSignUp(request: APIRequestContext, tag: string) {
   const user = freshUser(tag);
-  const res = await request.post("/api/auth/sign-up/email", {
-    data: { name: user.name, email: user.email, password: user.password },
-  });
+  const signUp = () =>
+    request.post("/api/auth/sign-up/email", { data: { name: user.name, email: user.email, password: user.password } });
+  let res = await signUp();
+  if (res.status() === 429) {
+    const seconds = Number(res.headers()["x-retry-after"]) || 60;
+    await new Promise((resolve) => setTimeout(resolve, (seconds + 1) * 1000));
+    res = await signUp();
+  }
   expect(res.ok(), `alta de usuario (${res.status()})`).toBeTruthy();
   return user;
 }
