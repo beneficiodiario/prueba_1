@@ -7,7 +7,7 @@ import { addDays, dateInTimeZone, todayISO } from "@/lib/dates";
 import { legal } from "@/lib/site";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { currentLang, tr } from "@/server/i18n";
-import { DEFAULT_FRAME, FRAMES, MILESTONES, findFrame, frameState, isFrameId, isSeasonOpen, milestoneText, reachedMilestones, type FrameId, type Metrics } from "../catalog";
+import { DEFAULT_FRAME, FRAMES, FRAME_UNLOCKS_OPEN, MILESTONES, findFrame, frameState, isFrameId, isSeasonOpen, milestoneText, reachedMilestones, shownFrame, type FrameId, type Metrics } from "../catalog";
 import {
   HANDLE_RE,
   MAX_DISPLAY_NAME,
@@ -138,7 +138,7 @@ function toMyProfile(stored: StoredProfile, account: { name: string }): MyProfil
     displayName: resolveDisplayName(stored, account.name),
     handle: stored.handle,
     isPublic: stored.isPublic,
-    frameId: stored.frameId,
+    frameId: shownFrame(stored.frameId, FRAME_UNLOCKS_OPEN),
     avatarVersion: stored.avatarVersion,
     referralCode: stored.referralCode ?? "",
     inviteName: inviteNameOf(stored),
@@ -239,12 +239,13 @@ export async function getProfileOverview(userId: string, account: { name: string
         frameId: m.frameId,
       };
     }),
-    frames: FRAMES.map((f) => ({ id: f.id, state: frameState(f, unlocked, today) })),
+    frames: FRAMES.map((f) => ({ id: f.id, state: frameState(f, unlocked, today, FRAME_UNLOCKS_OPEN) })),
     referrals: metrics.referidos,
     pendingReferrals,
     canClaimInvite: await canClaimInvite(userId, profile.memberSince),
     shareable: { ...shareable, accounts: accounts.map(({ id, name, kind, color }) => ({ id, name, kind, color })) },
-    newlyUnlocked,
+    // Sin lanzar, lo conseguido se guarda igual pero no se celebra: aún no se puede usar.
+    newlyUnlocked: FRAME_UNLOCKS_OPEN ? newlyUnlocked : [],
   };
 }
 
@@ -325,7 +326,7 @@ export async function updateProfile(userId: string, account: { name: string; ema
 
     if (data.frameId !== undefined && data.frameId !== current.frameId) {
       const frame = findFrame(data.frameId);
-      if (!frame || frameState(frame, new Set(current.unlocked), todayISO()) !== "disponible") {
+      if (!frame || frameState(frame, new Set(current.unlocked), todayISO(), FRAME_UNLOCKS_OPEN) !== "disponible") {
         const msg = tr("Ese marco aún no es tuyo.", "That frame isn’t yours yet.");
         throw new ApiError(400, msg, { frameId: msg });
       }
@@ -369,6 +370,7 @@ export async function claimFrame(userId: string, frameId: FrameId): Promise<void
   const frame = typeof frameId === "string" ? findFrame(frameId) : undefined;
   if (!frame) throw new ApiError(400, tr("Ese marco no existe.", "That frame doesn’t exist."));
   if (frame.unlock.type !== "season") throw new ApiError(400, tr("Ese marco no se puede reclamar.", "That frame can’t be claimed."));
+  if (!FRAME_UNLOCKS_OPEN) throw new ApiError(409, tr("Este marco aún no está disponible. Próximamente.", "This frame isn’t available yet. Coming soon."));
   if (!isSeasonOpen(frame.unlock, todayISO())) throw new ApiError(409, tr("Este evento no está abierto ahora. Vuelve en sus fechas.", "This event isn’t open right now. Come back when it is."));
   await persistUnlocked(userId, [frame.id]);
 }
@@ -443,7 +445,7 @@ async function loadPublic(handle: string): Promise<CachedPublic | null> {
     profile: {
       handle: profile.handle!,
       displayName: profile.displayName,
-      frameId: profile.frameId,
+      frameId: shownFrame(profile.frameId, FRAME_UNLOCKS_OPEN),
       avatarVersion: profile.avatarVersion,
       referralCode: profile.referralCode!,
       badgeIds: MILESTONES.filter((m) => unlocked.has(m.frameId)).map((m) => m.id),
@@ -481,5 +483,5 @@ async function loadPublicAvatar(handle: string): Promise<{ version: number; byte
 
 export async function getHeaderProfile(userId: string): Promise<HeaderProfile> {
   const profile = await readProfile(userId);
-  return { frameId: profile?.frameId ?? DEFAULT_FRAME, avatarVersion: profile?.avatarVersion ?? null };
+  return { frameId: shownFrame(profile?.frameId ?? DEFAULT_FRAME, FRAME_UNLOCKS_OPEN), avatarVersion: profile?.avatarVersion ?? null };
 }

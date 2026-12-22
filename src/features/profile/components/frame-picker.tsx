@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Gift, Lock, Sparkles, Store } from "lucide-react";
+import { Check, Clock, Gift, Lock, Sparkles } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Sheet } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -24,7 +24,7 @@ export interface FramePickerProps {
 
 const STATE_ICON: Partial<Record<FrameState, typeof Lock>> = {
   bloqueado: Lock,
-  proximamente: Store,
+  proximamente: Clock,
   reclamable: Sparkles,
 };
 
@@ -50,13 +50,17 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
         const items = FRAMES.filter((f) => f.group === group.id);
         if (items.length === 0) return null;
         const headingId = `marcos-${group.id}`;
+        const allSoon = items.every((f) => stateOf(f.id) === "proximamente");
         return (
           <section key={group.id} aria-labelledby={headingId}>
             <div className="mb-3 px-1">
               <h3 id={headingId} className="font-display text-base font-bold text-fg">
                 {t(group.title, group.titleEn)}
               </h3>
-              <p className="text-sm text-fg-muted">{t(group.hint, group.hintEn)}</p>
+              <p className="text-sm text-fg-muted">
+                {t(group.hint, group.hintEn)}
+                {allSoon && t(" Próximamente.", " Coming soon.")}
+              </p>
             </div>
             <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {items.map((frame) => {
@@ -96,7 +100,7 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
                         {Icon && <Icon aria-hidden className="size-3.5 shrink-0" />}
                         {status}
                       </span>
-                      {!usable && <span className="sr-only">{t(". Ver cómo conseguirlo", ". See how to get it")}</span>}
+                      {!usable && <span className="sr-only">{t(". Ver detalles", ". See details")}</span>}
                     </button>
                   </li>
                 );

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui";
 import type { ActionResult } from "@/lib/result";
 import { claimFrameAction, removeAvatarAction, updateProfileAction } from "../actions";
-import { findFrame, frameName, type FrameId } from "../catalog";
+import { FRAME_UNLOCKS_OPEN, findFrame, frameName, type FrameId } from "../catalog";
 import { applyShareChange, sharesSomething, type ShareChange } from "../share";
 import { MAX_DISPLAY_NAME, avatarUrl, type MyProfile, type ProfileOverview, type ProfileUpdateInput } from "../types";
 import {
@@ -483,10 +483,15 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
             {t("Marcos", "Frames")}
           </h2>
           <p className="text-sm text-fg-muted">
-            {t(
-              "Toca uno disponible para ponértelo. Los demás te dicen cómo conseguirlos.",
-              "Tap an available one to use it. The others tell you how to get them.",
-            )}
+            {FRAME_UNLOCKS_OPEN
+              ? t(
+                  "Toca uno disponible para ponértelo. Los demás te dicen cómo conseguirlos.",
+                  "Tap an available one to use it. The others tell you how to get them.",
+                )
+              : t(
+                  "Toca uno gratis para ponértelo. Los demás llegarán próximamente.",
+                  "Tap a free one to use it. The rest are coming soon.",
+                )}
           </p>
         </div>
         <FramePicker
@@ -508,10 +513,15 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
             {t("Hitos", "Milestones")}
           </h2>
           <p className="text-sm text-fg-muted">
-            {t(
-              "Cuentan lo que haces, nunca cuánto dinero. Cada uno te da un marco.",
-              "They track what you do, never how much money. Each one earns you a frame.",
-            )}
+            {FRAME_UNLOCKS_OPEN
+              ? t(
+                  "Cuentan lo que haces, nunca cuánto dinero. Cada uno te da un marco.",
+                  "They track what you do, never how much money. Each one earns you a frame.",
+                )
+              : t(
+                  "Cuentan lo que haces, nunca cuánto dinero. Sus marcos llegarán próximamente.",
+                  "They track what you do, never how much money. Their frames are coming soon.",
+                )}
           </p>
         </div>
         <ul className="flex flex-col gap-2">
@@ -538,7 +548,13 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
                     </div>
                     <p className="text-sm text-fg-muted">
                       {m.description}
-                      {frame && <span className="text-fg-subtle">{t(` Marco «${frame.name}».`, ` “${frameName(frame, lang)}” frame.`)}</span>}
+                      {frame && (
+                        <span className="text-fg-subtle">
+                          {FRAME_UNLOCKS_OPEN
+                            ? t(` Marco «${frame.name}».`, ` “${frameName(frame, lang)}” frame.`)
+                            : t(` Marco «${frame.name}», próximamente.`, ` “${frameName(frame, lang)}” frame, coming soon.`)}
+                        </span>
+                      )}
                     </p>
                     {!m.done && (
                       <ProgressBar

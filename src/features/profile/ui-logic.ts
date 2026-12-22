@@ -184,6 +184,7 @@ export function frameHowTo(
 ): string {
   const t = translator(lang);
   const unlock = frame.unlock;
+  const soon = state === "proximamente";
   switch (unlock.type) {
     case "free":
       return t("Gratis para todo el mundo.", "Free for everyone.");
@@ -191,11 +192,13 @@ export function frameHowTo(
       const m = MILESTONES.find((p) => p.id === unlock.milestoneId);
       if (!m) return t("Se consigue al completar un hito.", "Earned by completing a milestone.");
       const text = milestoneText(m, lang);
+      if (soon) return t(`Se conseguirá con el hito «${text.title}». Próximamente.`, `You’ll earn it with the “${text.title}” milestone. Coming soon.`);
       if (state === "disponible") return t(`Conseguido con el hito «${text.title}».`, `Earned with the “${text.title}” milestone.`);
       const current = progress.find((p) => p.id === m.id)?.current ?? 0;
       return t(`${text.description} Llevas ${current} de ${m.goal}.`, `${text.description} You’re at ${current} of ${m.goal}.`);
     }
     case "season": {
+      if (soon) return t("Se podrá conseguir durante su evento. Próximamente.", "You’ll be able to get it during its event. Coming soon.");
       const until = formatMonthDay(unlock.to, lang);
       if (state === "disponible") return t("Lo conseguiste en un evento. Es tuyo para siempre.", "You got it during an event. It’s yours for good.");
       if (state === "reclamable") return t(`Evento abierto: consíguelo antes del ${until} y será tuyo para siempre.`, `Event open: get it by ${until} and it’s yours for good.`);
@@ -205,6 +208,7 @@ export function frameHowTo(
       );
     }
     case "gift":
+      if (soon) return t("Lo regalará BeneficioDiario en ocasiones especiales. Próximamente.", "BeneficioDiario will give it out on special occasions. Coming soon.");
       return state === "disponible"
         ? t("Un regalo de BeneficioDiario.", "A gift from BeneficioDiario.")
         : t(
