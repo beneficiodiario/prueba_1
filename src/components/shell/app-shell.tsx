@@ -18,10 +18,11 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { useReducedMotion } from "@/components/motion";
 import type { Lang } from "@/lib/i18n";
 import { useRememberLanguage } from "@/components/i18n/use-remember-language";
 import { useI18n } from "@/components/i18n/provider";

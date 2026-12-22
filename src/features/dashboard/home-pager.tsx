@@ -2,7 +2,8 @@
 
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { animate, motion, useDragControls, useMotionValue, useReducedMotion, type PanInfo } from "motion/react";
+import { animate, motion, useDragControls, useMotionValue, type PanInfo } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 

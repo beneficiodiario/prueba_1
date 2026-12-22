@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Camera, Check } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, buttonClasses } from "@/components/ui";
 import { formatMonthLabel, isOtherMonth } from "@/features/transactions/period";

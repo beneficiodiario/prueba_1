@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, Input } from "@/components/ui";
 import { CodeStep } from "./code-step";

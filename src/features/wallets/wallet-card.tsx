@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Copy, Ellipsis, ExternalLink, Pencil, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, IconButton, Menu, Switch, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";

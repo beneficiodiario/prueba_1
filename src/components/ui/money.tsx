@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { DEFAULT_CURRENCY, formatMoney, formatPercent } from "@/lib/money";

@@ -43,7 +43,7 @@ export function InvestDemo() {
       </div>
 
       <SegmentedControl
-        className="mt-4"
+        className="mt-4 max-[359px]:[&>button]:px-2"
         fullWidth
         size="sm"
         ariaLabel={t("Activo de ejemplo", "Sample asset")}

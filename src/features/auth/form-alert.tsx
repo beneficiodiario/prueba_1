@@ -1,8 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { CircleAlert, CircleCheck, Info } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { cn } from "@/lib/cn";
 
 const TONES = {

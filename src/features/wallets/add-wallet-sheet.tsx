@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, CircleCheck, ClipboardPaste, KeyRound, Layers, ShieldAlert, ShieldCheck } from "lucide-react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Chip, Field, Input, Select, Sheet } from "@/components/ui";
 import { translator, type Lang } from "@/lib/i18n";

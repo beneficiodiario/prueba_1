@@ -119,7 +119,7 @@ export function Features({ lang }: { lang: Lang }) {
             const d = details[i];
             const flip = i % 2 === 1;
             return (
-              <article key={p.title} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+              <article key={p.title} className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
                 <div className={cn("max-w-xl", flip && "lg:order-2")}>
                   <IconTile icon={d.icon} color={d.color} size="lg" />
                   <h3 className="mt-5 font-display text-[28px] leading-tight font-extrabold tracking-[-0.03em] text-fg sm:text-4xl">

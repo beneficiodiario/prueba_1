@@ -1,7 +1,8 @@
 "use client";
 
 import type { KeyboardEvent, ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { cn } from "@/lib/cn";
 import { arcPath } from "./utils";
