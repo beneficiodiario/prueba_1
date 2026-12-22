@@ -11,7 +11,7 @@ export type ValidateResult =
 export interface TokenBalance {
   symbol: string;
   name: string;
-  /** Cantidad ya dividida por los decimales del token. */
+  /** Cantidad ya dividida por los decimales del token. Negativa solo si es una deuda (se resta del total). */
   amount: number;
   /** Id de CoinGecko para valorar (null si no se conoce). */
   coingeckoId: string | null;
@@ -25,12 +25,33 @@ export interface TokenBalance {
 /** Nombre que se GUARDA para un token de Solana sin catalogar; se traduce al mostrarlo. */
 export const UNLISTED_SPL_NAME = "Token SPL sin catalogar";
 
+/** Nombres que se GUARDAN para los saldos del exchange de Hyperliquid: dicen dónde está el dinero. */
+export const HYPERCORE_NAMES = {
+  spot: "En el exchange (HyperCore)",
+  perps: "En perpetuos (HyperCore)",
+  vaults: "En vaults (HyperCore)",
+  staking: "En staking (HyperCore)",
+  loan: "Préstamo (HyperCore)",
+} as const;
+
+/** Traducción al inglés de los nombres guardados que son texto nuestro. */
+export const STORED_NAMES_EN: Readonly<Record<string, string>> = {
+  [UNLISTED_SPL_NAME]: "Unlisted SPL token",
+  [HYPERCORE_NAMES.spot]: "On the exchange (HyperCore)",
+  [HYPERCORE_NAMES.perps]: "In perpetuals (HyperCore)",
+  [HYPERCORE_NAMES.vaults]: "In vaults (HyperCore)",
+  [HYPERCORE_NAMES.staking]: "Staked (HyperCore)",
+  [HYPERCORE_NAMES.loan]: "Loan (HyperCore)",
+};
+
 export type ChainFamily = "utxo" | "evm" | "solana" | "xrp" | "tron";
 
 export interface ChainAdapter {
   id: string;
   name: string;
   nativeSymbol: string;
+  /** La red no tiene una fuente que liste los tokens de una dirección: solo se leen los del catálogo. */
+  catalogOnly?: boolean;
   validate(input: string): ValidateResult;
   fetchBalances(address: string): Promise<TokenBalance[]>;
 }
@@ -40,5 +61,19 @@ export class ChainReadError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "ChainReadError";
+  }
+}
+
+/**
+ * Faltó una de las fuentes de la red. Lo leído sirve para no dejar vacía un alta, siempre con
+ * su aviso; nunca sustituye al último saldo completo.
+ */
+export class PartialReadError extends ChainReadError {
+  constructor(
+    message: string,
+    public readonly balances: TokenBalance[],
+  ) {
+    super(message);
+    this.name = "PartialReadError";
   }
 }

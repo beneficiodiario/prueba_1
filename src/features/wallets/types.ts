@@ -33,10 +33,12 @@ export interface WalletView {
   createdAt: number;
   /** Suma de los saldos con precio; null si hay saldo pero ningún precio disponible. */
   valueCents: number | null;
-  /** Moneda nativa + tokens con precio conocido, de mayor a menor valor. */
+  /** Moneda nativa + tokens con precio o del catálogo, de mayor a menor valor. */
   balances: WalletBalanceView[];
   /** Tokens sin precio conocido (posible spam o poco líquidos), ocultos por defecto. */
   unpricedBalances: WalletBalanceView[];
+  /** En esta red solo se leen los tokens más conocidos: puede haber otros que no se ven. */
+  catalogOnly: boolean;
 }
 
 export interface WalletsOverview {

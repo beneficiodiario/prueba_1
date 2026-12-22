@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getAdapter } from "./index";
+import { PartialReadError, getAdapter } from "./index";
 import { MAX_RESPONSE_BYTES, resetCircuitBreakers } from "./http";
 import { balanceOfData, isSuspiciousToken, parseBlockscoutTokenBalances } from "./evm";
 import { parseSplTokenAccounts } from "./solana";
@@ -216,7 +216,7 @@ describe("adaptadores con fetch simulado", () => {
     expect(out[1]).toMatchObject({ symbol: "USDT", coingeckoId: "tether", amount: 336.241912 });
   });
 
-  it("EVM: con Blockscout caído usa los tokens principales vía RPC (lotes) y el RPC de respaldo", async () => {
+  it("EVM: con Blockscout caído lee los tokens principales vía RPC (lotes, con respaldo) y avisa de que la lectura es parcial", async () => {
     const calls = mockFetch((url, body) => {
       if (url.includes("blockscout")) return { status: 503, text: "down" };
       if (url === "https://base-rpc.publicnode.com") return { status: 500, text: "error" };
@@ -234,13 +234,47 @@ describe("adaptadores con fetch simulado", () => {
         return { json: { jsonrpc: "2.0", id: 1, result: "0x2b6c785ef5f3cd68" } };
       }
     });
-    const out = await getAdapter("base")!.fetchBalances(VITALIK);
+    const error = await getAdapter("base")!.fetchBalances(VITALIK).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(PartialReadError);
+    expect((error as PartialReadError).message).toMatch(/todos los saldos: Blockscout no responde/);
+    const out = (error as PartialReadError).balances;
     expect(out[0]).toMatchObject({ symbol: "ETH", usdPrice: null });
     expect(out[0].amount).toBeCloseTo(3.129, 3);
     expect(out.slice(1)).toEqual([
       { symbol: "USDC", name: "USD Coin", amount: 81.816625, coingeckoId: "usd-coin", contract: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", logoUrl: null, usdPrice: null },
     ]);
     expect(calls.some((c) => Array.isArray(c.body))).toBe(true);
+  });
+
+  describe("lotes JSON-RPC a medias", () => {
+    const AVAX_USDC = "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E";
+    const AVAX_USDT = "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7";
+    type Call = { id: number; params: [{ to: string }] };
+    const answer = (body: unknown, reply: (to: string) => object | null) =>
+      Array.isArray(body)
+        ? { json: (body as Call[]).flatMap((c) => (reply(c.params[0].to) ? [{ jsonrpc: "2.0", id: c.id, ...reply(c.params[0].to) }] : [])) }
+        : { json: { jsonrpc: "2.0", id: 1, result: "0x0" } };
+    const good = (to: string) => ({ result: to === AVAX_USDC ? "0xf4240" : to === AVAX_USDT ? "0x1e8480" : "0x0" });
+
+    it.each([
+      ["límite de peticiones en una llamada", (to: string) => (to === AVAX_USDC ? { error: { code: -32005, message: "rate limited" } } : good(to))],
+      ["una llamada sin respuesta", (to: string) => (to === AVAX_USDC ? null : good(to))],
+    ])("%s: no se da por cero, se repite en el siguiente nodo", async (_case, broken) => {
+      mockFetch((url, body) => answer(body, url.includes("publicnode") ? broken : good));
+      const out = await getAdapter("avalanche")!.fetchBalances(VITALIK);
+      expect(out.map((b) => [b.symbol, b.amount])).toEqual([["AVAX", 0], ["USDC", 1], ["USDT", 2]]);
+    });
+
+    it("si ningún nodo responde a todo, la lectura falla en vez de perder saldos en silencio", async () => {
+      mockFetch((_url, body) => answer(body, (to) => (to === AVAX_USDC ? { error: { code: -32005, message: "rate limited" } } : good(to))));
+      await expect(getAdapter("avalanche")!.fetchBalances(VITALIK)).rejects.toThrow(/No hemos podido leer/);
+    });
+
+    it("un contrato que rechaza la llamada no tumba la lectura de los demás", async () => {
+      mockFetch((_url, body) => answer(body, (to) => (to === AVAX_USDC ? { error: { code: 3, message: "execution reverted" } } : good(to))));
+      const out = await getAdapter("avalanche")!.fetchBalances(VITALIK);
+      expect(out.map((b) => [b.symbol, b.amount])).toEqual([["AVAX", 0], ["USDT", 2]]);
+    });
   });
 
   it("Solana: SOL + SPL de ambos programas; mints desconocidos sin precio", async () => {
