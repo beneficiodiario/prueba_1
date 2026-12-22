@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { Logo, OwnerMark } from "@/components/brand/logo";
 import { useI18n } from "@/components/i18n/provider";
@@ -132,9 +131,9 @@ export function SiteFooter({ className }: { className?: string }) {
             <ul className="mt-3">
               {legalLinks.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className={linkClass}>
+                  <ReferralLink href={l.href} className={linkClass}>
                     {l.label[lang]}
-                  </Link>
+                  </ReferralLink>
                 </li>
               ))}
               <li>

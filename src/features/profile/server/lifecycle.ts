@@ -39,6 +39,8 @@ export async function purgeProfileTraces(userId: string): Promise<void> {
   forgetPublic(profile);
   if (profile?.handle) await kv.compareAndDelete(handleKey(profile.handle), userId);
   if (profile?.referralCode) await kv.compareAndDelete(referralCodeKey(profile.referralCode), userId);
+  // Otra vez: una visita entre medias ha podido volver a guardar el perfil en memoria.
+  forgetPublic(profile);
   const invitees = await kv.hkeys(referralsKey(userId));
   const ops: KVOp[] = [];
   if (invitedBy && typeof invitedBy.by === "string" && invitedBy.by !== userId) {

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { getI18n } from "@/server/i18n";
 import { LanguageToggle } from "@/components/i18n/language-switch";
 import { Logo } from "@/components/brand/logo";
 import { SignatureLine } from "@/components/legal/site-footer";
 import { FlowWave } from "@/components/charts";
+import { ReferralLink } from "@/components/marketing/referral-link";
 import { routes, site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -34,9 +34,9 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           <FlowWave intensity={0.35} className="size-full" />
         </div>
         <header className="relative flex h-12 items-center">
-          <Link href={routes.home} aria-label={`${site.name}: ${t("inicio", "home")}`} className="-ml-1 rounded-pill p-1">
+          <ReferralLink href={routes.home} aria-label={`${site.name}: ${t("inicio", "home")}`} className="-ml-1 rounded-pill p-1">
             <Logo size={30} />
-          </Link>
+          </ReferralLink>
           <LanguageToggle className="ml-auto" />
         </header>
 
@@ -49,12 +49,12 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
             <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-[13px] text-fg-subtle lg:justify-start">
               {LEGAL_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <ReferralLink
                     href={link.href}
                     className="inline-flex min-h-11 items-center rounded-pill px-2 transition-colors hover:text-fg"
                   >
                     {link.label[lang]}
-                  </Link>
+                  </ReferralLink>
                 </li>
               ))}
             </ul>

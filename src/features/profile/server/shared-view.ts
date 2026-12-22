@@ -1,8 +1,9 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { buildLedger, computeBalances } from "@/features/accounts/calc";
 import { toLedgerRows } from "@/features/accounts/ledger-rows";
 import { listAccounts } from "@/features/accounts/service";
-import { getPortfolioSummary, toOperationView } from "@/features/investments/service";
+import { getPortfolioSummary, listOperationsToday } from "@/features/investments/service";
 import { createFxConverter, mergeUserCategories } from "@/features/transactions/queries";
 import { getWallets } from "@/features/wallets/service";
 import { categoryName, findCategory, type Category } from "@/lib/categories";
@@ -17,6 +18,7 @@ import { loadTransactions } from "@/server/transactions";
 import {
   LOOSE_ACCOUNT_ID,
   SHARED_MONTHS,
+  hasSharedData,
   roundForSharing,
   sharesSomething,
   toOutline,
@@ -27,8 +29,9 @@ import {
   type SharedToken,
   type ShareSettings,
 } from "../share";
-import { TtlLru } from "./public-cache";
+import { forgetPublic, TtlLru } from "./public-cache";
 import { getPublicShare, type PublicShare } from "./service";
+import { readProfile } from "./store";
 
 /**
  * Lo que una persona enseña en su perfil público. Solo lee: aquí no hay ninguna función que escriba
@@ -45,11 +48,13 @@ import { getPublicShare, type PublicShare } from "./service";
  */
 
 export const SHARED_VIEW_TTL_MS = 5 * 60_000;
+/** Si faltaba algún precio, se vuelve a intentar antes. */
+const STALE_TTL_MS = 30_000;
 const MAX_OPERATIONS = 100;
 
 const cache = new TtlLru<SharedNumbers>(40, SHARED_VIEW_TTL_MS);
 /** Lo que se está calculando: muchas visitas a la vez hacen un solo cálculo. */
-const pending = new Map<string, Promise<SharedNumbers>>();
+const pending = new Map<string, Promise<SharedNumbers | null>>();
 
 async function loadNumbers({ ownerId, share }: PublicShare): Promise<SharedNumbers | null> {
   if (!sharesSomething(share)) return null;
@@ -62,7 +67,7 @@ async function loadNumbers({ ownerId, share }: PublicShare): Promise<SharedNumbe
   if (!running) {
     running = compute(ownerId, share, lang)
       .then((numbers) => {
-        cache.set(key, numbers);
+        if (numbers) cache.set(key, numbers, numbers.stale ? STALE_TTL_MS : SHARED_VIEW_TTL_MS);
         return numbers;
       })
       .finally(() => pending.delete(key));
@@ -71,17 +76,20 @@ async function loadNumbers({ ownerId, share }: PublicShare): Promise<SharedNumbe
   return running;
 }
 
+const loadIfAny = async (handle: string): Promise<SharedNumbers | null> => {
+  const sharing = await getPublicShare(handle);
+  const numbers = sharing && (await loadNumbers(sharing));
+  return numbers && hasSharedData(numbers) ? numbers : null;
+};
+
 /** Números de un perfil público para alguien con sesión. null si no es público o no comparte nada. */
 export async function getSharedNumbers(viewerId: string, handle: string): Promise<SharedNumbers | null> {
-  if (!viewerId) return null;
-  const sharing = await getPublicShare(handle);
-  return sharing && loadNumbers(sharing);
+  return viewerId ? loadIfAny(handle) : null;
 }
 
 /** Solo los nombres de lo que comparte, para quien no tiene cuenta. */
 export async function getSharedOutline(handle: string): Promise<SharedOutline | null> {
-  const sharing = await getPublicShare(handle);
-  const numbers = sharing && (await loadNumbers(sharing));
+  const numbers = await loadIfAny(handle);
   return numbers && toOutline(numbers);
 }
 
@@ -97,22 +105,34 @@ export function clearSharedViews(): void {
 
 // ───────────────────────── Cálculo ─────────────────────────
 
-async function compute(ownerId: string, share: ShareSettings, lang: Lang): Promise<SharedNumbers> {
+/** Clave de una cuenta para la dirección de su página. El id de verdad no sale del servidor. */
+const publicKey = (ownerId: string, accountId: string) => createHash("sha256").update(`${ownerId}:${accountId}`).digest("hex").slice(0, 12);
+
+/** null si, mientras se leían los datos, ha cambiado lo que quiere enseñar. */
+async function compute(ownerId: string, share: ShareSettings, lang: Lang): Promise<SharedNumbers | null> {
   const { baseCurrency } = await getUserSettings(ownerId);
   const [accounts, investments, wallets] = await Promise.all([
     share.accounts.length > 0 ? loadAccounts(ownerId, share, baseCurrency, lang) : [],
     share.investments ? loadInvestments(ownerId, share, baseCurrency) : null,
     share.wallets ? loadWallets(ownerId, baseCurrency) : null,
   ]);
+  // Los ajustes pueden venir de memoria y haber cambiado en otra instancia. Se miran DESPUÉS de leer
+  // los datos: al borrar una cuenta, sus movimientos pasan a «sin cuenta» una vez apagado ese dato.
+  const now = await readProfile(ownerId);
+  if (!now?.isPublic || JSON.stringify(now.share) !== JSON.stringify(share)) {
+    forgetPublic(now);
+    return null;
+  }
   const fx = createFxConverter(baseCurrency);
   const balances = await Promise.all(accounts.map((a) => fx.convert(a.balanceCents ?? 0, a.currency)));
   return {
     currency: baseCurrency,
-    totalCents: balances.reduce((sum, cents) => sum + cents, 0) + (investments?.valueCents ?? 0) + (wallets?.totalCents ?? 0),
-    accounts,
-    investments,
-    wallets,
+    totalCents: balances.reduce((sum, cents) => sum + cents, 0) + (investments?.view.valueCents ?? 0) + (wallets?.totalCents ?? 0),
+    accounts: accounts.map((account) => ({ ...account, id: publicKey(ownerId, account.id) })),
+    investments: investments && investments.view,
+    wallets: wallets && { totalCents: wallets.totalCents, tokens: wallets.tokens },
     asOf: Date.now(),
+    stale: fx.approximate || !!investments?.stale || !!wallets?.stale,
   };
 }
 
@@ -135,11 +155,11 @@ async function loadAccounts(ownerId: string, share: ShareSettings, baseCurrency:
     lang,
   };
   const views = all
-      .filter((a) => shared.has(a.id))
-      .map(({ id, name, kind, color, currency, openingCents }) => {
-        const balance = computeBalances([{ id, openingCents }], context.transactions, context.transfers, today).get(id);
-        return accountView({ id, name, kind, color, currency }, openingCents, balance?.balanceCents ?? openingCents, context);
-      });
+    .filter((a) => shared.has(a.id))
+    .map(({ id, name, kind, color, currency, openingCents }) => {
+      const balance = computeBalances([{ id, openingCents }], context.transactions, context.transfers, today).get(id);
+      return accountView({ id, name, kind, color, currency }, openingCents, balance?.balanceCents ?? openingCents, context);
+    });
   if (!shared.has(LOOSE_ACCOUNT_ID)) return views;
   // Sin cuenta no hay una moneda única: se enseñan los de la moneda principal.
   const loose = context.transactions
@@ -219,13 +239,15 @@ function accountView(
   };
 }
 
-async function loadInvestments(ownerId: string, share: ShareSettings, baseCurrency: string): Promise<SharedInvestments> {
+async function loadInvestments(ownerId: string, share: ShareSettings, baseCurrency: string): Promise<{ view: SharedInvestments; stale: boolean }> {
   const [summary, ops] = await Promise.all([
     getPortfolioSummary(ownerId, baseCurrency),
-    share.operations ? tables.investmentOps.all(ownerId) : null,
+    share.operations ? listOperationsToday(ownerId) : null,
   ]);
+  // Sin poder leer la cartera, el resumen llega vacío: enseñar «0 €» sería mentir.
+  if (summary.stale && summary.positions.length === 0) throw new Error("No se ha podido leer la cartera.");
   const assets = new Map(summary.positions.map((p) => [p.assetId, p]));
-  return {
+  const view: SharedInvestments = {
     valueCents: summary.valueCents,
     investedCents: summary.investedCents,
     pnlCents: summary.pnlCents,
@@ -249,38 +271,41 @@ async function loadInvestments(ownerId: string, share: ShareSettings, baseCurren
       ops &&
       ops
         .filter((op) => assets.has(op.assetId))
-        .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
         .slice(0, MAX_OPERATIONS)
-        .map((op) => {
-          const { side, date, units, unitPrice, amountCents, currency } = toOperationView(op);
-          const asset = assets.get(op.assetId);
+        .map(({ assetId, side, date, units, unitPrice, amountCents, currency }) => {
+          const asset = assets.get(assetId);
           return { side, date, units, unitPrice, amountCents, currency, asset: asset?.name ?? "", symbol: asset?.symbol ?? "" };
         }),
   };
+  return { view, stale: summary.stale };
 }
 
-async function loadWallets(ownerId: string, baseCurrency: string): Promise<{ totalCents: number; tokens: SharedToken[] }> {
-  const { wallets } = await getWallets(ownerId, baseCurrency);
-  const tokens = new Map<string, SharedToken & { value: number }>();
+async function loadWallets(ownerId: string, baseCurrency: string): Promise<{ totalCents: number; tokens: SharedToken[]; stale: boolean }> {
+  const { wallets, pricesAvailable } = await getWallets(ownerId, baseCurrency);
+  const tokens = new Map<string, Omit<SharedToken, "valueCents"> & { price: number | null }>();
   for (const wallet of wallets) {
     for (const { symbol, name, logoUrl, amount, unitPrice } of wallet.balances) {
-      if (amount <= 0 || unitPrice === null) continue;
+      if (amount <= 0) continue;
       const key = `${symbol.toUpperCase()}|${name}`;
-      const entry = tokens.get(key) ?? { name, symbol, logoUrl, amount: 0, valueCents: 0, chains: [], value: 0 };
+      const entry = tokens.get(key) ?? { name, symbol, logoUrl, amount: 0, chains: [], price: null };
       entry.amount += amount;
-      entry.value += amount * unitPrice;
+      entry.price ??= unitPrice;
       if (!entry.chains.includes(wallet.chainName)) entry.chains.push(wallet.chainName);
       tokens.set(key, entry);
     }
   }
   const views = [...tokens.values()]
-    // Las dos cosas redondeadas: del valor exacto y el precio saldría la cantidad exacta.
-    .map(({ value, ...token }): SharedToken => ({
-      ...token,
-      amount: roundForSharing(token.amount),
-      valueCents: toCents(roundForSharing(value), baseCurrency),
-    }))
-    .filter((token) => token.valueCents > 0)
-    .sort((a, b) => b.valueCents - a.valueCents);
-  return { totalCents: views.reduce((sum, token) => sum + token.valueCents, 0), tokens: views };
+    .map(({ price, ...token }): SharedToken => {
+      // El valor sale de la cantidad ya redondeada. Si saliera de la exacta, viendo cómo cambia con
+      // cada precio se iría estrechando hasta dar con ella.
+      const amount = roundForSharing(token.amount);
+      return { ...token, amount, valueCents: price === null ? null : toCents(amount * price, baseCurrency) };
+    })
+    .filter((token) => token.valueCents !== 0)
+    .sort((a, b) => (b.valueCents ?? -1) - (a.valueCents ?? -1));
+  return {
+    totalCents: views.reduce((sum, token) => sum + (token.valueCents ?? 0), 0),
+    tokens: views,
+    stale: !pricesAvailable || views.some((token) => token.valueCents === null),
+  };
 }

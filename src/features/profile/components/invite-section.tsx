@@ -77,7 +77,7 @@ function ClaimInvite() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!invite.trim()) {
-      setError(t("Escribe su nombre público, su código o pega su enlace.", "Enter their public name or code, or paste their link."));
+      setError(t("Pega su enlace o escribe su @dirección.", "Paste their link or enter their @address."));
       return;
     }
     setSending(true);
@@ -87,7 +87,9 @@ function ClaimInvite() {
       setError(result?.error ?? t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again."));
       return;
     }
-    toast.success(t("Hecho: la invitación ya cuenta", "Done: the invite now counts"));
+    toast.success(t("Guardado", "Saved"), {
+      description: t("Le contará en cuanto tengas un movimiento apuntado.", "It will count for them once you have a transaction logged."),
+    });
     router.refresh();
   }
 
@@ -98,7 +100,7 @@ function ClaimInvite() {
           label={t("¿Te ha invitado alguien?", "Did someone invite you?")}
           id="perfil-quien-invita"
           error={error}
-          hint={t("Si llegaste sin su enlace, pégalo aquí o escribe su @nombre. Solo durante tu primera semana.", "If you got here without their link, paste it or enter their @name. Only during your first week.")}
+          hint={t("Si llegaste sin su enlace, pégalo aquí o escribe su @dirección. Solo durante tu primera semana.", "If you got here without their link, paste it or enter their @address. Only during your first week.")}
         >
           <Input
             name="invite"

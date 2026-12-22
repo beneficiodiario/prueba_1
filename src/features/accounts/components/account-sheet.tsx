@@ -79,15 +79,17 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, shar
     }
     setConfirm(false);
     onClose();
-    const n = result.data.unlinked;
+    const { unlinked: n, stoppedSharing } = result.data;
+    const left = t(
+      `${n} ${n === 1 ? "movimiento queda" : "movimientos quedan"} sin cuenta.`,
+      `${n} ${n === 1 ? "transaction now has" : "transactions now have"} no account.`,
+    );
+    const hidden = t(
+      "Para que no se vean, tu perfil público ya no enseña los movimientos sin cuenta.",
+      "To keep them private, your public profile no longer shows transactions with no account.",
+    );
     toast.success(t("Cuenta eliminada", "Account deleted"), {
-      description:
-        n > 0
-          ? t(
-              `${n} ${n === 1 ? "movimiento queda" : "movimientos quedan"} sin cuenta`,
-              `${n} ${n === 1 ? "transaction now has" : "transactions now have"} no account`,
-            )
-          : undefined,
+      description: n > 0 ? [left, ...(stoppedSharing ? [hidden] : [])].join(" ") : undefined,
     });
     if (onDeleted) onDeleted();
     else router.refresh();

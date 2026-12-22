@@ -5,7 +5,7 @@ import { dateInTimeZone } from "@/lib/dates";
 import { ApiError } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { DEFAULT_FRAME, isFrameId, type FrameId } from "../catalog";
-import { parseShareSettings, type ShareSettings } from "../share";
+import { applyShareChange, LOOSE_ACCOUNT_ID, parseShareSettings, type ShareSettings } from "../share";
 import { HANDLE_RE, MAX_DISPLAY_NAME, REFERRAL_CODE_RE } from "../types";
 import { profileKey, referralCodeKey } from "./keys";
 import { forgetPublic } from "./public-cache";
@@ -14,6 +14,11 @@ import { forgetPublic } from "./public-cache";
 export interface StoredProfile {
   /** null: aún no lo ha elegido (se usa el nombre de la cuenta o "Persona usuaria"). */
   displayName: string | null;
+  /**
+   * `displayName` lo ha escrito la persona. Al publicar sin elegir nombre se guarda ahí el de la
+   * cuenta: ese solo se enseña mientras el perfil es público.
+   */
+  nameChosen: boolean;
   handle: string | null;
   isPublic: boolean;
   frameId: FrameId;
@@ -53,6 +58,7 @@ export function parseStoredProfile(raw: unknown): StoredProfile | null {
   const moderated = r.moderated === true;
   return {
     displayName: typeof r.displayName === "string" && r.displayName.trim() ? r.displayName.slice(0, MAX_DISPLAY_NAME) : null,
+    nameChosen: r.nameChosen === true,
     handle,
     isPublic: r.isPublic === true && handle !== null && !moderated,
     frameId: isFrameId(r.frameId) ? r.frameId : DEFAULT_FRAME,
@@ -145,6 +151,7 @@ export async function ensureProfileLocked(userId: string): Promise<StoredProfile
     const createdAt = (await readAccountCreatedAt(userId)) || now;
     const next: StoredProfile = {
       displayName: null,
+      nameChosen: false,
       handle: null,
       isPublic: false,
       frameId: DEFAULT_FRAME,
@@ -175,4 +182,17 @@ export async function ensureProfileLocked(userId: string): Promise<StoredProfile
 export async function writeProfile(userId: string, profile: StoredProfile): Promise<void> {
   await kv.set(profileKey(userId), { ...profile, updatedAt: Date.now() });
   forgetPublic(profile);
+}
+
+/**
+ * Deja de enseñar los movimientos sin cuenta, si los enseñaba. Se llama antes de borrar una cuenta:
+ * los suyos pasan a no tener ninguna y, sin esto, se harían públicos sin que nadie lo pidiera.
+ */
+export async function stopSharingLooseMovements(userId: string): Promise<boolean> {
+  if (!(await readProfile(userId))?.share.accounts.includes(LOOSE_ACCOUNT_ID)) return false;
+  await withProfileLock(userId, async () => {
+    const profile = await ensureProfileLocked(userId);
+    await writeProfile(userId, { ...profile, share: applyShareChange(profile.share, { accounts: { [LOOSE_ACCOUNT_ID]: false } }) });
+  });
+  return true;
 }

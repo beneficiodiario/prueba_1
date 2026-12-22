@@ -24,7 +24,7 @@ export async function saveAccountAction(id: string | null, input: unknown): Prom
   });
 }
 
-export async function deleteAccountAction(id: string): Promise<ActionResult<{ unlinked: number }>> {
+export async function deleteAccountAction(id: string): Promise<ActionResult<{ unlinked: number; stoppedSharing: boolean }>> {
   return runAction(async () => {
     const user = await requireUser();
     const result = await deleteAccount(user.id, id);

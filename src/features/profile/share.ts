@@ -34,6 +34,18 @@ export function parseShareSettings(raw: unknown): ShareSettings {
   };
 }
 
+/** Lo que cambia al tocar un interruptor. Solo eso: una pestaña vieja no vuelve a encender lo que se apagó en otra. */
+export interface ShareChange extends Partial<Omit<ShareSettings, "accounts">> {
+  /** Id de cuenta → enseñarla o no. */
+  accounts?: Record<string, boolean>;
+}
+
+export function applyShareChange(share: ShareSettings, { accounts = {}, ...flags }: ShareChange): ShareSettings {
+  const kept = share.accounts.filter((id) => accounts[id] !== false);
+  const added = Object.keys(accounts).filter((id) => accounts[id] && !kept.includes(id));
+  return { ...share, ...flags, accounts: [...kept, ...added] };
+}
+
 export const sharesSomething = (s: ShareSettings): boolean => s.accounts.length > 0 || s.investments || s.wallets;
 
 /** Lo que tiene para elegir en su pantalla de perfil. */
@@ -58,7 +70,9 @@ export interface SharedOutline {
 
 // ───────────────────────── Lo que ve quien tiene cuenta: solo lectura ─────────────────────────
 
-export interface SharedAccount extends Pick<MoneyAccount, "id" | "name" | "kind" | "color" | "currency"> {
+export interface SharedAccount extends Pick<MoneyAccount, "name" | "kind" | "color" | "currency"> {
+  /** Clave para su página: no es el id de la cuenta. */
+  id: string;
   /** null en los movimientos sin cuenta: no hay saldo que enseñar. */
   balanceCents: number | null;
   /** Del mes más antiguo al actual ("YYYY-MM"). */
@@ -114,7 +128,8 @@ export interface SharedToken {
   symbol: string;
   logoUrl: string | null;
   amount: number;
-  valueCents: number;
+  /** null si ahora no se conoce su precio. */
+  valueCents: number | null;
   /** Redes en las que lo tiene. */
   chains: string[];
 }
@@ -128,7 +143,13 @@ export interface SharedNumbers {
   investments: SharedInvestments | null;
   wallets: { totalCents: number; tokens: SharedToken[] } | null;
   asOf: number;
+  /** Falta algún precio o cambio de moneda: las cifras pueden no estar al día. */
+  stale: boolean;
 }
+
+/** ¿Hay algo que ver? Lo elegido puede haberse quedado vacío (una cuenta que se borró). */
+export const hasSharedData = ({ accounts, investments, wallets }: SharedNumbers): boolean =>
+  accounts.length > 0 || !!investments?.positions.length || !!investments?.operations?.length || !!wallets?.tokens.length;
 
 /** Los números sin los movimientos, que solo se mandan al abrir cada cuenta. */
 export interface SharedOverview extends Omit<SharedNumbers, "accounts"> {

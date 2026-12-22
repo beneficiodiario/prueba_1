@@ -1,6 +1,6 @@
 /** Contrato entre el servidor del perfil y su interfaz. Módulo puro. */
 import type { FrameId, FrameState, MetricId, Metrics } from "./catalog";
-import type { Shareable, ShareSettings } from "./share";
+import type { Shareable, ShareChange, ShareSettings } from "./share";
 
 export const HANDLE_RE = /^[a-z0-9](?:[a-z0-9._-]{1,18}[a-z0-9])$/;
 export const RESERVED_HANDLES: readonly string[] = [
@@ -75,7 +75,7 @@ export interface ProfileUpdateInput {
   handle?: string | null;
   isPublic?: boolean;
   frameId?: FrameId;
-  share?: ShareSettings;
+  share?: ShareChange;
 }
 
 /** Cabecera de /u/<handle>, la misma para todo el mundo. Lo que comparte va aparte (`share.ts`). */

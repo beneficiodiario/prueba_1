@@ -917,6 +917,21 @@ export interface AssetDetail {
   baseCurrency: string;
 }
 
+/** Una operación en acciones de hoy: si hubo splits después, con sus unidades y su precio ajustados. */
+function operationToday(row: InvestmentOp, splits: SplitEvent[]): OperationView {
+  const f = splitFactor(splits, { date: row.date, recordedOn: recordedOn(row) });
+  const v = toOperationView(row);
+  return f === 1 ? v : { ...v, units: roundUnits(v.units * f), unitPrice: v.unitPrice / f };
+}
+
+/** Todas sus compras y ventas en acciones de hoy, de la más reciente a la más antigua. 2 órdenes + 1 MGET de mercado. */
+export async function listOperationsToday(userId: string): Promise<(OperationView & { assetId: string })[]> {
+  const { assets, ops } = await loadBook(userId);
+  const market = await getMarketData({ splits: yahooRefs(assets) }).catch((): Pick<MarketData, "splits"> => ({ splits: {} }));
+  const splits = splitsFromMarket(assets, market);
+  return ops.map((op) => ({ ...operationToday(op, splits.get(op.assetId) ?? []), assetId: op.assetId })).reverse();
+}
+
 /** Ficha de un activo. Coste: 2 órdenes (activo y operaciones) + 1 MGET de mercado (+ escrituras si se refrescó). */
 export async function getAssetDetail(userId: string, assetId: string, baseCurrency: string): Promise<AssetDetail | null> {
   const base = baseCurrency.toUpperCase();
@@ -933,11 +948,7 @@ export async function getAssetDetail(userId: string, assetId: string, baseCurren
   const { ops } = toCalcOps(rows, base, market.fx, new Map([[asset.id, splits]]));
   const { view } = buildPosition(asset, ops, market, base, []);
   // La lista y el formulario de edición muestran las operaciones en acciones de hoy.
-  const views = rows.map((r) => {
-    const f = splitFactor(splits, { date: r.date, recordedOn: recordedOn(r) });
-    const v = toOperationView(r);
-    return f === 1 ? v : { ...v, units: roundUnits(v.units * f), unitPrice: v.unitPrice / f };
-  });
+  const views = rows.map((r) => operationToday(r, splits));
   return {
     asset: {
       id: asset.id,

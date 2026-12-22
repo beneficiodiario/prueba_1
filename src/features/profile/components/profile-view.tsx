@@ -20,7 +20,7 @@ import {
 import type { ActionResult } from "@/lib/result";
 import { claimFrameAction, removeAvatarAction, updateProfileAction } from "../actions";
 import { findFrame, frameName, type FrameId } from "../catalog";
-import type { ShareSettings } from "../share";
+import { applyShareChange, sharesSomething, type ShareChange } from "../share";
 import { MAX_DISPLAY_NAME, avatarUrl, type MyProfile, type ProfileOverview, type ProfileUpdateInput } from "../types";
 import {
   HANDLE_MAX,
@@ -103,7 +103,10 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
       ) : result.error);
       return null;
     }
-    const next: MyProfile = isProfile(result.data) ? result.data : { ...profile, ...input, handle: input.handle === undefined ? profile.handle : input.handle };
+    const { share, handle: newHandle = profile.handle, ...rest } = input;
+    const next: MyProfile = isProfile(result.data)
+      ? result.data
+      : { ...profile, ...rest, handle: newHandle, share: share ? applyShareChange(profile.share, share) : profile.share };
     setProfile(next);
     router.refresh();
     return next;
@@ -158,12 +161,12 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
     }
   }
 
-  async function onShareChange(share: ShareSettings) {
+  async function onShareChange(change: ShareChange) {
     const previous = profile.share;
     setPublicError(null);
     setPublicSaving(true);
-    setProfile((p) => ({ ...p, share }));
-    const next = await save({ share }, "public");
+    setProfile((p) => ({ ...p, share: applyShareChange(p.share, change) }));
+    const next = await save({ share: change }, "public");
     setPublicSaving(false);
     if (!next) setProfile((p) => ({ ...p, share: previous }));
   }
@@ -452,6 +455,8 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
               <p className="min-w-0 flex-1 basis-56 text-sm text-fg-muted">
                 {t("Tu perfil es privado: ese enlace aún no se abre para nadie.", "Your profile is private: that link doesn’t open for anyone yet.")}
+                {sharesSomething(profile.share) &&
+                  ` ${t("Al hacerlo público enseñará los datos que tienes encendidos abajo.", "Once public, it will show the data you have switched on below.")}`}
               </p>
               <Button variant="soft" size="sm" loading={publicSaving} onClick={() => void onPublicChange(true)}>
                 {t("Hacer público", "Make it public")}
@@ -468,7 +473,7 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
         saving={publicSaving}
         error={publicError}
         onPublicChange={(on) => void onPublicChange(on)}
-        onShareChange={(share) => void onShareChange(share)}
+        onShareChange={(change) => void onShareChange(change)}
       />
 
       {/* ───── Marcos ───── */}

@@ -19,7 +19,7 @@ import {
   type ProfileUpdateInput,
   type PublicProfile,
 } from "../types";
-import { LOOSE_ACCOUNT_ID, MAX_SHARED_ACCOUNTS, type ShareSettings } from "../share";
+import { applyShareChange, LOOSE_ACCOUNT_ID, MAX_SHARED_ACCOUNTS, type ShareSettings } from "../share";
 import { avatarKey, handleKey, invitedByKey, profileKey, referralCodeKey } from "./keys";
 import { forgetPublic, publicAvatarCache, publicProfileCache } from "./public-cache";
 import { countReferrals, inviteNameOf, isNewAccount } from "./referrals";
@@ -110,11 +110,11 @@ const updateSchema = z
     share: z
       .object(
         {
-          accounts: z.array(z.string().max(64)).max(MAX_SHARED_ACCOUNTS),
-          concepts: z.boolean(),
-          investments: z.boolean(),
-          operations: z.boolean(),
-          wallets: z.boolean(),
+          accounts: z.record(z.string().max(64), z.boolean()).refine((v) => Object.keys(v).length <= MAX_SHARED_ACCOUNTS).optional(),
+          concepts: z.boolean().optional(),
+          investments: z.boolean().optional(),
+          operations: z.boolean().optional(),
+          wallets: z.boolean().optional(),
         },
         { error: () => tr("Valor no válido.", "Invalid value.") },
       )
@@ -292,7 +292,7 @@ async function claimHandle(userId: string, handle: string): Promise<void> {
 async function ownShareSettings(userId: string, share: ShareSettings): Promise<ShareSettings> {
   if (share.accounts.length === 0) return share;
   const own = new Set([LOOSE_ACCOUNT_ID, ...(await listAccounts(userId)).map((a) => a.id)]);
-  return { ...share, accounts: [...new Set(share.accounts)].filter((id) => own.has(id)) };
+  return { ...share, accounts: share.accounts.filter((id) => own.has(id)) };
 }
 
 export async function updateProfile(userId: string, account: { name: string; email: string }, input: ProfileUpdateInput): Promise<MyProfile> {
@@ -301,7 +301,10 @@ export async function updateProfile(userId: string, account: { name: string; ema
     const current = await ensureProfileLocked(userId);
     const next: StoredProfile = { ...current };
 
-    if (data.displayName !== undefined) next.displayName = data.displayName;
+    if (data.displayName !== undefined) {
+      next.displayName = data.displayName;
+      next.nameChosen = true;
+    }
 
     if (data.frameId !== undefined && data.frameId !== current.frameId) {
       const frame = findFrame(data.frameId);
@@ -325,7 +328,7 @@ export async function updateProfile(userId: string, account: { name: string; ema
       }
       next.isPublic = false;
     }
-    if (data.share) next.share = await ownShareSettings(userId, data.share);
+    if (data.share) next.share = await ownShareSettings(userId, applyShareChange(current.share, data.share));
     // Al hacerlo público se fija el nombre que se enseña (el de la cuenta si no ha elegido otro).
     if (next.isPublic && !next.displayName) next.displayName = resolveDisplayName(null, account.name);
 

@@ -424,6 +424,23 @@ describe("invitaciones", () => {
     expect(await findReferrer("zzzzzzzz")).toBeNull();
   });
 
+  it("quien publicó sin elegir nombre no enseña el de su cuenta al volver a privado", async () => {
+    const referrer = await createTestUser();
+    const code = await codeOf(referrer);
+    await updateProfile(referrer, account, { handle: "sin-elegir", isPublic: true });
+    expect((await findReferrer(code))?.name).toBe(account.name);
+    await updateProfile(referrer, account, { isPublic: false });
+    expect((await findReferrer(code))?.name).toBe("@sin-elegir");
+  });
+
+  it("una dirección que se quedó a nombre de alguien que ya no la usa no invita por nadie", async () => {
+    const referrer = await createTestUser();
+    await updateProfile(referrer, account, { handle: "suelta-nueva" });
+    await kv.set(handleKey("suelta-vieja"), referrer);
+    expect(await findReferrer("suelta-vieja")).toBeNull();
+    expect(await applyReferral(await createTestUser(), "suelta-vieja")).toEqual({ applied: false });
+  });
+
   it("la dirección pública y los enlaces enteros también invitan", async () => {
     const referrer = await createTestUser();
     const code = await codeOf(referrer);

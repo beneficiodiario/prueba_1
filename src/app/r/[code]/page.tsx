@@ -80,7 +80,10 @@ export default async function InvitePage({ params }: PageProps<"/r/[code]">) {
         "This link doesn’t belong to anyone: it may have been copied wrong or changed. You can still create your account.",
       )
     : user && !isOwn
-      ? t("Ya tienes cuenta, y las invitaciones solo valen para cuentas nuevas.", "You already have an account, and invites only work for new ones.")
+      ? t(
+          "Ya tienes cuenta. Si la creaste hace menos de una semana, en tu perfil puedes decir quién te invitó.",
+          "You already have an account. If you created it less than a week ago, you can say who invited you in your profile.",
+        )
       : t(
           `Si creas tu cuenta desde aquí y apuntas tu primer movimiento, ${who} sumará una invitación para conseguir marcos. Solo verá cuántas personas se han unido, nunca quiénes.`,
           `If you create your account from here and log your first transaction, ${who} will get one more invitation towards unlocking frames. They will only see how many people have joined, never who.`,

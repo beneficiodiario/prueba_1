@@ -1,12 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, LockKeyhole } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { BarChart } from "@/components/charts";
 import { useI18n } from "@/components/i18n/provider";
-import { Card, IconTile, Money } from "@/components/ui";
+import { Button, Card, IconTile, Money } from "@/components/ui";
 import { AccountTile } from "@/features/accounts/components/account-tile";
 import { Ledger } from "@/features/accounts/components/ledger";
 import { AssetLogo, LiveIndicator, PnlPill } from "@/features/investments/components/bits";
@@ -139,7 +139,7 @@ export function SharedNumbersView({ numbers, handle }: { numbers: SharedOverview
           <p className="money text-[clamp(2rem,9vw,3rem)] font-extrabold leading-tight text-fg [overflow-wrap:anywhere]">
             {formatMoney(numbers.totalCents, currency, { locale })}
           </p>
-          <LiveIndicator asOf={numbers.asOf} stale={false} />
+          <LiveIndicator asOf={numbers.asOf} stale={numbers.stale} />
         </Card>
       )}
       {accounts.length > 0 && (
@@ -271,6 +271,7 @@ function PositionRow({ position: p, currency }: { position: SharedPosition; curr
 
 function OperationsBlock({ operations }: { operations: SharedOperation[] }) {
   const { t, locale } = useI18n();
+  const [all, setAll] = useState(false);
   const row = (op: SharedOperation, i: number) => (
     <li key={i} className={rowClass}>
       <IconTile
@@ -284,29 +285,30 @@ function OperationsBlock({ operations }: { operations: SharedOperation[] }) {
       <Money cents={op.amountCents} currency={op.currency} className="shrink-0 text-[15px] font-semibold text-fg" />
     </li>
   );
-  const rest = operations.slice(PREVIEW_ROWS);
+  const rest = operations.length - PREVIEW_ROWS;
   return (
     <Block id="compartido-operaciones" title={t("Compras y ventas", "Buys and sells")}>
-      <ul className={listClass}>{operations.slice(0, PREVIEW_ROWS).map(row)}</ul>
-      {rest.length > 0 && (
-        <details className="group flex flex-col gap-3">
-          <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center rounded-pill px-4 text-sm font-semibold text-brand-fg hover:bg-surface-sunken group-open:hidden">
-            {t(`Ver ${rest.length} más`, `See ${rest.length} more`)}
-          </summary>
-          <ul className={listClass}>{rest.map(row)}</ul>
-        </details>
+      <ul className={listClass}>{(all ? operations : operations.slice(0, PREVIEW_ROWS)).map(row)}</ul>
+      {rest > 0 && (
+        <Button variant="ghost" size="sm" aria-expanded={all} onClick={() => setAll(!all)} className="self-center">
+          {all ? t("Ver menos", "See fewer") : t(`Ver ${rest} más`, `See ${rest} more`)}
+        </Button>
       )}
     </Block>
   );
 }
 
 function TokenRow({ token, currency }: { token: SharedToken; currency: string }) {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <li className={rowClass}>
       <AssetLogo logoUrl={token.logoUrl} kind="crypto" />
       <RowText title={token.name} code={token.symbol} detail={`${formatUnits(token.amount, locale)} · ${token.chains.join(", ")}`} />
-      <Money cents={token.valueCents} currency={currency} className="shrink-0 text-[15px] font-bold text-fg" />
+      {token.valueCents === null ? (
+        <span className="shrink-0 text-sm text-fg-muted">{t("Sin precio ahora", "No price right now")}</span>
+      ) : (
+        <Money cents={token.valueCents} currency={currency} className="shrink-0 text-[15px] font-bold text-fg" />
+      )}
     </li>
   );
 }

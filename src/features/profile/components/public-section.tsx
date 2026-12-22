@@ -8,7 +8,7 @@ import { Card, CardDescription, CardTitle, FieldError, IconTile, Switch, buttonC
 import { AccountTile } from "@/features/accounts/components/account-tile";
 import { cn } from "@/lib/cn";
 import { site } from "@/lib/site";
-import { LOOSE_ACCOUNT_ID, type Shareable, type ShareSettings } from "../share";
+import { LOOSE_ACCOUNT_ID, sharesSomething, type Shareable, type ShareChange, type ShareSettings } from "../share";
 import type { MyProfile } from "../types";
 import { profilePath, profileUrl } from "../ui-logic";
 import { ShareLink } from "./share-links";
@@ -20,7 +20,7 @@ export interface PublicSectionProps {
   saving: boolean;
   error: string | null;
   onPublicChange: (on: boolean) => void;
-  onShareChange: (share: ShareSettings) => void;
+  onShareChange: (change: ShareChange) => void;
 }
 
 /** Perfil público: encenderlo, su enlace y qué datos enseña. */
@@ -67,7 +67,7 @@ export function PublicSection({ profile, shareable, origin, saving, error, onPub
           </>
         )}
       </Card>
-      {profile.isPublic && <SharePicker share={profile.share} shareable={shareable} saving={saving} onChange={onShareChange} />}
+      {(profile.isPublic || sharesSomething(profile.share)) && <SharePicker share={profile.share} shareable={shareable} saving={saving} onChange={onShareChange} />}
     </section>
   );
 }
@@ -81,12 +81,11 @@ function SharePicker({
   share: ShareSettings;
   shareable: Shareable;
   saving: boolean;
-  onChange: (share: ShareSettings) => void;
+  onChange: (change: ShareChange) => void;
 }) {
   const { t } = useI18n();
   const { accounts, looseMovements, investments, wallets } = shareable;
-  const toggleAccount = (id: string, on: boolean) =>
-    onChange({ ...share, accounts: on ? [...share.accounts, id] : share.accounts.filter((other) => other !== id) });
+  const toggleAccount = (id: string, on: boolean) => onChange({ accounts: { [id]: on } });
   const nothing = accounts.length === 0 && !looseMovements && !investments && !wallets;
   return (
     <Card padding="none" className="overflow-hidden">
@@ -96,8 +95,8 @@ function SharePicker({
           {nothing
             ? t("Cuando tengas cuentas, inversiones o wallets, podrás elegir aquí cuáles enseñar.", "Once you have accounts, investments or wallets, you can choose which ones to show here.")
             : t(
-                `Quien no tiene cuenta en ${site.name} ve solo los nombres. Quien la tiene, que es gratis, ve también los números. Nadie puede cambiar nada.`,
-                `People without a ${site.name} account only see the names. Anyone with one, and they’re free, also sees the numbers. Nobody can change anything.`,
+                `Quien no tiene cuenta en ${site.name} ve solo los nombres, también los de las categorías en las que gastas. Quien la tiene, que es gratis, ve además los números. Nadie puede cambiar nada.`,
+                `People without a ${site.name} account only see the names, including the categories you spend on. Anyone with one, and they’re free, also sees the numbers. Nobody can change anything.`,
               )}
         </CardDescription>
       </div>
@@ -118,7 +117,7 @@ function SharePicker({
             <Option
               icon={<IconTile icon={<ReceiptText />} />}
               title={t("Movimientos sin cuenta", "Transactions with no account")}
-              detail={t("Los que no has puesto en ninguna cuenta.", "The ones you haven’t put in any account.")}
+              detail={t("Los que no has puesto en ninguna cuenta y los de cuentas que has borrado.", "The ones you haven’t put in any account, and those from accounts you’ve deleted.")}
               checked={share.accounts.includes(LOOSE_ACCOUNT_ID)}
               disabled={saving}
               onChange={(on) => toggleAccount(LOOSE_ACCOUNT_ID, on)}
@@ -134,7 +133,7 @@ function SharePicker({
               )}
               checked={share.concepts}
               disabled={saving}
-              onChange={(concepts) => onChange({ ...share, concepts })}
+              onChange={(concepts) => onChange({ concepts })}
             />
           )}
           {investments && (
@@ -144,7 +143,7 @@ function SharePicker({
               detail={t("Qué tienes, cuánto vale y cuánto ganas o pierdes.", "What you hold, what it’s worth and how much you’re up or down.")}
               checked={share.investments}
               disabled={saving}
-              onChange={(on) => onChange({ ...share, investments: on })}
+              onChange={(on) => onChange({ investments: on })}
             />
           )}
           {investments && share.investments && (
@@ -154,7 +153,7 @@ function SharePicker({
               detail={t("Fecha, unidades e importe de cada operación.", "Date, units and amount of each operation.")}
               checked={share.operations}
               disabled={saving}
-              onChange={(operations) => onChange({ ...share, operations })}
+              onChange={(operations) => onChange({ operations })}
             />
           )}
           {wallets && (
@@ -167,7 +166,7 @@ function SharePicker({
               )}
               checked={share.wallets}
               disabled={saving}
-              onChange={(on) => onChange({ ...share, wallets: on })}
+              onChange={(on) => onChange({ wallets: on })}
             />
           )}
         </ul>

@@ -24,12 +24,19 @@ const ownerOf = async (key: string): Promise<string | null> => {
  * De quién es un enlace de invitación. Vale el código (`/r/2x7fduv5`) y la dirección pública
  * (`/r/fiveat`, sea o no público su perfil). Los dos pueden tener la misma forma: manda el código, y
  * por eso nadie puede elegir como dirección el código de otra persona (`claimHandle`).
- * Una orden, o dos si parece un código y no lo es; ninguna si el formato no vale.
+ * Se comprueba que su perfil lo siga usando: una dirección que se quedó sin soltar no es de nadie.
  */
-export async function inviteOwner(input: unknown): Promise<string | null> {
+async function resolveInvite(input: unknown): Promise<{ ownerId: string; profile: StoredProfile } | null> {
   const key = normalizeInviteKey(input);
   if (!key) return null;
-  return (REFERRAL_CODE_RE.test(key) ? await ownerOf(referralCodeKey(key)) : null) ?? ownerOf(handleKey(key));
+  if (REFERRAL_CODE_RE.test(key)) {
+    const ownerId = await ownerOf(referralCodeKey(key));
+    const profile = ownerId ? await readProfile(ownerId) : null;
+    if (ownerId && profile?.referralCode === key) return { ownerId, profile };
+  }
+  const ownerId = await ownerOf(handleKey(key));
+  const profile = ownerId ? await readProfile(ownerId) : null;
+  return ownerId && profile?.handle === key ? { ownerId, profile } : null;
 }
 
 /** Quién invita, para la página del enlace (sin sesión). */
@@ -44,12 +51,18 @@ export interface Referrer {
 }
 
 /**
- * El nombre con el que alguien invita. Lo ha escrito para que le vean; el nombre de la cuenta, que
- * puede ser el real, no sale nunca de aquí.
+ * El nombre con el que alguien invita: el de su perfil si es público, el que haya elegido si es
+ * privado, o su @dirección. El nombre de la cuenta, que puede ser el real, no se enseña en privado.
  */
-export function inviteNameOf({ displayName, handle, moderated }: Pick<StoredProfile, "displayName" | "handle" | "moderated">): string | null {
+export function inviteNameOf({ displayName, nameChosen, isPublic, handle, moderated }: StoredProfile): string | null {
   if (moderated) return null;
-  return displayName ?? (handle && `@${handle}`);
+  return (isPublic || nameChosen ? displayName : null) ?? (handle && `@${handle}`);
+}
+
+function toReferrer(ownerId: string, stored: StoredProfile): Referrer | null {
+  const { referralCode, isPublic, handle, frameId, avatarVersion } = stored;
+  if (!referralCode) return null;
+  return { ownerId, code: referralCode, name: inviteNameOf(stored), profile: isPublic && handle ? { handle, frameId, avatarVersion } : null };
 }
 
 /** Quién invita con ese enlace, o null si no es de nadie. Con caché en memoria de 45 s, también de los que no existen. */
@@ -58,20 +71,8 @@ export async function findReferrer(input: string): Promise<Referrer | null> {
   if (!key) return null;
   const cached = referrerCache.get(key);
   if (cached !== undefined) return cached;
-  const ownerId = await inviteOwner(key);
-  const profile = ownerId ? await readProfile(ownerId) : null;
-  const value: Referrer | null =
-    ownerId && profile?.referralCode
-      ? {
-          ownerId,
-          code: profile.referralCode,
-          name: inviteNameOf(profile),
-          profile:
-            profile.isPublic && !profile.moderated && profile.handle
-              ? { handle: profile.handle, frameId: profile.frameId, avatarVersion: profile.avatarVersion }
-              : null,
-        }
-      : null;
+  const found = await resolveInvite(key);
+  const value = found && toReferrer(found.ownerId, found.profile);
   referrerCache.set(key, value);
   return value;
 }
@@ -101,7 +102,7 @@ export async function applyReferral(userId: string, input: string): Promise<{ ap
 type ReferralOutcome = "applied" | "unknown" | "own" | "old" | "used";
 
 async function tryReferral(userId: string, input: string): Promise<ReferralOutcome> {
-  const referrerId = await inviteOwner(input);
+  const referrerId = (await resolveInvite(input))?.ownerId;
   if (!referrerId) return "unknown";
   if (referrerId === userId) return "own";
   const createdAt = await readAccountCreatedAt(userId);
@@ -111,7 +112,7 @@ async function tryReferral(userId: string, input: string): Promise<ReferralOutco
   let stillOwner = false;
   try {
     await kv.hset(referralsKey(referrerId), { [userId]: REFERRAL_PENDING });
-    stillOwner = (await inviteOwner(input)) === referrerId;
+    stillOwner = (await resolveInvite(input))?.ownerId === referrerId;
   } catch (error) {
     await undoReferral(userId, referrerId);
     throw error;
@@ -131,7 +132,7 @@ export async function claimInvite(userId: string, input: string): Promise<void> 
   const outcome = await tryReferral(userId, input);
   if (outcome === "applied") return;
   const message = {
-    unknown: tr("No encontramos a nadie con ese nombre o enlace. Revísalo.", "We can’t find anyone with that name or link. Check it."),
+    unknown: tr("No encontramos a nadie con esa dirección o ese enlace. Revísalo.", "We can’t find anyone with that address or link. Check it."),
     own: tr("Ese enlace es el tuyo.", "That link is yours."),
     old: tr("Solo se puede decir durante la primera semana.", "You can only do this during your first week."),
     used: tr("Ya nos habías dicho quién te invitó.", "You’ve already told us who invited you."),
