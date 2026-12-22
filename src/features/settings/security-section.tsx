@@ -10,6 +10,7 @@ import { FormAlert, focusFirstInvalid } from "@/features/auth/form-alert";
 import { PasswordInput } from "@/features/auth/password-input";
 import { StrengthMeter } from "@/features/auth/strength-meter";
 import { validateNewPassword } from "@/features/auth/validation";
+import { releaseOtherDevices } from "@/features/notifications/push-client";
 import { authClient } from "@/lib/auth-client";
 import { formatTimeAgo } from "@/lib/dates";
 import type { SessionSummary } from "./account-data";
@@ -45,6 +46,7 @@ export function SecuritySection({ hasPassword, codeLogin, sessions }: SecuritySe
       toast.error(authErrorMessage(error, "revokeSessions", lang).message);
       return;
     }
+    await releaseOtherDevices();
     toast.success(t("Has cerrado la sesión en tus otros dispositivos", "You've been signed out on your other devices"));
     router.refresh();
   }
@@ -173,6 +175,7 @@ function PasswordSheet({
         } else setFormError(info.message);
         return;
       }
+      await releaseOtherDevices();
       toast.success(t("Contraseña cambiada", "Password changed"), { description: t("Hemos cerrado la sesión en tus otros dispositivos.", "We've signed you out on your other devices.") });
     } else {
       let result: Awaited<ReturnType<typeof setPasswordAction>>;

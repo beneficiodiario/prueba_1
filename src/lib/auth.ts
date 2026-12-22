@@ -21,6 +21,7 @@ import {
   takeSendFailure,
   type SendFailure,
 } from "@/server/mailer";
+import { removeDevices } from "@/features/notifications/devices";
 import { purgeUserData, sweepUserData } from "@/server/purge";
 import { updateUserSettings } from "@/server/settings";
 import { createKvRateLimitStorage, kvAuthAdapter, kvSecondaryStorage } from "./auth-kv-adapter";
@@ -211,6 +212,8 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
+    // Restablecerla cierra todas las sesiones: esos dispositivos tampoco deben seguir recibiendo avisos.
+    onPasswordReset: ({ user }) => removeDevices(user.id, () => true),
     sendResetPassword: async ({ user, url }, request) => {
       await sendMail(resetPasswordMail(user.email, user.name || "", url, langFromHeaders(request?.headers)));
     },

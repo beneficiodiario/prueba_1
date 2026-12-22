@@ -1,4 +1,5 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
+import { PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -73,6 +74,15 @@ export const aiProvider = {
   entity: "Anthropic, PBC, Estados Unidos",
 } as const;
 
+/**
+ * Quién entrega los avisos en el dispositivo. En la web lo decide el navegador de cada persona
+ * (direcciones admitidas en src/features/notifications/devices.ts); en la app de Android, Firebase.
+ */
+export const pushServices = {
+  web: "Google (Chrome, Brave, Opera), Mozilla (Firefox), Apple (Safari) o Microsoft (Edge)",
+  android: "Firebase Cloud Messaging, de Google",
+} as const;
+
 /** Qué guarda la base de datos (Upstash Redis). No hay otro almacenamiento de ficheros. */
 export const storedData = [
   "tu cuenta: nombre, correo electrónico y, solo si decides crear una, la contraseña transformada en un hash",
@@ -84,6 +94,7 @@ export const storedData = [
   "operaciones de inversión",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",
+  "si activas los avisos, de cada dispositivo: la dirección a la que se envían, que le da su navegador o Android, el tipo de navegador, el idioma y la fecha; y qué avisos se te han enviado ya, para no repetirlos",
   "el link que pongas en la vista previa de «Comparte tus links»: solo lo ves tú y se borra a los 30 días de tu último cambio",
   "las fotos de los tickets, recomprimidas y sin metadatos EXIF ni ubicación GPS",
   "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado y tu código de invitación",
@@ -174,6 +185,14 @@ export const cookieInventory: readonly CookieEntry[] = [
       `Recuerda que pulsaste «Ahora no» en la invitación a instalar la app, para no volver a mostrarla durante ${INSTALL_DISMISS_DAYS} días.`,
     type: "Almacenamiento local (localStorage), preferencia solicitada por ti",
     duration: `${INSTALL_DISMISS_DAYS} días; se ignora pasado ese plazo`,
+    owner: own,
+  },
+  {
+    name: PUSH_STORAGE_KEY,
+    purpose:
+      "Recuerda que activaste los avisos en este dispositivo, para renovar su dirección de envío o darla de baja si cierras sesión. No contiene ningún aviso ni tu correo.",
+    type: "Almacenamiento local (localStorage), preferencia solicitada por ti",
+    duration: "Hasta que apagues los avisos, cierres sesión o lo borres desde el navegador",
     owner: own,
   },
   {

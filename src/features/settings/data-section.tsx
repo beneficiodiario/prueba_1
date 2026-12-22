@@ -11,6 +11,7 @@ import { authErrorMessage, callAuth } from "@/features/auth/errors";
 import { FormAlert, focusFirstInvalid } from "@/features/auth/form-alert";
 import { PasswordInput } from "@/features/auth/password-input";
 import { useEmailCode } from "@/features/auth/use-email-code";
+import { forgetTarget } from "@/features/notifications/push-client";
 import { authClient } from "@/lib/auth-client";
 import { routes, site } from "@/lib/site";
 
@@ -224,6 +225,7 @@ function DeleteAccountSheet({
       return;
     }
     // La cuenta ya no existe: el servidor ha borrado los datos y caducado las cookies.
+    await forgetTarget().catch(() => undefined);
     await callAuth(() => authClient.signOut());
     toast.success(t("Tu cuenta se ha eliminado", "Your account has been deleted"), {
       description: t(`Hemos borrado todos tus datos. Gracias por haber usado ${site.name}.`, `We've erased all your data. Thank you for using ${site.name}.`),
@@ -270,7 +272,7 @@ function DeleteAccountSheet({
           <div className="text-sm leading-relaxed text-fg-muted">
             <p className="font-medium text-fg">{t("Se borrará todo, sin excepciones:", "Everything will be deleted, no exceptions:")}</p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>{t("Tu perfil, preferencias y métodos de acceso.", "Your profile, preferences and sign-in methods.")}</li>
+              <li>{t("Tu perfil, preferencias, dispositivos con avisos y métodos de acceso.", "Your profile, preferences, devices with notifications and sign-in methods.")}</li>
               <li>{t("Todos tus gastos, ingresos, categorías y presupuestos.", "All your expenses, income, categories and budgets.")}</li>
               <li>{t("Los tickets escaneados, incluidas sus fotos.", "Scanned receipts, including their photos.")}</li>
               <li>{t("Tus inversiones, operaciones y wallets vinculadas.", "Your investments, trades and linked wallets.")}</li>

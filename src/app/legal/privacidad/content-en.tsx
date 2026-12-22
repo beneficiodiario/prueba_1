@@ -6,7 +6,7 @@ import { ownerDescriptionFor, routes, site } from "@/lib/site";
 
 /** Traducción de cortesía de `page.tsx`: mismas secciones, en el mismo orden y con los mismos ids. */
 
-const { aiProvider, chainDataSources, infrastructureProviders, marketDataSources, storedData } = legalDataFor("en");
+const { aiProvider, chainDataSources, infrastructureProviders, marketDataSources, pushServices, storedData } = legalDataFor("en");
 
 export const title = "Privacy policy";
 export const description = `What data ${site.name} processes, what for, on what legal basis, where it is stored, who it is shared with, how long it is kept and how to exercise your rights (GDPR and LOPDGDD).`;
@@ -133,9 +133,22 @@ export const sections: LegalSection[] = [
             language even before you sign in.
           </li>
           <li>
-            In your browser (not on our servers): the light or dark theme, your choice in the cookie notice and whether you
-            have dismissed the invitation to install the app. The details are in the{" "}
+            In your browser (not on our servers): the light or dark theme, your choice in the cookie notice, whether you
+            have dismissed the invitation to install the app, and whether you have turned on notifications on that device. The
+            details are in the{" "}
             <Link href={routes.legal.cookies}>Cookie policy</Link>.
+          </li>
+        </UL>
+        <H3>Notifications on your devices</H3>
+        <UL>
+          <li>
+            Only if you turn them on: the delivery address that your browser or Android gives each device, with its encryption
+            keys, the type of browser, the language and the date, which types of notification you have turned off and which ones
+            you have already been sent.
+          </li>
+          <li>
+            Notifications may name a recurring payment, a category, a merchant, a shared account or the person who added something
+            to it. <strong>They never include amounts, balances or totals</strong>, because they show on your lock screen.
           </li>
         </UL>
         <H3>Technical and security data</H3>
@@ -257,6 +270,11 @@ export const sections: LegalSection[] = [
               "Performance of the contract (art. 6(1)(b)) and legitimate interest in preventing abuse (art. 6(1)(f))",
             ],
             [
+              "Send you notifications: recurring payments, shared accounts, budgets, monthly summary, reminders and application news. Optional and off by default. Never used to promote other companies.",
+              "Delivery address and language of each device; the names that appear in the notification, without amounts",
+              "Consent (art. 6(1)(a)), which you can withdraw at any time, entirely or by type, in Settings",
+            ],
+            [
               "Look up market prices and exchange rates.",
               "Asset and currency symbols (none of your data)",
               "Performance of the contract (art. 6(1)(b))",
@@ -320,6 +338,12 @@ export const sections: LegalSection[] = [
             turn it on with your express consent; it is off by default. It receives from our server the receipt photo, already
             without metadata, and returns the fields read; it does not receive your name or your email. It acts as a data
             processor under its commercial terms and its data processing agreement.
+          </li>
+          <li>
+            <strong>Services that deliver notifications</strong>, only if you turn them on. On the web, your browser’s:{" "}
+            {pushServices.web}. The notification reaches them encrypted and they cannot read it; they act independently, under your
+            browser’s terms. In the Android app, {pushServices.android}, which receives the identifier it assigns to the app on
+            your device and the text of the notification in order to deliver it, as a data processor under its terms.
           </li>
           <li>
             <strong>Market data sources</strong>: {marketDataSources.join("; ")}. Queries are made from our server and only
@@ -402,6 +426,7 @@ export const sections: LegalSection[] = [
           <li>
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), only if you turn on AI reading.
           </li>
+          <li>The services that deliver notifications mentioned in the previous section, only if you turn them on.</li>
           <li>
             Some of the price sources and blockchain services mentioned in the previous section, which may be outside the EEA.
             They only receive asset symbols or public wallet addresses, never your name, your email or your IP.
@@ -443,6 +468,10 @@ export const sections: LegalSection[] = [
             <strong>Shared accounts</strong>: the account belongs to whoever created it. If they delete it, or delete their
             user account, it disappears for everyone. If you leave or delete your user account, your name is removed from it,
             but the transactions you added stay, because they are part of its records.
+          </li>
+          <li>
+            <strong>Notifications</strong>: the data of each device, until you turn them off on it, sign out or its browser stops
+            accepting them. We do not store the notifications sent, only which ones you have already been sent.
           </li>
           <li>
             <strong>Access codes</strong>: they expire after {retention.accessCodeMinutes} minutes and can only be used once.
@@ -504,7 +533,7 @@ export const sections: LegalSection[] = [
             <strong>Not to be subject to automated decisions</strong> with legal or significant effects (we do not make any).
           </li>
           <li>
-            <strong>Withdraw your consent</strong> to AI reading whenever you want, without affecting the lawfulness of prior
+            <strong>Withdraw your consent</strong> to AI reading or to notifications whenever you want, without affecting the lawfulness of prior
             processing.
           </li>
         </UL>

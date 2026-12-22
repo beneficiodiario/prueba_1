@@ -1,0 +1,194 @@
+import { randomUUID } from "node:crypto";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Category } from "@/lib/categories";
+import { addDays } from "@/lib/dates";
+import type { PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
+import type { BudgetWithProgress } from "@/features/transactions/queries";
+import { updateUserSettings } from "@/server/settings";
+import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
+import type { PushMessage } from "./messages";
+
+const { getFxRate } = vi.hoisted(() => ({ getFxRate: vi.fn() }));
+vi.mock("@/server/market", () => ({ getFxRate }));
+const sent: { userId: string; message: PushMessage }[] = [];
+let failing: string | null = null;
+vi.mock("./send", () => ({
+  sendToDevices: vi.fn(async (userId: string, devices: PushDevice[], messageFor: (lang: "es" | "en") => PushMessage) => {
+    if (userId === failing) throw new Error("caído");
+    for (const device of devices) sent.push({ userId, message: messageFor(device.lang) });
+    return { sent: devices.length, failed: 0 };
+  }),
+}));
+
+import { budgetAlerts, dueReminder, runDailyNotifications } from "./daily";
+
+const TODAY = "2026-12-22";
+const at = (day: string) => new Date(`${day}T12:00:00+01:00`).getTime();
+let ana: string;
+
+async function addDevice(userId: string, createdAt = at(TODAY)) {
+  const id = randomUUID().replaceAll("-", "");
+  const device: PushDevice = { id, userId, channel: "android", token: id, label: "App", lang: "es", createdAt };
+  await kv.atomic([tables.pushDevices.putOp(userId, device), { op: "sadd", key: "push:users", member: userId }]);
+  return device;
+}
+
+const recurring = (name: string, chargeDay: number, extra: Partial<RecurringExpense> = {}) =>
+  tables.recurring.put(ana, {
+    id: randomUUID(), userId: ana, kind: "subscription", name, monthlyCents: 999, currency: "EUR", chargeDay, startDate: "2026-01-01",
+    endDate: null, categoryId: "suscripciones", accountId: null, pendingCents: null, annualRate: null, lastPaidMonth: null, note: null, createdAt: 1, updatedAt: 1, ...extra,
+  } as RecurringExpense);
+
+const spend = (amountCents: number, date = TODAY, extra: Partial<Transaction> = {}) =>
+  tables.transactions.put(ana, {
+    id: randomUUID(), userId: ana, kind: "expense", amountCents, currency: "EUR", date, categoryId: "supermercado", merchant: null, note: null,
+    paymentMethod: null, taxCents: null, receiptId: null, createdAt: at(date), updatedAt: at(date), ...extra,
+  } as Transaction);
+
+const titles = () => sent.map((s) => s.message.title);
+const run = async (day = TODAY) => {
+  sent.length = 0;
+  return runDailyNotifications(day);
+};
+
+beforeEach(async () => {
+  await setupTestDb();
+  sent.length = 0;
+  failing = null;
+  getFxRate.mockReset().mockResolvedValue(1);
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  ana = await createTestUser();
+  await addDevice(ana);
+});
+
+describe("cargos recurrentes", () => {
+  it("avisa la víspera, una vez, y no de lo ya apuntado ni de lo terminado", async () => {
+    await recurring("Alquiler", 23);
+    await recurring("Luz", 24);
+    await recurring("Pagado", 23, { lastPaidMonth: "2026-12" });
+    await recurring("Terminado", 23, { endDate: "2026-12-10" });
+    await recurring("Futuro", 23, { startDate: "2027-01-01" });
+    expect(await run()).toEqual({ users: 1, sent: 1, failed: 0, pending: 0 });
+    expect(titles()).toEqual(["Mañana se cobra Alquiler"]);
+    expect(await run()).toMatchObject({ sent: 0 });
+  });
+
+  it("si un día no hubo revisión, avisa también de los de hoy", async () => {
+    await run("2026-12-20");
+    await recurring("Alquiler", 22);
+    await recurring("Luz", 23);
+    await run("2026-12-22");
+    expect(titles()).toEqual(["2 cargos entre hoy y mañana"]);
+  });
+
+  it("el cargo del 31 avisa el 29 de un mes de 30 días, y el del día 1 avisa el mes anterior", async () => {
+    await recurring("Alquiler", 31);
+    await recurring("Gimnasio", 1);
+    await run("2026-11-29");
+    expect(titles()).toEqual(["Mañana se cobra Alquiler"]);
+    await run("2026-11-30");
+    expect(titles()).toEqual(["Mañana se cobra Gimnasio"]);
+  });
+});
+
+describe("presupuestos", () => {
+  beforeEach(() => tables.budgets.put(ana, { id: "b1", userId: ana, categoryId: "supermercado", monthlyLimitCents: 10_000, currency: "EUR", createdAt: 1, updatedAt: 1 }));
+
+  it("avisa al llegar al 85 % y al pasarse, una vez cada uno, y vuelve a empezar cada mes", async () => {
+    await spend(8_400);
+    await run("2026-12-22");
+    expect(titles()).toEqual([]);
+    await spend(200);
+    await run("2026-12-23");
+    expect(titles()).toEqual([expect.stringMatching(/^Te queda poco presupuesto en /)]);
+    await run("2026-12-24");
+    expect(titles()).toEqual([]);
+    await spend(5_000);
+    await run("2026-12-25");
+    expect(titles()).toEqual([expect.stringMatching(/^Te has pasado del presupuesto en /)]);
+    await run("2026-12-26");
+    expect(titles()).toEqual([]);
+    await spend(9_000, "2027-01-04");
+    await run("2027-01-05");
+    expect(titles()).toEqual([expect.stringMatching(/^Te queda poco presupuesto en /)]);
+  });
+
+  it("sin cambio de divisa fiable no da por pasado un presupuesto", () => {
+    const row = (ratio: number, approximate: boolean) => ({ budget: { categoryId: "ocio" }, category: {} as Category, ratio, approximate }) as BudgetWithProgress;
+    expect(budgetAlerts([row(2, true)], "2026-12", undefined)).toEqual({ over: [], near: [], state: { month: "2026-12", levels: {} } });
+    expect(budgetAlerts([row(2, false)], "2026-12", { month: "2026-12", levels: { ocio: 1 } }).over).toHaveLength(1);
+    // Tras borrar un gasto baja del límite: el nivel anotado no baja, para no avisar dos veces de lo mismo.
+    expect(budgetAlerts([row(0.9, false)], "2026-12", { month: "2026-12", levels: { ocio: 2 } })).toMatchObject({ over: [], near: [] });
+  });
+});
+
+describe("resumen del mes", () => {
+  it("sale el día 1 con lo apuntado el mes anterior, y hasta el 3 si falló", async () => {
+    await spend(100, "2026-11-10");
+    await spend(100, "2026-11-20");
+    await run("2026-12-02");
+    expect(titles()).toEqual(["Tu resumen de noviembre está listo"]);
+    expect(sent[0].message.url).toBe("/app/movimientos?mes=2026-11");
+    await run("2026-12-03");
+    expect(titles()).toEqual([]);
+  });
+
+  it("no sale sin movimientos ni pasado el día 3", async () => {
+    await updateUserSettings(ana, { mutedNotifications: ["reminder"] });
+    await run("2026-12-01");
+    expect(titles()).toEqual([]);
+    await spend(100, "2026-12-10");
+    await run("2027-01-04");
+    expect(titles()).toEqual([]);
+  });
+});
+
+describe("recordatorio", () => {
+  const device = (createdAt: number) => ({ createdAt }) as PushDevice;
+  const tx = (createdAt: number, createdBy?: string) => ({ createdAt, createdBy }) as Transaction;
+  const plan = (last: string, today: string, previous?: PushState["reminders"]) => dueReminder([tx(at(last))], [device(at("2026-12-01"))], today, previous);
+
+  it("a los 7 días sin apuntar, otro a los 14 y ninguno más hasta que se apunte algo", () => {
+    expect(plan("2026-12-10", "2026-12-16")).toBeNull();
+    expect(plan("2026-12-10", "2026-12-17")).toEqual({ since: "2026-12-10", count: 1 });
+    expect(plan("2026-12-10", "2026-12-18", { since: "2026-12-10", count: 1 })).toBeNull();
+    expect(plan("2026-12-10", "2026-12-24", { since: "2026-12-10", count: 1 })).toEqual({ since: "2026-12-10", count: 2 });
+    expect(plan("2026-12-10", "2027-03-01", { since: "2026-12-10", count: 2 })).toBeNull();
+    expect(plan("2026-12-20", "2026-12-27", { since: "2026-12-10", count: 2 })).toEqual({ since: "2026-12-20", count: 1 });
+  });
+
+  it("quien acaba de activar los avisos no lo recibe por lo que no apuntó antes, y lo que apunta otra persona no cuenta", () => {
+    expect(dueReminder([], [device(at("2026-12-20"))], TODAY, undefined)).toBeNull();
+    expect(dueReminder([tx(at("2026-12-21"), "miembro")], [device(at("2026-12-10"))], TODAY, undefined)).toEqual({ since: "2026-12-10", count: 1 });
+  });
+
+  it("no molesta a quien apunta en la cuenta de otra persona", async () => {
+    await run(addDays(TODAY, 7));
+    expect(titles()).toEqual(["¿Algún gasto por apuntar?"]);
+    await kv.del(`u:${ana}:pushed`);
+    await tables.sharedWithMe.put(ana, { id: "s1", ownerId: "x", accountId: "y", ownerName: "Luis", createdAt: 1 } as never);
+    await run(addDays(TODAY, 7));
+    expect(titles()).toEqual([]);
+  });
+});
+
+describe("la revisión", () => {
+  it("respeta los tipos apagados", async () => {
+    await recurring("Alquiler", 23);
+    await updateUserSettings(ana, { mutedNotifications: ["recurring"] });
+    await run();
+    expect(titles()).toEqual([]);
+  });
+
+  it("si una cuenta falla, las demás se revisan, y no se repite lo que se dio por enviado", async () => {
+    const luis = await createTestUser();
+    await addDevice(luis);
+    await recurring("Alquiler", 23);
+    await tables.recurring.put(luis, { ...(await tables.recurring.all(ana))[0], userId: luis });
+    failing = ana;
+    expect(await run()).toEqual({ users: 2, sent: 1, failed: 0, pending: 1 });
+    failing = null;
+    expect(await run()).toMatchObject({ sent: 0, pending: 0 });
+  });
+
+});

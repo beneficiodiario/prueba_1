@@ -1,0 +1,259 @@
+import type { PluginListenerHandle } from "@capacitor/core";
+import type { PushNotificationsPlugin } from "@capacitor/push-notifications";
+import { isNativeShell } from "@/components/pwa/hooks";
+import { detectPlatform } from "@/components/pwa/platform";
+import type { Lang } from "@/lib/i18n";
+import { registerDeviceAction, releaseDeviceAction, removeDeviceAction, removeOtherDevicesAction } from "./actions";
+import { PUSH_STORAGE_KEY, type DeviceTarget, type PushChannels } from "./catalog";
+
+/**
+ * Avisos en el dispositivo: pedir permiso, conseguir la dirección de envío y mantenerla al día.
+ * En la web, con la API Push del navegador; en la app de Android, con el plugin de Capacitor.
+ */
+
+/**
+ * - `web` / `android`: se pueden activar aquí.
+ * - `ios-install`: iPhone o iPad en el navegador. Apple solo los permite con la app en la pantalla de inicio.
+ * - `update-app`: app de Android anterior a los avisos.
+ * - `none`: este navegador no los admite.
+ */
+export type PushSupport = "web" | "android" | "ios-install" | "update-app" | "none";
+
+export type PushProblem = "denied" | "brave" | "failed";
+export type EnableResult = { ok: true; id: string } | { ok: false; problem: PushProblem; message?: string };
+
+/** Igual que en AndroidManifest.xml y en fcm.ts. */
+const ANDROID_CHANNEL = "avisos";
+const TIMEOUT_MS = 15_000;
+
+interface LocalRecord {
+  id: string;
+  /** Huella de la cuenta (`accountTagOf`): si no coincide, ha entrado otra persona. */
+  account: string;
+  lang: Lang;
+}
+
+export function readRecord(): LocalRecord | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(PUSH_STORAGE_KEY) ?? "null") as Partial<LocalRecord> | null;
+    return value?.id && value.account && value.lang ? { id: value.id, account: value.account, lang: value.lang } : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeRecord(record: LocalRecord | null) {
+  try {
+    if (record) localStorage.setItem(PUSH_STORAGE_KEY, JSON.stringify(record));
+    else localStorage.removeItem(PUSH_STORAGE_KEY);
+  } catch {
+    // Sin almacenamiento, los avisos funcionan igual; solo no se detecta un cambio de cuenta o de idioma.
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, ms = TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const limit = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error("timeout")), ms)));
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
+}
+
+/** Solo dentro de la app: el navegador ni siquiera descarga este código. */
+async function nativePlugin(): Promise<PushNotificationsPlugin | null> {
+  if (!isNativeShell()) return null;
+  const { Capacitor } = await import("@capacitor/core");
+  if (Capacitor.getPlatform() !== "android" || !Capacitor.isPluginAvailable("PushNotifications")) return null;
+  // No se devuelve el plugin tal cual: es un Proxy y `await` lo tomaría por una promesa.
+  const { PushNotifications: plugin } = await import("@capacitor/push-notifications");
+  return {
+    register: () => plugin.register(),
+    unregister: () => plugin.unregister(),
+    checkPermissions: () => plugin.checkPermissions(),
+    requestPermissions: () => plugin.requestPermissions(),
+    createChannel: (channel) => plugin.createChannel(channel),
+    addListener: plugin.addListener.bind(plugin),
+  } as PushNotificationsPlugin;
+}
+
+export async function detectSupport(channels: PushChannels): Promise<PushSupport> {
+  const platform = detectPlatform(navigator.userAgent, navigator.maxTouchPoints ?? 0);
+  if (isNativeShell()) {
+    if (!platform.android || !channels.android) return "none";
+    return (await nativePlugin()) ? "android" : "update-app";
+  }
+  if (!channels.web) return "none";
+  if ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window) return "web";
+  return platform.ios && !platform.inAppBrowser ? "ios-install" : "none";
+}
+
+// ── Dirección de envío ──────────────────────────────────────────────────────
+
+async function currentSubscription(): Promise<PushSubscription | null> {
+  const registration = await navigator.serviceWorker?.getRegistration("/");
+  return (await registration?.pushManager?.getSubscription()) ?? null;
+}
+
+function webTarget(subscription: PushSubscription): DeviceTarget {
+  const { endpoint, keys } = subscription.toJSON();
+  if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error("Suscripción incompleta");
+  return { channel: "web", endpoint, p256dh: keys.p256dh, auth: keys.auth };
+}
+
+/** Token de Firebase. El plugin lo entrega por un evento, no como respuesta de `register()`. */
+async function androidTarget(plugin: PushNotificationsPlugin): Promise<DeviceTarget> {
+  const handles: PluginListenerHandle[] = [];
+  try {
+    let resolve!: (token: string) => void;
+    let reject!: (error: Error) => void;
+    const token = new Promise<string>((ok, fail) => {
+      resolve = ok;
+      reject = fail;
+    });
+    handles.push(await plugin.addListener("registration", ({ value }) => resolve(value)));
+    handles.push(await plugin.addListener("registrationError", ({ error }) => reject(new Error(error))));
+    await plugin.register();
+    return { channel: "android", token: await withTimeout(token) };
+  } finally {
+    for (const handle of handles) void handle.remove();
+  }
+}
+
+/** Dirección actual sin pedir permiso ni crear una nueva. */
+async function currentTarget(): Promise<DeviceTarget | null> {
+  const plugin = await nativePlugin();
+  if (plugin) {
+    if (!readRecord() || (await plugin.checkPermissions()).receive !== "granted") return null;
+    return androidTarget(plugin);
+  }
+  const subscription = await currentSubscription();
+  return subscription && Notification.permission === "granted" ? webTarget(subscription) : null;
+}
+
+/** La misma huella que calcula el servidor (`deviceIdOf`). */
+async function targetId(target: DeviceTarget): Promise<string> {
+  const bytes = new TextEncoder().encode(target.channel === "web" ? target.endpoint : target.token);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(digest.slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Id de este dispositivo si aquí hay avisos activados, sin salir a la red. */
+export async function currentDeviceId(): Promise<string | null> {
+  if (isNativeShell()) return readRecord()?.id ?? null;
+  const subscription = await currentSubscription();
+  return subscription && Notification.permission === "granted" ? targetId(webTarget(subscription)) : null;
+}
+
+/** Borra la dirección en el dispositivo: aunque el servidor no se entere, ya no llega nada. */
+export async function forgetTarget(): Promise<void> {
+  writeRecord(null);
+  const plugin = await nativePlugin();
+  if (plugin) await plugin.unregister();
+  else await (await currentSubscription())?.unsubscribe();
+}
+
+// ── Activar y desactivar ────────────────────────────────────────────────────
+
+const isBrave = () => "brave" in navigator;
+
+async function createWebTarget(publicKey: string): Promise<DeviceTarget | PushProblem> {
+  // Lo primero, antes de cualquier espera: Safari solo deja preguntar justo después de un toque.
+  if ((await Notification.requestPermission()) !== "granted") return "denied";
+  const registration = await withTimeout(navigator.serviceWorker.ready);
+  // Si quedaba una de antes, el servidor ya no la conoce o usa otra clave: se empieza de cero.
+  await (await registration.pushManager.getSubscription())?.unsubscribe();
+  try {
+    return webTarget(await withTimeout(registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey })));
+  } catch (error) {
+    // Brave trae apagado el servicio de Google con el que Chrome entrega los avisos.
+    return isBrave() && error instanceof DOMException && error.name === "AbortError" ? "brave" : "failed";
+  }
+}
+
+async function createAndroidTarget(plugin: PushNotificationsPlugin, channelName: string): Promise<DeviceTarget | PushProblem> {
+  if ((await plugin.requestPermissions()).receive !== "granted") return "denied";
+  await plugin.createChannel({ id: ANDROID_CHANNEL, name: channelName, importance: 3 });
+  return androidTarget(plugin);
+}
+
+export async function enablePush(options: { support: "web" | "android"; publicKey: string | null; account: string; lang: Lang; channelName: string }): Promise<EnableResult> {
+  try {
+    let target: DeviceTarget | PushProblem = "failed";
+    if (options.support === "web") {
+      if (options.publicKey) target = await createWebTarget(options.publicKey);
+    } else {
+      const plugin = await nativePlugin();
+      if (plugin) target = await createAndroidTarget(plugin, options.channelName);
+    }
+    if (typeof target === "string") return { ok: false, problem: target };
+    const result = await registerDeviceAction(target);
+    if (!result.ok) {
+      await forgetTarget();
+      return { ok: false, problem: "failed", message: result.error };
+    }
+    writeRecord({ id: result.data.id, account: options.account, lang: options.lang });
+    return { ok: true, id: result.data.id };
+  } catch {
+    return { ok: false, problem: "failed" };
+  }
+}
+
+export async function disablePush(id: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  const result = await removeDeviceAction(id);
+  if (!result.ok) return { ok: false, message: result.error };
+  // El servidor ya no enviará nada; si falla la limpieza del navegador, no cambia el resultado.
+  await forgetTarget().catch(() => undefined);
+  return { ok: true };
+}
+
+// ── Mantenimiento ───────────────────────────────────────────────────────────
+
+/**
+ * Al abrir la app: si la dirección ha cambiado, si la persona usa otro idioma o si ha retirado el
+ * permiso, se lo cuenta al servidor. Si ha entrado otra persona, este dispositivo deja de recibir los
+ * avisos de la anterior; la nueva los activa si quiere.
+ */
+export async function syncPush(account: string, lang: Lang): Promise<void> {
+  const record = readRecord();
+  if (!record) return;
+  const target = await currentTarget();
+  if (record.account !== account) {
+    if (target) await releaseDeviceAction(target);
+    await forgetTarget();
+    return;
+  }
+  if (!target) {
+    if ((await removeDeviceAction(record.id)).ok) writeRecord(null);
+    return;
+  }
+  const id = await targetId(target);
+  if (id === record.id && lang === record.lang) return;
+  const result = await registerDeviceAction(target);
+  if (!result.ok) return;
+  if (id !== record.id) await removeDeviceAction(record.id);
+  writeRecord({ id, account, lang });
+}
+
+/** Antes de cerrar sesión: aquí ya no deben salir avisos de esta cuenta. Nunca impide salir ni lo retrasa mucho. */
+export async function releasePush(): Promise<void> {
+  const record = readRecord();
+  if (!record) return;
+  await withTimeout(
+    Promise.allSettled([removeDeviceAction(record.id), forgetTarget()]),
+    4000,
+  ).catch(() => undefined);
+}
+
+/** Al cerrar las demás sesiones: esos dispositivos tampoco siguen recibiendo avisos. */
+export async function releaseOtherDevices(): Promise<void> {
+  await removeOtherDevicesAction(await currentDeviceId().catch(() => null)).catch(() => undefined);
+}
+
+/** App de Android: qué hacer al tocar un aviso. Si el toque abrió la app, llega en cuanto se escucha. */
+export async function onNotificationTap(open: (url: string) => void): Promise<() => void> {
+  const plugin = await nativePlugin();
+  if (!plugin) return () => undefined;
+  const handle = await plugin.addListener("pushNotificationActionPerformed", ({ notification }) => {
+    const { url } = (notification.data ?? {}) as { url?: unknown };
+    if (typeof url === "string") open(url);
+  });
+  return () => void handle.remove();
+}

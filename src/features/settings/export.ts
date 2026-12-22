@@ -12,6 +12,7 @@ import type {
   InvestmentOp,
   MoneyAccount,
   MoneyTransfer,
+  PushDevice,
   RecurringExpense,
   SharedAccountLink,
   SplitExpense,
@@ -79,6 +80,8 @@ export interface ExportSource {
   accountMembers?: AccountMember[];
   accountInvites?: AccountInvite[];
   sharedWithMe?: SharedAccountLink[];
+  /** Dispositivos con avisos. */
+  pushDevices?: PushDevice[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
   profile?: ProfileExport | null;
 }
@@ -147,10 +150,13 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
           locale: source.settings.locale,
           aiOcrConsent: source.settings.aiOcrConsent,
           onboardingDone: source.settings.onboardingDone,
+          mutedNotifications: source.settings.mutedNotifications ?? [],
           createdAt: iso(source.settings.createdAt),
           updatedAt: iso(source.settings.updatedAt),
         }
       : null,
+    /** Sin la dirección de envío ni sus claves: con ellas se podrían mandar avisos a tu dispositivo. */
+    notificationDevices: (source.pushDevices ?? []).map((d) => ({ channel: d.channel, device: d.label, language: d.lang, addedAt: iso(d.createdAt) })),
     profile: source.profile
       ? {
           displayName: source.profile.displayName,

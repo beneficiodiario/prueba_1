@@ -117,6 +117,7 @@ Resumen de lo que hay que tocar a mano. La tabla completa está en el [README](.
 | `MAIL_FROM` | No | Por defecto, un remitente verificado de Brevo (antes los de un dominio autenticado). |
 | `ANTHROPIC_API_KEY` | No | Lectura de tickets con IA. |
 | `COINGECKO_API_KEY` | No | Más límite de precios. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `FIREBASE_SERVICE_ACCOUNT`, `PUSH_ADMIN_EMAILS` | No | Avisos push, solo en Production: [notificaciones.md](notificaciones.md). |
 | `MAIL_DAILY_LIMIT` | No | Tope de correos al día (280). Súbelo si amplías el plan de Brevo. |
 | `PHOTO_STORAGE_BUDGET_MB` | No | Espacio para fotos de todos los usuarios (150). Súbelo si amplías el plan de Upstash. |
 | `KV_PREFIX` | **No definir** | `caudal` en producción, `caudal:preview` en vistas previas. |

@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { assertAccountForUser } from "@/features/accounts/service";
+import { notifyOwnMovement } from "@/features/notifications/shared";
 import { deleteReceiptsForTransaction } from "@/features/receipts/server/service";
 import { kv, newId, tables, withUserLock, type KVOp } from "@/lib/db";
 import type { Budget, CustomCategory, Transaction } from "@/lib/db/schema";
@@ -83,12 +84,14 @@ export async function createTransactionForUser(userId: string, input: unknown): 
   const data = parseOrThrow(transactionInputSchema, input);
   assertTaxWithinAmount(data.taxCents, data.amountCents);
   // Una categoría propia o una cuenta podrían estar borrándose a la vez: se valida y se crea bajo el cerrojo.
-  return lockedIf(!isDefaultCategoryId(data.categoryId) || Boolean(data.accountId), userId, async () => {
+  const tx = await lockedIf(!isDefaultCategoryId(data.categoryId) || Boolean(data.accountId), userId, async () => {
     await assertCategoryForUser(userId, data.categoryId, data.kind);
     await assertAccountForUser(userId, data.accountId, data.currency);
     await assertReceiptForUser(userId, data.receiptId);
     return toTransactionDTO(await createTransaction(userId, data));
   });
+  notifyOwnMovement(userId, tx);
+  return tx;
 }
 
 const updateSchema = z.object({ id: idSchema, data: transactionInputSchema.partial() });

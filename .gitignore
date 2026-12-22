@@ -53,6 +53,7 @@ next-env.d.ts
 # apps nativas (Capacitor): compilaciones, firmas y copias generadas
 /android/app/release/
 /android/keystore.properties
+/android/app/google-services.json
 *.jks
 *.keystore
 /ios/App/build/

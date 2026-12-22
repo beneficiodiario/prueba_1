@@ -1,4 +1,5 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
+import { PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE, type Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -9,6 +10,7 @@ import {
   cookieInventory,
   infrastructureProviders,
   marketDataSources,
+  pushServices,
   retention,
   storedData,
   walletNetworks,
@@ -24,6 +26,7 @@ import {
 export interface LegalData {
   infrastructureProviders: readonly ServiceProvider[];
   aiProvider: { name: string; entity: string };
+  pushServices: { web: string; android: string };
   storedData: readonly string[];
   marketDataSources: readonly string[];
   walletNetworks: readonly string[];
@@ -59,6 +62,10 @@ const en: LegalData = {
     },
   ],
   aiProvider: { name: "Anthropic", entity: "Anthropic, PBC, United States" },
+  pushServices: {
+    web: "Google (Chrome, Brave, Opera), Mozilla (Firefox), Apple (Safari) or Microsoft (Edge)",
+    android: "Google’s Firebase Cloud Messaging",
+  },
   storedData: [
     "your account: name, email address and, only if you decide to create one, your password transformed into a hash",
     "single-use access codes, also as a hash, until they expire",
@@ -69,6 +76,7 @@ const en: LegalData = {
     "investment trades",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",
+    "if you turn on notifications, for each device: the address they are sent to, which is provided by its browser or by Android, the type of browser, the language and the date; and which notifications you have already been sent, so they are not repeated",
     "the link you add in the “Share your links” preview: only you can see it, and it is deleted 30 days after your last change",
     "your receipt photos, recompressed and without EXIF metadata or GPS location",
     "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, and your invite code",
@@ -130,6 +138,14 @@ const en: LegalData = {
       owner: own,
     },
     {
+      name: PUSH_STORAGE_KEY,
+      purpose:
+        "Remembers that you turned on notifications on this device, so that its delivery address can be renewed, or removed if you sign out. It contains no notifications and not your email address.",
+      type: "Local storage (localStorage), preference requested by you",
+      duration: "Until you turn notifications off, sign out or delete it from your browser",
+      owner: own,
+    },
+    {
       name: "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
       purpose:
         "Service worker cache with the app code, the icons, the receipt reading engine and the offline page, so that it loads faster. It contains no personal or financial data.",
@@ -175,6 +191,7 @@ const es: LegalData = {
   aiProvider,
   storedData,
   marketDataSources,
+  pushServices,
   walletNetworks,
   chainDataSources,
   cookieInventory,
