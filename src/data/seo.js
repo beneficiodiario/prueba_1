@@ -7,6 +7,8 @@ export const SITE = {
   url: 'https://beneficiodiario.com',
   description: 'Guías gratuitas sobre airdrops, perp DEX, wallets e impuestos cripto en España, con fuentes y riesgos claros. Y Velora, la app para controlar tus gastos.',
   logo: '/logo-bd.png',
+  /** Imagen al compartir la portada. */
+  ogImage: '/delta-neutral-cover.webp',
   twitter: 'https://twitter.com/BeneficioDiario',
   youtube: 'https://www.youtube.com/@beneficiodiario_com',
   email: 'info@beneficiodiario.com',

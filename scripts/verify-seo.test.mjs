@@ -14,6 +14,7 @@ import { CONSENT_KEY, CONSENT_MAX_AGE, CONSENT_VERSION, getConsent, setConsent }
 import { sanitizeAnalyticsEvent } from '../src/lib/metrics.js'
 import { createPreviewServer } from './preview-static.mjs'
 import { AUTHORS } from '../src/data/authors.js'
+import { REDIRECTS } from '../src/data/redirects.js'
 
 const outputPath = path => resolve('dist', path === '/' ? 'index.html' : `${path.slice(1)}.html`)
 const htmlByPath = new Map(INDEXABLE_ROUTES.map(page => [page.path, readFileSync(outputPath(page.path), 'utf8')]))
@@ -49,6 +50,9 @@ test('El sitemap solo contiene URLs existentes y traducciones reales, sin 404 ni
   assert.equal(xml, makeSitemap())
   assert.equal(xml, readFileSync('public/sitemap.xml', 'utf8'))
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])
+  const images = [...xml.matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(match => new URL(match[1]))
+  assert.ok(images.length >= 8)
+  for (const image of images) assert.ok(image.origin === new URL(absoluteUrl('/')).origin && existsSync(resolve('dist', image.pathname.slice(1))), image.href)
   assert.equal(urls.length, INDEXABLE_ROUTES.length)
   assert.equal(new Set(urls).size, urls.length)
   assert.ok(!xml.includes('/404') && !xml.includes('<priority>') && !xml.includes('<changefreq>'))
@@ -201,5 +205,47 @@ test('La web no promete rentabilidad ni niega la analítica que usa', () => {
     const html = htmlByPath.get(path)
     assert.doesNotMatch(html, /proyectos (cripto )?rentables|inversión rentable|mejores proyectos|web referente|profitable|best crypto projects|generate income intelligently/i, path)
     assert.doesNotMatch(html, /No (cargamos|habilitamos) Google Analytics|do not load Google Analytics/i, path)
+  }
+})
+
+test('Los artículos retirados redirigen con 301 a una página viva, igual en Vercel, Apache y local', async () => {
+  const vercel = JSON.parse(readFileSync('vercel.json')).redirects
+  const apache = readFileSync('public/.htaccess', 'utf8')
+  const server = createPreviewServer()
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  try {
+    for (const { from, to } of REDIRECTS) {
+      assert.ok(htmlByPath.has(to) && !htmlByPath.has(from), from)
+      assert.ok(vercel.some(rule => rule.source === from && rule.destination === to && rule.permanent), `vercel.json: ${from}`)
+      assert.ok(apache.includes(`RewriteRule ^${from.slice(1)}/?$ ${to} [R=301,L]`), `.htaccess: ${from}`)
+      const response = await fetch(`http://127.0.0.1:${server.address().port}${from}`, { redirect: 'manual' })
+      assert.deepEqual([response.status, response.headers.get('location')], [301, to])
+    }
+  } finally { await new Promise(resolve => server.close(resolve)) }
+})
+
+test('Artículos: todos sus enlaces de referido, fechas, imagen descrita y lecturas relacionadas', () => {
+  for (const post of blogPosts) {
+    for (const lang of ['es', 'en']) {
+      const path = `${lang === 'en' ? '/en' : ''}/blog/${post.slug}`
+      const html = htmlByPath.get(path)
+      for (const link of [post.refLink, post.extraRefLink].filter(Boolean)) assert.ok(html.includes(`href="${link}" target="_blank" rel="noopener noreferrer sponsored"`), `${path}: ${link}`)
+      assert.match(html, /<meta property="article:published_time" content="\d{4}-\d{2}-\d{2}" \/>/, path)
+      assert.ok(html.includes(`<meta property="article:modified_time" content="${post.modifiedAt}" />`), path)
+      assert.ok(html.includes(`<meta property="og:image:alt" content="${post.imageAlt[lang]}" />`) && html.includes(`alt="${post.imageAlt[lang]}"`), path)
+      for (const guide of post.related) {
+        const page = INDEXABLE_ROUTES.find(route => route.lang === lang && route.alternates?.es === guide)
+        assert.ok(page && html.includes(`href="${page.path}"`), `${path}: ${guide}`)
+      }
+    }
+  }
+})
+
+test('La portada declara los proyectos abiertos y cada uno lleva a su tarjeta', () => {
+  for (const path of ['/', '/en']) {
+    const html = htmlByPath.get(path)
+    const list = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find(node => node['@type'] === 'ItemList')
+    assert.deepEqual(list.itemListElement.map(item => item.name).sort(), ['Onchain.cc', 'RISEx', 'TxFlow', 'VOID Network'])
+    for (const item of list.itemListElement) assert.ok(html.includes(`id="${new URL(item.url).hash.slice(1)}"`), item.url)
   }
 })

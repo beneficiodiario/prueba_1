@@ -92,7 +92,7 @@ function FeaturedCard({ p, lang }) {
   const stats    = p.stats?.[lang]    || p.stats?.es    || p.stats || {}
 
   return (
-    <motion.article variants={fadeUp} className="h-full">
+    <motion.article id={`proyecto-${p.id}`} variants={fadeUp} className="h-full scroll-mt-28">
       <Tilt3D max={7} scale={1.015} className="h-full">
       <Card interactive className="group h-full flex flex-col">
         {/* Cabecera con imagen: la foto se acerca despacio al pasar el ratón */}

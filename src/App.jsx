@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useReducedMotion } from 'motion/react'
 import Lenis from 'lenis'
-import { useSeo, homeJsonLd } from './lib/seo'
-import { PAGES, faqs } from './data/seo'
+import { useSeo } from './lib/seo'
+import { homeMeta } from './data/routes'
 
 import Navbar from './components/Navbar'
 import NewsTicker from './components/NewsTicker'
@@ -103,14 +103,7 @@ export default function App({ initialLang = 'es' }) {
   const lang = initialLang
   const setLang = (l) => navigate(l === 'en' ? '/en' : '/')
 
-  const page = PAGES.home[lang] || PAGES.home.es
-  useSeo({
-    ...page,
-    lang,
-    image: '/logo-bd.png',
-    alternates: { es: '/', en: '/en' },
-    jsonLd: homeJsonLd({ lang, faqs, url: page.path }),
-  })
+  useSeo(homeMeta(lang === 'en' ? 'en' : 'es'))
 
   useLenis(!reduced)
   const cursorRef = useCursorGlow(!reduced)

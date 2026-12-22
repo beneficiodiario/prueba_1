@@ -37,10 +37,11 @@ export default function Footer({ lang = 'es' }) {
     {
       title: c.projects,
       links: [
-        { label: 'RISEx',        href: '#proyectos' },
-        { label: 'TxFlow',       href: '#proyectos' },
-        { label: 'VOID Network', href: '#proyectos' },
-        { label: 'GRVT',         href: '#proyectos' },
+        { label: 'RISEx',        href: '#proyecto-risex' },
+        { label: 'TxFlow',       href: '#proyecto-txflow' },
+        { label: 'Onchain.cc',   href: '#proyecto-onchain' },
+        { label: 'VOID Network', href: '#proyecto-void' },
+        { label: 'GRVT',         href: '#proyecto-grvt' },
       ],
     },
     {

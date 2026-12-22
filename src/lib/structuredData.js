@@ -31,7 +31,16 @@ const breadcrumb = (name, url, lang = 'es') => ({
   ],
 })
 
-export const homeJsonLd = ({ lang, faqs, url }) => ({
+/** Los proyectos que se ven en la portada, cada uno con su ancla. */
+const projectList = (projects, lang, url) => ({
+  '@type': 'ItemList', name: lang === 'en' ? 'Projects we follow' : 'Proyectos que seguimos',
+  itemListOrder: 'https://schema.org/ItemListUnordered',
+  itemListElement: projects.map((project, i) => ({
+    '@type': 'ListItem', position: i + 1, name: project.title, url: absoluteUrl(`${url}#proyecto-${project.id}`),
+  })),
+})
+
+export const homeJsonLd = ({ lang, faqs, url, projects }) => ({
   '@context': 'https://schema.org', '@graph': [
     publisher,
     { '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: SITE.name, alternateName: SITE.alternateName,
@@ -39,16 +48,17 @@ export const homeJsonLd = ({ lang, faqs, url }) => ({
       publisher: { '@id': publisher['@id'] } },
     { '@type': 'WebPage', '@id': absoluteUrl(url), name: SITE.name, url: absoluteUrl(url),
       inLanguage: lang, isPartOf: { '@id': `${SITE.url}/#website` }, isAccessibleForFree: true },
+    projectList(projects, lang, url),
     { '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q[lang],
       acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })) },
     breadcrumb(SITE.name, url, lang),
   ],
 })
 
-export const articleJsonLd = ({ title, description, image, date, modified, url, lang }) => ({
+export const articleJsonLd = ({ title, description, image, date, modified, section, url, lang }) => ({
   '@context': 'https://schema.org', '@graph': [publisher, {
     '@type': 'Article', headline: title, description, image: absoluteUrl(image || SITE.logo),
-    datePublished: date, dateModified: modified, inLanguage: lang, isAccessibleForFree: true,
+    datePublished: date, dateModified: modified, articleSection: section, inLanguage: lang, isAccessibleForFree: true,
     author: people(lang),
     publisher: { '@id': publisher['@id'] }, mainEntityOfPage: absoluteUrl(url),
   }, breadcrumb(title, url, lang)],

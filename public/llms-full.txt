@@ -2202,7 +2202,7 @@ La newsletter es opcional y se tramita en una página externa de Beehiiv. Aquí 
 No vendemos bases de datos de usuarios ni disponemos de cuentas propias. Las comunicaciones a autoridades se realizan cuando exista una obligación o requerimiento legal aplicable.
 
 - [Privacidad de Google](https://policies.google.com/privacy)
-- [Privacidad de A-ADS](https://a-ads.com/privacy)
+- [Privacidad de A-ADS](https://aads.com/privacy_policy/)
 - [Privacidad de Beehiiv](https://www.beehiiv.com/privacy)
 - [Google Fonts y privacidad](https://developers.google.com/fonts/faq/privacy)
 
@@ -2261,7 +2261,7 @@ Google AdSense y A-ADS solo se cargan con permiso publicitario y espacios config
 Los anuncios solo aparecen en la portada, los artículos y las guías. Si los aceptas aquí, Google puede mostrarte además su propio mensaje de consentimiento para el Espacio Económico Europeo, el Reino Unido y Suiza. Sin tu permiso en esta web no se carga nada de publicidad.
 
 - [Cookies de Google](https://policies.google.com/technologies/cookies)
-- [Política de A-ADS](https://a-ads.com/privacy)
+- [Política de A-ADS](https://aads.com/privacy_policy/)
 
 ### Recursos y páginas externas
 
