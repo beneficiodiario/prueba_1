@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { handleStripeEvent } from "@/features/links/server";
-import { verifyWebhook } from "@/features/links/stripe";
+import { verifyWebhook, type StripeEvent } from "@/features/links/stripe";
+import { handlePlanEvent } from "@/features/plans/server";
 import { describeError } from "@/server/api";
 
 /**
- * Webhook de Stripe para el hueco "Añade tu link". Stripe llama sin cookies ni Origin:
+ * Webhook de Stripe: planes y hueco "Añade tu link". Stripe llama sin cookies ni Origin:
  * la autenticidad la da la firma. Responde 500 si falla algo para que Stripe reintente.
  */
 export async function POST(request: Request) {
@@ -14,10 +15,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "firma no válida" }, { status: 400 });
   }
   try {
-    await handleStripeEvent(JSON.parse(raw) as Parameters<typeof handleStripeEvent>[0]);
+    const event = JSON.parse(raw) as StripeEvent;
+    // El hueco de links devuelve el dinero de lo que no reconoce: los planes se miran antes.
+    if (!(await handlePlanEvent(event))) await handleStripeEvent(event);
     return NextResponse.json({ received: true });
   } catch (error) {
-    console.error("[links:webhook]", describeError(error));
+    console.error("[stripe:webhook]", describeError(error));
     return NextResponse.json({ error: "error" }, { status: 500 });
   }
 }

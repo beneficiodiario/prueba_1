@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
+import { assertCanShareAccount } from "@/features/plans/limits";
 import { deleteReceiptsForTransaction } from "@/features/receipts/server/service";
 import { mergeUserCategories } from "@/features/transactions/queries";
 import { toTransactionDTO, type TransactionDTO } from "@/features/transactions/types";
@@ -101,6 +102,7 @@ export async function createInvite(ownerId: string, ownerName: string, accountId
     if (members.filter((m) => m.accountId === accountId).length >= MAX_MEMBERS) {
       throw new ApiError(409, tr(`Puedes compartir una cuenta con ${MAX_MEMBERS} personas como mucho.`, `You can share an account with up to ${MAX_MEMBERS} people.`));
     }
+    await assertCanShareAccount(ownerId, accountId, new Set([...members, ...invites.filter(isLive)].map((x) => x.accountId)));
     const token = randomBytes(24).toString("base64url");
     const now = Date.now();
     const invite: AccountInvite = {

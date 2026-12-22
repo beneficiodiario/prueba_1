@@ -10,6 +10,7 @@ import type {
   CustomCategory,
   MoneyAccount,
   MoneyTransfer,
+  PriceAlert,
   PushDevice,
   RecurringExpense,
   SharedAccountLink,
@@ -46,6 +47,7 @@ import type {
  *   u:<userId>:mbr       hash  id → persona con acceso a una cuenta suya  (tables.accountMembers)
  *   u:<userId>:inv       hash  id → invitación pendiente a una cuenta     (tables.accountInvites)
  *   u:<userId>:shm       hash  id → cuenta ajena a la que se ha unido     (tables.sharedWithMe)
+ *   u:<userId>:alr       hash  id → alerta de precio     (tables.priceAlerts)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:imp       valor     última importación de un CSV, para deshacerla (src/features/transactions/import)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
@@ -54,6 +56,8 @@ import type {
  *   u:<userId>:avatar    valor     foto de perfil (WebP 256×256 en base64)
  *   u:<userId>:refs      hash      persona invitada → 0 (aún sin movimientos) | 1 (ya cuenta)
  *   u:<userId>:invitedBy valor     quién le invitó (src/features/profile/server)
+ *   u:<userId>:plan      valor     lo que ha pagado: plan e informes (src/features/plans)
+ *   u:<userId>:investor  valor     ajustes de las herramientas de Investor (src/features/investor)
  *
  * Claves globales: `ba:*` (cuentas y sesiones), `pc:*` (caché de precios),
  * `rl:*` (límites de uso), `lock:*` (cerrojos), `outbox:*` (correo en modo demo),
@@ -61,7 +65,8 @@ import type {
  * `stats:avatar:bytes` (bytes de fotos de perfil), `profile:handle:<dirección>` y
  * `profile:ref:<código>` (dirección pública y código de invitación → id; se sueltan al
  * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
- * e invitación; caduca solo).
+ * e invitación; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria)
+ * y `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo).
  *
  * No hay SQL: cada tabla se lee entera (`all`) y se filtra, ordena y agrega en
  * memoria. Un usuario tiene como mucho unos miles de filas, así que es una sola
@@ -175,6 +180,7 @@ export const tables = {
   accountInvites: defineUserTable<AccountInvite>("inv"),
   sharedWithMe: defineUserTable<SharedAccountLink>("shm"),
   pushDevices: defineUserTable<PushDevice>("push"),
+  priceAlerts: defineUserTable<PriceAlert>("alr"),
 } as const;
 
 /** Claves del usuario que no son tablas. */
@@ -195,6 +201,10 @@ export const REFERRALS_KEY = "refs";
 export const INVITED_BY_KEY = "invitedBy";
 /** Avisos ya enviados (`PushState`). */
 export const PUSH_STATE_KEY = "pushed";
+/** Lo que ha pagado (`PlanRecord`). */
+export const PLAN_KEY = "plan";
+/** Ajustes de las herramientas de Investor (`InvestorSettings`). */
+export const INVESTOR_KEY = "investor";
 
 /** Todos los sufijos de clave con datos de un usuario (para borrar la cuenta y para exportar). */
 export const USER_KEY_NAMES: readonly string[] = [
@@ -208,6 +218,8 @@ export const USER_KEY_NAMES: readonly string[] = [
   REFERRALS_KEY,
   INVITED_BY_KEY,
   PUSH_STATE_KEY,
+  PLAN_KEY,
+  INVESTOR_KEY,
 ];
 
 /**

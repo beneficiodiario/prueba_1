@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -27,7 +27,8 @@ const sortOptions = (t: Translate): { value: SortKey; label: string }[] => [
   { value: "name", label: t("Nombre", "Name") },
 ];
 
-export function PortfolioScreen({ initial, openAdd }: { initial: Portfolio; openAdd: boolean }) {
+/** `tools`: accesos a las herramientas de Investor. Los pinta el servidor, para que nadie más los descargue. */
+export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfolio; openAdd: boolean; tools?: ReactNode }) {
   const { t } = useI18n();
   const router = useRouter();
   const { data, isValidating, mutate } = usePortfolio(initial);
@@ -68,6 +69,7 @@ export function PortfolioScreen({ initial, openAdd }: { initial: Portfolio; open
         }
         className="pb-1"
       />
+      {tools}
 
       {empty ? (
         <Card padding="lg" radius="blob" className="overflow-hidden">

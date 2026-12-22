@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LegalEmail, OwnerLink, P, UL, type LegalSection } from "@/components/legal/legal-document";
 import { legalDataFor } from "@/components/legal/legal-data-i18n";
 import { retention } from "@/components/legal/legal-data";
+import { paidPlansTerms } from "@/components/legal/paid-plans";
 import { legal, ownerDescriptionFor, routes, site } from "@/lib/site";
 
 /** Traducción de cortesía de `page.tsx`: mismas secciones, en el mismo orden y con los mismos ids. */
@@ -65,10 +66,9 @@ export const sections: LegalSection[] = [
           cannot move funds.
         </P>
         <P>
-          The service is free and shows no advertising inside the application. The public guides on the website may show ads
-          to people who visit them without being signed in. If paid features were offered in the future, they would be optional,
-          you would be informed of their price before purchasing them and nothing would ever be charged without your express
-          acceptance.
+          The service is free and may show advertising, both in the application and in the public guides on the website. In the
+          application, ads are not chosen using your data. You only pay if you want to: paid features are optional, you are
+          informed of their price before purchasing them and nothing is ever charged without your express acceptance.
         </P>
         <P>
           The “Useful links” section explains products from other companies. Some of its links are referral links: if you
@@ -281,6 +281,7 @@ export const sections: LegalSection[] = [
       </>
     ),
   },
+  ...paidPlansTerms("en"),
   {
     id: "disponibilidad",
     title: "Availability and changes to the service",

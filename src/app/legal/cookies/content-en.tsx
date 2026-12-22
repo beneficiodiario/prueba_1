@@ -14,7 +14,7 @@ export const description = `The ${site.name} application only uses two first-par
 export const intro = (
   <p>
     Short version: in the application we only use what is essential for you to sign in and to remember your preferences,
-    with no advertising or third-party analytics. The public guides may show ads, and there we ask for your permission first.
+    with no advertising or third-party analytics cookies. The public guides may show ads, and there we ask for your permission first.
   </p>
 );
 

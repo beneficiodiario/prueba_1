@@ -148,7 +148,7 @@ export async function cryptoHistorical(id: string, date: string, today: string):
   return firstOf(withinCoinGecko ? [() => coingeckoHistorical(id, date), ...fallbacks] : fallbacks);
 }
 
-const RANGE_DAYS: Record<SeriesRange, number> = { "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "5Y": 1826, MAX: 100_000 };
+const RANGE_DAYS: Record<SeriesRange, number> = { "1M": 30, "3M": 90, "6M": 180, "1Y": 365, "5Y": 1826, MAX: 100_000, DAILY: 100_000 };
 
 export async function cryptoSeries(id: string, range: SeriesRange): Promise<PricePoint[] | null> {
   const viaCoinGecko = async () => {

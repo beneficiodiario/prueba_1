@@ -29,7 +29,7 @@ export function buildLlmsTxt(): string {
   return [
     `# ${site.name}`,
     "",
-    `> ${site.description} Es gratuita, no muestra anuncios dentro de la app, no usa en ella rastreadores de terceros y está en español e inglés.`,
+    `> ${site.description} Tiene un plan gratis que se mantiene con anuncios, no usa rastreadores de terceros dentro de la app y está en español e inglés.`,
     "",
     `${site.name} es una aplicación web de finanzas personales pensada para el móvil (iPhone y Android, instalable en la pantalla de inicio) y también para ordenador. La publica [${legal.ownerName}](${legal.ownerUrl}), ${legal.ownerDescription}. No es un banco ni un bróker: no custodia dinero, no ejecuta órdenes y no da asesoramiento financiero.`,
     "",
@@ -125,7 +125,9 @@ export function buildLlmsFullTxt(): string {
     "",
     "## Precio",
     "",
-    `${site.name} es gratuito. No tiene anuncios dentro de la app ni vende datos. No hace falta tarjeta para registrarse.`,
+    `- Gratis: el plan gratuito, 0 €. Todo ilimitado mientras se sigue construyendo ${site.name}. Se mantiene con anuncios, que nunca se eligen con los datos de la persona. No vende datos y no hace falta tarjeta para registrarse.`,
+    "- Investor y Autónomo: dos planes de pago opcionales y sin anuncios que llegarán más adelante. Todavía no están a la venta ni tienen precio publicado.",
+    `- [Planes](${abs(routes.home)}#${sectionIds.pricing})`,
     "",
     "## Plataformas",
     "",
@@ -148,7 +150,7 @@ export function buildLlmsFullTxt(): string {
     `Cookies: solo propias, la que mantiene la sesión y la que recuerda el idioma (${cookieInventory
       .filter((c) => c.type.startsWith("Cookie"))
       .map((c) => c.name)
-      .join(", ")}). Dentro de la app no hay publicidad ni analítica de terceros; las guías públicas pueden mostrar anuncios a quien no ha iniciado sesión.`,
+      .join(", ")}). Dentro de la app no hay cookies de publicidad ni analítica de terceros; las guías públicas pueden mostrar anuncios a quien no ha iniciado sesión.`,
     "",
     `Derechos: desde Ajustes → Tus datos se puede descargar toda la información en JSON o CSV y borrar la cuenta de forma inmediata e irreversible, fotos incluidas. También por correo a ${legal.email}. Reclamaciones ante la Agencia Española de Protección de Datos (www.aepd.es).`,
     "",

@@ -118,7 +118,7 @@ export function SiteHeader() {
                 <li key={l.id}>
                   <a
                     href={href(l.id)}
-                    className="inline-flex h-10 items-center rounded-pill px-3.5 text-[15px] font-medium text-fg-muted transition-colors duration-200 hover:bg-surface-sunken hover:text-fg"
+                    className="inline-flex h-10 items-center rounded-pill px-2.5 text-[15px] whitespace-nowrap xl:px-3.5 font-medium text-fg-muted transition-colors duration-200 hover:bg-surface-sunken hover:text-fg"
                   >
                     {t(l.label, l.labelEn)}
                   </a>

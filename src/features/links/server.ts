@@ -23,7 +23,9 @@ import {
   type PurchaseKind,
   type SlotState,
 } from "./slot";
-import { createCheckout, refundPayment, stripeConfigured } from "./stripe";
+import { getPlanAccessById } from "@/features/plans/access";
+import { INVESTOR_PROTECTION_CENTS } from "@/features/plans/prices";
+import { createCheckout, refundPayment, stripeConfigured, type StripeEvent } from "./stripe";
 
 /**
  * Hueco de pujas "Comparte tus links". Una compra siempre sigue los mismos pasos:
@@ -132,6 +134,9 @@ export interface SlotView {
   seasonEndsAt: number;
 }
 
+/** Con Investor, proteger el link cuesta menos. Solo se mira para quien lo tiene puesto: nadie más puede protegerlo. */
+const protectionPrice = async (userId: string) => ((await getPlanAccessById(userId)).plan === "investor" ? INVESTOR_PROTECTION_CENTS : PROTECTION_CENTS);
+
 export async function getSlotView(userId: string): Promise<SlotView> {
   const mode = linksMode();
   const { slot, now } = await readSlot(userId);
@@ -147,7 +152,7 @@ export async function getSlotView(userId: string): Promise<SlotView> {
     priceCents: slot.priceCents,
     minBidCents: minBid(slot),
     protectedUntil: isProtected(slot, now) ? lastInstant(slot.protectedUntil) : null,
-    protectionCents: PROTECTION_CENTS,
+    protectionCents: mine ? await protectionPrice(userId) : PROTECTION_CENTS,
     protectionWouldEnd: mine ? lastInstant(protectionEnd(slot, now)) : null,
     seasonEndsAt: seasonEnd(slot.season) - 1000,
   };
@@ -195,7 +200,8 @@ export async function startPurchase(user: SessionUser, input: unknown): Promise<
   const check = checkPurchase(slot, data.kind, user.id, now, currentLang());
   if (!check.ok) throw new ApiError(409, check.reason ?? tr("Ahora mismo no se puede.", "That isn’t possible right now."));
 
-  const purchase: PendingPurchase = { id: randomUUID(), kind: data.kind, userId: user.id, amountCents: check.amountCents, createdAt: Date.now() };
+  const amountCents = data.kind === "protect" ? await protectionPrice(user.id) : check.amountCents;
+  const purchase: PendingPurchase = { id: randomUUID(), kind: data.kind, userId: user.id, amountCents, createdAt: Date.now() };
   if (data.kind === "take") {
     const maxCents = check.amountCents + MAX_OVERBID_CENTS;
     if (data.bidCents < check.amountCents) {
@@ -274,7 +280,7 @@ async function completePurchase(purchase: PendingPurchase, payment: { paidCents:
 }
 
 /** Evento de Stripe ya verificado. */
-export async function handleStripeEvent(event: { type?: string; data?: { object?: Record<string, unknown> } }): Promise<void> {
+export async function handleStripeEvent(event: StripeEvent): Promise<void> {
   if (event.type !== "checkout.session.completed") return;
   const session = event.data?.object ?? {};
   if (session.payment_status !== "paid") return;

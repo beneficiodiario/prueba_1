@@ -1,6 +1,6 @@
 import "server-only";
 import { fetchJson, isRecord, num, ProviderError, str } from "./http";
-import type { AssetSearchKind, AssetSearchResult, HistoricalPrice, PricePoint, Quote, SeriesRange, SplitEvent } from "./types";
+import type { AssetSearchKind, AssetSearchResult, DividendEvent, DividendHistory, HistoricalPrice, PricePoint, Quote, SeriesRange, SplitEvent } from "./types";
 import { addDaysISO, lastOnOrBefore, utcDateFromSeconds } from "./util";
 
 /**
@@ -122,16 +122,46 @@ export async function yahooHistorical(symbol: string, date: string): Promise<His
   return point ? { price: point.price, currency: c.currency, date: point.date } : null;
 }
 
-const RANGE_PARAMS: Record<SeriesRange, string> = {
+const RANGE_PARAMS: Record<Exclude<SeriesRange, "MAX" | "DAILY">, string> = {
   "1M": "range=1mo&interval=1d",
   "3M": "range=3mo&interval=1d",
   "6M": "range=6mo&interval=1d",
   "1Y": "range=1y&interval=1d",
   "5Y": "range=5y&interval=1d",
-  MAX: "range=max&interval=1wk",
 };
 
+/**
+ * Todo el historial entre dos fechas. Con `range=max` Yahoo no respeta el intervalo: contesta velas
+ * mensuales o trimestrales y, si la vela es de tres meses, solo da un dividendo de cada tres.
+ */
+const sinceParams = (from: string, interval: "1d" | "1wk" | "1mo") =>
+  `period1=${Date.parse(`${from}T00:00:00Z`) / 1000}&period2=${Math.floor(Date.now() / 1000)}&interval=${interval}`;
+
+/** Desde cuándo se piden las series largas: ~1.400 semanas, que caben sin aclararlas. */
+const SERIES_START = "2000-01-01";
+
+/**
+ * Yahoo fecha cada vela en su primer día, pero el precio es el del último. Se pasa al día anterior a la
+ * vela siguiente: así nadie ve un precio antes de que existiera.
+ */
+function datedAtClose({ points, asOf }: ParsedChart): PricePoint[] {
+  const lastDay = new Date(asOf).toISOString().slice(0, 10);
+  return points.map((p, i) => {
+    const date = i + 1 < points.length ? addDaysISO(points[i + 1].date, -1) : lastDay;
+    return date > p.date ? { ...p, date } : p;
+  });
+}
+
 export async function yahooSeries(symbol: string, range: SeriesRange): Promise<{ currency: string; points: PricePoint[] }> {
+  if (range === "MAX") {
+    const c = await chart(symbol, sinceParams(SERIES_START, "1wk"));
+    return { currency: c.currency, points: datedAtClose(c) };
+  }
+  if (range === "DAILY") {
+    const c = await chart(symbol, sinceParams(SERIES_START, "1d"));
+    // Siete cifras bastan y dejan la serie en la mitad de lo que ocuparía.
+    return { currency: c.currency, points: c.points.map((p) => ({ ...p, price: Number(p.price.toPrecision(7)) })) };
+  }
   const c = await chart(symbol, RANGE_PARAMS[range]);
   return { currency: c.currency, points: c.points };
 }
@@ -164,15 +194,14 @@ export function parseYahooSplits(json: unknown): SplitEvent[] {
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
-/** Todos los splits del símbolo (una petición ligera: rango máximo con velas mensuales). */
-export async function yahooSplits(symbol: string): Promise<SplitEvent[]> {
+/** Todos los eventos de un tipo (una petición ligera: todo el historial con velas mensuales). */
+async function fetchEvents(symbol: string, events: "split" | "div"): Promise<unknown> {
   let lastError: unknown = null;
   for (const host of HOSTS) {
     try {
-      const json = await fetchJson(`${host}/v8/finance/chart/${encodeURIComponent(symbol)}?range=max&interval=1mo&events=split`, {
+      return await fetchJson(`${host}/v8/finance/chart/${encodeURIComponent(symbol)}?${sinceParams("1970-01-01", "1mo")}&events=${events}`, {
         provider: "yahoo",
       });
-      return parseYahooSplits(json);
     } catch (error) {
       lastError = error;
       if (error instanceof ProviderError && error.status === 404) break;
@@ -180,6 +209,31 @@ export async function yahooSplits(symbol: string): Promise<SplitEvent[]> {
   }
   throw lastError instanceof Error ? lastError : new ProviderError("yahoo", null, "Yahoo no responde");
 }
+
+export const yahooSplits = async (symbol: string): Promise<SplitEvent[]> => parseYahooSplits(await fetchEvents(symbol, "split"));
+
+/** Interpreta los dividendos de `/v8/finance/chart/<symbol>?events=div`. */
+export function parseYahooDividends(json: unknown): DividendHistory {
+  if (!isRecord(json) || !isRecord(json.chart)) throw new ProviderError("yahoo", null, "Respuesta de Yahoo inesperada");
+  const results = json.chart.result;
+  if (!Array.isArray(results) || !isRecord(results[0])) throw new ProviderError("yahoo", 404, "Símbolo sin datos en Yahoo");
+  const r = results[0];
+  const meta = isRecord(r.meta) ? r.meta : {};
+  const gmtoffset = num(meta.gmtoffset) ?? 0;
+  const { currency, divisor } = normalizeCurrency(str(meta.currency));
+  const raw = isRecord(r.events) && isRecord(r.events.dividends) ? Object.values(r.events.dividends) : [];
+  const events: DividendEvent[] = [];
+  for (const d of raw) {
+    if (!isRecord(d)) continue;
+    const ts = num(d.date);
+    const amount = num(d.amount);
+    if (ts !== null && amount !== null && amount > 0) events.push({ date: utcDateFromSeconds(ts + gmtoffset), amount: amount / divisor });
+  }
+  return { currency, events: events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)) };
+}
+
+/** Todos los dividendos del símbolo, con la fecha exacta de cada uno (las velas mensuales solo aligeran la respuesta). */
+export const yahooDividends = async (symbol: string): Promise<DividendHistory> => parseYahooDividends(await fetchEvents(symbol, "div"));
 
 const QUOTE_TYPE_KIND: Record<string, AssetSearchKind> = {
   EQUITY: "stock",

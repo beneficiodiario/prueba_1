@@ -178,8 +178,8 @@ export function CookieConsent({ withAds = false }: { withAds?: boolean }) {
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-fg-muted">
                   {t(
-                    "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Dentro de la app no hay publicidad ni analítica de terceros.",
-                    "We only use the ones needed to keep you signed in and remember your settings, such as your language. There is no advertising or third-party analytics inside the app.",
+                    "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Dentro de la app no hay cookies de publicidad ni analítica de terceros.",
+                    "We only use the ones needed to keep you signed in and remember your settings, such as your language. There are no advertising cookies or third-party analytics inside the app.",
                   )}{" "}
                   <Link
                     href={routes.legal.cookies}

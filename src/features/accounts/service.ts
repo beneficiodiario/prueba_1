@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { CHART_COLORS } from "@/components/charts/palette";
 import { createFxConverter } from "@/features/transactions/queries";
+import { assertCanAddAccount } from "@/features/plans/limits";
 import { stopSharingLooseMovements } from "@/features/profile/server/store";
 import { kv, newId, tables, withUserLock, type KVOp } from "@/lib/db";
 import type { MoneyAccount, MoneyTransfer, Transaction } from "@/lib/db/schema";
@@ -19,7 +20,7 @@ import { revokeAccountOps } from "./sharing-store";
  * borrando ni se ajusta un saldo con movimientos a medio guardar.
  */
 
-export const MAX_ACCOUNTS = 30;
+export const MAX_ACCOUNTS = 100;
 export const MAX_TRANSFERS = 2_000;
 const MAX_CENTS = 1_000_000_000_00;
 /** Escrituras por petición atómica al borrar una cuenta (misma razón que al borrar una categoría). */
@@ -153,6 +154,7 @@ export async function saveAccount(userId: string, id: string | null, input: unkn
     const existing = id ? accounts.find((a) => a.id === id) : undefined;
     if (id && !existing) throw new ApiError(404, tr("Esa cuenta ya no existe.", "That account no longer exists."));
     if (!existing && accounts.length >= MAX_ACCOUNTS) throw new ApiError(400, tr(`Puedes tener hasta ${MAX_ACCOUNTS} cuentas.`, `You can have up to ${MAX_ACCOUNTS} accounts.`));
+    if (!existing) await assertCanAddAccount(userId, accounts.length);
 
     const others = accounts.filter((a) => a.id !== existing?.id);
     const lower = data.name.toLocaleLowerCase("es");

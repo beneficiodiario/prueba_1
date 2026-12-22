@@ -7,7 +7,7 @@ import type { KV } from "@/lib/kv";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestUser, setupTestDb, tables } from "@/test/db";
 import { ApiError } from "@/server/api";
-import { countUserFiles, MAX_STORED_FILE_BYTES, readStoredFile, saveFile, storageKey } from "@/server/storage";
+import { countUserFiles, deleteFile, MAX_STORED_FILE_BYTES, readStoredFile, saveFile, storageKey } from "@/server/storage";
 import { sanitizeAiReceipt } from "../ai-sanitize";
 import { renderReceipt } from "../test-utils/synth-receipt";
 import { detectImageType, MAX_RECEIPT_BYTES, normalizeReceiptImage, STORED_LONG_EDGE } from "./image";
@@ -18,7 +18,7 @@ import {
   listRecentReceipts,
   MAX_RECEIPT_PHOTOS_PER_USER,
   MAX_STORED_OCR_CHARS,
-  saveScannedReceipt,
+  saveScannedReceipt as saveReceipt,
 } from "./service";
 import { MAX_BODY_BYTES, readReceiptUpload } from "./upload";
 import * as transactions from "@/server/transactions";
@@ -52,6 +52,13 @@ beforeAll(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+/** Guarda un ticket que tiene que quedar con su foto. */
+async function saveScannedReceipt(...args: Parameters<typeof saveReceipt>) {
+  const { receiptId, transactionId } = await saveReceipt(...args);
+  if (!receiptId) throw new Error("El ticket se ha guardado sin foto.");
+  return { receiptId, transactionId };
+}
 
 /** JPEG de 3000×2000 con EXIF (orientación 6 = girar 90°) y datos de cámara. */
 async function photoWithExif(): Promise<Buffer> {
@@ -523,16 +530,20 @@ describe("validación al guardar", () => {
     const tiny = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
     for (let i = 0; i < MAX_RECEIPT_PHOTOS_PER_USER; i++) await saveFile(storageKey(userId, `relleno-${i}`), tiny);
     expect(await countUserFiles(userId)).toBe(MAX_RECEIPT_PHOTOS_PER_USER);
-    await expect(saveScannedReceipt(userId, await photoWithExif(), fields())).rejects.toMatchObject({
-      status: 409,
-      message: expect.stringContaining("Borra algunos antiguos"),
-    });
+    // El gasto se guarda igual, sin foto ni ticket, y repetir el envío no lo duplica.
+    const clientId = randomUUID();
+    const photo = await photoWithExif();
+    const saved = await saveReceipt(userId, photo, fields({ clientId }));
+    expect(saved).toEqual({ receiptId: null, transactionId: clientId, photoSkipped: expect.stringContaining("Borra alguna antigua") });
+    await saveReceipt(userId, photo, fields({ clientId }));
+    await deleteFile(storageKey(userId, "relleno-0"));
+    await saveReceipt(userId, photo, fields({ clientId }));
     expect(await tables.receipts.all(userId)).toEqual([]);
-    expect(await tables.transactions.all(userId)).toEqual([]);
-    expect(await countUserFiles(userId)).toBe(MAX_RECEIPT_PHOTOS_PER_USER);
+    expect(await tables.transactions.all(userId)).toMatchObject([{ id: clientId, receiptId: null }]);
+    expect(await countUserFiles(userId)).toBe(MAX_RECEIPT_PHOTOS_PER_USER - 1);
     // Otra persona no se ve afectada.
     const other = await createTestUser();
-    await expect(saveScannedReceipt(other, await photoWithExif(), fields())).resolves.toBeTruthy();
+    await expect(saveReceipt(other, await photoWithExif(), fields())).resolves.toBeTruthy();
   });
 });
 
@@ -603,10 +614,10 @@ describe("coste en órdenes a Redis", () => {
     vi.restoreAllMocks();
 
     console.info("[medida] órdenes a Redis:", JSON.stringify(report));
-    // Guardar: fila (2) + foto bajo el cerrojo "fotos" (cerrojo, índice, contador global,
+    // Guardar: ¿ya guardado, con o sin foto? (2) + fila (1) + foto bajo el cerrojo "fotos" (cerrojo, índice, contador global,
     // escritura atómica, soltar = 5) + gasto (2) + confirmar (1). Es el PRIMER movimiento de la
     // cuenta: +1 para ver si vino invitada (los siguientes no cuestan nada extra).
-    expect(report.save).toBeLessThanOrEqual(11);
+    expect(report.save).toBeLessThanOrEqual(12);
     expect(report.list).toBe(2);
     expect(report.image).toBe(1);
     // Borrar: fila (1) + desvincular el gasto (2) + foto bajo cerrojo (4) + fila (1).

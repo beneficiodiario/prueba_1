@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
  * Lo mínimo de Stripe por su API REST (sin SDK): crear un Checkout, devolver un pago y
- * verificar la firma de los webhooks. Claves en STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET.
+ * verificar la firma de los webhooks. Lo usan el hueco de links y los planes. Claves en STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET.
  * Nunca pasan por el navegador ni se registran.
  */
 
@@ -40,6 +40,8 @@ export async function createCheckout(opts: {
   successUrl: string;
   cancelUrl: string;
   email: string;
+  /** Datos que vuelven en el webhook. `purchaseId` va siempre. */
+  metadata?: Record<string, string>;
 }): Promise<{ id: string; url: string }> {
   return stripePost<{ id: string; url: string }>(
     "/checkout/sessions",
@@ -53,13 +55,19 @@ export async function createCheckout(opts: {
       "line_items[0][price_data][unit_amount]": String(opts.amountCents),
       "line_items[0][price_data][product_data][name]": opts.productName,
       "line_items[0][price_data][product_data][description]": opts.description,
-      "metadata[purchaseId]": opts.purchaseId,
+      ...Object.fromEntries(Object.entries({ ...opts.metadata, purchaseId: opts.purchaseId }).map(([k, v]) => [`metadata[${k}]`, v])),
       client_reference_id: opts.purchaseId,
       // El precio puede cambiar si otra persona puja: el enlace de pago caduca pronto (mínimo de Stripe: 30 min).
       expires_at: String(Math.floor(Date.now() / 1000) + 30 * 60),
     },
     `checkout:${opts.purchaseId}`,
   );
+}
+
+/** Evento de un webhook, con lo que miramos de él. */
+export interface StripeEvent {
+  type?: string;
+  data?: { object?: Record<string, unknown> };
 }
 
 export async function refundPayment(paymentIntentId: string): Promise<void> {

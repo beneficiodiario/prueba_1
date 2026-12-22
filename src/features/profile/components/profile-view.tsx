@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Camera, CircleCheck, PartyPopper, Trash2, Upload, X } from "lucide-react";
@@ -42,6 +42,8 @@ export interface ProfileViewProps {
   overview: ProfileOverview;
   /** Origen público (https://app.beneficiodiario.com) para los enlaces que se comparten. */
   origin: string;
+  /** Su plan, justo debajo de la foto. Solo lo ve la propia persona: no sale en el perfil público. */
+  plan: ReactNode;
 }
 
 function isProfile(value: unknown): value is MyProfile {
@@ -50,7 +52,7 @@ function isProfile(value: unknown): value is MyProfile {
 
 const sectionTitle = "px-1 font-display text-lg font-bold tracking-tight text-fg";
 
-export function ProfileView({ overview, origin }: ProfileViewProps) {
+export function ProfileView({ overview, origin, plan }: ProfileViewProps) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const reduced = useReducedMotion();
@@ -383,6 +385,8 @@ export function ProfileView({ overview, origin }: ProfileViewProps) {
           </div>
         </Card>
       </section>
+
+      {plan}
 
       {/* ───── Datos ───── */}
       <section aria-labelledby="perfil-datos" className="flex flex-col gap-3">

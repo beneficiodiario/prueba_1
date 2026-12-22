@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
+import { getPlanAccess, plansOnSale } from "@/features/plans/access";
+import { PlanSection } from "@/features/plans/components/plan-section";
 import { ProfileView } from "@/features/profile/components/profile-view";
 import { getProfileOverview } from "@/features/profile/server/service";
 import { routes, site } from "@/lib/site";
@@ -14,16 +16,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProfilePage() {
   const { t } = await getI18n();
   const user = await requireUser();
-  const overview = await getProfileOverview(user.id, { name: user.name, email: user.email });
+  const [overview, access] = await Promise.all([getProfileOverview(user.id, { name: user.name, email: user.email }), getPlanAccess(user)]);
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col">
       <PageHeader
         title={t("Mi perfil", "My profile")}
-        subtitle={t("Tu foto, tu marco, tus hitos y tus invitaciones.", "Your photo, frame, milestones and invites.")}
+        subtitle={t("Tu foto, tu plan, tu marco, tus hitos y tus invitaciones.", "Your photo, plan, frame, milestones and invites.")}
         back={{ href: routes.settings, label: t("Ajustes", "Settings") }}
       />
-      <ProfileView overview={overview} origin={site.url} />
+      <ProfileView overview={overview} origin={site.url} plan={<PlanSection plan={access.plan} until={access.until} onSale={plansOnSale()} from="perfil" />} />
     </div>
   );
 }

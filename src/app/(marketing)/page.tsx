@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/legal/json-ld";
 import { landingContent } from "@/components/marketing/content-i18n";
 import { Hero } from "@/components/marketing/hero";
-import { Faq, Features, FinalCta, HowItWorks, PrivacySection } from "@/components/marketing/sections";
+import { Faq, Features, FinalCta, HowItWorks, Pricing, PrivacySection } from "@/components/marketing/sections";
 import {
   faqJsonLd,
   organizationJsonLd,
@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
     `${site.name} · Expense and investment tracker with receipt scanner`,
   );
   const description = t(
-    "Apunta gastos escaneando el ticket, sigue el valor de tus criptomonedas, acciones y ETF y consulta tus wallets en solo lectura. Gratis y sin anuncios dentro de la app.",
-    "Log expenses by scanning the receipt, follow the value of your crypto, shares and ETFs, and check your wallets in read-only mode. Free, with no ads inside the app.",
+    "Apunta gastos escaneando el ticket, sigue el valor de tus criptomonedas, acciones y ETF y consulta tus wallets en solo lectura. Gratis y sin rastreadores de terceros.",
+    "Log expenses by scanning the receipt, follow the value of your crypto, shares and ETFs, and check your wallets in read-only mode. Free, with no third-party trackers.",
   );
   return {
     title: { absolute: title },
@@ -46,6 +46,7 @@ export default async function HomePage() {
       <Hero lang={lang} />
       <Features lang={lang} />
       <HowItWorks lang={lang} />
+      <Pricing lang={lang} />
       <PrivacySection lang={lang} />
       <Faq lang={lang} />
       <FinalCta lang={lang} />

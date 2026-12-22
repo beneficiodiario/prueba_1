@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { assertCanAddAsset } from "@/features/plans/limits";
 import { kv, LockTimeoutError, newId, tables, withUserLock, type KVOp } from "@/lib/db";
 import type { Asset, AssetKind, InvestmentOp } from "@/lib/db/schema/investments";
 import { addDays, formatDate, isISODate, todayISO, toISODate } from "@/lib/dates";
@@ -261,16 +262,19 @@ function adjustRows(rows: InvestmentOp[], ops: CalcOp[], splits?: SplitMap): Cal
   return ops.map((o, i) => applySplits([o], splits.get(rows[i].assetId) ?? [])[0]);
 }
 
-/** ¿Hace falta convertir esta operación a la moneda base con un tipo de cambio? */
-function needsConversion(r: InvestmentOp, base: string): boolean {
-  return r.currency !== base && !(r.baseCurrency === base && r.baseAmountCents !== null);
+/**
+ * ¿Hace falta convertir esta operación a la moneda base con un tipo de cambio? Con `dayRates` se convierten
+ * todas: el importe guardado pudo hacerse con el cambio de otro día, si al apuntarla faltaba el suyo.
+ */
+function needsConversion(r: InvestmentOp, base: string, dayRates = false): boolean {
+  return r.currency !== base && (dayRates || !(r.baseCurrency === base && r.baseAmountCents !== null));
 }
 
 /** Tipos de cambio que necesitan las operaciones (del día y, de respaldo, el último). */
-function fxRequestsForOps(rows: InvestmentOp[], base: string): FxRequest[] {
+function fxRequestsForOps(rows: InvestmentOp[], base: string, dayRates = false): FxRequest[] {
   const out: FxRequest[] = [];
   for (const r of rows) {
-    if (!needsConversion(r, base)) continue;
+    if (!needsConversion(r, base, dayRates)) continue;
     out.push({ from: r.currency, to: base, date: r.date }, { from: r.currency, to: base });
   }
   return out;
@@ -289,20 +293,26 @@ function toCalcOps(
   base: string,
   fx: MarketData["fx"],
   splits?: SplitMap,
-): { ops: CalcOp[]; stale: boolean } {
+  dayRates = false,
+): { ops: CalcOp[]; stale: boolean; unconverted: string[] } {
   let stale = false;
+  /** Operaciones sin el cambio de su día: valen para una gráfica, no para una declaración. */
+  const unconverted: string[] = [];
   const ops = rows.map((r): CalcOp => {
+    const stored = r.baseCurrency === base ? r.baseAmountCents : null;
     let baseAmountCents: number;
     if (r.currency === base) baseAmountCents = r.amountCents;
-    else if (r.baseCurrency === base && r.baseAmountCents !== null) baseAmountCents = r.baseAmountCents;
+    else if (stored !== null && !dayRates) baseAmountCents = stored;
     else {
-      const rate = fx[fxKey(r.currency, base, r.date)] ?? fx[fxKey(r.currency, base)] ?? null;
-      if (rate === null) stale = true;
-      baseAmountCents = rate ? toCents(fromCents(r.amountCents, r.currency) * rate, base) : r.amountCents;
+      const dayRate = fx[fxKey(r.currency, base, r.date)] ?? null;
+      if (dayRate === null) unconverted.push(r.id);
+      const rate = dayRate ?? (stored === null ? (fx[fxKey(r.currency, base)] ?? null) : null);
+      if (rate === null && stored === null) stale = true;
+      baseAmountCents = rate ? toCents(fromCents(r.amountCents, r.currency) * rate, base) : (stored ?? r.amountCents);
     }
     return rowToCalcOp(r, baseAmountCents);
   });
-  return { ops: adjustRows(rows, ops, splits), stale };
+  return { ops: adjustRows(rows, ops, splits), stale, unconverted };
 }
 
 export function toOperationView(r: InvestmentOp): OperationView {
@@ -500,6 +510,7 @@ export async function addOperation(userId: string, raw: AddOperationInput): Prom
       // Un activo por proveedor e id (antes, índice único): se reutiliza si ya existe.
       target = assets.find((a) => sameListing(a, d.provider, d.providerId));
       if (!target) {
+        await assertCanAddAsset(userId, d.kind);
         created = {
           id: newId(),
           userId,
@@ -626,6 +637,7 @@ export async function deleteAsset(userId: string, assetId: string): Promise<void
 /** Activo sin cotización pública (piso, fondo privado, depósito…): 1 unidad valorada a mano. */
 export async function addManualAsset(userId: string, raw: ManualAssetInput): Promise<{ assetId: string }> {
   const input = parseOrThrow(manualAssetSchema, raw);
+  await assertCanAddAsset(userId, "custom");
   const base = await baseCurrencyOf(userId);
   const baseAmountCents = await toBaseCents(input.investedCents, input.currency, base, input.date);
   if (baseAmountCents === null) {
@@ -668,8 +680,11 @@ export async function addManualAsset(userId: string, raw: ManualAssetInput): Pro
     note: input.note || null,
     createdAt: now,
   };
-  // Activo nuevo con id aleatorio: no hay nada que validar contra lo guardado, basta con escribir ambos a la vez.
-  await kv.atomic([tables.assets.putOp(userId, asset), tables.investmentOps.putOp(userId, op)]);
+  // Activo nuevo con id aleatorio: contra lo guardado solo hay que volver a mirar el tope del plan.
+  await locked(userId, async () => {
+    await assertCanAddAsset(userId, "custom");
+    await kv.atomic([tables.assets.putOp(userId, asset), tables.investmentOps.putOp(userId, op)]);
+  });
   return { assetId: asset.id };
 }
 
@@ -905,9 +920,9 @@ export async function getPortfolioSummary(userId: string, baseCurrency: string):
   };
 }
 
-/** Cartera completa para la pantalla, con mini gráficas (no lanza por el mercado). */
-export async function getPortfolioSafe(userId: string, baseCurrency: string): Promise<Portfolio> {
-  return portfolioOrCost(userId, baseCurrency.toUpperCase(), true);
+/** Cartera completa para la pantalla, con mini gráficas salvo que se diga lo contrario (no lanza por el mercado). */
+export async function getPortfolioSafe(userId: string, baseCurrency: string, { sparklines = true } = {}): Promise<Portfolio> {
+  return portfolioOrCost(userId, baseCurrency.toUpperCase(), sparklines);
 }
 
 export interface AssetDetail {
@@ -915,6 +930,35 @@ export interface AssetDetail {
   position: PositionView;
   operations: OperationView[];
   baseCurrency: string;
+}
+
+export interface Ledger {
+  baseCurrency: string;
+  assets: Asset[];
+  /** Operaciones de cada activo, en acciones de hoy y con el importe en la moneda base. */
+  ops: Map<string, CalcOp[]>;
+  /** Operaciones sin el cambio de divisa de su día: su importe en la moneda base es aproximado. */
+  unconverted: ReadonlySet<string>;
+  market: MarketData;
+}
+
+/**
+ * Libro completo ya calculado, para las herramientas de Investor. `extra` son los datos de mercado que
+ * necesite cada una: se piden en la misma lectura. `dayRates`: todo con el cambio de su día, sin fiarse del
+ * importe guardado. Lanza si el mercado no responde.
+ */
+export async function loadLedger(
+  userId: string,
+  baseCurrency: string,
+  extra: (assets: Asset[], firstDate: string | null) => MarketDataRequest = () => ({}),
+  { dayRates = false } = {},
+): Promise<Ledger> {
+  const base = baseCurrency.toUpperCase();
+  const { assets, ops: rows } = await loadBook(userId);
+  const more = extra(assets, rows[0]?.date ?? null);
+  const market = await getMarketData({ ...more, fx: [...fxRequestsForOps(rows, base, dayRates), ...(more.fx ?? [])], splits: yahooRefs(assets) });
+  const { ops, unconverted } = toCalcOps(rows, base, market.fx, splitsFromMarket(assets, market), dayRates);
+  return { baseCurrency: base, assets, ops: groupOps(rows, ops), unconverted: new Set(unconverted), market };
 }
 
 /** Una operación en acciones de hoy: si hubo splits después, con sus unidades y su precio ajustados. */
@@ -970,7 +1014,7 @@ export async function getAssetDetail(userId: string, assetId: string, baseCurren
 
 const RANGE_DAYS: Record<Exclude<ChartRange, "MAX">, number> = { "1M": 30, "3M": 91, "6M": 182, "1Y": 365 };
 
-function marketRangeFor(from: string, today: string): SeriesRange {
+export function marketRangeFor(from: string, today: string): SeriesRange {
   const days = (Date.parse(today) - Date.parse(from)) / 86_400_000;
   if (days <= 30) return "1M";
   if (days <= 91) return "3M";
@@ -980,7 +1024,7 @@ function marketRangeFor(from: string, today: string): SeriesRange {
   return "MAX";
 }
 
-const fxSeriesRef = (from: string, to: string): AssetRef => ({ provider: "yahoo", providerId: `${from}${to}=X` });
+export const fxSeriesRef = (from: string, to: string): AssetRef => ({ provider: "yahoo", providerId: `${from}${to}=X` });
 
 /**
  * Serie de valor de la cartera (o de un activo) para gráficos; ≤ 180 puntos.

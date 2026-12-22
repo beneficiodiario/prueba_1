@@ -94,6 +94,7 @@ export const storedData = [
   "operaciones de inversión",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",
+  "si usas las herramientas de Investor, los ajustes y las alertas que configures en ellas; y, si compras un plan, qué compraste, cuándo, el importe y el identificador del cobro, sin los datos de tu tarjeta",
   "si activas los avisos, de cada dispositivo: la dirección a la que se envían, que le da su navegador o Android, el navegador y el sistema operativo, el idioma y la fecha; y qué avisos se te han enviado ya, para no repetirlos",
   "el link que pongas en la vista previa de «Comparte tus links»: solo lo ves tú y se borra a los 30 días de tu último cambio",
   "las fotos de los tickets, recomprimidas y sin metadatos EXIF ni ubicación GPS",

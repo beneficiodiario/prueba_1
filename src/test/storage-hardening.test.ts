@@ -123,7 +123,7 @@ describe("fotos: cupos por usuario", () => {
     expect(await getGlobalPhotoBytes()).toBe(before);
   });
 
-  it("el escáner aplica el cupo de espacio con un mensaje claro y no deja nada a medias", async () => {
+  it("sin espacio, el escáner guarda el gasto sin la foto y lo explica", async () => {
     const userId = await createTestUser();
     const big = blob(MAX_STORED_FILE_BYTES);
     const fill = Math.floor(MAX_RECEIPT_PHOTO_BYTES_PER_USER / storedSize(big.length));
@@ -132,12 +132,11 @@ describe("fotos: cupos por usuario", () => {
     const remaining = MAX_RECEIPT_PHOTO_BYTES_PER_USER - fill * storedSize(big.length);
     await saveFile(storageKey(userId, "resto"), blob(Math.floor(remaining / 4) * 3));
     expect(MAX_RECEIPT_PHOTO_BYTES_PER_USER - (await getUserStorageUsage(userId)).bytes).toBeLessThan(8);
-    await expect(saveScannedReceipt(userId, await photo(), receiptFields())).rejects.toMatchObject({
-      status: 409,
-      message: expect.stringContaining("20 MB"),
-    });
+    // El gasto se guarda igual: solo se queda fuera la foto, y se dice por qué.
+    const saved = await saveScannedReceipt(userId, await photo(), receiptFields());
+    expect(saved).toMatchObject({ receiptId: null, photoSkipped: expect.stringContaining("20 MB") });
     expect(await tables.receipts.all(userId)).toEqual([]);
-    expect(await tables.transactions.all(userId)).toEqual([]);
+    expect((await tables.transactions.all(userId)).map((t) => t.id)).toEqual([saved.transactionId]);
     expect(await countUserFiles(userId)).toBe(fill + 1);
     await purgeUserData(userId);
   });
@@ -167,17 +166,15 @@ describe("fotos: presupuesto global de la instalación", () => {
     }
     expect(await getGlobalPhotoBytes()).toBe(storedSize(size) + rest);
     await expect(saveFile(storageKey(luis, "otra"), blob(10))).rejects.toMatchObject({ status: 503, reason: "global" });
-    await expect(saveScannedReceipt(ana, await photo(), receiptFields())).rejects.toMatchObject({
-      status: 503,
-      message: "Ahora mismo no queda espacio para guardar más fotos de tickets. Puedes añadir el gasto sin foto desde Movimientos.",
-    });
+    const saved = await saveScannedReceipt(ana, await photo(), receiptFields());
+    expect(saved).toMatchObject({ receiptId: null, photoSkipped: "Ahora mismo no queda espacio para más fotos de tickets." });
     expect(await tables.receipts.all(ana)).toEqual([]);
-    expect(await tables.transactions.all(ana)).toEqual([]);
+    expect((await tables.transactions.all(ana)).map((t) => t.id)).toEqual([saved.transactionId]);
 
     // Borrar devuelve los bytes (sin leer la foto) y vuelve a haber sitio.
     await deleteFile(storageKey(ana, "a1"));
     expect(await getGlobalPhotoBytes()).toBe(rest);
-    await expect(saveScannedReceipt(ana, await photo(), receiptFields())).resolves.toBeTruthy();
+    await expect(saveScannedReceipt(ana, await photo(), receiptFields())).resolves.toMatchObject({ receiptId: expect.any(String) });
   });
 
   it("los contadores vuelven a su valor tras borrar, borrar dos veces a la vez y dar de baja", async () => {

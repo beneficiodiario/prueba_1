@@ -8,8 +8,8 @@ import { PhoneDemo } from "./phone-demo";
 import { ReferralLink } from "./referral-link";
 
 const TRUST = {
-  es: ["Gratis", "App sin anuncios ni rastreadores", "Wallets en solo lectura"],
-  en: ["Free", "No ads or trackers in the app", "Read-only wallets"],
+  es: ["Gratis", "App sin rastreadores", "Wallets en solo lectura"],
+  en: ["Free", "No trackers in the app", "Read-only wallets"],
 } as const;
 
 /** Fondo de la referencia: rejilla de 64 px con máscara radial y orbes de marca difuminados. */

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { listAccounts } from "@/features/accounts/service";
 import { computeBalances } from "@/features/accounts/calc";
+import { assertCsvAllowed } from "@/features/plans/limits";
 import { activateReferralOnFirstMovement } from "@/features/profile/server/activation";
 import { mergeCategories, isDefaultCategoryId, type Category } from "@/lib/categories";
 import { LAST_IMPORT_KEY, kv, tables, userKey, withUserLock, type KVOp } from "@/lib/db";
@@ -100,6 +101,7 @@ function assertCategories(rows: readonly Pick<Transaction, "categoryId" | "kind"
  */
 export async function importTransactionsForUser(userId: string, input: unknown): Promise<ImportBatch> {
   const data = parseOrThrow(importSchema, input);
+  await assertCsvAllowed(userId);
   const digest = digestOf(data);
   return withUserLock(
     userId,

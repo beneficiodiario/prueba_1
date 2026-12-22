@@ -5,3 +5,4 @@ export * from "./investments";
 export * from "./wallets";
 export * from "./tools";
 export * from "./notifications";
+export * from "./plans";

@@ -27,7 +27,7 @@ import {
 } from "./index";
 import { fxKey, isValidProviderId, refKey, safeLogoUrl, seriesKey } from "./types";
 import { addDaysISO, lastOnOrBefore, toDMY } from "./util";
-import { normalizeCurrency, parseYahooChart, parseYahooSearch, parseYahooSplits } from "./yahoo";
+import { normalizeCurrency, parseYahooChart, parseYahooDividends, parseYahooSearch, parseYahooSplits } from "./yahoo";
 
 // ───────────── utilidades de simulación ─────────────
 
@@ -627,6 +627,48 @@ describe("splits de Yahoo", () => {
     expect(() => parseYahooSplits({ chart: { result: null } })).toThrow();
   });
 
+  it("dividendos: ordenados, en la moneda principal y sin entradas rotas", () => {
+    const body = (currency: string, dividends?: Record<string, unknown>) => ({
+      chart: { result: [{ meta: { currency, gmtoffset: 0 }, ...(dividends ? { events: { dividends } } : {}) }], error: null },
+    });
+    expect(
+      parseYahooDividends(body("GBp", { b: { date: ts("2026-08-06"), amount: 25 }, a: { date: ts("2026-02-05"), amount: 20 }, c: { date: null, amount: 1 }, d: { date: 1, amount: 0 } })),
+    ).toEqual({ currency: "GBP", events: [{ date: "2026-02-05", amount: 0.2 }, { date: "2026-08-06", amount: 0.25 }] });
+    expect(parseYahooDividends(body("USD"))).toEqual({ currency: "USD", events: [] });
+    expect(() => parseYahooDividends({ chart: { result: null } })).toThrow();
+  });
+
+  it("las series largas se piden por fechas, y cada semana lleva el día en que cerró", async () => {
+    const asked: URLSearchParams[] = [];
+    mockFetch((u) => {
+      if (!u.pathname.includes("/chart/WEEK.DE")) return null;
+      asked.push(u.searchParams);
+      return { body: yahooChartBody({ symbol: "WEEK.DE", currency: "EUR", price: 12, points: [["2020-03-14", 10], ["2020-03-21", 11.123456789], ["2020-03-23", 12]] }) };
+    });
+    const ref = { provider: "yahoo" as const, providerId: "WEEK.DE" };
+    // La vela del sábado 14 cierra el viernes 20: el jueves 19 su precio todavía no se conocía.
+    expect((await getPriceSeries(ref, "MAX")).slice(0, 2)).toEqual([{ date: "2020-03-20", price: 10 }, { date: "2020-03-22", price: 11.123456789 }]);
+    expect((await getPriceSeries(ref, "DAILY"))[1]).toEqual({ date: "2020-03-21", price: 11.12346 });
+    expect(asked.map((q) => [q.get("range"), q.get("period1"), q.get("interval")])).toEqual([[null, "946684800", "1wk"], [null, "946684800", "1d"]]);
+  });
+
+  it("dividendos: una petición al día por valor; sin respuesta, null y no vacío", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-02T10:00:00Z"));
+    const fn = mockFetch((u) =>
+      u.pathname.includes("/chart/DIVI") && u.searchParams.get("events") === "div" && u.searchParams.get("period1") === "0" && !u.searchParams.has("range")
+        ? { body: { chart: { result: [{ meta: { currency: "USD", gmtoffset: 0 }, events: { dividends: { a: { date: ts("2026-08-06"), amount: 0.25 } } } }], error: null } } }
+        : null,
+    );
+    const refs = [{ provider: "yahoo" as const, providerId: "DIVI" }, { provider: "coingecko" as const, providerId: "bitcoin" }];
+    const expected = { "yahoo:DIVI": { currency: "USD", events: [{ date: "2026-08-06", amount: 0.25 }] }, "coingecko:bitcoin": null };
+    expect((await getMarketData({ dividends: refs })).dividends).toEqual(expected);
+    expect((await getMarketData({ dividends: refs })).dividends).toEqual(expected);
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect((await getMarketData({ dividends: [{ provider: "yahoo", providerId: "NODIVDATA" }] })).dividends).toEqual({ "yahoo:NODIVDATA": null });
+    vi.useRealTimers();
+  });
+
   it("getSplits: cripto sin red; Yahoo una vez al día (caché) y nunca lanza", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-02T10:00:00Z"));
@@ -894,5 +936,6 @@ describe("Redis: caducidad, lotes y memoria", () => {
     expect(await getPriceSeries({ provider: "yahoo", providerId: "LONG.DE" }, "MAX")).toHaveLength(MAX_SERIES_POINTS);
     const stored = await readCache("series:yahoo:LONG.DE:MAX");
     expect((stored?.meta?.points as unknown[]).length).toBe(MAX_SERIES_POINTS);
+    expect(await getPriceSeries({ provider: "yahoo", providerId: "LONG.DE" }, "DAILY")).toHaveLength(3000);
   });
 });

@@ -148,7 +148,8 @@ export function applyPurchase(
   const t = translator(lang);
   const check = checkPurchase(slot, purchase.kind, purchase.userId, now, lang);
   if (!check.ok) throw new SlotConflictError(check.reason ?? t("La compra ya no es válida.", "This purchase is no longer valid."));
-  if (purchase.amountCents < check.amountCents) throw new SlotConflictError(t("Alguien ha pujado antes que tú y tu puja ya no es suficiente.", "Someone bid before you and your bid is no longer enough."));
+  // La protección se cobra al precio que fijó el servidor al empezar la compra (con Investor es menor).
+  if (purchase.kind === "take" && purchase.amountCents < check.amountCents) throw new SlotConflictError(t("Alguien ha pujado antes que tú y tu puja ya no es suficiente.", "Someone bid before you and your bid is no longer enough."));
   if (purchase.kind === "protect") return { ...slot, protectedUntil: protectionEnd(slot, now) };
   if (!purchase.title || !purchase.url) throw new SlotConflictError(t("Faltan los datos del link.", "The link details are missing."));
   const sameOwner = slot.holder?.userId === purchase.userId;

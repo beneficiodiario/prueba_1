@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { kv, setupTestDb } from "@/test/db";
 
-const { runDailyNotifications, pushEnabled } = vi.hoisted(() => ({ runDailyNotifications: vi.fn(), pushEnabled: vi.fn() }));
+const { runDailyNotifications, runPlanTasks, pushEnabled } = vi.hoisted(() => ({ runDailyNotifications: vi.fn(), runPlanTasks: vi.fn(), pushEnabled: vi.fn() }));
 vi.mock("@/features/notifications/daily", () => ({ runDailyNotifications }));
+vi.mock("@/features/investor/daily", () => ({ runPlanTasks }));
 vi.mock("@/features/notifications/config", () => ({ pushEnabled }));
 
 import { GET } from "./route";
@@ -15,6 +16,7 @@ beforeEach(async () => {
   vi.stubEnv("CRON_SECRET", SECRET);
   vi.spyOn(console, "info").mockImplementation(() => undefined);
   pushEnabled.mockReturnValue(true);
+  runPlanTasks.mockReset().mockResolvedValue({ investors: 0, ending: 0, pending: 0 });
   runDailyNotifications.mockReset().mockResolvedValue({ users: 1, sent: 1, failed: 0, pending: 0 });
 });
 
@@ -33,11 +35,28 @@ describe("GET /api/cron/avisos", () => {
     expect(await kv.get("lock:push-daily")).toBeNull();
   });
 
-  it("no hace dos a la vez ni trabaja sin claves", async () => {
+  it("no hace dos a la vez; sin claves solo revisa los planes", async () => {
     await kv.set("lock:push-daily", 1);
     expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ skipped: "en curso" });
+    expect(runPlanTasks).not.toHaveBeenCalled();
+    await kv.del("lock:push-daily");
     pushEnabled.mockReturnValue(false);
-    expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ skipped: "sin claves" });
+    expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ skipped: "sin claves", plans: { investors: 0, ending: 0, pending: 0 } });
     expect(runDailyNotifications).not.toHaveBeenCalled();
+  });
+
+  it("si los planes tardan, los avisos generales acaban antes de que Vercel corte la función", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    runPlanTasks.mockImplementationOnce(async () => void vi.setSystemTime(Date.now() + 100_000));
+    await call(`Bearer ${SECRET}`);
+    await call(`Bearer ${SECRET}`);
+    vi.useRealTimers();
+    expect(runDailyNotifications.mock.calls.map(([, budget]) => budget)).toEqual([180_000, 240_000]);
+  });
+
+  it("si fallan los planes, los demás reciben sus avisos", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    runPlanTasks.mockRejectedValueOnce(new Error("caído"));
+    expect(await (await call(`Bearer ${SECRET}`)).json()).toMatchObject({ sent: 1, plans: null });
   });
 });

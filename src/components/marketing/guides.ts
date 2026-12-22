@@ -84,14 +84,14 @@ export const guides: readonly Guide[] = [
       {
         title: "Tus datos",
         paragraphs: [
-          "Dentro de la app no hay anuncios ni rastreadores de terceros. Desde Ajustes puedes descargar todo en JSON, tus movimientos en CSV para abrirlos en una hoja de cálculo, o borrar la cuenta.",
+          "Dentro de la app no hay rastreadores de terceros y los anuncios no se eligen con tus datos. Desde Ajustes puedes descargar todo en JSON, tus movimientos en CSV para abrirlos en una hoja de cálculo, o borrar la cuenta.",
         ],
       },
     ],
     faq: [
       {
         question: "¿La app es gratis de verdad?",
-        answer: `Sí. ${site.name} no cobra, no muestra anuncios dentro de la app y no vende tus datos. Para usarla solo necesitas un correo.`,
+        answer: `Sí. El plan gratis de ${site.name} se mantiene con anuncios y no vende tus datos. Para usarla solo necesitas un correo.`,
       },
       {
         question: "¿Tengo que dar las claves de mi banco?",

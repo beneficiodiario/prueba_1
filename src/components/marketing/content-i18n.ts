@@ -22,7 +22,7 @@ const { walletNetworks } = legalDataFor("en");
 const en: LandingContent = {
   heroCopy: {
     title: "Your expenses and investments, in one flow",
-    lead: `${site.name} logs your expenses by scanning the receipt, tells you what your crypto, shares and ETFs are worth today, and reads your wallet balances without ever asking for a key. Free, with no ads inside the app.`,
+    lead: `${site.name} logs your expenses by scanning the receipt, tells you what your crypto, shares and ETFs are worth today, and reads your wallet balances without ever asking for a key. Free, with no trackers.`,
   },
   pillars: [
     {
@@ -59,8 +59,8 @@ const en: LandingContent = {
       body: "Text recognition runs on your device. The photo is only uploaded when you save the expense. AI reading is optional, off by default and only used if you turn it on: the photo is then sent, without metadata, to the AI provider.",
     },
     {
-      title: "An app with no ads or trackers",
-      body: "Inside the app there is no advertising, no third-party analytics and no external scripts. It only uses two cookies, both our own: the one that keeps you signed in and the one that remembers your language.",
+      title: "An app with no trackers",
+      body: "Inside the app there are no third-party analytics and no external scripts, and ads are never chosen using your data. It only uses two cookies, both our own: the one that keeps you signed in and the one that remembers your language.",
     },
     {
       title: "Photos without location",
@@ -82,7 +82,7 @@ const en: LandingContent = {
   faq: [
     {
       question: "Is it free?",
-      answer: `Yes. ${site.name} is free, shows no ads inside the app and does not sell or share your data with advertisers. All you need to use it is an email address.`,
+      answer: `Yes. The free plan of ${site.name} is unlimited while we keep building it, and it is supported by ads. It does not sell or share your data with advertisers, and all you need to use it is an email address. Later on there will be two paid plans with no ads, Investor and Self-employed, always optional.`,
     },
     {
       question: "Do I need a password?",

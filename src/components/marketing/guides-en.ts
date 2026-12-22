@@ -56,14 +56,14 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "Your data",
         paragraphs: [
-          "Inside the app there are no ads and no third-party trackers. From Settings you can download everything as JSON, your transactions as CSV to open in a spreadsheet, or delete your account.",
+          "Inside the app there are no third-party trackers and ads are not chosen using your data. From Settings you can download everything as JSON, your transactions as CSV to open in a spreadsheet, or delete your account.",
         ],
       },
     ],
     faq: [
       {
         question: "Is the app really free?",
-        answer: `Yes. ${site.name} doesn't charge, doesn't show ads inside the app and doesn't sell your data. All you need to use it is an email address.`,
+        answer: `Yes. The free plan of ${site.name} is supported by ads and doesn't sell your data. All you need to use it is an email address.`,
       },
       {
         question: "Do I have to give my bank login details?",

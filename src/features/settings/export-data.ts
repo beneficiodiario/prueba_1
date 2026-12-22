@@ -2,7 +2,8 @@ import "server-only";
 import { exportProfile } from "@/features/profile/server/lifecycle";
 import { getLastImport } from "@/features/transactions/import/service";
 import { auth } from "@/lib/auth";
-import { tables } from "@/lib/db";
+import { INVESTOR_KEY, PLAN_KEY, kv, tables, userKey } from "@/lib/db";
+import type { InvestorSettings, PlanRecord } from "@/lib/db/schema";
 import { ApiError } from "@/server/api";
 import { getUserSettings } from "@/server/settings";
 import type { ExportSource, Timestamp } from "./export";
@@ -16,7 +17,7 @@ const ms = (value: Timestamp | null | undefined): number => {
 /**
  * Lee todos los datos del usuario (siempre por el id de la sesión): cada tabla UNA vez
  * (`tables.x.all` = una orden a Redis) y se ordena en memoria.
- * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + 8 tablas (8) + perfil (2).
+ * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + una por tabla + perfil (2) + Investor y plan (2).
  */
 export async function collectUserData(userId: string): Promise<ExportSource> {
   const ctx = await auth.$context;
@@ -44,6 +45,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     pushDevices,
     profile,
     lastImport,
+    priceAlerts,
+    investorSettings,
+    plan,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
     ctx.internalAdapter.findAccounts(userId),
@@ -68,6 +72,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     tables.pushDevices.all(userId),
     exportProfile(userId),
     getLastImport(userId),
+    tables.priceAlerts.all(userId),
+    kv.get<InvestorSettings>(userKey(userId, INVESTOR_KEY)),
+    kv.get<PlanRecord>(userKey(userId, PLAN_KEY)),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
 
@@ -114,6 +121,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     accountInvites,
     sharedWithMe: sharedWithMe.sort((a, b) => a.createdAt - b.createdAt),
     pushDevices: pushDevices.sort((a, b) => a.createdAt - b.createdAt),
+    priceAlerts: priceAlerts.sort((a, b) => a.createdAt - b.createdAt),
+    investorSettings,
+    plan,
     profile,
   };
 }
