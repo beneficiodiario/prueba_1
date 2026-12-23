@@ -406,7 +406,7 @@ function TransactionFormSheetInner({
           </Field>
 
           {isExpense && (
-            <fieldset className="flex flex-col gap-2">
+            <fieldset className="flex min-w-0 flex-col gap-2">
               <legend className="mb-2 text-sm font-medium text-fg">{t("Forma de pago", "Payment method")}</legend>
               <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:-mx-6 sm:flex-wrap sm:px-6">
                 {PAYMENT_METHODS.map((p) => (
