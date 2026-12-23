@@ -87,6 +87,17 @@ export function reminderMessage(since: ISODate, lang: Lang): PushMessage {
   };
 }
 
+/** Falta cerrar el día de ayer. `goals`: cuántas metas le esperan hoy. */
+export function closeDayMessage(goals: 1 | 2, lang: Lang): PushMessage {
+  const t = translator(lang);
+  return {
+    title: t("Cierra el día de ayer", "Close yesterday"),
+    body: goals === 2 ? t("Tienes dos metas nuevas esperándote.", "Two new goals are waiting for you.") : t("Tienes una meta nueva esperándote.", "A new goal is waiting for you."),
+    url: routes.app,
+    tag: "daily",
+  };
+}
+
 export function joinedMessage(who: string, account: { name: string; url: string }, lang: Lang): PushMessage {
   const t = translator(lang);
   return {

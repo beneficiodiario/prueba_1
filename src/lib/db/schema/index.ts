@@ -1,4 +1,5 @@
 export * from "./core";
+export * from "./daily";
 export * from "./accounts";
 export * from "./receipts";
 export * from "./investments";

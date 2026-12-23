@@ -1,0 +1,20 @@
+/** De qué va cada mitad de una meta de Velora. Sirve para no repetir tema con la meta de la persona. */
+export type Topic =
+  | "hours"
+  | "pace"
+  | "count"
+  | "variety"
+  | "amounts"
+  | "total"
+  | "eatingOut"
+  | "supermarket"
+  | "treats"
+  | "moving"
+  | "better"
+  | "receipts"
+  | "logging"
+  | "detail"
+  | "payments"
+  | "accounts"
+  | "savings"
+  | "budgets";

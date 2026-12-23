@@ -58,11 +58,13 @@ import type {
  *   u:<userId>:invitedBy valor     quién le invitó (src/features/profile/server)
  *   u:<userId>:plan      valor     lo que ha pagado: plan e informes (src/features/plans)
  *   u:<userId>:investor  valor     ajustes de las herramientas de Investor (src/features/investor)
+ *   u:<userId>:daily     valor     experiencia, racha y metas de «Tu día» (src/features/daily)
  *
  * Claves globales: `ba:*` (cuentas y sesiones), `pc:*` (caché de precios),
  * `rl:*` (límites de uso), `lock:*` (cerrojos), `outbox:*` (correo en modo demo),
  * `stats:img:bytes` (bytes de fotos guardadas en toda la instalación),
- * `stats:avatar:bytes` (bytes de fotos de perfil), `profile:handle:<dirección>` y
+ * `stats:avatar:bytes` (bytes de fotos de perfil), `stats:goals` (cuántas veces sale y se consigue
+ * cada meta diaria, sin decir a quién), `profile:handle:<dirección>` y
  * `profile:ref:<código>` (dirección pública y código de invitación → id; se sueltan al
  * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
  * e invitación; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria)
@@ -205,6 +207,8 @@ export const PUSH_STATE_KEY = "pushed";
 export const PLAN_KEY = "plan";
 /** Ajustes de las herramientas de Investor (`InvestorSettings`). */
 export const INVESTOR_KEY = "investor";
+/** Experiencia, racha y metas de «Tu día» (`DailyState`). */
+export const DAILY_KEY = "daily";
 
 /** Todos los sufijos de clave con datos de un usuario (para borrar la cuenta y para exportar). */
 export const USER_KEY_NAMES: readonly string[] = [
@@ -220,6 +224,7 @@ export const USER_KEY_NAMES: readonly string[] = [
   PUSH_STATE_KEY,
   PLAN_KEY,
   INVESTOR_KEY,
+  DAILY_KEY,
 ];
 
 /**
@@ -227,7 +232,7 @@ export const USER_KEY_NAMES: readonly string[] = [
  * estos, y la baja de la cuenta (`takeOverUserLocks`) los toma todos para frenar a quien
  * estuviera escribiendo. Si añades uno, añádelo aquí.
  */
-export const USER_LOCK_SCOPES = ["movimientos", "carteras", "inversiones", "fotos", "perfil", "herramientas"] as const;
+export const USER_LOCK_SCOPES = ["movimientos", "carteras", "inversiones", "fotos", "perfil", "herramientas", "diario"] as const;
 export type UserLockScope = (typeof USER_LOCK_SCOPES)[number];
 
 /** Clave del cerrojo de un ámbito del usuario. */

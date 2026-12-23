@@ -496,8 +496,8 @@ export function ProfileView({ overview, accountImage, origin, plan }: ProfileVie
                   "Tap an available one to use it. The others tell you how to get them.",
                 )
               : t(
-                  "Toca uno gratis para ponértelo. Los demás llegarán próximamente.",
-                  "Tap a free one to use it. The rest are coming soon.",
+                  "Toca uno disponible para ponértelo. Los de nivel se consiguen cerrando cada día en el inicio; el resto llegará próximamente.",
+                  "Tap an available one to use it. Level frames are earned by closing each day on the home screen; the rest are coming soon.",
                 )}
           </p>
         </div>

@@ -42,6 +42,8 @@ export interface TransactionFormSheetProps {
   transaction?: TransactionDTO | null;
   /** Tipo inicial para un movimiento nuevo. */
   defaultKind?: TransactionKind;
+  /** Fecha inicial de un movimiento nuevo; si falta, hoy. */
+  defaultDate?: string;
   /** Todas las categorías del usuario (`getUserCategories`). */
   categories: Category[];
   /** Cuentas de la persona. Sin ninguna, el formulario no habla de cuentas. */
@@ -85,6 +87,7 @@ function TransactionFormSheetInner({
   onClose,
   transaction,
   defaultKind = "expense",
+  defaultDate,
   categories,
   accounts = [],
   defaultAccountId,
@@ -102,7 +105,7 @@ function TransactionFormSheetInner({
   const [kind, setKind] = useState<TransactionKind>(transaction?.kind ?? defaultKind);
   const [amountCents, setAmountCents] = useState<number | null>(transaction?.amountCents ?? null);
   const [categoryId, setCategoryId] = useState<string | null>(transaction?.categoryId ?? null);
-  const [date, setDate] = useState(transaction?.date ?? todayISO());
+  const [date, setDate] = useState(transaction?.date ?? defaultDate ?? todayISO());
   // Hora puesta a mano o ya guardada. Sin ella, a un movimiento nuevo de hoy se le propone la de ahora.
   const [chosenTime, setChosenTime] = useState<string | null>(transaction ? (transaction.time ?? "") : null);
   const [openedAt] = useState(() => new Date());

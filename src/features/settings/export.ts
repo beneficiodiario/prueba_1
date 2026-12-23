@@ -9,6 +9,7 @@ import type {
   Budget,
   CollectionCard,
   CustomCategory,
+  DailyState,
   ImportBatch,
   InvestmentOp,
   InvestorSettings,
@@ -29,6 +30,7 @@ import type {
 import { categoryName, findCategory, mergeCategories, paymentMethodName } from "@/lib/categories";
 import { translator, type Lang } from "@/lib/i18n";
 import { fromCents, minorUnitDigits } from "@/lib/money";
+import { exportDaily } from "@/features/daily/export";
 import type { ProfileExport } from "@/features/profile/server/lifecycle";
 
 /**
@@ -94,6 +96,8 @@ export interface ExportSource {
   pushDevices?: PushDevice[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
   profile?: ProfileExport | null;
+  /** Racha, experiencia y metas diarias. Ausente o null si no las usa. */
+  daily?: DailyState | null;
 }
 
 export interface ExportOptions {
@@ -185,6 +189,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
           updatedAt: iso(source.profile.updatedAt),
         }
       : null,
+    daily: source.daily ? exportDaily(source.daily, opts.lang ?? "es", source.settings?.baseCurrency ?? "EUR") : null,
     transactions: source.transactions.map((t) => ({
       id: t.id,
       kind: t.kind,

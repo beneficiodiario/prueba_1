@@ -184,12 +184,30 @@ Nombre visible: **Velora**, una app de BeneficioDiario. Logo en `public/brand/` 
 
 ---
 
+## Metas diarias
+
+Tarjeta del inicio (`src/features/daily`). Cada día se cierra el anterior con un botón, se cobra la experiencia y salen dos metas: la de Velora, distinta para cada persona, y la propia, si ha elegido una.
+
+- **Nada suma durante el día.** Al cerrar se dan 10 XP, más 15 por la meta de Velora y 10 por la propia; si no salen, 5 cada una. La experiencia solo da niveles y tres marcos (niveles 5, 10 y 20).
+- **Cuenta la hora de la compra**, no la de apuntarla. Si falta y decide una meta, se pide; sin ella no se da por buena. Si en los 7 días siguientes aparece un gasto que la rompe, se descuenta la diferencia.
+- **No cuentan** la vivienda, los suministros, la salud, los seguros, los impuestos, la educación, las suscripciones, lo domiciliado ni lo que apuntan otras personas en una cuenta compartida (`EXEMPT_CATEGORIES`, en `rules.ts`).
+- **Metas propias**: `personal-goals.ts`, por grupos y con palabras para el buscador.
+- **Metas de Velora**: `velora-goals.ts` tiene los retos y `velora-pairs.ts` las 1.240 parejas. Se guarda su **posición**: solo se puede añadir al final. Para quitar un reto, `retired: true`.
+
+Cuántas veces sale y se consigue cada una (solo lee y no dice de quién):
+
+```powershell
+npx tsx scripts/contar-metas.mjs --prefix caudal
+```
+
+---
+
 ## Perfil, marcos e invitaciones
 
 - **Mi perfil** (`/app/perfil`): foto, marco, nombre y dirección pública, hitos y enlace de invitación.
 - **Perfil público** (`/u/<dirección>`): apagado por defecto. Solo enseña nombre, foto, marco, hitos y desde cuándo se usa la app.
 - **Invitaciones** (`/r/<código>`): cuentan cuando la persona invitada apunta su primer movimiento. Sin cookies.
-- **Catálogo** de marcos e hitos: `src/features/profile/catalog.ts`. Las fechas de los eventos se cambian ahí. Los marcos de tienda aparecen como «Próximamente»: no hay pagos. Mientras `FRAME_UNLOCKS_OPEN` sea `false` en ese archivo, también los de hitos, eventos y regalos: solo se pueden usar los gratis.
+- **Catálogo** de marcos e hitos: `src/features/profile/catalog.ts`. Las fechas de los eventos se cambian ahí. Los marcos de tienda aparecen como «Próximamente»: no hay pagos. Mientras `FRAME_UNLOCKS_OPEN` sea `false` en ese archivo, también los de hitos, eventos y regalos: solo se pueden usar los gratis y los de nivel, que se consiguen con las metas diarias.
 
 Comandos de administración (usan las credenciales de `.env.local`). **En este equipo `.env.local` apunta a los datos de pruebas: para actuar sobre producción añade `--prefix caudal`.** Prueba primero con `--dry-run`.
 

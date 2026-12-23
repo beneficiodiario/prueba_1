@@ -1,6 +1,8 @@
 import "server-only";
 import { PUSH_STATE_KEY, kv, tables, userKey } from "@/lib/db";
-import type { PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
+import type { DailyState, PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
+import { personalGoalOn } from "@/features/daily/pick";
+import { readDailyState } from "@/features/daily/server/service";
 import { isChargedOn } from "@/features/recurring/calc";
 import { shiftMonth } from "@/features/transactions/period";
 import { getBudgetsWithProgress, type BudgetWithProgress } from "@/features/transactions/queries";
@@ -11,11 +13,11 @@ import { getUserSettings } from "@/server/settings";
 import { loadTransactions } from "@/server/transactions";
 import { usersWithDevices } from "./devices";
 import { forEachUser } from "./for-each-user";
-import { budgetsMessage, chargesMessage, reminderMessage, summaryMessage, type PushMessage } from "./messages";
+import { budgetsMessage, chargesMessage, closeDayMessage, reminderMessage, summaryMessage, type PushMessage } from "./messages";
 import { sendToDevices, type SendTotals } from "./send";
 
 /**
- * Revisión diaria: cargos de mañana, presupuestos, resumen del mes y recordatorio.
+ * Revisión diaria: cargos de mañana, presupuestos, resumen del mes, día de ayer por cerrar y recordatorio.
  *
  * Vercel puede saltarse una ejecución o repetirla. Por eso cada persona guarda el último día revisado
  * (repetir no duplica avisos) y los cargos y el resumen miran también los días que se perdieron. Lo
@@ -25,6 +27,8 @@ import { sendToDevices, type SendTotals } from "./send";
 const NEAR_LIMIT = 0.85;
 const REMINDER_EVERY_DAYS = 7;
 const MAX_REMINDERS = 2;
+/** Avisos seguidos sin que entre a cerrar el día: después, silencio hasta que vuelva. */
+const MAX_UNANSWERED_DAYS = 3;
 /** El resumen sale el día 1; si ese día falla la tarea, hasta el 3. */
 const SUMMARY_LAST_DAY = 3;
 
@@ -72,6 +76,12 @@ export function dueReminder(transactions: readonly Transaction[], devices: PushD
   return { since, count: count + 1, sentOn: today };
 }
 
+/** Metas que le esperan hoy a quien aún no ha cerrado el día de ayer, o null si no toca avisar. */
+export function pendingGoals(daily: DailyState | null, today: ISODate): 1 | 2 | null {
+  if (!daily || daily.lastDay >= today || daysBetween(daily.lastDay, today) > MAX_UNANSWERED_DAYS) return null;
+  return personalGoalOn(daily.personal, today) ? 2 : 1;
+}
+
 async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
   const stateKey = userKey(userId, PUSH_STATE_KEY);
   const [devices, settings, stored] = await Promise.all([tables.pushDevices.all(userId), getUserSettings(userId), kv.get<PushState>(stateKey)]);
@@ -80,11 +90,12 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
   const lastMonth = shiftMonth(month, -1);
   const summaryDue = Number(today.slice(8)) <= SUMMARY_LAST_DAY && stored?.summaryMonth !== lastMonth;
 
-  const [recurring, budgets, customCategories, transactions] = await Promise.all([
+  const [recurring, budgets, customCategories, transactions, daily] = await Promise.all([
     tables.recurring.all(userId),
     tables.budgets.all(userId),
     tables.categories.all(userId),
     loadTransactions(userId),
+    readDailyState(userId),
   ]);
 
   const next: PushState = { ...stored, lastDay: today };
@@ -106,6 +117,9 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
     if (movements > 0) messages.push((lang) => summaryMessage(lastMonth, movements, lang));
     next.summaryMonth = lastMonth;
   }
+
+  const goals = pendingGoals(daily, today);
+  if (goals) messages.push((lang) => ({ ...closeDayMessage(goals, lang), ttl: secondsLeftToday() }));
 
   const reminder = dueReminder(transactions, devices, today, stored?.reminders);
   // Quien está en la cuenta de otra persona apunta allí: aquí no se vería, y el recordatorio sobraría.

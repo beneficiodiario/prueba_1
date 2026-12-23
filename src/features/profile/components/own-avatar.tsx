@@ -16,8 +16,11 @@ export function OwnPhotoProvider({ frameId, src, children }: OwnPhoto & { childr
   return <OwnPhotoContext value={{ frameId, src }}>{children}</OwnPhotoContext>;
 }
 
+/** Foto y marco de quien ha entrado, para enseñarla con otro marco. */
+export const useOwnPhoto = (): OwnPhoto => useContext(OwnPhotoContext);
+
 /** La foto de quien ha entrado, con su marco. `name` solo sirve para las iniciales si no tiene foto. */
 export function OwnAvatar({ name, size, className }: { name: string; size: number; className?: string }) {
-  const { frameId, src } = useContext(OwnPhotoContext);
+  const { frameId, src } = useOwnPhoto();
   return <AvatarFrame frameId={frameId} size={size} name={name} src={src} decorative className={className} />;
 }

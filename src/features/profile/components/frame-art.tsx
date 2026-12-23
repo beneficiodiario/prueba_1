@@ -165,6 +165,48 @@ const PAINTERS: Record<Exclude<FrameId, "ninguno">, Painter> = {
     );
   },
 
+  /* Niveles */
+  marea: ({ uid, detail }) => {
+    const g = ids(uid);
+    return (
+      <g>
+        <defs>{linear(g.a, [[0, "#67e8f9"], [1, "#0096c7"]])}</defs>
+        {band(`url(#${g.a})`)}
+        <path d={wave(44.3, 1.8, detail ? 10 : 7)} fill="none" stroke="#ffffff" strokeOpacity={0.9} strokeWidth={detail ? 1.8 : 3} />
+        {edges("#ffffff", "#0077b6")}
+      </g>
+    );
+  },
+  oleaje: ({ uid, detail }) => {
+    const g = ids(uid);
+    return (
+      <g>
+        <defs>{linear(g.a, [[0, "#2dd4bf"], [1, "#1d4ed8"]])}</defs>
+        {band(`url(#${g.a})`)}
+        <path d={wave(detail ? 46 : 44.3, 1.9, detail ? 14 : 8)} fill="none" stroke="#a5f3fc" strokeWidth={detail ? 1.6 : 3} />
+        {detail && <path d={wave(42.6, 1.5, 14, Math.PI)} fill="none" stroke="#ffffff" strokeOpacity={0.85} strokeWidth={1.3} />}
+        {edges("#ffffff", "#1e3a8a")}
+      </g>
+    );
+  },
+  caudal: ({ uid, detail }) => {
+    const g = ids(uid);
+    return (
+      <g>
+        <defs>{linear(g.a, [[0, "#22d3ee"], [1, "#1e1b4b"]])}</defs>
+        {band(`url(#${g.a})`)}
+        <path d={wave(detail ? 47 : 44.3, 1.7, detail ? 18 : 9)} fill="none" stroke="#67e8f9" strokeWidth={detail ? 1.5 : 2.8} />
+        {detail && <path d={wave(44.3, 1.7, 18, 2)} fill="none" stroke="#ffffff" strokeOpacity={0.9} strokeWidth={1.2} />}
+        {detail && <path d={wave(41.8, 1.3, 18, 4)} fill="none" stroke="#a5b4fc" strokeWidth={1.2} />}
+        {[0, 72, 144, 216, 288].map((deg) => {
+          const [x, y] = polar(detail ? 47 : BAND_R, deg);
+          return <circle key={deg} cx={x} cy={y} r={detail ? 2.3 : 3.6} fill="#ffffff" />;
+        })}
+        {edges("#ffffff", "#1e1b4b")}
+      </g>
+    );
+  },
+
   /* Hitos */
   "primer-paso": ({ uid, detail }) => {
     const g = ids(uid);

@@ -17,6 +17,8 @@ import {
   type MonthlyPoint,
   type MovementsData,
 } from "@/features/transactions/queries";
+import { getDailyView } from "@/features/daily/server/service";
+import type { DailyView } from "@/features/daily/types";
 import { historyDates, type HistoryPoint } from "./net-worth";
 
 export interface DashboardMovementBlocks {
@@ -29,6 +31,8 @@ export interface DashboardMovementBlocks {
   hasExpense: Promise<boolean>;
   budgets: Promise<BudgetWithProgress[]>;
   accounts: Promise<AccountsOverview>;
+  /** La tarjeta «Tu día». `timeZone`: huso de quien mira. */
+  daily: (timeZone: string) => Promise<DailyView>;
   /** Saldo total de las cuentas en el tiempo. `firstDates`: inicio de lo que no son cuentas (inversiones). */
   accountsHistory: (overview: AccountsOverview, firstDates: readonly (string | null)[]) => Promise<HistoryPoint[]>;
 }
@@ -48,6 +52,8 @@ export function startDashboardMovements(userId: string): (currency: string, toda
 
   return (currency, today) => {
     const month = periodRange("this-month", today);
+    const accounts = withData((d) => getAccountsOverview(userId, currency, d.transactions));
+    accounts.catch(() => undefined);
     return {
       cashflow: withData((d) => getCashflowSummary(userId, month, currency, d)),
       breakdown: withData((d) => getCategoryBreakdown(userId, month, "expense", currency, d)),
@@ -57,7 +63,12 @@ export function startDashboardMovements(userId: string): (currency: string, toda
       totalCount: withData((d) => d.transactions.length),
       hasExpense: withData((d) => d.transactions.some((tx) => tx.kind === "expense")),
       budgets: withData((d) => getBudgetsWithProgress(userId, monthKey(today), currency, d)),
-      accounts: withData((d) => getAccountsOverview(userId, currency, d.transactions)),
+      accounts,
+      daily: (timeZone) =>
+        withData(async (d) => {
+          const { accounts: own, transfers } = await accounts;
+          return getDailyView(userId, { ...d, accounts: own, transfers, currency, timeZone });
+        }),
       accountsHistory: (overview, firstDates) =>
         withData((d) => {
           const ids = new Set(overview.accounts.map((a) => a.id));
