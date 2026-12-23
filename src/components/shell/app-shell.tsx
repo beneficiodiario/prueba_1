@@ -130,10 +130,10 @@ export function AppShell({ user, profile, children }: AppShellProps) {
         </a>
         <Backdrop />
 
-        {/* ───── Lateral (escritorio) ───── */}
+        {/* ───── Lateral (escritorio) ───── En pantallas bajas se junta para que quepa hasta el perfil. */}
         <aside className="sticky top-0 z-30 hidden h-dvh w-[272px] shrink-0 p-4 lg:block">
           <div className="glass no-scrollbar flex h-full flex-col overflow-y-auto rounded-blob p-4 shadow-e2">
-            <Link href={routes.app} className="mb-6 mt-1 flex items-center px-2" aria-label={t("Ir al inicio", "Go to home")}>
+            <Link href={routes.app} className="mb-6 mt-1 flex items-center px-2 [@media(max-height:840px)]:mb-4" aria-label={t("Ir al inicio", "Go to home")}>
               <Logo size={34} />
             </Link>
 
@@ -141,13 +141,13 @@ export function AppShell({ user, profile, children }: AppShellProps) {
               type="button"
               onClick={() => setQuickOpen(true)}
               aria-haspopup="dialog"
-              className="bg-brand-gradient mb-5 inline-flex h-12 items-center justify-center gap-2 rounded-btn px-4 font-display text-[15px] font-bold text-white shadow-glow transition-[transform,box-shadow,filter] duration-200 hover:-translate-y-0.5 hover:shadow-glow-lg hover:brightness-105 active:scale-[0.97]"
+              className="bg-brand-gradient mb-5 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-btn px-4 font-display text-[15px] font-bold text-white shadow-glow transition-[transform,box-shadow,filter] duration-200 hover:-translate-y-0.5 hover:shadow-glow-lg hover:brightness-105 active:scale-[0.97]"
             >
               <Plus aria-hidden className="size-5" strokeWidth={2.6} />
               {t("Añadir", "Add")}
             </button>
 
-            <nav aria-label={t("Principal", "Main")} className="flex flex-col gap-1">
+            <nav aria-label={t("Principal", "Main")} className="flex flex-col gap-1 [@media(max-height:840px)]:gap-0">
               {PRIMARY_NAV.map((item) => (
                 <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
               ))}
@@ -157,7 +157,7 @@ export function AppShell({ user, profile, children }: AppShellProps) {
               />
             </nav>
 
-            <nav aria-label={t("Herramientas", "Tools")} className="mt-5 flex flex-col gap-1">
+            <nav aria-label={t("Herramientas", "Tools")} className="mt-5 flex flex-col gap-1 [@media(max-height:840px)]:gap-0">
               <p className="px-3.5 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
               {TOOLS_NAV.map((item) => (
                 <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
