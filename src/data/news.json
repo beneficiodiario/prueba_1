@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T14:49:31.040Z",
+  "updatedAt": "2026-12-23T14:40:08.769Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "china-ya-no-puede-comprar-los-mejores-chips-de-nvidia-asi-qu",
+      "id": "mistral-no-puede-gastar-como-los-gigantes-de-la-ia-asi-que-s",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "China ya no puede comprar los mejores chips de Nvidia. Así que está adaptando su IA a los que fabrica en casa",
-        "en": "China ya no puede comprar los mejores chips de Nvidia. Así que está adaptando su IA a los que fabrica en casa"
+        "es": "Mistral no puede gastar como los gigantes de la IA, así que su baza es europea: el CERN y ASML",
+        "en": "Mistral no puede gastar como los gigantes de la IA, así que su baza es europea: el CERN y ASML"
       },
       "summary": {
-        "es": "Algunas empresas chinas de inteligencia artificial ya no se conforman con que sus modelos funcionen en chips locales, pues están empezando a diseñarlos pensando en ellos desde el primer momento. MiniMax y DeepSeek son los últimos ejemplos, según cuenta el…",
-        "en": "Algunas empresas chinas de inteligencia artificial ya no se conforman con que sus modelos funcionen en chips locales, pues están empezando a diseñarlos pensando en ellos desde el primer momento. MiniMax y DeepSeek son los últimos ejemplos, según cuenta el…"
+        "es": "Mistral ha creado un equipo propio de investigación científica y lo ha puesto a trabajar con quienes manejan el mayor acelerador de partículas del mundo y las máquinas con las que se fabrican los chips más avanzados. Qué ha ocurrido. Mistral Discovery…",
+        "en": "Mistral ha creado un equipo propio de investigación científica y lo ha puesto a trabajar con quienes manejan el mayor acelerador de partículas del mundo y las máquinas con las que se fabrican los chips más avanzados. Qué ha ocurrido. Mistral Discovery…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/empresas-y-economia/china-no-puede-comprar-mejores-chips-nvidia-asi-que-esta-adaptando-su-ia-a-que-fabrica-casa"
+        "url": "https://www.xataka.com/robotica-e-ia/mistral-no-puede-gastar-como-gigantes-ia-asi-que-su-baza-europea-cern-asml"
       },
-      "publishedAt": "2026-12-22T13:16:27.000Z",
+      "publishedAt": "2026-12-23T12:00:30.000Z",
       "tags": []
     },
     {
-      "id": "bbva-quiere-dejar-las-cosas-claras-desde-el-principio-si-tu-",
+      "id": "me-aterra-que-la-ia-haya-empezado-a-enshitificarse",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "BBVA quiere dejar las cosas claras desde el principio: si tu agente de IA se equivoca, es tu responsabilidad",
-        "en": "BBVA quiere dejar las cosas claras desde el principio: si tu agente de IA se equivoca, es tu responsabilidad"
+        "es": "Me aterra que la IA haya empezado a “enshitificarse”",
+        "en": "Me aterra que la IA haya empezado a “enshitificarse”"
       },
       "summary": {
-        "es": "Los asistentes de inteligencia artificial han dejado de ser solo un chat al que se le hacen preguntas. Ya contestan correos, cancelan suscripciones e incluso pueden compran los regalos y felicitar la Navidad por ti. sin embargo, esa comodidad plantea un…",
-        "en": "Los asistentes de inteligencia artificial han dejado de ser solo un chat al que se le hacen preguntas. Ya contestan correos, cancelan suscripciones e incluso pueden compran los regalos y felicitar la Navidad por ti. sin embargo, esa comodidad plantea un…"
+        "es": "Cuando Anthropic lanzó Claude Opus 5.5, me flipó muy fuerte. Hacía cosas impresionantes a una velocidad relativamente alta para ser un modelo que piensa tanto, sobre todo comparado con Opus 4.8, cuya verborrea no había por dónde cogerla. No fui el único: a…",
+        "en": "Cuando Anthropic lanzó Claude Opus 5.5, me flipó muy fuerte. Hacía cosas impresionantes a una velocidad relativamente alta para ser un modelo que piensa tanto, sobre todo comparado con Opus 4.8, cuya verborrea no había por dónde cogerla. No fui el único: a…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/bbva-quiere-dejar-cosas-claras-principio-tu-agente-ia-se-equivoca-tu-responsabilidad"
+        "url": "https://www.xataka.com/opinion/me-aterra-que-ia-haya-empezado-a-enshitificarse"
       },
-      "publishedAt": "2026-12-22T07:31:15.000Z",
+      "publishedAt": "2026-12-22T17:45:14.000Z",
       "tags": []
     },
     {
-      "id": "caso-kucoin-en-europa-las-empresas-deciden-sobre-tu-dinero",
+      "id": "una-investigacion-de-anthropic-revela-el-costo-de-blindar-bi",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Caso KuCoin en Europa: las empresas deciden sobre tu dinero",
-        "en": "Caso KuCoin en Europa: las empresas deciden sobre tu dinero"
+        "es": "Una investigación de Anthropic revela el costo de blindar Bitcoin contra la cuántica",
+        "en": "Una investigación de Anthropic revela el costo de blindar Bitcoin contra la cuántica"
       },
       "summary": {
-        "es": "La sanción europea contra el exchange llevó a otras empresas a congelar depósitos o bloquear accesos, en algunos casos por operaciones pasadas. La nota Caso KuCoin en Europa: las empresas deciden sobre tu dinero se publicó primero en CriptoNoticias -…",
-        "en": "La sanción europea contra el exchange llevó a otras empresas a congelar depósitos o bloquear accesos, en algunos casos por operaciones pasadas. La nota Caso KuCoin en Europa: las empresas deciden sobre tu dinero se publicó primero en CriptoNoticias -…"
+        "es": "Una alternativa diseñada para salvar los fondos podría convertirse en un nuevo \"cuello de botella\" para Bitcoin. La nota Una investigación de Anthropic revela el costo de blindar Bitcoin contra la cuántica se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "Una alternativa diseñada para salvar los fondos podría convertirse en un nuevo \"cuello de botella\" para Bitcoin. La nota Una investigación de Anthropic revela el costo de blindar Bitcoin contra la cuántica se publicó primero en CriptoNoticias - Noticias de…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/regulacion/kucoin-europa-sanciones-bitcoin-exchange-deciden-dinero/"
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/investigacion-anthropic-revela-costo-blindar-bitcoin-contra-cuantica/"
       },
-      "publishedAt": "2026-12-22T14:37:19.000Z",
+      "publishedAt": "2026-12-23T11:17:50.000Z",
       "tags": []
     },
     {
-      "id": "criptomonedas-en-colombia-que-implica-el-impuesto-del-5-y-qu",
+      "id": "por-que-ethereum-podria-estar-ganando-terreno-relativo-frent",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Criptomonedas en Colombia: qué implica el impuesto del 5% y qué deben hacer los usuarios",
-        "en": "Criptomonedas en Colombia: qué implica el impuesto del 5% y qué deben hacer los usuarios"
+        "es": "Por qué Ethereum podría estar ganando terreno relativo frente a Bitcoin",
+        "en": "Por qué Ethereum podría estar ganando terreno relativo frente a Bitcoin"
       },
       "summary": {
-        "es": "No basta con calcular cuánto se debe: los usuarios tendrán que revisar sus operaciones y demostrar de dónde vienen sus fondos. La nota Criptomonedas en Colombia: qué implica el impuesto del 5% y qué deben hacer los usuarios se publicó primero en…",
-        "en": "No basta con calcular cuánto se debe: los usuarios tendrán que revisar sus operaciones y demostrar de dónde vienen sus fondos. La nota Criptomonedas en Colombia: qué implica el impuesto del 5% y qué deben hacer los usuarios se publicó primero en…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/regulacion/criptomonedas-colombia-implica-impuesto-5-deben-hacer-usuarios/"
-      },
-      "publishedAt": "2026-12-22T14:26:53.000Z",
-      "tags": []
-    },
-    {
-      "id": "en-latinoamerica-las-tesorerias-corporativas-ya-no-pueden-es",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "En Latinoamérica las tesorerías corporativas ya no pueden esperar",
-        "en": "En Latinoamérica las tesorerías corporativas ya no pueden esperar"
-      },
-      "summary": {
-        "es": "Cada vez más empresas incorporan criptomonedas a sus sistemas. En la región esta evolución también está en marcha, aunque en etapa más temprana. La nota En Latinoamérica las tesorerías corporativas ya no pueden esperar se publicó primero en CriptoNoticias -…",
-        "en": "Cada vez más empresas incorporan criptomonedas a sus sistemas. En la región esta evolución también está en marcha, aunque en etapa más temprana. La nota En Latinoamérica las tesorerías corporativas ya no pueden esperar se publicó primero en CriptoNoticias -…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/comunidad/adopcion/latinoamerica-tesorerias-corporativas-ya-no-pueden-esperar/"
-      },
-      "publishedAt": "2026-12-22T14:20:36.000Z",
-      "tags": []
-    },
-    {
-      "id": "companias-chinas-podrian-pronto-comprar-chips-de-ia-de-intel",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "Compañías chinas podrían pronto comprar chips de IA de Intel en lugar de los de Nvidia",
-        "en": "Compañías chinas podrían pronto comprar chips de IA de Intel en lugar de los de Nvidia"
-      },
-      "summary": {
-        "es": "Las acciones de Nvidia cayeron mientras el Congreso avanzaba en restricciones más estrictas para los chips de China, lo que presionó a las acciones de inteligencia artificial. Además, hay reportes de que las grandes empresas tecnológicas chinas están…",
-        "en": "Las acciones de Nvidia cayeron mientras el Congreso avanzaba en restricciones más estrictas para los chips de China, lo que presionó a las acciones de inteligencia artificial. Además, hay reportes de que las grandes empresas tecnológicas chinas están…"
+        "es": "Los ETF spot de Bitcoin en Estados Unidos registraron más de 902 millones de dólares en salidas netas la semana pasada, mientras que los ETF de Ethereum tuvieron unas entradas netas de aproximadamente 47.8 millones de dólares. Esta fue su primera semana…",
+        "en": "Los ETF spot de Bitcoin en Estados Unidos registraron más de 902 millones de dólares en salidas netas la semana pasada, mientras que los ETF de Ethereum tuvieron unas entradas netas de aproximadamente 47.8 millones de dólares. Esta fue su primera semana…"
       },
       "source": {
         "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/prohibicion-de-chips-nvidia-china-acuerdos-de-inteligencia-artificial-de-intel/"
+        "url": "https://es.beincrypto.com/ethereum-supera-bitcoin-temores-cuanticos-flujos-etf/"
       },
-      "publishedAt": "2026-12-22T14:11:48.000Z",
+      "publishedAt": "2026-12-23T09:23:08.000Z",
       "tags": []
     },
     {
-      "id": "trump-y-el-primer-ministro-israeli-hablaran-de-gaza-y-la-gue",
-      "category": "world",
+      "id": "bitcoin-frente-al-dia-q-la-migracion-debe-empezar-ya-en-la-r",
+      "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Trump y el primer ministro israelí hablarán de Gaza y la guerra de Irán en su reunión en Florida",
-        "en": "Trump y el primer ministro israelí hablarán de Gaza y la guerra de Irán en su reunión en Florida"
+        "es": "Bitcoin frente al día Q: la migración debe empezar ya en la red principal",
+        "en": "Bitcoin frente al día Q: la migración debe empezar ya en la red principal"
       },
       "summary": {
-        "es": "Netanyahu roba protagonismo al encuentro al acusar a Eisenkot de frenar un “contundente” ataque a Irán que había dejado aprobado",
-        "en": "Netanyahu roba protagonismo al encuentro al acusar a Eisenkot de frenar un “contundente” ataque a Irán que había dejado aprobado"
+        "es": "La amenaza cuántica obliga a migrar UTXO, multifirmas y canales Lightning. Los borradores técnicos ya están en marcha para 2027. La nota Bitcoin frente al día Q: la migración debe empezar ya en la red principal se publicó primero en CriptoNoticias - Noticias…",
+        "en": "La amenaza cuántica obliga a migrar UTXO, multifirmas y canales Lightning. Los borradores técnicos ya están en marcha para 2027. La nota Bitcoin frente al día Q: la migración debe empezar ya en la red principal se publicó primero en CriptoNoticias - Noticias…"
       },
       "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/us/2026-12-22/trump-y-el-primer-ministro-israeli-eisenkot-hablaran-de-gaza-y-la-guerra-de-iran-en-su-reunion-en-florida.html"
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tecnologia/bitcoin-frente-dia-q-migracion-debe-empezar-ya/"
       },
-      "publishedAt": "2026-12-22T13:52:46.000Z",
+      "publishedAt": "2026-12-23T11:00:00.000Z",
       "tags": []
     },
     {
-      "id": "el-congreso-de-estados-unidos-aprueba-restricciones-al-comer",
+      "id": "el-congreso-de-ee-uu-abre-una-guerra-con-china-por-los-chips",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "El Congreso de Estados Unidos aprueba restricciones al comercio de chips en medio del escándalo de Nvidia",
-        "en": "El Congreso de Estados Unidos aprueba restricciones al comercio de chips en medio del escándalo de Nvidia"
+        "es": "El Congreso de EE UU abre una guerra con China por los chips para inteligencia artificial",
+        "en": "El Congreso de EE UU abre una guerra con China por los chips para inteligencia artificial"
       },
       "summary": {
-        "es": "Pekín acusa a Washington de “coaccionar” a terceros países para que acepten una legislación “arbitraria”, mientras los republicanos avisan: “No permitiremos que China robe nuestra tecnología”",
-        "en": "Pekín acusa a Washington de “coaccionar” a terceros países para que acepten una legislación “arbitraria”, mientras los republicanos avisan: “No permitiremos que China robe nuestra tecnología”"
+        "es": "Pekín, la UE y Japón se lanzan contra una nueva regulación de Washington para restringir las exportaciones de semiconductores aprobada en medio del escándalo Nvidia",
+        "en": "Pekín, la UE y Japón se lanzan contra una nueva regulación de Washington para restringir las exportaciones de semiconductores aprobada en medio del escándalo Nvidia"
       },
       "source": {
         "name": "El País Mundo",
-        "url": "https://elpais.com/internacional/2026-12-22/el-congreso-de-ee-uu-aprueba-restricciones-al-comercio-de-chips.html"
+        "url": "https://elpais.com/us/2026-12-23/el-congreso-de-ee-uu-abre-una-guerra-con-china-por-los-chips-para-inteligencia-artificial.html"
       },
-      "publishedAt": "2026-12-22T13:15:06.000Z",
+      "publishedAt": "2026-12-23T04:30:01.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-guerra-en-ucrania-acelera-el-rumbo-proeuropeo-de-moldavia",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "La guerra en Ucrania acelera el rumbo proeuropeo de Moldavia",
+        "en": "La guerra en Ucrania acelera el rumbo proeuropeo de Moldavia"
+      },
+      "summary": {
+        "es": "Las autoridades buscan seguridad frente a Rusia sin resolver el conflicto separatista de Transnistria",
+        "en": "Las autoridades buscan seguridad frente a Rusia sin resolver el conflicto separatista de Transnistria"
+      },
+      "source": {
+        "name": "El País Mundo",
+        "url": "https://elpais.com/internacional/2026-12-23/la-guerra-en-ucrania-acelera-el-rumbo-proeuropeo-de-moldavia.html"
+      },
+      "publishedAt": "2026-12-23T04:30:01.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-inflacion-pce-supera-las-previsiones-y-mantiene-las-apues",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "La inflación PCE supera las previsiones y mantiene las apuestas por una subida en enero",
+        "en": "La inflación PCE supera las previsiones y mantiene las apuestas por una subida en enero"
+      },
+      "summary": {
+        "es": "El índice PCE de noviembre subió 3,8% interanual y superó las previsiones. La inflación subyacente llegó a 3,4%, en línea con la previsión anual citada por Reuters. El dato mantiene la atención de los inversores sobre una posible subida de tasas en enero,…",
+        "en": "El índice PCE de noviembre subió 3,8% interanual y superó las previsiones. La inflación subyacente llegó a 3,4%, en línea con la previsión anual citada por Reuters. El dato mantiene la atención de los inversores sobre una posible subida de tasas en enero,…"
+      },
+      "source": {
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/estados-unidos/la-inflacion-pce-supera-las-previsiones-y-mantiene-las-apuestas-por-una-subida-en-enero/"
+      },
+      "publishedAt": "2026-12-23T14:37:00.000Z",
       "tags": []
     }
   ]
