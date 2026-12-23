@@ -28,6 +28,19 @@ function symbolGoesFirst(currency: string, locale: string): boolean {
 }
 
 /**
+ * Ancho de la cifra gigante, con lo que miden de verdad en Outfit un dígito (0,55em) y un separador
+ * (0,25em) con su interletrado. A 1ch por carácter quedaba un hueco entre "65,43" y "€".
+ */
+function heroWidth(text: string): string {
+  const separators = text.replace(/\d/g, "").length;
+  const digits = text.length - separators;
+  return `${(digits * 0.55 + separators * 0.25 + 0.2).toFixed(2)}em`;
+}
+
+/** A partir de aquí la cifra gigante no cabe en un móvil estrecho y baja de tamaño. */
+const HERO_LONG_LENGTH = 9;
+
+/**
  * Entrada de importe amable: teclado decimal, acepta coma o punto y no reformatea
  * mientras se escribe (solo al salir del campo).
  */
@@ -80,10 +93,13 @@ export function AmountInput({
       className={cn(
         "money min-w-0 bg-transparent font-bold text-fg placeholder:text-fg-subtle focus-visible:outline-hidden",
         hero
-          ? "rounded-2xl text-center text-[56px] leading-none tracking-[-0.04em] focus-visible:bg-brand-500/8 sm:text-[64px]"
+          ? cn(
+              "h-18 rounded-2xl text-center leading-none tracking-[-0.04em] focus-visible:bg-brand-500/8 sm:h-20",
+              text.length > HERO_LONG_LENGTH ? "text-[36px] sm:text-[48px]" : "text-[56px] sm:text-[64px]",
+            )
           : "flex-1 text-xl",
       )}
-      style={hero ? { width: `${Math.max(1, (text || placeholder).length) + 0.4}ch` } : undefined}
+      style={hero ? { width: heroWidth(text || placeholder || "0") } : undefined}
       {...props}
     />
   );
@@ -112,7 +128,7 @@ export function AmountInput({
             ? "items-baseline justify-center gap-1.5 py-2"
             : cn(
                 controlClasses,
-                "h-14 items-center gap-2 px-4 focus-within:border-brand-500 focus-within:bg-surface focus-within:ring-4 focus-within:ring-brand-500/15",
+                "h-12 items-center gap-2 px-4 focus-within:border-brand-500 focus-within:bg-surface focus-within:ring-4 focus-within:ring-brand-500/15",
                 "has-[input[aria-invalid=true]]:border-danger has-[input[aria-invalid=true]]:ring-danger/15",
               ),
           className,

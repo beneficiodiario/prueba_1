@@ -162,7 +162,7 @@ export function Toaster() {
   const { polite, assertive } = useSyncExternalStore(subscribe, () => live, () => EMPTY_LIVE);
   return (
     <section
-      aria-label={t("Notificaciones", "Notifications")}
+      aria-label={t("Mensajes", "Messages")}
       className={cn(
         "pointer-events-none fixed left-0 right-0 z-[60] mx-auto flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2",
         // Por encima de la barra inferior Y del botón central elevado (sobresale ~28 px).

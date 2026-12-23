@@ -300,7 +300,7 @@ function ManualAssetForm({
       <Field label={t("Cuánto vale hoy", "What it’s worth today")} error={errors.currentValueCents} hint={t("Puedes actualizarlo cuando quieras.", "You can update it whenever you like.")}>
         <AmountInput currency={currency} valueCents={current} onChangeCents={setCurrent} />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <Field label={t("Moneda", "Currency")}>
           <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {SUPPORTED_CURRENCIES.map((c) => (

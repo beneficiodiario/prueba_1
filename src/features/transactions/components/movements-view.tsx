@@ -220,7 +220,7 @@ export function MovementsView(props: MovementsViewProps) {
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
         {/* Resumen (columna derecha en escritorio) */}
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
+        <aside aria-label={t("Resumen", "Summary")} className="flex flex-col gap-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
           <SummaryTiles summary={props.summary} currency={baseCurrency} periodLabel={period.label} />
           <CategoryBreakdown
             items={props.breakdown}

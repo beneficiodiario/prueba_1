@@ -116,7 +116,7 @@ export function ReceiptDemo() {
               <span>TOTAL</span>
               <span className="tabular">{t("42,18 EUR", "42.18 EUR")}</span>
             </p>
-            <p className="mt-1 text-center text-slate-400">{t("GRACIAS POR SU COMPRA", "THANK YOU FOR SHOPPING")}</p>
+            <p className="mt-1 text-center text-slate-500">{t("GRACIAS POR SU COMPRA", "THANK YOU FOR SHOPPING")}</p>
 
             {/* Línea de lectura */}
             {current === 1 && (

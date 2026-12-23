@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { freshUser } from "./fixtures";
-import { dismissCookieNotice, fakeAds } from "./helpers";
+import { apiSignUp, dismissCookieNotice, fakeAds } from "./helpers";
 
 // Visitante sin sesión.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -68,6 +68,17 @@ test("una dirección que no existe muestra la página 404 propia", async ({ page
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/cauce/i);
   await expect(page.getByRole("link", { name: /inicio/i }).first()).toBeVisible();
+  // Sale dentro del layout público, que ya trae cabecera y pie: no se repiten.
+  await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.locator("footer")).toHaveCount(1);
+});
+
+test("dentro de la app, algo que no existe da la 404 sin salir del menú", async ({ page }) => {
+  await apiSignUp(page.request, "perdida");
+  await page.goto("/app/cuentas/no-existe");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/cauce/i);
+  await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.locator("footer")).toHaveCount(0);
 });
 
 test("robots, sitemap, llms.txt y manifest están publicados", async ({ request }) => {

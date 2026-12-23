@@ -28,8 +28,8 @@ import { useRememberLanguage } from "@/components/i18n/use-remember-language";
 import { useI18n } from "@/components/i18n/provider";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { Sheet } from "@/components/ui/sheet";
-import { AvatarFrame } from "@/features/profile/components/avatar-frame";
-import { avatarUrl, type HeaderProfile } from "@/features/profile/types";
+import { OwnAvatar, OwnPhotoProvider } from "@/features/profile/components/own-avatar";
+import { ownPhotoUrl, type HeaderProfile } from "@/features/profile/types";
 import { cn } from "@/lib/cn";
 import { COLLECTION_ENABLED, routes } from "@/lib/site";
 import { LanguageToggle } from "@/components/i18n/language-switch";
@@ -113,219 +113,220 @@ export function AppShell({ user, profile, children }: AppShellProps) {
   const { t, lang } = useI18n();
   useRememberLanguage();
   const avatarName = user.name || user.email;
-  const photo = profile.avatarVersion !== null ? avatarUrl(profile.avatarVersion) : user.image;
   const onProfile = pathname.startsWith(routes.profile);
   const [quickOpen, setQuickOpen] = useState(false);
   // Al elegir una acción se cierra la hoja (también si solo cambia la query de la misma ruta).
   const closeQuick = () => setQuickOpen(false);
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col lg:flex-row">
-      {/* Primer elemento enfocable: salta la navegación (lateral o cabecera + barra inferior). */}
-      <a
-        href="#contenido"
-        className="sr-only z-[70] rounded-pill bg-surface px-4 py-2 font-semibold text-fg shadow-e3 focus:not-sr-only focus:fixed focus:left-3 focus:top-[calc(var(--safe-top)+12px)]"
-      >
-        {t("Saltar al contenido", "Skip to content")}
-      </a>
-      <Backdrop />
+    <OwnPhotoProvider frameId={profile.frameId} src={ownPhotoUrl(profile.avatarVersion, user.image)}>
+      <div className="relative flex min-h-dvh w-full flex-col lg:flex-row">
+        {/* Primer elemento enfocable: salta la navegación (lateral o cabecera + barra inferior). */}
+        <a
+          href="#contenido"
+          className="sr-only z-[70] rounded-pill bg-surface px-4 py-2 font-semibold text-fg shadow-e3 focus:not-sr-only focus:fixed focus:left-3 focus:top-[calc(var(--safe-top)+12px)]"
+        >
+          {t("Saltar al contenido", "Skip to content")}
+        </a>
+        <Backdrop />
 
-      {/* ───── Lateral (escritorio) ───── */}
-      <aside className="sticky top-0 z-30 hidden h-dvh w-[272px] shrink-0 p-4 lg:block">
-        <div className="glass no-scrollbar flex h-full flex-col overflow-y-auto rounded-blob p-4 shadow-e2">
-          <Link href={routes.app} className="mb-6 mt-1 flex items-center px-2" aria-label={t("Ir al inicio", "Go to home")}>
-            <Logo size={34} />
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setQuickOpen(true)}
-            aria-haspopup="dialog"
-            className="bg-brand-gradient mb-5 inline-flex h-12 items-center justify-center gap-2 rounded-btn px-4 font-display text-[15px] font-bold text-white shadow-glow transition-[transform,box-shadow,filter] duration-200 hover:-translate-y-0.5 hover:shadow-glow-lg hover:brightness-105 active:scale-[0.97]"
-          >
-            <Plus aria-hidden className="size-5" strokeWidth={2.6} />
-            {t("Añadir", "Add")}
-          </button>
-
-          <nav aria-label={t("Principal", "Main")} className="flex flex-col gap-1">
-            {PRIMARY_NAV.map((item) => (
-              <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
-            ))}
-            <RailLink
-              item={{ href: routes.scan, label: { es: "Escanear ticket", en: "Scan receipt" }, icon: ScanLine }}
-              active={pathname.startsWith(routes.scan)}
-            />
-          </nav>
-
-          <nav aria-label={t("Herramientas", "Tools")} className="mt-5 flex flex-col gap-1">
-            <p className="px-3.5 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
-            {TOOLS_NAV.map((item) => (
-              <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
-            ))}
-          </nav>
-
-          <div className="mt-auto flex flex-col gap-1 pt-4">
-            <div className="flex items-center gap-1">
-              <div className="min-w-0 flex-1">
-                <RailLink
-                  item={{ href: routes.settings, label: { es: "Ajustes", en: "Settings" }, icon: Settings }}
-                  active={pathname.startsWith(routes.settings)}
-                />
-              </div>
-              <LanguageToggle />
-            </div>
-            <div className="mt-2 flex items-center gap-2 rounded-card border border-line bg-surface/60 p-1.5">
-              <Link
-                href={routes.profile}
-                aria-current={onProfile ? "page" : undefined}
-                className={cn(
-                  "flex min-w-0 flex-1 items-center gap-2.5 rounded-btn p-1 transition-colors hover:bg-surface-sunken",
-                  onProfile && "bg-brand-500/10",
-                )}
-              >
-                <AvatarFrame frameId={profile.frameId} size={40} name={avatarName} src={photo} decorative />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold leading-tight text-fg">{user.name || t("Tu cuenta", "Your account")}</span>
-                  <span className="block truncate text-xs text-fg-subtle">{t("Mi perfil", "My profile")}</span>
-                </span>
-              </Link>
-              <ThemeToggle className="size-9" />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* ───── Columna de contenido ───── */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* Cabecera (móvil) */}
-        <header className="pt-safe sticky top-0 z-30 lg:hidden">
-          <div className="glass flex h-14 items-center justify-between border-x-0 border-t-0 px-4">
-            <Link href={routes.app} className="flex items-center" aria-label={t("Ir al inicio", "Go to home")}>
-              {/* En móviles estrechos, solo el símbolo: deja sitio al selector de idioma. */}
-              <Logo size={28} className="max-[389px]:[&>svg]:hidden" />
+        {/* ───── Lateral (escritorio) ───── */}
+        <aside className="sticky top-0 z-30 hidden h-dvh w-[272px] shrink-0 p-4 lg:block">
+          <div className="glass no-scrollbar flex h-full flex-col overflow-y-auto rounded-blob p-4 shadow-e2">
+            <Link href={routes.app} className="mb-6 mt-1 flex items-center px-2" aria-label={t("Ir al inicio", "Go to home")}>
+              <Logo size={34} />
             </Link>
-            <div className="flex items-center gap-1">
-              {/* En pantallas de menos de 360 px no cabe; el idioma sigue en Ajustes. */}
-              <LanguageToggle className="max-[359px]:hidden" />
-              <ThemeToggle className="size-10" />
-              <Link
-                href={routes.settings}
-                aria-label={t("Ajustes", "Settings")}
-                aria-current={pathname.startsWith(routes.settings) ? "page" : undefined}
-                className="grid size-10 place-items-center rounded-full text-fg-muted transition-[transform,color,background-color] duration-200 hover:bg-surface-sunken hover:text-fg active:scale-90"
-              >
-                <Settings aria-hidden className="size-5" />
-              </Link>
-              <Link
-                href={routes.profile}
-                aria-label={t("Mi perfil", "My profile")}
-                aria-current={onProfile ? "page" : undefined}
-                // Avatar de 32 px dentro de un área táctil de 44 px.
-                className="grid size-11 place-items-center rounded-full transition-transform duration-200 active:scale-90"
-              >
-                <AvatarFrame frameId={profile.frameId} size={32} name={avatarName} src={photo} decorative />
-              </Link>
-            </div>
-          </div>
-        </header>
 
-        <main id="contenido" className="pb-tabbar mx-auto w-full max-w-[1120px] flex-1 px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-10">
-          {children}
-        </main>
-      </div>
-
-      {/* ───── Barra inferior (móvil) ───── */}
-      <nav
-        aria-label={t("Principal", "Main")}
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(var(--safe-bottom)+10px)] lg:hidden"
-      >
-        <div className="glass pointer-events-auto relative mx-auto grid h-[68px] max-w-md grid-cols-5 items-center rounded-pill px-1.5 shadow-e4">
-          <TabLink item={PRIMARY_NAV[0]} active={isActive(pathname, PRIMARY_NAV[0])} />
-          <TabLink item={PRIMARY_NAV[1]} active={isActive(pathname, PRIMARY_NAV[1])} />
-          <div className="flex justify-center">
             <button
               type="button"
-              onClick={() => setQuickOpen((v) => !v)}
-              aria-label={t("Añadir movimiento o escanear ticket", "Add a transaction or scan a receipt")}
+              onClick={() => setQuickOpen(true)}
               aria-haspopup="dialog"
-              aria-expanded={quickOpen}
-              className="bg-brand-vivid relative -mt-7 inline-flex size-[62px] items-center justify-center rounded-full text-white shadow-glow-lg ring-[5px] ring-bg transition-transform duration-300 ease-spring active:scale-90"
+              className="bg-brand-gradient mb-5 inline-flex h-12 items-center justify-center gap-2 rounded-btn px-4 font-display text-[15px] font-bold text-white shadow-glow transition-[transform,box-shadow,filter] duration-200 hover:-translate-y-0.5 hover:shadow-glow-lg hover:brightness-105 active:scale-[0.97]"
             >
-              <Plus
-                className={cn("size-7 transition-transform duration-300 ease-spring", quickOpen && "rotate-45")}
-                strokeWidth={2.6}
-              />
+              <Plus aria-hidden className="size-5" strokeWidth={2.6} />
+              {t("Añadir", "Add")}
             </button>
-          </div>
-          <TabLink item={PRIMARY_NAV[2]} active={isActive(pathname, PRIMARY_NAV[2])} />
-          <TabLink item={PRIMARY_NAV[3]} active={isActive(pathname, PRIMARY_NAV[3])} />
-        </div>
-      </nav>
 
-      {/* ───── Acciones rápidas ───── */}
-      <Sheet open={quickOpen} onClose={closeQuick} title={t("¿Qué quieres hacer?", "What would you like to do?")}>
-        <div className="flex flex-col gap-3 pb-2">
-          <Link
-            href={routes.scan}
-            onClick={closeQuick}
-            className="bg-brand-gradient shine group flex items-center gap-4 rounded-blob p-5 text-white shadow-glow transition-transform duration-200 active:scale-[0.98]"
-          >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-[20px] bg-white/20 backdrop-blur-sm">
-              <ScanLine className="size-7" strokeWidth={2.2} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-display text-lg font-bold leading-tight">{t("Escanear ticket", "Scan receipt")}</span>
-              <span className="block text-sm text-white/85">{t("Haz una foto y rellenamos el gasto por ti", "Take a photo and we'll fill in the expense for you")}</span>
-            </span>
-            <ChevronRight className="size-5 shrink-0 opacity-80 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
+            <nav aria-label={t("Principal", "Main")} className="flex flex-col gap-1">
+              {PRIMARY_NAV.map((item) => (
+                <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
+              ))}
+              <RailLink
+                item={{ href: routes.scan, label: { es: "Escanear ticket", en: "Scan receipt" }, icon: ScanLine }}
+                active={pathname.startsWith(routes.scan)}
+              />
+            </nav>
 
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {QUICK_ACTIONS.map((action) => (
-              <li key={action.href}>
+            <nav aria-label={t("Herramientas", "Tools")} className="mt-5 flex flex-col gap-1">
+              <p className="px-3.5 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
+              {TOOLS_NAV.map((item) => (
+                <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
+              ))}
+            </nav>
+
+            <div className="mt-auto flex flex-col gap-1 pt-4">
+              <div className="flex items-center gap-1">
+                <div className="min-w-0 flex-1">
+                  <RailLink
+                    item={{ href: routes.settings, label: { es: "Ajustes", en: "Settings" }, icon: Settings }}
+                    active={pathname.startsWith(routes.settings)}
+                  />
+                </div>
+                <LanguageToggle />
+              </div>
+              <div className="mt-2 flex items-center gap-2 rounded-card border border-line bg-surface/60 p-1.5">
                 <Link
-                  href={action.href}
-                  onClick={closeQuick}
-                  className="flex h-full items-center gap-3 rounded-card border border-line bg-surface p-3.5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-e2 active:scale-[0.98]"
+                  href={routes.profile}
+                  aria-current={onProfile ? "page" : undefined}
+                  className={cn(
+                    "flex min-w-0 flex-1 items-center gap-2.5 rounded-btn p-1 transition-colors hover:bg-surface-sunken",
+                    onProfile && "bg-brand-500/10",
+                  )}
                 >
-                  <span
-                    className="flex size-11 shrink-0 items-center justify-center rounded-[16px]"
-                    style={{
-                      background: `color-mix(in srgb, ${action.color} 14%, transparent)`,
-                      color: action.color,
-                    }}
-                  >
-                    <action.icon className="size-5" strokeWidth={2.4} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-display text-[15px] font-bold leading-tight text-fg">{action.label[lang]}</span>
-                    <span className="block truncate text-[13px] text-fg-subtle">{action.hint[lang]}</span>
+                  <OwnAvatar size={40} name={avatarName} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold leading-tight text-fg">{user.name || t("Tu cuenta", "Your account")}</span>
+                    <span className={cn("block truncate text-xs", onProfile ? "text-fg-muted" : "text-fg-subtle")}>{t("Mi perfil", "My profile")}</span>
                   </span>
                 </Link>
-              </li>
-            ))}
-          </ul>
+                <ThemeToggle className="size-9" />
+              </div>
+            </div>
+          </div>
+        </aside>
 
-          <nav aria-label={t("Herramientas", "Tools")} className="mt-2 flex flex-col gap-2">
-            <p className="px-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
-            <ul className="grid grid-cols-2 gap-2">
-              {TOOLS_NAV.map((item) => (
-                <li key={item.href}>
+        {/* ───── Columna de contenido ───── */}
+        <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+          {/* Cabecera (móvil) */}
+          <header className="pt-safe sticky top-0 z-30 lg:hidden">
+            <div className="glass flex h-14 items-center justify-between border-x-0 border-t-0 px-4">
+              <Link href={routes.app} className="flex items-center" aria-label={t("Ir al inicio", "Go to home")}>
+                {/* En móviles estrechos, solo el símbolo: deja sitio al selector de idioma. */}
+                <Logo size={28} className="max-[389px]:[&>svg]:hidden" />
+              </Link>
+              <div className="flex items-center gap-1">
+                {/* En pantallas de menos de 360 px no cabe; el idioma sigue en Ajustes. */}
+                <LanguageToggle className="max-[359px]:hidden" />
+                <ThemeToggle className="size-10" />
+                <Link
+                  href={routes.settings}
+                  aria-label={t("Ajustes", "Settings")}
+                  aria-current={pathname.startsWith(routes.settings) ? "page" : undefined}
+                  className="grid size-10 place-items-center rounded-full text-fg-muted transition-[transform,color,background-color] duration-200 hover:bg-surface-sunken hover:text-fg active:scale-90"
+                >
+                  <Settings aria-hidden className="size-5" />
+                </Link>
+                <Link
+                  href={routes.profile}
+                  aria-label={t("Mi perfil", "My profile")}
+                  aria-current={onProfile ? "page" : undefined}
+                  // Avatar de 32 px dentro de un área táctil de 44 px.
+                  className="grid size-11 place-items-center rounded-full transition-transform duration-200 active:scale-90"
+                >
+                  <OwnAvatar size={32} name={avatarName} />
+                </Link>
+              </div>
+            </div>
+          </header>
+
+          <main id="contenido" className="pb-tabbar mx-auto w-full max-w-[1120px] flex-1 px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-10">
+            {children}
+          </main>
+        </div>
+
+        {/* ───── Barra inferior (móvil) ───── */}
+        <nav
+          aria-label={t("Principal", "Main")}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(var(--safe-bottom)+10px)] lg:hidden"
+        >
+          <div className="glass pointer-events-auto relative mx-auto grid h-[68px] max-w-md grid-cols-5 items-center rounded-pill px-1.5 shadow-e4">
+            <TabLink item={PRIMARY_NAV[0]} active={isActive(pathname, PRIMARY_NAV[0])} />
+            <TabLink item={PRIMARY_NAV[1]} active={isActive(pathname, PRIMARY_NAV[1])} />
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setQuickOpen((v) => !v)}
+                aria-label={t("Añadir movimiento o escanear ticket", "Add a transaction or scan a receipt")}
+                aria-haspopup="dialog"
+                aria-expanded={quickOpen}
+                className="bg-brand-vivid relative -mt-7 inline-flex size-[62px] items-center justify-center rounded-full text-white shadow-glow-lg ring-[5px] ring-bg transition-transform duration-300 ease-spring active:scale-90"
+              >
+                <Plus
+                  className={cn("size-7 transition-transform duration-300 ease-spring", quickOpen && "rotate-45")}
+                  strokeWidth={2.6}
+                />
+              </button>
+            </div>
+            <TabLink item={PRIMARY_NAV[2]} active={isActive(pathname, PRIMARY_NAV[2])} />
+            <TabLink item={PRIMARY_NAV[3]} active={isActive(pathname, PRIMARY_NAV[3])} />
+          </div>
+        </nav>
+
+        {/* ───── Acciones rápidas ───── */}
+        <Sheet open={quickOpen} onClose={closeQuick} title={t("¿Qué quieres hacer?", "What would you like to do?")}>
+          <div className="flex flex-col gap-3 pb-2">
+            <Link
+              href={routes.scan}
+              onClick={closeQuick}
+              className="bg-brand-gradient shine group flex items-center gap-4 rounded-blob p-5 text-white shadow-glow transition-transform duration-200 active:scale-[0.98]"
+            >
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-[20px] bg-white/20 backdrop-blur-sm">
+                <ScanLine className="size-7" strokeWidth={2.2} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-lg font-bold leading-tight">{t("Escanear ticket", "Scan receipt")}</span>
+                <span className="block text-sm text-white/85">{t("Haz una foto y rellenamos el gasto por ti", "Take a photo and we'll fill in the expense for you")}</span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 opacity-80 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {QUICK_ACTIONS.map((action) => (
+                <li key={action.href}>
                   <Link
-                    href={item.href}
+                    href={action.href}
                     onClick={closeQuick}
-                    className="flex h-full items-center gap-2.5 rounded-card border border-line bg-surface p-3 text-[14px] font-semibold text-fg transition-[transform,border-color] duration-200 hover:border-brand-500/40 active:scale-[0.98]"
+                    className="flex h-full items-center gap-3 rounded-card border border-line bg-surface p-3.5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-e2 active:scale-[0.98]"
                   >
-                    <item.icon aria-hidden className="size-5 shrink-0 text-brand-fg" />
-                    <span className="min-w-0 leading-tight">{item.label[lang]}</span>
+                    <span
+                      className="flex size-11 shrink-0 items-center justify-center rounded-[16px]"
+                      style={{
+                        background: `color-mix(in srgb, ${action.color} 14%, transparent)`,
+                        color: action.color,
+                      }}
+                    >
+                      <action.icon className="size-5" strokeWidth={2.4} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-display text-[15px] font-bold leading-tight text-fg">{action.label[lang]}</span>
+                      <span className="block truncate text-[13px] text-fg-subtle">{action.hint[lang]}</span>
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </nav>
-        </div>
-      </Sheet>
-    </div>
+
+            <nav aria-label={t("Herramientas", "Tools")} className="mt-2 flex flex-col gap-2">
+              <p className="px-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
+              <ul className="grid grid-cols-2 gap-2">
+                {TOOLS_NAV.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={closeQuick}
+                      className="flex h-full items-center gap-2.5 rounded-card border border-line bg-surface p-3 text-[14px] font-semibold text-fg transition-[transform,border-color] duration-200 hover:border-brand-500/40 active:scale-[0.98]"
+                    >
+                      <item.icon aria-hidden className="size-5 shrink-0 text-brand-fg" />
+                      <span className="min-w-0 leading-tight">{item.label[lang]}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        </Sheet>
+      </div>
+    </OwnPhotoProvider>
   );
 }
 

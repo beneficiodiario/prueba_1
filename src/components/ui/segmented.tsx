@@ -25,9 +25,13 @@ export interface SegmentedControlProps<T extends string> {
 
 const SIZES = {
   // Visualmente 36 px; en punteros gruesos un área táctil invisible de 44 px (sin mover el diseño).
-  sm: "h-9 px-3.5 text-[13px] [&_svg]:size-4 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1 pointer-coarse:after:content-['']",
-  md: "h-10 px-4 text-sm [&_svg]:size-[18px]",
+  sm: "h-9 text-[13px] [&_svg]:size-4 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1 pointer-coarse:after:content-['']",
+  md: "h-10 text-sm [&_svg]:size-[18px]",
 } as const;
+
+const PADDING_X = { sm: "px-3.5", md: "px-4" } as const;
+/** A todo el ancho el hueco ya lo da `flex-1`: con el relleno normal las etiquetas se salían en móviles estrechos. */
+const FULL_PADDING_X = { sm: "px-1.5 sm:px-3.5", md: "px-1.5 sm:px-4" } as const;
 
 /** Selector en píldora con indicador que se desliza. Semántica de radiogroup y flechas. */
 export function SegmentedControl<T extends string>({
@@ -65,8 +69,8 @@ export function SegmentedControl<T extends string>({
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
       className={cn(
-        "relative isolate inline-flex rounded-pill border border-line/70 bg-surface-sunken p-1",
-        fullWidth && "flex w-full",
+        "relative isolate rounded-pill border border-line/70 bg-surface-sunken p-1",
+        fullWidth ? "flex w-full" : "inline-flex",
         className,
       )}
     >
@@ -88,7 +92,7 @@ export function SegmentedControl<T extends string>({
               "relative inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-pill font-display font-semibold",
               "transition-[color,transform] duration-200 ease-out-quart active:scale-[0.96] focus-visible:outline-offset-0",
               checked ? "text-fg" : "text-fg-muted hover:text-fg",
-              fullWidth && "flex-1",
+              fullWidth ? cn("flex-1", FULL_PADDING_X[size]) : PADDING_X[size],
               SIZES[size],
             )}
           >

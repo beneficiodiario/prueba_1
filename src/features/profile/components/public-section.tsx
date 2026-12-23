@@ -52,7 +52,10 @@ export function PublicSection({ profile, shareable, origin, saving, error, onPub
           </div>
           <Switch checked={profile.isPublic} onCheckedChange={onPublicChange} disabled={saving} aria-label={t("Perfil público", "Public profile")} />
         </div>
-        <div aria-live="polite">{error && <FieldError>{error}</FieldError>}</div>
+        {/* Vacía no ocupa hueco: si no, la tarjeta quedaba con más aire abajo que arriba. */}
+        <div aria-live="polite" className={error ? undefined : "sr-only"}>
+          {error && <FieldError>{error}</FieldError>}
+        </div>
         {link && profile.handle && (
           <>
             <ShareLink

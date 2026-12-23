@@ -70,9 +70,9 @@ export function CardHeader({ actions, className, children, ...props }: CardHeade
   );
 }
 
-/** Título de tarjeta (Outfit, compacto). */
-export function CardTitle({ className, ...props }: ComponentPropsWithoutRef<"h3">) {
-  return <h3 className={cn("font-display text-lg font-bold leading-snug tracking-tight", className)} {...props} />;
+/** Título de tarjeta (Outfit, compacto). `as="h2"` si no hay otro encabezado entre la tarjeta y el título de la pantalla. */
+export function CardTitle({ as: Tag = "h3", className, ...props }: ComponentPropsWithoutRef<"h3"> & { as?: "h2" | "h3" }) {
+  return <Tag className={cn("font-display text-lg font-bold leading-snug tracking-tight", className)} {...props} />;
 }
 
 /** Texto secundario bajo el título; se aclara automáticamente sobre tarjetas `brand`. */

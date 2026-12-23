@@ -25,7 +25,12 @@ export default async function ProfilePage() {
         subtitle={t("Tu foto, tu plan, tu marco, tus hitos y tus invitaciones.", "Your photo, plan, frame, milestones and invites.")}
         back={{ href: routes.settings, label: t("Ajustes", "Settings") }}
       />
-      <ProfileView overview={overview} origin={site.url} plan={<PlanSection plan={access.plan} until={access.until} onSale={plansOnSale()} from="perfil" />} />
+      <ProfileView
+        overview={overview}
+        accountImage={user.image}
+        origin={site.url}
+        plan={<PlanSection plan={access.plan} until={access.until} onSale={plansOnSale()} from="perfil" />}
+      />
     </div>
   );
 }

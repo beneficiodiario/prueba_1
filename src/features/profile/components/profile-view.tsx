@@ -22,7 +22,7 @@ import type { ActionResult } from "@/lib/result";
 import { claimFrameAction, removeAvatarAction, updateProfileAction } from "../actions";
 import { FRAME_UNLOCKS_OPEN, findFrame, frameName, type FrameId } from "../catalog";
 import { applyShareChange, sharesSomething, type ShareChange } from "../share";
-import { MAX_DISPLAY_NAME, avatarUrl, type MyProfile, type ProfileOverview, type ProfileUpdateInput } from "../types";
+import { MAX_DISPLAY_NAME, ownPhotoUrl, type MyProfile, type ProfileOverview, type ProfileUpdateInput } from "../types";
 import {
   HANDLE_MAX,
   displayNameError,
@@ -40,6 +40,8 @@ import { PublicSection } from "./public-section";
 
 export interface ProfileViewProps {
   overview: ProfileOverview;
+  /** Foto de la cuenta con la que entra (Google, X): se enseña mientras no suba otra. */
+  accountImage: string | null;
   /** Origen público (https://app.beneficiodiario.com) para los enlaces que se comparten. */
   origin: string;
   /** Su plan, justo debajo de la foto. Solo lo ve la propia persona: no sale en el perfil público. */
@@ -52,7 +54,7 @@ function isProfile(value: unknown): value is MyProfile {
 
 const sectionTitle = "px-1 font-display text-lg font-bold tracking-tight text-fg";
 
-export function ProfileView({ overview, origin, plan }: ProfileViewProps) {
+export function ProfileView({ overview, accountImage, origin, plan }: ProfileViewProps) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const reduced = useReducedMotion();
@@ -71,7 +73,7 @@ export function ProfileView({ overview, origin, plan }: ProfileViewProps) {
   const [celebrate, setCelebrate] = useState<FrameId[]>(overview.newlyUnlocked);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const photo = profile.avatarVersion !== null ? avatarUrl(profile.avatarVersion) : null;
+  const photo = ownPhotoUrl(profile.avatarVersion, accountImage);
   const handle = normalizeHandleInput(handleDraft);
   const liveHandleError = handleError(handle, lang);
   const savedHandle = profile.handle;
@@ -359,7 +361,7 @@ export function ProfileView({ overview, origin, plan }: ProfileViewProps) {
             >
               {photo ? t("Cambiar foto", "Change photo") : t("Subir foto", "Upload photo")}
             </Button>
-            {photo && (
+            {profile.avatarVersion !== null && (
               <Button
                 variant="ghost"
                 size="sm"

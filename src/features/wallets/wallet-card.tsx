@@ -115,7 +115,7 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
                 <span className="line-clamp-2">{wallet.lastError}</span>
               </span>
             ) : (
-              <span className="text-[13px] text-fg-subtle">
+              <span className="text-[13px] text-fg-subtle" suppressHydrationWarning>
                 {syncing
                   ? t("Actualizando…", "Updating…")
                   : wallet.lastSyncedAt

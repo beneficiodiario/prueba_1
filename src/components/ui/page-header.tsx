@@ -33,7 +33,7 @@ export function PageHeader({ title, subtitle, actions, back, className }: PageHe
           </h1>
           {subtitle && <p className="mt-1.5 text-[15px] text-fg-muted">{subtitle}</p>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </header>
   );

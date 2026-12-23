@@ -140,7 +140,7 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
       />
 
       <Card variant="glass" radius="blob" padding="none" className="overflow-hidden">
-        <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-brand-500/16 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 size-64 rounded-full bg-brand-500/10 blur-3xl" />
         <div className="relative flex flex-col gap-4 p-5 sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -156,7 +156,7 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
               </p>
             </div>
             {!manual && (
-              <div className="text-right">
+              <div className="sm:text-right">
                 <p className="text-sm text-fg-muted">{t("Precio", "Price")}</p>
                 <p className="money text-xl font-bold text-fg">{pos.price !== null ? formatPrice(pos.price, pos.quoteCurrency, locale) : "—"}</p>
                 <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-fg-muted">
@@ -192,7 +192,7 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-2 sm:flex">
+      <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:flex">
         {manual ? (
           <>
             <Button onClick={() => setSheet({ kind: "manual" })} leftIcon={<RefreshCw />}>
@@ -245,12 +245,13 @@ export function AssetScreen({ asset, position: initialPosition, operations, base
                 color={op.side === "buy" ? "var(--brand-500)" : "#F59E0B"}
                 size="sm"
                 shape="circle"
+                className="max-[359px]:hidden"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-medium text-fg">
+                <p className="text-[15px] font-medium leading-snug text-fg">
                   {op.side === "buy" ? t("Compra", "Purchase") : t("Venta", "Sale")} · {formatDate(op.date, "medium", locale)}
                 </p>
-                <p className="truncate text-sm text-fg-muted">
+                <p className="break-words text-sm text-fg-muted">
                   {manual
                     ? (op.note ?? t("Aportación", "Contribution"))
                     : `${formatUnits(op.units, locale)} ${asset.symbol} ${t("a", "at")} ${formatPrice(op.unitPrice, asset.quoteCurrency, locale)}`}
@@ -346,7 +347,10 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "up
   return (
     <div className="min-w-0">
       <dt className="text-[13px] text-fg-muted">{label}</dt>
-      <dd className={cn("money mt-0.5 truncate text-[17px] font-bold text-fg", tone === "up" && "text-success-fg", tone === "down" && "text-danger-fg")}>
+      <dd className={cn(
+          "money mt-0.5 text-[17px] font-bold [overflow-wrap:anywhere]",
+          tone === "up" ? "text-success-fg" : tone === "down" ? "text-danger-fg" : "text-fg",
+        )}>
         {value}
       </dd>
     </div>

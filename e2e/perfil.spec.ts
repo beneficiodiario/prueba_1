@@ -29,6 +29,11 @@ test.describe("perfil: foto, marco, perfil público e invitación", () => {
     await expect(main.locator('img[src*="/api/profile/avatar?v="]').first()).toBeVisible();
     await expect(main.getByRole("button", { name: "Quitar foto" })).toBeVisible();
 
+    // La misma foto sale en la tarjeta «Perfil» de Ajustes (antes salía la inicial).
+    await page.goto("/app/ajustes");
+    await expect(main.getByRole("region", { name: "Perfil", exact: true }).locator('img[src*="/api/profile/avatar?v="]')).toBeVisible();
+    await page.goto("/app/perfil");
+
     // Un marco gratuito.
     const ocean = main.locator('[data-frame-option="oceano"]');
     await ocean.click();

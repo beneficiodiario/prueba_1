@@ -152,7 +152,8 @@ export default async function DashboardPage() {
         // Con cuentas, inversiones y carteras solo salen si hay algo en ellas.
         ...(hasInvestments || !hasAccounts ? [{ label: t("Inversiones", "Investments"), cents: portfolio.valueCents, href: routes.investments }] : []),
         ...(hasWallets || !hasAccounts ? [{ label: t("Carteras", "Wallets"), cents: wallets.totalCents, href: routes.wallets }] : []),
-        { label: t(`Balance de ${monthName(today, locale)}`, `${monthName(today, locale)} balance`), cents: cashflow.netCents, href: routes.transactions, signed: true },
+        // Corto: «Balance de septiembre» no cabe en la celda de un móvil.
+        { label: t("Balance del mes", "This month"), cents: cashflow.netCents, href: routes.transactions, signed: true },
       ]
     : [
         { label: t("Ingresos", "Income"), cents: cashflow.incomeCents, href: `${routes.transactions}?tipo=ingresos` },
@@ -427,15 +428,15 @@ export default async function DashboardPage() {
             <SectionHeading title={t("Ingresos y gastos", "Income and expenses")} href={routes.transactions} linkLabel={t("Ver movimientos", "View transactions")} />
             {/* min-w-0 + overflow-wrap: "12.345,67 €" no tiene espacios partibles y a 360 px desbordaba la tarjeta. */}
             <dl className="grid grid-cols-2 gap-3">
-              <div className="min-w-0 rounded-card bg-surface-sunken p-4">
+              <div className="min-w-0 rounded-card bg-surface-sunken p-3 min-[360px]:p-4">
                 <dt className="text-sm text-fg-muted">{t(`Ingresos de ${monthName(today, locale)}`, `${monthName(today, locale)} income`)}</dt>
-                <dd className="money mt-1 text-xl font-bold text-success-fg [overflow-wrap:anywhere] sm:text-2xl">
+                <dd className="money mt-1 text-[clamp(1rem,5vw,1.25rem)] font-bold text-success-fg [overflow-wrap:anywhere] sm:text-2xl">
                   {formatMoney(cashflow.incomeCents, currency, { locale, trimZeros: true })}
                 </dd>
               </div>
-              <div className="min-w-0 rounded-card bg-surface-sunken p-4">
+              <div className="min-w-0 rounded-card bg-surface-sunken p-3 min-[360px]:p-4">
                 <dt className="text-sm text-fg-muted">{t(`Gastos de ${monthName(today, locale)}`, `${monthName(today, locale)} expenses`)}</dt>
-                <dd className="money mt-1 text-xl font-bold text-fg [overflow-wrap:anywhere] sm:text-2xl">
+                <dd className="money mt-1 text-[clamp(1rem,5vw,1.25rem)] font-bold text-fg [overflow-wrap:anywhere] sm:text-2xl">
                   {formatMoney(cashflow.expenseCents, currency, { locale, trimZeros: true })}
                 </dd>
               </div>
@@ -481,9 +482,11 @@ export default async function DashboardPage() {
                           <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-fg group-hover:text-brand-fg">
                             {categoryName(category, lang)}
                           </span>
-                          <span className="tabular text-sm text-fg-subtle">{t(`${Math.round(item.share * 100)} %`, `${Math.round(item.share * 100)}%`)}</span>
-                          <span className="money shrink-0 text-right text-[15px] font-bold text-fg">
-                            {formatMoney(item.totalCents, currency, { locale, trimZeros: true })}
+                          <span className="shrink-0 text-right">
+                            <span className="money block text-[15px] font-bold leading-tight text-fg">
+                              {formatMoney(item.totalCents, currency, { locale, trimZeros: true })}
+                            </span>
+                            <span className="money block text-xs text-fg-subtle">{t(`${Math.round(item.share * 100)} %`, `${Math.round(item.share * 100)}%`)}</span>
                           </span>
                         </Link>
                       </li>
@@ -502,11 +505,11 @@ export default async function DashboardPage() {
 
           {/* Últimos movimientos */}
           <Card radius="blob" padding="none" className="flex flex-col overflow-hidden">
-            <div className="px-6 pt-6">
+            <div className="px-6 pt-6 sm:px-8 sm:pt-8">
               <SectionHeading title={t("Últimos movimientos", "Latest transactions")} href={routes.transactions} linkLabel={t("Ver todos", "View all")} />
             </div>
             {recent.length > 0 ? (
-              <ul className="mt-2 flex flex-col divide-y divide-line pb-2">
+              <ul className="mt-2 flex flex-col divide-y divide-line pb-2 sm:pb-4">
                 {recent.map((tx) => (
                   <li key={tx.id}>
                     <TransactionRow
@@ -515,13 +518,13 @@ export default async function DashboardPage() {
                       href={`${routes.transactions}?editar=${encodeURIComponent(tx.id)}`}
                       showDate
                       lang={lang}
-                      className="px-6"
+                      className="px-6! sm:px-8!"
                     />
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="p-6 pt-4">
+              <div className="p-6 pt-4 sm:px-8 sm:pb-8">
                 <InlineEmpty
                   text={t("Todavía no has apuntado nada.", "You haven't added anything yet.")}
                   href={`${routes.transactions}?nuevo=gasto`}

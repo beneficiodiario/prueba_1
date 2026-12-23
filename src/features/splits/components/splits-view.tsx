@@ -26,6 +26,7 @@ import {
 } from "@/components/ui";
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
+import { OwnAvatar } from "@/features/profile/components/own-avatar";
 import { FALLBACK_CATEGORY, categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import type { SplitExpense } from "@/lib/db/schema";
@@ -89,6 +90,7 @@ export function SplitsView({ splits, categories, accounts, currency, today }: Sp
             </Badge>
           </Card>
 
+          <h2 className="sr-only">{t("Por cobrar", "Open")}</h2>
           <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2 [&>*]:min-w-0">
             {openSplits.map((s) => (
               <li key={s.id}>
@@ -165,7 +167,7 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
     <Card padding="none" className="flex h-full flex-col overflow-hidden">
       <div className="flex items-start gap-3 p-4 sm:p-5">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-display text-lg font-bold text-fg">{split.title}</h3>
+          <h3 className="line-clamp-2 break-words font-display text-lg font-bold leading-snug text-fg">{split.title}</h3>
           <p className="text-sm text-fg-muted">
             {formatDate(split.date, "medium", locale)} · {split.participants.length}{" "}
             {t("personas", split.participants.length === 1 ? "person" : "people")}
@@ -200,7 +202,7 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
       <ul className="mt-auto divide-y divide-line border-t border-line">
         {split.participants.map((p) => (
           <li key={p.id} className="flex min-h-14 items-center gap-3 px-4 py-2 sm:px-5">
-            <Avatar name={p.isMe ? t("Yo", "Me") : p.name} size="sm" />
+            {p.isMe ? <OwnAvatar name={t("Yo", "Me")} size={32} /> : <Avatar name={p.name} size="sm" decorative />}
             <span className={cn("min-w-0 flex-1 truncate text-[15px] font-medium", p.paid && !p.isMe ? "text-fg-muted line-through decoration-1" : "text-fg")}>
               {p.isMe ? t("Yo", "Me") : p.name}
             </span>
@@ -360,7 +362,7 @@ function SplitSheet({
           <Field label={t("Concepto", "What for")} error={errors.title}>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Cena del viernes", "Friday dinner")} maxLength={80} />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
             <Field label="Total" error={errors.totalCents}>
               <AmountInput currency={currency} valueCents={totalCents} onChangeCents={setTotalCents} />
             </Field>
@@ -480,11 +482,11 @@ function SplitSheet({
 
           {split && (
             <Button
-              variant="ghost"
+              variant="ghost-danger"
               size="sm"
               leftIcon={<Trash2 />}
               onClick={() => setConfirm(true)}
-              className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
+              className="self-center"
             >
               {t("Eliminar reparto", "Delete split")}
             </Button>

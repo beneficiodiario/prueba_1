@@ -58,7 +58,7 @@ export function CategoryPicker({
       // Rejilla de dos filas que fluye en columnas: ↑/↓ = ±1, ←/→ = ±2.
       onKeyDown={(e) => radioGroupKeyDown(e, (i) => onChange(categories[i].id), { horizontal: 2, vertical: 1 })}
       className={cn(
-        "no-scrollbar -mx-5 grid snap-x grid-flow-col grid-rows-2 auto-cols-[78px] gap-1.5 overflow-x-auto px-5 py-1 sm:-mx-6 sm:px-6",
+        "no-scrollbar -mx-5 grid snap-x scroll-px-5 grid-flow-col grid-rows-2 auto-cols-[78px] gap-1.5 overflow-x-auto px-5 py-1 sm:-mx-6 sm:scroll-px-6 sm:px-6",
         className,
       )}
     >

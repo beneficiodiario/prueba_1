@@ -136,7 +136,9 @@ export function AreaChart({
     const w = tipRef.current?.offsetWidth ?? 0;
     setTipWidth((prev) => (prev === w ? prev : w));
   }, [activeDatum?.label, activeDatum?.value, activeDatum?.compare]);
-  const xLabels = labelIndices(n, Math.max(2, Math.floor(width / 76)));
+  const axisLabel = (i: number) => data[i].axisLabel ?? data[i].label;
+  // Con meses por etiqueta, dos puntos del mismo mes repetían el texto: solo sale el primero.
+  const xLabels = labelIndices(n, Math.max(2, Math.floor(width / 76))).filter((i, k, all) => k === 0 || axisLabel(i) !== axisLabel(all[k - 1]));
   const min = Math.min(...values);
   const max = Math.max(...values);
 
@@ -158,7 +160,7 @@ export function AreaChart({
     >
       {n === 0 ? (
         <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-line text-sm text-fg-subtle">
-          Sin datos para este periodo
+          {t("Sin datos para este periodo", "No data for this period")}
         </div>
       ) : (
         <>
@@ -204,17 +206,6 @@ export function AreaChart({
                     strokeLinecap="round"
                   />
                 ))}
-              {showAxis &&
-                scale.ticks
-                  .slice(1)
-                  // Con rangos muy estrechos el formato redondea y repetiría etiquetas: se muestra solo la primera.
-                  .filter((t, i, all) => i === 0 || formatValue(t) !== formatValue(all[i - 1]))
-                  .map((t) => (
-                    <text key={t} x={2} y={y(t) - 6} className="fill-fg-subtle text-[11px] tabular">
-                      {formatValue(t)}
-                    </text>
-                  ))}
-
               {area && (
                 <motion.g
                   initial={reduced ? false : { opacity: 0 }}
@@ -277,6 +268,26 @@ export function AreaChart({
                 ))}
               {n === 1 && <circle cx={points[0].x} cy={points[0].y} r={5} fill={color} />}
 
+              {/* Encima de la línea y con halo del color de la tarjeta: debajo, la curva tachaba las cifras. */}
+              {showAxis &&
+                scale.ticks
+                  .slice(1)
+                  // Con rangos muy estrechos el formato redondea y repetiría etiquetas: se muestra solo la primera.
+                  .filter((t, i, all) => i === 0 || formatValue(t) !== formatValue(all[i - 1]))
+                  .map((t) => (
+                    <text
+                      key={t}
+                      x={2}
+                      y={y(t) - 6}
+                      className="fill-fg-subtle stroke-surface text-[11px] tabular"
+                      strokeWidth={5}
+                      strokeLinejoin="round"
+                      paintOrder="stroke"
+                    >
+                      {formatValue(t)}
+                    </text>
+                  ))}
+
               {showAxis &&
                 xLabels.map((i) => (
                   <text
@@ -286,7 +297,7 @@ export function AreaChart({
                     textAnchor={n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle"}
                     className="fill-fg-subtle text-[11px]"
                   >
-                    {data[i].axisLabel ?? data[i].label}
+                    {axisLabel(i)}
                   </text>
                 ))}
 
