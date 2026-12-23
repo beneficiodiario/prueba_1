@@ -138,7 +138,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="min-w-0 rounded-card border border-line bg-surface p-4 shadow-e1">
       <dt className="text-sm text-fg-muted">{label}</dt>
-      <dd className="money mt-1 text-xl font-bold text-fg [overflow-wrap:anywhere]">{value}</dd>
+      <dd className="money mt-1 text-[clamp(1rem,5vw,1.25rem)] font-bold text-fg [overflow-wrap:anywhere]">{value}</dd>
       {hint && <dd className="mt-0.5 text-xs text-fg-subtle">{hint}</dd>}
     </div>
   );
@@ -181,7 +181,7 @@ function RecurringRow({ row, category, today, onEdit }: { row: RecurringExpense;
         <IconTile icon={<CategoryIcon name={category.icon} className="size-5" />} color={category.color} />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="truncate text-base font-semibold text-fg">{row.name}</span>
+            <span className="min-w-0 break-words text-base font-semibold leading-snug text-fg">{row.name}</span>
             <Badge size="sm">{kind.label[lang]}</Badge>
           </span>
           <span className="mt-0.5 block text-sm text-fg-muted">
@@ -219,7 +219,7 @@ function RecurringRow({ row, category, today, onEdit }: { row: RecurringExpense;
               )}
             </p>
             {next && (
-              <Button size="sm" variant="soft" leftIcon={<Check />} loading={pending} onClick={pay}>
+              <Button size="sm" variant="soft" leftIcon={<Check />} loading={pending} onClick={pay} className="ml-auto">
                 {t("Apuntar cargo", "Record payment")}
               </Button>
             )}
@@ -396,11 +396,11 @@ function RecurringSheet({
           </Field>
           {row && (
             <Button
-              variant="ghost"
+              variant="ghost-danger"
               size="sm"
               leftIcon={<Trash2 />}
               onClick={() => setConfirm(true)}
-              className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
+              className="self-center"
             >
               {t("Eliminar", "Delete")}
             </Button>

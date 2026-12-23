@@ -98,4 +98,7 @@ export interface HeaderProfile {
 }
 
 export const avatarUrl = (version: number) => `/api/profile/avatar?v=${version}`;
+/** La foto propia que toca enseñar: la que subió o, si no, la de la cuenta con la que entra (Google, X). */
+export const ownPhotoUrl = (avatarVersion: number | null, accountImage: string | null) =>
+  avatarVersion !== null ? avatarUrl(avatarVersion) : accountImage;
 export const publicAvatarUrl = (handle: string, version: number) => `/api/public/avatar/${encodeURIComponent(handle)}?v=${version}`;

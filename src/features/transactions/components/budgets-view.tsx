@@ -332,11 +332,11 @@ function BudgetSheet({
 
           {budget && (
             <Button
-              variant="ghost"
+              variant="ghost-danger"
               size="sm"
               leftIcon={<Trash2 />}
               onClick={() => setConfirmOpen(true)}
-              className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
+              className="self-center"
             >
               {t("Eliminar presupuesto", "Delete budget")}
             </Button>

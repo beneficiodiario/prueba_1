@@ -88,7 +88,14 @@ export function SecuritySection({ hasPassword, codeLogin, sessions }: SecuritySe
               key={s.id}
               leading={<IconTile icon={Icon} size="sm" color={s.current ? "var(--brand-500)" : "var(--fg-subtle)"} />}
               title={s.label}
-              subtitle={s.current ? t("Activa ahora", "Active now") : `${t("Última actividad", "Last active")} ${formatTimeAgo(s.lastActiveAt, undefined, locale)}`}
+              subtitle={
+                s.current ? (
+                  t("Activa ahora", "Active now")
+                ) : (
+                  // El servidor y el navegador pueden caer en minutos distintos ("hace 2" / "hace 3").
+                  <span suppressHydrationWarning>{`${t("Última actividad", "Last active")} ${formatTimeAgo(s.lastActiveAt, undefined, locale)}`}</span>
+                )
+              }
               trailing={s.current ? <Badge tone="brand">{t("Este dispositivo", "This device")}</Badge> : undefined}
             />
           );

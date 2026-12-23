@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { KeyRound, Mail, MailCheck, Pencil, UserRound } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { useI18n } from "@/components/i18n/provider";
-import { Avatar, Badge, Button, Field, IconTile, Input, ListGroup, ListRow, Sheet, toast } from "@/components/ui";
+import { Badge, Button, Field, IconTile, Input, ListGroup, ListRow, Sheet, toast } from "@/components/ui";
 import { GoogleLogo, XLogo } from "@/features/auth/brand-logos";
 import { authErrorMessage, callAuth } from "@/features/auth/errors";
 import { validateName } from "@/features/auth/validation";
+import { OwnAvatar } from "@/features/profile/components/own-avatar";
 import { authClient } from "@/lib/auth-client";
 import { routes } from "@/lib/site";
 import type { SignInMethod } from "./account-data";
@@ -30,11 +31,10 @@ function MethodIcon({ method }: { method: SignInMethod }) {
 export interface ProfileSectionProps {
   name: string;
   email: string;
-  image: string | null;
   methods: SignInMethod[];
 }
 
-export function ProfileSection({ name, email, image, methods }: ProfileSectionProps) {
+export function ProfileSection({ name, email, methods }: ProfileSectionProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(name);
@@ -80,7 +80,7 @@ export function ProfileSection({ name, email, image, methods }: ProfileSectionPr
         {t("Perfil", "Profile")}
       </h2>
       <div className="flex items-center gap-4 rounded-card border border-line bg-surface p-4 shadow-e1 sm:p-5">
-        <Avatar name={displayName} src={image} size="lg" />
+        <OwnAvatar name={displayName} size={64} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-xl font-bold tracking-tight text-fg">{displayName}</p>
           <p className="truncate text-sm text-fg-muted">{email}</p>

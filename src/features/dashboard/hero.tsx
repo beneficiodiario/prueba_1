@@ -121,7 +121,7 @@ export function DashboardHero({
                     <ChevronRight className="size-3.5 shrink-0 opacity-60 transition-transform duration-300 group-hover:translate-x-0.5" />
                   </span>
                   {/* Se parte en vez de recortarse: un importe con "…" no es un importe. */}
-                  <span className="money text-[17px] font-bold [overflow-wrap:anywhere] sm:text-lg">
+                  <span className="money text-[clamp(0.875rem,4.5vw,1.0625rem)] font-bold [overflow-wrap:anywhere] sm:text-lg">
                     {formatMoney(cell.cents, currency, { locale, signed: cell.signed, trimZeros: true })}
                   </span>
                 </Link>

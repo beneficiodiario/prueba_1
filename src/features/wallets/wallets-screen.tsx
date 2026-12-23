@@ -211,7 +211,7 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
             format={(n) => formatMoney(Math.round(n), currency, { locale })}
             className="block text-[44px] font-extrabold leading-none tracking-[-0.04em] sm:text-[56px]"
           />
-          <p className="mt-2 min-h-5 text-[13px] text-white/95">
+          <p className="mt-2 min-h-5 text-[13px] text-white/95" suppressHydrationWarning>
             {syncingAll
               ? t("Actualizando saldos…", "Updating balances…")
               : `${wallets.length === 1 ? "1 wallet" : `${wallets.length} wallets`}${lastSync ? ` · ${t("actualizado", "updated")} ${formatTimeAgo(lastSync, now, locale)}` : ""}${hasMissingPrices ? t(" · algunos precios no están disponibles", " · some prices aren’t available") : ""}`}
@@ -229,10 +229,13 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
               type="button"
               onClick={() => void syncMany(false, wallets.map((w) => w.id))}
               disabled={syncingAll}
+              // Etiqueta corta y fija: con «Actualizar todo» o «Actualizando…» los dos botones no cabían juntos en un móvil.
+              aria-label={t("Actualizar todas las wallets", "Refresh all wallets")}
+              aria-busy={syncingAll || undefined}
               className="inline-flex h-12 items-center gap-2 rounded-btn bg-white/14 px-5 font-display text-[15px] font-semibold text-white ring-1 ring-white/30 transition-[transform,background-color] duration-300 ease-out-expo hover:bg-white/22 active:scale-[0.97] disabled:opacity-70 [&_svg]:size-[18px]"
             >
               <RefreshCw aria-hidden className={syncingAll ? "animate-spin" : undefined} />
-              {syncingAll ? t("Actualizando…", "Updating…") : t("Actualizar todo", "Refresh all")}
+              {t("Actualizar", "Refresh")}
             </button>
           </div>
         </section>

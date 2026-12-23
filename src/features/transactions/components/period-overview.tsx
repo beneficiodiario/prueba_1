@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Info, PiggyBank } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { DonutChart } from "@/components/charts";
-import { AnimatedNumber, Card, CardDescription, CardHeader, CardTitle, IconTile, ProgressBar } from "@/components/ui";
+import { AnimatedNumber, Badge, Card, CardDescription, CardHeader, CardTitle, IconTile, ProgressBar } from "@/components/ui";
 import { categoryName, findCategory, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatMoney, formatPercent } from "@/lib/money";
@@ -44,7 +44,7 @@ export function SummaryTiles({ summary, currency, periodLabel }: { summary: Summ
     <section aria-label={t("Resumen del periodo", "Period summary")} className="flex flex-col gap-3">
       <Card variant="brand" radius="blob" className="overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-white/10 blur-2xl" />
-        <p className="text-sm font-medium text-white/80">Balance · {capitalize(periodLabel)}</p>
+        <p className="text-sm font-medium text-white/95">Balance · {capitalize(periodLabel)}</p>
         <AnimatedNumber
           value={summary.netCents}
           format={fmtSigned}
@@ -54,7 +54,7 @@ export function SummaryTiles({ summary, currency, periodLabel }: { summary: Summ
             wrap,
           )}
         />
-        <p className="mt-2 text-sm text-white/80">
+        <p className="mt-2 text-sm text-white/95">
           {summary.count === 0
             ? t("Sin movimientos en este periodo", "No transactions in this period")
             : `${summary.count} ${summary.count === 1 ? t("movimiento", "transaction") : t("movimientos", "transactions")}`}
@@ -116,7 +116,7 @@ export function CategoryBreakdown({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("En qué gastas", "Where your money goes")}</CardTitle>
+        <CardTitle as="h2">{t("En qué gastas", "Where your money goes")}</CardTitle>
         <CardDescription>{t("Toca una categoría para ver sus movimientos", "Tap a category to see its transactions")}</CardDescription>
       </CardHeader>
       {resolved.length === 0 ? (
@@ -171,7 +171,8 @@ export function CategoryBreakdown({
                         />
                       </span>
                     </span>
-                    <span className="shrink-0 text-right">
+                    {/* Ancho mínimo común: las barras se comparan entre sí y tienen que medir lo mismo. */}
+                    <span className="min-w-20 shrink-0 text-right">
                       <span className="money block text-sm font-semibold text-fg">{formatMoney(r.totalCents, currency, { locale })}</span>
                       <span className="money block text-xs text-fg-subtle">{formatPercent(r.share, { locale, signed: false, digits: 0 })}</span>
                     </span>
@@ -213,14 +214,20 @@ export function BudgetTeaser({ data, currency }: { data: BudgetTeaserData; curre
     >
       <IconTile icon={<PiggyBank />} size="md" />
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-[15px] font-semibold text-fg">{t("Presupuestos", "Budgets")}</span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-display text-[15px] font-semibold text-fg">{t("Presupuestos", "Budgets")}</span>
+          {data.overCount > 0 && (
+            <Badge size="sm" tone="danger">
+              {data.overCount} {t(`superado${data.overCount === 1 ? "" : "s"}`, "exceeded")}
+            </Badge>
+          )}
+        </span>
         {data.count === 0 ? (
           <span className="mt-0.5 block text-sm text-fg-muted">{t("Ponte un límite mensual por categoría", "Set a monthly limit for each category")}</span>
         ) : (
           <>
-            <span className="mt-0.5 block truncate text-sm text-fg-muted">
+            <span className="mt-0.5 block text-sm text-fg-muted">
               {formatMoney(data.spentCents, currency, { locale })} {t("de", "of")} {formatMoney(data.limitCents, currency, { locale })} {t("este mes", "this month")}
-              {data.overCount > 0 ? ` · ${data.overCount} ${t(`superado${data.overCount === 1 ? "" : "s"}`, "exceeded")}` : ""}
             </span>
             <ProgressBar value={ratio} autoTone size="sm" className="mt-2" ariaLabel={t("Presupuesto usado este mes", "Budget used this month")} />
           </>

@@ -147,7 +147,7 @@ export function SlotCard({ slot, canSimulate, canRemove }: SlotCardProps) {
               </Button>
             )}
             {canRemove && slot.holder && (
-              <Button variant="ghost" className="text-danger-fg" disabled={pending} onClick={() => run(removeSlotAction)}>
+              <Button variant="ghost-danger" disabled={pending} onClick={() => run(removeSlotAction)}>
                 {t("Retirar (moderación)", "Remove (moderation)")}
               </Button>
             )}

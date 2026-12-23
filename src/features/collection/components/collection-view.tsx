@@ -401,11 +401,11 @@ function EditSheet({ row, onClose }: { row: CollectionRow | null; onClose: () =>
             </div>
             <CardFields quantity={quantity} setQuantity={setQuantity} finish={finish} setFinish={setFinish} purchase={purchase} setPurchase={setPurchase} />
             <Button
-              variant="ghost"
+              variant="ghost-danger"
               size="sm"
               leftIcon={<Trash2 />}
               onClick={() => setConfirm(true)}
-              className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
+              className="self-center"
             >
               {t("Quitar de la colección", "Remove from collection")}
             </Button>

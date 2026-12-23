@@ -194,11 +194,11 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, shar
 
           {account && (
             <Button
-              variant="ghost"
+              variant="ghost-danger"
               size="sm"
               leftIcon={<Trash2 />}
               onClick={() => setConfirm(true)}
-              className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
+              className="self-center"
             >
               {t("Eliminar cuenta", "Delete account")}
             </Button>

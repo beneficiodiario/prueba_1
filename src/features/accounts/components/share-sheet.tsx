@@ -129,7 +129,7 @@ export function ShareSheet({ open, onClose, account, sharing, canInvite }: Share
               </p>
             )}
             {expiresAt && (
-              <Button variant="ghost" size="sm" loading={busy === "revoke"} onClick={revoke} className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg">
+              <Button variant="ghost-danger" size="sm" loading={busy === "revoke"} onClick={revoke} className="self-center">
                 {t("Anular enlace", "Cancel link")}
               </Button>
             )}

@@ -75,7 +75,7 @@ export function LiveIndicator({ asOf, stale, validating }: { asOf: number; stale
     return () => clearInterval(timer);
   }, []);
   return (
-    <span className="inline-flex items-center gap-2 text-[13px] text-fg-muted" aria-live="polite">
+    <span className="inline-flex items-center gap-2 text-[13px] text-fg-muted" aria-live="polite" suppressHydrationWarning>
       <span aria-hidden className={cn("live-dot", stale && "bg-warning! before:hidden")} />
       {stale
         ? t("Precios no actualizados: mostramos el último dato", "Prices are out of date: showing the latest we have")

@@ -59,7 +59,7 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total, sh
         back={{ href: routes.accounts, label: t("Cuentas", "Accounts") }}
         title={account.name}
         subtitle={
-          <span className="inline-flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {accountKind(account.kind).label[lang]} · {account.currency}
             {account.isDefault && <Badge size="sm">{t("Principal", "Main")}</Badge>}
             {sharing.members.length > 0 && (

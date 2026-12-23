@@ -100,11 +100,11 @@ export function SharedAccountScreen({ account, people, rows, total, transactions
         />
 
         <Button
-          variant="ghost"
+          variant="ghost-danger"
           size="sm"
           leftIcon={<LogOut />}
           onClick={() => setLeaveOpen(true)}
-          className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
+          className="self-center"
         >
           {t("Salir de esta cuenta", "Leave this account")}
         </Button>

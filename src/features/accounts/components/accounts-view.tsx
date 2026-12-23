@@ -85,15 +85,15 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency, 
                   <Card interactive padding="sm" className="flex h-full items-center gap-3">
                     <AccountTile account={account} />
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate font-semibold text-fg">{account.name}</span>
+                      <span className="line-clamp-3 break-words font-semibold leading-snug text-fg">{account.name}</span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
+                        <span>
+                          {accountKind(account.kind).label[lang]}
+                          {account.upcomingCents !== 0 &&
+                            ` · ${t("previsto", "upcoming")} ${formatMoney(account.upcomingCents, account.currency, { locale, signed: true })}`}
+                        </span>
                         {account.isDefault && <Badge size="sm">{t("Principal", "Main")}</Badge>}
                         {sharedIds.includes(account.id) && <Users aria-label={t("Compartida", "Shared")} className="size-4 shrink-0 text-brand-fg" />}
-                      </span>
-                      <span className="block text-sm text-fg-muted">
-                        {accountKind(account.kind).label[lang]}
-                        {account.upcomingCents !== 0 &&
-                          ` · ${t("previsto", "upcoming")} ${formatMoney(account.upcomingCents, account.currency, { locale, signed: true })}`}
                       </span>
                     </span>
                     <span
@@ -104,7 +104,7 @@ export function AccountsView({ accounts, totalCents, approximate, baseCurrency, 
                     >
                       {formatMoney(account.balanceCents, account.currency, { locale })}
                     </span>
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-subtle" />
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-fg-subtle max-[359px]:hidden" />
                   </Card>
                 </Link>
               </li>

@@ -70,7 +70,7 @@ export function LegalSection({ version }: { version: string }) {
         leftIcon={<LogOut aria-hidden />}
         loading={signingOut}
         onClick={() => void signOut()}
-        className="mt-2 text-danger-fg"
+        className="mt-2 text-danger-fg!"
       >
         {t("Cerrar sesión", "Sign out")}
       </Button>

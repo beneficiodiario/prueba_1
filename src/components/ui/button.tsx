@@ -2,7 +2,7 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Spinner } from "./feedback";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "ghost-danger" | "soft" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const BASE =
@@ -17,6 +17,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary:
     "border border-line bg-surface text-fg shadow-e1 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-e2 active:translate-y-0",
   ghost: "text-fg-muted hover:bg-surface-sunken hover:text-fg",
+  "ghost-danger": "text-danger-fg hover:bg-danger/10",
   soft: "bg-brand-500/12 text-brand-fg hover:bg-brand-500/20",
   danger:
     "bg-danger-solid text-white shadow-[0_8px_24px_-8px_rgb(220_38_38/0.55)] hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0",

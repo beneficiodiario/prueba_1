@@ -108,7 +108,7 @@ export const FRAMES: readonly Frame[] = [
 
 export const FRAME_GROUPS: readonly { id: FrameGroup; title: string; hint: string; titleEn: string; hintEn: string }[] = [
   { id: "gratis", title: "Gratis", hint: "Disponibles desde el primer día.", titleEn: "Free", hintEn: "Available from day one." },
-  { id: "hito", title: "Por hitos", hint: "Se consiguen usando la app e invitando.", titleEn: "Milestones", hintEn: "Earn them by using the app and inviting people." },
+  { id: "hito", title: "Por hitos", hint: "Se consiguen usando la app e invitando.", titleEn: "Milestone frames", hintEn: "Earn them by using the app and inviting people." },
   { id: "evento", title: "Eventos", hint: "Solo se pueden conseguir en sus fechas; luego son tuyos.", titleEn: "Events", hintEn: "Only available on certain dates; after that, they’re yours." },
   { id: "regalo", title: "Regalos", hint: "Los entrega BeneficioDiario.", titleEn: "Gifts", hintEn: "Given out by BeneficioDiario." },
   { id: "tienda", title: "Tienda", hint: "Exclusivos de pago.", titleEn: "Shop", hintEn: "Paid exclusives." },

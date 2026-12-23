@@ -98,7 +98,7 @@ function FilePicker({ problem, onFile }: { problem: FileProblem | null; onFile: 
     >
       <IconTile icon={<FileUp />} size="lg" />
       <div>
-        <CardTitle>{t("Elige el CSV de tu banco", "Choose your bank's CSV")}</CardTitle>
+        <CardTitle as="h2">{t("Elige el CSV de tu banco", "Choose your bank's CSV")}</CardTitle>
         <CardDescription className="mx-auto max-w-md">
           {t(
             "Descárgalo desde la web de tu banco. Antes de guardar nada verás qué hemos entendido y podrás corregirlo. También vale el CSV que exporta Velora.",
@@ -178,7 +178,7 @@ function LastImport({ batch }: { batch: ImportBatch }) {
   return (
     <Card as="section" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <CardTitle>{t("Última importación", "Latest import")}</CardTitle>
+        <CardTitle as="h2">{t("Última importación", "Latest import")}</CardTitle>
         <CardDescription>
           {countLabel(batch.count)} · {formatDate(dateInTimeZone(new Date(batch.createdAt)), "medium", locale)}
         </CardDescription>
@@ -200,7 +200,7 @@ function ImportDone({ batch, onAgain }: { batch: ImportBatch; onAgain: () => voi
       <div ref={ref} tabIndex={-1} className="flex flex-col items-center gap-4 text-center outline-hidden">
         <IconTile icon={<CircleCheck />} color="var(--success)" size="lg" />
         <div>
-          <CardTitle>{t(`Importado: ${countLabel(batch.count)}`, `Imported: ${countLabel(batch.count)}`)}</CardTitle>
+          <CardTitle as="h2">{t(`Importado: ${countLabel(batch.count)}`, `Imported: ${countLabel(batch.count)}`)}</CardTitle>
           <CardDescription>
             {t("Si algo no cuadra, puedes deshacer la importación entera mientras no importes otro archivo.", "If something looks off, you can undo the whole import until you import another file.")}
           </CardDescription>

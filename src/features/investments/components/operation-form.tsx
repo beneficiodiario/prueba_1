@@ -172,7 +172,7 @@ export function OperationForm({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <Field label={t("Moneda", "Currency")}>
           <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {SUPPORTED_CURRENCIES.map((c) => (

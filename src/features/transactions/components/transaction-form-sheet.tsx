@@ -370,7 +370,7 @@ function TransactionFormSheetInner({
                   clearError("date");
                 }}
                 aria-invalid={errors.date ? true : undefined}
-                className="h-10 min-w-0 flex-1 rounded-pill px-3.5 text-sm"
+                className="h-10! min-w-0 flex-1 rounded-pill! px-3.5! text-sm"
               />
             </div>
             {errors.date && <FieldError>{errors.date}</FieldError>}
@@ -513,11 +513,11 @@ function TransactionFormSheetInner({
 
           {editing && (
             <Button
-              variant="ghost"
+              variant="ghost-danger"
               size="sm"
               leftIcon={<Trash2 />}
               onClick={() => setConfirmOpen(true)}
-              className="self-center text-danger-fg hover:bg-danger/10 hover:text-danger-fg"
+              className="self-center"
             >
               {t("Eliminar movimiento", "Delete transaction")}
             </Button>

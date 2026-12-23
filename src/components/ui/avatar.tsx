@@ -25,7 +25,7 @@ function initials(name: string): string {
   return letters.map((w) => w[0]?.toLocaleUpperCase("es-ES") ?? "").join("").slice(0, 2) || "?";
 }
 
-/** Foto o iniciales sobre un squircle con degradado de marca. Si la imagen falla, muestra iniciales. */
+/** Foto o iniciales en un círculo con degradado de marca (igual que `AvatarFrame`). Si la imagen falla, muestra iniciales. */
 export function Avatar({ name, src, size = "md", decorative = false, className }: AvatarProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = Boolean(src) && failedSrc !== src;
@@ -33,7 +33,7 @@ export function Avatar({ name, src, size = "md", decorative = false, className }
     <span
       aria-hidden={decorative || undefined}
       className={cn(
-        "squircle relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden bg-brand-gradient font-display font-bold tracking-tight text-white",
+        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-brand-gradient font-display font-bold tracking-tight text-white",
         SIZES[size],
         className,
       )}
