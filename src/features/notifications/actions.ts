@@ -11,8 +11,8 @@ import { routes } from "@/lib/site";
 import { ApiError, parseOrThrow, runAction } from "@/server/api";
 import { currentLang, tr } from "@/server/i18n";
 import { assertRateLimit } from "@/server/rate-limit";
-import { requireUser } from "@/server/session";
-import { sendNews, type NewsReport } from "./broadcast";
+import { requireUser, type SessionUser } from "@/server/session";
+import { sendAdminTest, sendNews, type NewsReport } from "./broadcast";
 import { isPushAdmin, pushChannels } from "./config";
 import { registerDevice, releaseTarget, removeDevices } from "./devices";
 import { testMessage } from "./messages";
@@ -81,11 +81,26 @@ export async function sendTestAction(id: unknown): Promise<ActionResult<void>> {
   });
 }
 
+/** Sesión iniciada, correo verificado y en `PUSH_ADMIN_EMAILS`: que la pantalla no se vea no protege la acción. */
+async function requirePushAdmin(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!isPushAdmin(user)) throw new ApiError(403, tr("No tienes permiso para enviar avisos.", "You don’t have permission to send notifications."));
+  return user;
+}
+
+/** Aviso de prueba de un administrador, con su texto y solo a sus propios dispositivos. */
+export async function sendAdminTestAction(input: unknown): Promise<ActionResult<{ sent: number; total: number }>> {
+  return runAction(async () => {
+    const user = await requirePushAdmin();
+    await assertRateLimit(`push:news:test:${user.id}`, { limit: 20, windowMs: HOUR_MS });
+    return sendAdminTest(user.id, input);
+  });
+}
+
 /** Aviso de los administradores a todo el mundo, o de prueba solo a sus propios dispositivos. */
 export async function sendNewsAction(input: unknown, mode: "test" | "send"): Promise<ActionResult<NewsReport>> {
   return runAction(async () => {
-    const user = await requireUser();
-    if (!isPushAdmin(user)) throw new ApiError(403, tr("No tienes permiso para enviar avisos.", "You don’t have permission to send notifications."));
+    const user = await requirePushAdmin();
     await assertRateLimit(`push:news:${mode === "send" ? "send" : "test"}:${user.id}`, { limit: mode === "send" ? 5 : 20, windowMs: HOUR_MS });
     return sendNews(user.id, input, mode === "send" ? "send" : "test");
   });

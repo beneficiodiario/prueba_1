@@ -117,7 +117,7 @@ export function NotificationsSection({ channels, devices, account, isAdmin }: No
         {isAdmin && (
           <ListRow
             leading={<IconTile icon={Megaphone} size="sm" />}
-            title={t("Enviar un aviso a todos", "Send a notification to everyone")}
+            title={t("Panel de administrador", "Admin panel")}
             subtitle={t("Solo lo ven los administradores", "Only administrators see this")}
             href={NEWS_PATH}
             chevron

@@ -64,7 +64,7 @@ test.describe("avisos", () => {
     await expect(device(page)).toHaveAttribute("aria-checked", "true");
     await expect(page.getByRole("region", { name: "Avisos" }).getByRole("switch")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Enviar un aviso de prueba" })).toBeVisible();
-    await expect(page.getByText("Enviar un aviso a todos")).toBeHidden();
+    await expect(page.getByText("Panel de administrador")).toBeHidden();
 
     const exported = await (await page.request.get("/api/export?format=json")).text();
     expect(JSON.parse(exported)).toMatchObject({ notificationDevices: [{ channel: "web", language: "es" }] });
@@ -113,7 +113,7 @@ test.describe("avisos", () => {
     await expectNoOffer(page);
   });
 
-  test("solo un administrador ve la pantalla de enviar a todos, y no puede enviarla vacía", async ({ page, browser }, { project }) => {
+  test("solo un administrador ve su panel: prueba en sus dispositivos y no puede enviar textos vacíos", async ({ page, browser }, { project }) => {
     await page.goto("/registro");
     await dismissCookieNotice(page);
     await page.getByPlaceholder("Cómo quieres que te llamemos").fill("Administración");
@@ -126,8 +126,12 @@ test.describe("avisos", () => {
     await page.goto("/app/ajustes");
     await device(page).click();
     await expect(device(page)).toHaveAttribute("aria-checked", "true");
-    await page.getByRole("link", { name: /Enviar un aviso a todos/ }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Enviar un aviso" })).toBeVisible();
+    await page.getByRole("link", { name: /Panel de administrador/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Panel de administrador" })).toBeVisible();
+    await expect(page.getByLabel("Dispositivo").getByRole("option")).toHaveCount(2);
+    await page.getByRole("button", { name: "Enviar prueba" }).click();
+    await expect(page.getByText("Escribe este texto.")).toHaveCount(1);
+    await page.reload();
     await page.getByRole("button", { name: "Enviar", exact: true }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Enviar", exact: true }).click();
     await expect(page.getByText("Escribe este texto.")).toHaveCount(4);
