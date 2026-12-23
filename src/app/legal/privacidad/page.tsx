@@ -80,8 +80,8 @@ const sections: LegalSection[] = [
         <H3>Datos financieros que tú introduces</H3>
         <UL>
           <li>
-            Gastos e ingresos: importe, moneda, fecha, categoría, comercio, método de pago, impuestos y notas que
-            añadas.
+            Gastos e ingresos: importe, moneda, fecha, hora de la compra (si la pones o sale en el ticket), categoría,
+            comercio, método de pago, impuestos y notas que añadas.
           </li>
           <li>Categorías y presupuestos que crees.</li>
           <li>
@@ -115,7 +115,7 @@ const sections: LegalSection[] = [
             metadatos (EXIF), incluidas las coordenadas GPS y los datos del dispositivo.
           </li>
           <li>
-            El texto reconocido en el ticket y los campos propuestos (comercio, importe, fecha, categoría) que tú revisas
+            El texto reconocido en el ticket y los campos propuestos (comercio, importe, fecha, hora, categoría) que tú revisas
             antes de guardar.
           </li>
         </UL>

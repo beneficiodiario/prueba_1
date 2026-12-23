@@ -189,6 +189,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
       id: t.id,
       kind: t.kind,
       date: t.date,
+      time: t.time ?? null,
       amountCents: t.amountCents,
       amount: units(t.amountCents, t.currency),
       currency: t.currency,
@@ -344,6 +345,7 @@ const CSV_HEADERS_EN = [
   "payment method",
   "VAT",
   "account",
+  "time",
 ] as const;
 
 export const CSV_HEADERS = [
@@ -357,6 +359,7 @@ export const CSV_HEADERS = [
   "método de pago",
   "IVA",
   "cuenta",
+  "hora",
 ] as const;
 
 const FORMULA_START = /^[=+\-@\t\r]/;
@@ -423,6 +426,7 @@ export function buildTransactionsCsv(
       t.paymentMethod ? (paymentMethodName(t.paymentMethod, lang) ?? t.paymentMethod) : null,
       typeof t.taxCents === "number" ? decimal(t.taxCents, t.currency) : null,
       t.accountId ? accountNames.get(t.accountId) : null,
+      t.time,
     ];
     lines.push(row.map(cell).join(separator));
   }

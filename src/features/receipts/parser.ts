@@ -1,5 +1,5 @@
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
-import { isISODate, todayISO } from "@/lib/dates";
+import { isClockTime, isISODate, todayISO } from "@/lib/dates";
 
 /**
  * Analizador de tickets españoles a partir del texto del OCR.
@@ -226,6 +226,11 @@ const TAX_TOTAL_RE = kwRegex(["TOTAL IVA", "IVA TOTAL", "TOTAL CUOTA", "CUOTA TO
 const CUOTA_RE = kwRegex(["CUOTA", "CUOTA IVA"]);
 const BASE_RE = kwRegex(["BASE", "IMPONIBLE", "B. IMP", "B.IMP"]);
 const DATE_LABEL_RE = kwRegex(["FECHA", "FEC", "DATE"]);
+const TIME_LABEL_RE = kwRegex(["HORA", "HORAS", "TIME"]);
+/** Entrada a un aparcamiento, apertura de una mesa…: aún no se ha pagado. */
+const TIME_BEFORE_PAYING_RE = kwRegex(["ENTRADA", "APERTURA", "INICIO", "LLEGADA"]);
+/** Horario del comercio o duración de una estancia, no hora de la compra. */
+const OTHER_TIME_RE = kwRegex(["HORARIO", "HORARI", "ABIERTO", "ABRIMOS", "CERRAMOS", "LUNES", "DOMINGO", "DOMINGOS", "FESTIVOS", "OPENING", "OPEN", "TIEMPO", "DURACION", "ESTANCIA"]);
 
 // ───────────────────────────── comercios conocidos ─────────────────────────────
 
@@ -490,7 +495,7 @@ function genericMerchant(lines: string[]): { name: string; score: number } | nul
   return best;
 }
 
-// ───────────────────────────── fechas ─────────────────────────────
+// ───────────────────────────── fecha y hora ─────────────────────────────
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -500,39 +505,66 @@ function toIso(y: number, m: number, d: number): string | null {
   return isISODate(iso) ? iso : null;
 }
 
+/** Fechas escritas en una línea ya corregida y en mayúsculas. */
+function datesIn(line: string): string[] {
+  const found: (string | null)[] = [];
+  for (const m of line.matchAll(DATE_ISO_RE)) found.push(toIso(+m[1], +m[2], +m[3]));
+  for (const m of line.matchAll(DATE_NUMERIC_RE)) {
+    const a = +m[1];
+    const b = +m[2];
+    const y = +m[3];
+    // Día primero (España); si no cuadra, prueba mes primero (tickets extranjeros).
+    found.push(toIso(y, b, a) ?? (b > 12 && a <= 12 ? toIso(y, a, b) : null));
+  }
+  for (const m of line.matchAll(DATE_TEXT_RE)) found.push(toIso(+m[3], MONTHS[m[2]], +m[1]));
+  for (const m of line.matchAll(DATE_TEXT_MONTH_FIRST_RE)) found.push(toIso(+m[3], MONTHS[m[1]], +m[2]));
+  return found.filter((iso) => iso !== null);
+}
+
 function findDate(lines: string[], today: string): string | null {
   const minIso = `${Number(today.slice(0, 4)) - 15}-01-01`;
   const candidates: { iso: string; score: number; order: number }[] = [];
   let order = 0;
-  const accept = (iso: string | null, labelled: boolean) => {
-    if (!iso || iso > today || iso < minIso) return;
-    candidates.push({ iso, score: labelled ? 2 : 1, order: order++ });
-  };
-  for (const raw of lines) {
-    const line = upper(fixDigits(raw));
-    const labelled = DATE_LABEL_RE.test(line);
-    for (const m of line.matchAll(DATE_ISO_RE)) accept(toIso(+m[1], +m[2], +m[3]), labelled);
-    for (const m of line.matchAll(DATE_NUMERIC_RE)) {
-      const a = +m[1];
-      const b = +m[2];
-      const y = +m[3];
-      if (m[3].length === 3) continue;
-      // Día primero (España); si no cuadra, prueba mes primero (tickets extranjeros).
-      const iso = toIso(y, b, a) ?? (b > 12 && a <= 12 ? toIso(y, a, b) : null);
-      accept(iso, labelled);
-    }
-    for (const m of line.matchAll(DATE_TEXT_RE)) {
-      const month = MONTHS[m[2]];
-      if (month) accept(toIso(+m[3], month, +m[1]), labelled);
-    }
-    for (const m of line.matchAll(DATE_TEXT_MONTH_FIRST_RE)) {
-      const month = MONTHS[m[1]];
-      if (month) accept(toIso(+m[3], month, +m[2]), labelled);
+  for (const line of lines) {
+    const score = DATE_LABEL_RE.test(line) ? 2 : 1;
+    for (const iso of datesIn(line)) {
+      if (iso <= today && iso >= minIso) candidates.push({ iso, score, order: order++ });
     }
   }
   if (candidates.length === 0) return null;
   candidates.sort((x, y) => y.score - x.score || x.order - y.order);
   return candidates[0].iso;
+}
+
+const CLOCK_RE = /(?<!\d|\d[:.,])(\d{1,2})[:H](\d{2})(?::\d{2})?(?![:\d])(?:\s?([AP])\.?\s?M(?![A-Z]))?/g;
+
+/** Horas escritas en una línea ya corregida y en mayúsculas, como "HH:MM" de 24 horas. */
+function timesIn(line: string): string[] {
+  return [...line.matchAll(CLOCK_RE)]
+    .map(([, hour, minutes, half]) => {
+      const h = half ? (Number(hour) % 12) + (half === "P" ? 12 : 0) : Number(hour);
+      return `${pad(h)}:${minutes}`;
+    })
+    // "00:00" es lo que imprime una caja que no sabe la hora.
+    .filter((time) => isClockTime(time) && time !== "00:00");
+}
+
+/**
+ * Hora de la compra: la que va con la fecha del ticket o la que se anuncia como tal ("HORA 18:42").
+ * Cualquier otra se ignora (el horario de la tienda, por ejemplo): mejor ninguna que una inventada.
+ */
+function findTime(lines: string[], date: string | null): string | null {
+  const dated = lines.map((line) => date !== null && datesIn(line).includes(date));
+  let best = { time: null as string | null, score: 0 };
+  for (const [i, line] of lines.entries()) {
+    const times = timesIn(line);
+    // Sin fecha, dos horas en una línea son un horario: "DE 9:00 A 21:00".
+    if (times.length === 0 || (!dated[i] && (times.length > 1 || OTHER_TIME_RE.test(line)))) continue;
+    const near = dated[i] ? 4 : TIME_LABEL_RE.test(line) ? 3 : dated[i - 1] || dated[i + 1] ? 2 : 0;
+    const score = near && TIME_BEFORE_PAYING_RE.test(line) ? 1 : near;
+    if (score > best.score) best = { time: times[0], score };
+  }
+  return best.time;
 }
 
 // ───────────────────────────── IVA ─────────────────────────────
@@ -903,7 +935,7 @@ export function analyzeReceiptText(text: string, opts: ParseOptions = {}): Recei
   const tax = findTax(fixed);
   const table = findVatTable(fixed);
   const total = findTotal(fixed, tax, table);
-  const date = findDate(lines, today);
+  const date = findDate(fixed, today);
   const chain = findChain(lines);
   const generic = chain ? null : genericMerchant(lines);
   const merchant = chain?.chain.name ?? generic?.name ?? null;
@@ -935,6 +967,7 @@ export function analyzeReceiptText(text: string, opts: ParseOptions = {}): Recei
     parsed: {
       merchant,
       date,
+      time: findTime(fixed, date),
       totalCents: total.cents,
       taxCents,
       currency: findCurrency(lines.join("\n")),

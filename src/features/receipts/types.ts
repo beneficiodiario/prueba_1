@@ -16,6 +16,8 @@ export interface ReviewValues {
   currency: string;
   merchant: string;
   date: string;
+  /** "HH:MM", o "" si no se sabe. */
+  time: string;
   categoryId: string;
   accountId: string | null;
   paymentMethod: PaymentMethod | null;

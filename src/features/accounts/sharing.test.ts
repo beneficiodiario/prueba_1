@@ -147,8 +147,8 @@ describe("cuenta conjunta", () => {
   it("quien se une puede editar y borrar cualquier movimiento de la cuenta", async () => {
     const { ana, luis, casa, shareId } = await shared();
     const tx = await createTransactionForUser(ana, expense(1_000, { accountId: casa.id }));
-    await updateSharedTransaction(luis, shareId, tx.id, expense(3_000, { merchant: "Lidl" }));
-    expect(await tables.transactions.get(ana, tx.id)).toMatchObject({ amountCents: 3_000, merchant: "Lidl", accountId: casa.id, userId: ana });
+    await updateSharedTransaction(luis, shareId, tx.id, expense(3_000, { merchant: "Lidl", time: "11:20" }));
+    expect(await tables.transactions.get(ana, tx.id)).toMatchObject({ amountCents: 3_000, merchant: "Lidl", time: "11:20", accountId: casa.id, userId: ana });
     await deleteSharedTransaction(luis, shareId, tx.id);
     expect(await tables.transactions.get(ana, tx.id)).toBeNull();
   });

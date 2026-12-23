@@ -62,10 +62,11 @@ describe("OCR en el dispositivo — de la foto al gasto (tesseract.js real)", ()
       const outcome = await recognizeReceipt(worker, gray, width, height, encodePng, { today: TODAY });
       const p = outcome.analysis.parsed;
       results.push(
-        `${c.name}: total=${p.totalCents} fecha=${p.date} comercio=${p.merchant} ocr=${Math.round(outcome.ocrConfidence)}% pasadas=${outcome.passes} ${Date.now() - t0}ms`,
+        `${c.name}: total=${p.totalCents} fecha=${p.date} hora=${p.time} comercio=${p.merchant} ocr=${Math.round(outcome.ocrConfidence)}% pasadas=${outcome.passes} ${Date.now() - t0}ms`,
       );
       expect(p.totalCents).toBe(c.expect.totalCents);
       expect(p.date).toBe(c.expect.date);
+      expect(p.time).toBe(c.expect.time);
       expect(p.merchant).toBe(c.expect.merchant);
       if (c.expect.taxCents !== undefined) expect(p.taxCents).toBe(c.expect.taxCents);
       if (c.expect.categoryId) expect(p.categoryId).toBe(c.expect.categoryId);

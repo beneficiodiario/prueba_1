@@ -6,6 +6,7 @@ import { scoreConfidence, vatFromTable, type Certainty, type ReceiptAnalysis } f
  * - total: el de mayor certeza; a igualdad, el que más pasadas coinciden; luego el primero;
  * - fecha y comercio: el valor en que más pasadas coinciden (a igualdad, el primero
  *   encontrado; para el comercio, una cadena conocida gana a un nombre genérico);
+ * - hora: la que más se repite entre las pasadas que leyeron esa fecha;
  * - IVA, moneda y forma de pago: de la pasada que dio el total si los tiene, si no la primera que los tenga;
  * - líneas de producto: unión sin duplicados.
  * Función pura: se prueba en `ocr-merge.test.ts`.
@@ -55,6 +56,7 @@ export function mergeAnalyses(analyses: ReceiptAnalysis[]): ReceiptAnalysis {
   const total = pick(analyses.map((a) => ({ value: a.parsed.totalCents, certainty: a.certainty.total })));
   // Fecha: todas las fechas válidas cuentan igual ("high"); deciden los votos y el orden.
   const date = pick(analyses.map((a) => ({ value: a.parsed.date, certainty: a.certainty.date })));
+  const time = pick(analyses.filter((a) => a.parsed.date === date.value).map((a) => ({ value: a.parsed.time ?? null, certainty: "high" as Certainty })));
   const merchant = pick(analyses.map((a) => ({ value: a.parsed.merchant, certainty: a.certainty.merchant })));
   const merchantSource = analyses.find((a) => a.parsed.merchant === merchant.value && a.certainty.merchant === merchant.certainty);
   const category =
@@ -106,6 +108,7 @@ export function mergeAnalyses(analyses: ReceiptAnalysis[]): ReceiptAnalysis {
   const parsed: ParsedReceipt = {
     merchant: merchant.value,
     date: date.value,
+    time: time.value,
     totalCents: total.value,
     taxCents,
     currency: firstWith("currency") ?? "EUR",

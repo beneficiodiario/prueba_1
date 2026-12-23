@@ -1,6 +1,6 @@
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
 import { DEFAULT_CATEGORIES } from "@/lib/categories";
-import { isISODate, todayISO } from "@/lib/dates";
+import { isClockTime, isISODate, todayISO } from "@/lib/dates";
 import { SUPPORTED_CURRENCIES, toCents } from "@/lib/money";
 import { cleanMerchantName } from "./parser";
 
@@ -8,6 +8,7 @@ import { cleanMerchantName } from "./parser";
 export interface AiReceiptOutput {
   merchant: string | null;
   date: string | null;
+  time: string | null;
   total: number | null;
   tax: number | null;
   currency: string | null;
@@ -43,6 +44,7 @@ export function sanitizeAiReceipt(raw: AiReceiptOutput, opts: { today?: string }
   let taxCents = money(raw.tax);
   if (taxCents !== null && totalCents !== null && taxCents >= totalCents) taxCents = null;
   const date = raw.date && isISODate(raw.date) && raw.date <= today && raw.date >= "2000-01-01" ? raw.date : null;
+  const time = isClockTime(raw.time) ? raw.time : null;
   const merchant = typeof raw.merchant === "string" ? (cleanMerchantName(stripControlChars(raw.merchant).slice(0, 200)) ?? null) : null;
   const categoryId = raw.category && EXPENSE_CATEGORY_IDS.includes(raw.category) ? raw.category : null;
   const paymentMethod = raw.payment_method === "card" || raw.payment_method === "cash" ? raw.payment_method : null;
@@ -57,5 +59,5 @@ export function sanitizeAiReceipt(raw: AiReceiptOutput, opts: { today?: string }
     Math.round(
       ((totalCents !== null ? 0.5 : 0) + (date ? 0.2 : 0) + (merchant ? 0.15 : 0) + (categoryId ? 0.1 : 0) + (paymentMethod ? 0.05 : 0)) * 100,
     ) / 100;
-  return { merchant, date, totalCents, taxCents, currency, categoryId, paymentMethod, items, confidence };
+  return { merchant, date, time, totalCents, taxCents, currency, categoryId, paymentMethod, items, confidence };
 }

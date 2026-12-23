@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
-import { addDays, isISODate, todayISO } from "@/lib/dates";
+import { addDays, isClockTime, isISODate, todayISO } from "@/lib/dates";
 import { SUPPORTED_CURRENCIES } from "@/lib/money";
 import { tr } from "@/server/i18n";
 
@@ -11,6 +11,7 @@ export const parsedReceiptSchema = z.object({
     .string()
     .refine(isISODate)
     .nullable(),
+  time: z.string().refine(isClockTime).nullish(),
   totalCents: z.number().int().min(0).max(1_000_000_000_00).nullable(),
   taxCents: z.number().int().min(0).max(1_000_000_000_00).nullable(),
   currency: z
@@ -60,6 +61,7 @@ export const saveReceiptFieldsSchema = z.object({
       "La fecha no puede ser futura ni anterior al año 2000.",
       "The date can’t be in the future or before the year 2000.",
     ) }),
+  time: z.string().refine(isClockTime, { error: () => tr("La hora no es válida.", "The time isn’t valid.") }).nullish(),
   categoryId: z.string().trim().min(1, { error: () => tr("Elige una categoría.", "Choose a category.") }).max(64),
   accountId: z.string().trim().max(64).nullish(),
   merchant: z.string().trim().max(120, { error: () => tr("Máximo 120 caracteres.", "No more than 120 characters.") }).nullish(),

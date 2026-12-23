@@ -48,6 +48,8 @@ function valuesFrom(parsed: ParsedReceipt, categories: CategoryOption[], account
     accountId: main?.currency === currency ? main.id : null,
     merchant: parsed.merchant ?? "",
     date: parsed.date ?? todayISO(),
+    // Si no se ha leído, no se supone la de ahora: el ticket puede ser de esta mañana.
+    time: parsed.time ?? "",
     categoryId,
     paymentMethod: parsed.paymentMethod,
     taxCents: parsed.taxCents,
@@ -118,6 +120,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         const merged: ParsedReceipt = {
           merchant: parsed.merchant ?? data.parsed.merchant,
           date: parsed.date ?? data.parsed.date,
+          time: parsed.time ?? data.parsed.time,
           totalCents: parsed.totalCents,
           taxCents: parsed.taxCents ?? data.parsed.taxCents,
           currency: parsed.currency ?? data.parsed.currency,
@@ -264,6 +267,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
       amountCents: values.amountCents as number,
       currency: values.currency,
       date: values.date,
+      time: values.time || null,
       categoryId: values.categoryId,
       accountId: values.accountId,
       merchant: values.merchant.trim() || null,

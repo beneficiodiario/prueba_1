@@ -98,10 +98,23 @@ describe("movimientos", () => {
     await expect(updateTransactionForUser(other, tx.id, { amountCents: 1 })).rejects.toThrow("No encontramos");
   });
 
+  it("guarda la hora de la compra, la cambia, la quita y no la toca si no viene", async () => {
+    const u = await createTestUser();
+    expect((await createTransactionForUser(u, base)).time).toBeNull();
+    const tx = await createTransactionForUser(u, { ...base, time: "11:20" });
+    expect(tx.time).toBe("11:20");
+    expect((await updateTransactionForUser(u, tx.id, { amountCents: 999 })).time).toBe("11:20");
+    expect((await updateTransactionForUser(u, tx.id, { time: "12:45" })).time).toBe("12:45");
+    expect((await updateTransactionForUser(u, tx.id, { time: null })).time).toBeNull();
+    for (const time of ["24:00", "9:05", "11:60", ""]) {
+      expect(await fieldErrorsOf(createTransactionForUser(u, { ...base, time }))).toHaveProperty("time");
+    }
+  });
+
   it("borra y deshace conservando el id y los datos", async () => {
     const u = await createTestUser();
     const other = await createTestUser();
-    const tx = await createTransactionForUser(u, { ...base, merchant: "Mercadona", note: "Semana", paymentMethod: "card", taxCents: 100 });
+    const tx = await createTransactionForUser(u, { ...base, merchant: "Mercadona", note: "Semana", paymentMethod: "card", taxCents: 100, time: "11:20" });
 
     await expect(deleteTransactionForUser(other, tx.id)).rejects.toThrow();
     const snapshot = await deleteTransactionForUser(u, tx.id);

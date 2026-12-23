@@ -1,5 +1,5 @@
 import { PAYMENT_METHODS, paymentMethodName } from "@/lib/categories";
-import { isISODate } from "@/lib/dates";
+import { isClockTime, isISODate } from "@/lib/dates";
 import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
 import { LANGS } from "@/lib/i18n";
@@ -56,6 +56,13 @@ export function parseDate(text: string, order: DateOrder): string | null {
   const y = year.length === 2 ? 2000 + Number(year) : Number(year);
   const iso = `${y}-${String(m).padStart(2, "0")}-${day.padStart(2, "0")}`;
   return y >= 1970 && y <= 2100 && isISODate(iso) ? iso : null;
+}
+
+/** "9:05", "09:05" o "09:05:33" → "09:05". */
+export function parseTime(text: string): string | null {
+  const [, hour, minutes] = /^(\d{1,2}):(\d{2})(:\d{2})?$/.exec(text.trim()) ?? [];
+  const time = `${hour?.padStart(2, "0")}:${minutes}`;
+  return isClockTime(time) ? time : null;
 }
 
 const NUMBER: Record<DecimalMark, RegExp> = {

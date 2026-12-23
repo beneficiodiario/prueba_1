@@ -7,6 +7,7 @@ import { DATE_ORDERS, parseDate, parseKind, parseSignedCents, type DateOrder, ty
 
 export type ColumnRole =
   | "date"
+  | "time"
   | "concept"
   | "amount"
   | "debit"
@@ -77,6 +78,7 @@ const TITLES: readonly (readonly [ColumnRole, readonly RegExp[]])[] = [
   ["tax", [/^(iva|vat)$/]],
   ["currency", [/^(moneda|divisa|currency)\b/]],
   ["account", [/^(cuenta|account)$/]],
+  ["time", [/^(hora|time)$/]],
 ];
 
 /** Un número de cuenta no es el concepto, ni la cuenta por su nombre. */

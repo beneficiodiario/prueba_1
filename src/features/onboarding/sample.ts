@@ -94,7 +94,7 @@ export function buildSample(today: ISODate, lang: Lang): SampleData {
   const monthStart = startOfMonth(today);
   const transactions = entries(t).map(({ daysAgo, ...entry }, i): TransactionDTO => {
     const date = addDays(today, -daysAgo);
-    return { ...entry, id: `ejemplo-${i}`, date: date < monthStart ? monthStart : date, currency: SAMPLE_CURRENCY, note: null, taxCents: null, receiptId: null, accountId: null, createdBy: null };
+    return { ...entry, id: `ejemplo-${i}`, date: date < monthStart ? monthStart : date, time: null, currency: SAMPLE_CURRENCY, note: null, taxCents: null, receiptId: null, accountId: null, createdBy: null };
   });
   const expenses = transactions.filter((tx) => tx.kind === "expense");
   const expenseCents = sum(expenses, (tx) => tx.amountCents);

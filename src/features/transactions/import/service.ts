@@ -146,6 +146,7 @@ export async function importTransactionsForUser(userId: string, input: unknown):
           amountCents: row.amountCents,
           currency: row.currency,
           date: row.date,
+          time: row.time ?? null,
           categoryId: row.categoryId,
           merchant: row.merchant || null,
           note: row.note || null,

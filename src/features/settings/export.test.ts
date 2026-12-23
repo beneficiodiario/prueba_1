@@ -102,7 +102,7 @@ describe("CSV: escapado y fórmulas", () => {
   it("construye el CSV completo con BOM, cabecera, ; y CRLF", () => {
     const csv = buildTransactionsCsv(
       [
-        tx({ merchant: "=cmd|' /C calc'!A0", note: 'Compra "semanal"; frutas', paymentMethod: "card", taxCents: 417, accountId: "acc-1" }),
+        tx({ merchant: "=cmd|' /C calc'!A0", note: 'Compra "semanal"; frutas', paymentMethod: "card", taxCents: 417, accountId: "acc-1", time: "09:05" }),
         tx({ id: "t2", kind: "income", amountCents: 200000, categoryId: "nomina", merchant: "@Empresa", date: "2026-11-28" }),
         tx({ id: "t3", categoryId: "cat-propia", merchant: "-10", paymentMethod: "bizum" }),
         tx({ id: "t4", categoryId: "ya-no-existe", note: "+ multilínea\r\nsegunda" }),
@@ -124,7 +124,7 @@ describe("CSV: escapado y fórmulas", () => {
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv.endsWith("\r\n")).toBe(true);
     const lines = csv.slice(1).split("\r\n");
-    expect(lines[0]).toBe("fecha;tipo;importe;moneda;categoría;comercio;nota;método de pago;IVA;cuenta");
+    expect(lines[0]).toBe("fecha;tipo;importe;moneda;categoría;comercio;nota;método de pago;IVA;cuenta;hora");
 
     const rows = parseCsv(csv);
     expect(rows[0]).toEqual([...CSV_HEADERS]);
@@ -139,8 +139,9 @@ describe("CSV: escapado y fórmulas", () => {
       "Tarjeta",
       "4,17",
       "Nómina",
+      "09:05",
     ]);
-    expect(rows[2]).toEqual(["2026-11-28", "Ingreso", "2000,00", "EUR", "Nómina", "'@Empresa", "", "", "", ""]);
+    expect(rows[2]).toEqual(["2026-11-28", "Ingreso", "2000,00", "EUR", "Nómina", "'@Empresa", "", "", "", "", ""]);
     expect(rows[3][4]).toBe("Gimnasio");
     expect(rows[3][5]).toBe("'-10");
     expect(rows[3][7]).toBe("Bizum");
@@ -155,7 +156,7 @@ describe("CSV: escapado y fórmulas", () => {
   it("en inglés usa coma, punto decimal y textos en inglés", () => {
     const csv = buildTransactionsCsv([tx({ merchant: "Bar, Pepe", paymentMethod: "card", taxCents: 417 })], [], [], "en");
     const [header, row] = csv.slice(1).split("\r\n");
-    expect(header).toBe("date,type,amount,currency,category,merchant,note,payment method,VAT,account");
+    expect(header).toBe("date,type,amount,currency,category,merchant,note,payment method,VAT,account,time");
     expect(row).toMatch(/^2026-11-30,Expense,45\.90,EUR,Groceries,"Bar, Pepe",/);
     expect(row).toContain(",Card,4.17,");
   });

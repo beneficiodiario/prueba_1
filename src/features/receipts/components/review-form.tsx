@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { useReducedMotion } from "@/components/motion";
 import type { AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
+import { PurchaseTimeField } from "@/features/transactions/components/time-field";
 import { formatMonthLabel, isOtherMonth } from "@/features/transactions/period";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Chip, Field, FieldError, Input, Sheet, Textarea } from "@/components/ui";
@@ -229,6 +230,17 @@ export function ReviewForm({
           </button>
         </div>
       )}
+
+      <PurchaseTimeField
+        value={values.time}
+        onChange={(time) => onChange({ time })}
+        emptyHint={
+          parsed.time
+            ? t("Opcional", "Optional")
+            : t("No la hemos encontrado en el ticket. Ponla si la sabes.", "We couldn’t find it on the receipt. Add it if you know it.")
+        }
+        error={errors.time}
+      />
 
       <div>
         <p id={categoryLabelId} className="mb-2 text-sm font-medium text-fg">

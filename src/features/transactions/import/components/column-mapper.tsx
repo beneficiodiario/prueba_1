@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { detectValues, isComplete, type ColumnMap, type ColumnRole, type CsvTable, type ImportFormat } from "../detect";
 import type { DateOrder, DecimalMark } from "../values";
 
-const OPTIONAL: readonly ColumnRole[] = ["note", "kind", "category", "method", "tax", "currency", "account", "balance"];
+const OPTIONAL: readonly ColumnRole[] = ["time", "note", "kind", "category", "method", "tax", "currency", "account", "balance"];
 const VALUE_ROLES: readonly ColumnRole[] = ["date", "amount", "debit", "credit"];
 const MAX_OPTION = 48;
 
@@ -36,6 +36,7 @@ export function ColumnMapper({
 
   const names: Record<ColumnRole, string> = {
     date: t("Fecha", "Date"),
+    time: t("Hora", "Time"),
     concept: t("Concepto", "Description"),
     amount: t("Importe", "Amount"),
     debit: t("Cargo", "Money out"),

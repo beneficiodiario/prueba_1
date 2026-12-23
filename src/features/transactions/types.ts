@@ -7,6 +7,8 @@ export interface TransactionDTO {
   amountCents: number;
   currency: string;
   date: string;
+  /** Hora de la compra, "HH:MM"; null si no se sabe. */
+  time: string | null;
   categoryId: string;
   merchant: string | null;
   note: string | null;
@@ -25,6 +27,7 @@ export function toTransactionDTO(t: Transaction): TransactionDTO {
     amountCents: t.amountCents,
     currency: t.currency,
     date: t.date,
+    time: t.time ?? null,
     categoryId: t.categoryId,
     merchant: t.merchant,
     note: t.note,

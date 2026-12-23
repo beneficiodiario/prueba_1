@@ -20,6 +20,14 @@ test("añadir, editar y borrar un gasto", async ({ page }) => {
   await dialog.locator('input[inputmode="decimal"]').first().fill("12,34");
   await dialog.getByRole("radio", { name: /Supermercado/ }).click();
   await dialog.getByPlaceholder("Ej.: Mercadona").fill(merchant);
+  // La hora de ahora solo se propone si la compra es de hoy; la que se pone a mano se respeta.
+  const time = dialog.getByLabel("Hora de la compra");
+  await expect(time).toHaveValue(/^\d{2}:\d{2}$/);
+  await dialog.getByRole("button", { name: "Ayer", exact: true }).click();
+  await expect(time).toHaveValue("");
+  await time.fill("11:20");
+  await dialog.getByRole("button", { name: "Hoy", exact: true }).click();
+  await expect(time).toHaveValue("11:20");
   await dialog.getByRole("button", { name: "Guardar gasto" }).click();
   await expect(dialog).toBeHidden();
 
@@ -30,6 +38,7 @@ test("añadir, editar y borrar un gasto", async ({ page }) => {
   // Editar el importe
   await row.click();
   await expect(dialog).toBeVisible();
+  await expect(time).toHaveValue("11:20");
   await dialog.locator('input[inputmode="decimal"]').first().fill("20");
   await dialog.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(dialog).toBeHidden();
@@ -51,6 +60,7 @@ test("escanear un ticket rellena el gasto y lo guarda con su foto", async ({ pag
   // Lo leído en el dispositivo: importe, comercio y fecha del ticket de prueba.
   await expect(page.locator('main input[inputmode="decimal"]').first()).toHaveValue("24,67");
   await expect(page.locator('main input[type="date"]').first()).toHaveValue("2026-12-01");
+  await expect(page.getByLabel("Hora de la compra")).toHaveValue("19:42");
   await expect(page.locator("main").getByLabel("Comercio")).toHaveValue(/carrefour/i);
 
   await save.click();
@@ -63,6 +73,10 @@ test("escanear un ticket rellena el gasto y lo guarda con su foto", async ({ pag
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"]).toContain("image/jpeg");
   expect(image.headers()["cache-control"]).toContain("private");
+
+  // La hora del ticket queda en el gasto.
+  await page.goto(`/app/movimientos?editar=${receipts[0].transactionId}`);
+  await expect(page.getByRole("dialog").getByLabel("Hora de la compra")).toHaveValue("19:42");
 });
 
 test("añadir una inversión en Bitcoin calcula las unidades con el precio de ese día", async ({ page }) => {

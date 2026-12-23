@@ -139,11 +139,12 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
         accountId,
         includedUntil,
         previousId,
-        rows: selected.map(({ kind, amountCents, currency, date, categoryId, merchant, note, paymentMethod, taxCents }) => ({
+        rows: selected.map(({ kind, amountCents, currency, date, time, categoryId, merchant, note, paymentMethod, taxCents }) => ({
           kind,
           amountCents,
           currency,
           date,
+          time,
           categoryId,
           merchant,
           note,

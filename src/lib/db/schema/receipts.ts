@@ -6,6 +6,8 @@ export interface ParsedReceipt {
   merchant: string | null;
   /** "YYYY-MM-DD" */
   date: string | null;
+  /** "HH:MM". Falta en los tickets anteriores a guardarla. */
+  time?: string | null;
   totalCents: number | null;
   taxCents: number | null;
   currency: string | null;
