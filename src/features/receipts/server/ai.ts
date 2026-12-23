@@ -23,6 +23,7 @@ export function isAiOcrConfigured(): boolean {
 const outputSchema = z.object({
   merchant: z.string().nullable(),
   date: z.string().nullable(),
+  time: z.string().nullable(),
   total: z.number().nullable(),
   tax: z.number().nullable(),
   currency: z.string().nullable(),
@@ -38,6 +39,7 @@ const CATEGORY_GUIDE = DEFAULT_CATEGORIES.filter((c) => c.kind === "expense")
 const SYSTEM_PROMPT = `Extraes los datos de la foto de un ticket o factura simplificada, normalmente español, para registrar un gasto.
 - merchant: nombre comercial del establecimiento (no la razón social con S.L./S.A. si hay un nombre comercial visible).
 - date: fecha de la compra en formato YYYY-MM-DD. En España el día va primero (12/03/26 es 12 de marzo de 2026).
+- time: hora de la compra en formato HH:MM de 24 horas. Si hay entrada y salida, o apertura y cierre, la última. No uses el horario del establecimiento.
 - total: importe final pagado, con decimales (12.50). Si hay propina incluida en el cobro, usa el total cobrado. No uses subtotal, base imponible, entregado ni cambio.
 - tax: suma de las cuotas de IVA, si aparecen.
 - currency: código ISO 4217 (EUR por defecto).

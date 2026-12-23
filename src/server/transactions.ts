@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { newId, tables, type UserLockScope } from "@/lib/db";
 import type { Transaction } from "@/lib/db/schema";
-import { isISODate } from "@/lib/dates";
+import { isClockTime, isISODate } from "@/lib/dates";
 import { foldText } from "@/lib/fold";
 import { activateReferralOnFirstMovement } from "@/features/profile/server/activation";
 import { ApiError } from "./api";
@@ -32,6 +32,7 @@ export const transactionInputSchema = z.object({
     .transform((v) => v.toUpperCase())
     .default("EUR"),
   date: z.string().refine(isISODate, { error: () => tr("La fecha no es válida.", "That date isn't valid.") }),
+  time: z.string().refine(isClockTime, { error: () => tr("La hora no es válida.", "That time isn't valid.") }).nullish(),
   categoryId: z.string().trim().min(1, { error: () => tr("Elige una categoría.", "Choose a category.") }).max(64),
   merchant: z.string().trim().max(120, { error: () => tr("Máximo 120 caracteres.", "120 characters maximum.") }).nullish(),
   note: z.string().trim().max(500, { error: () => tr("Máximo 500 caracteres.", "500 characters maximum.") }).nullish(),
@@ -91,6 +92,7 @@ export async function createTransaction(
     amountCents: data.amountCents,
     currency: data.currency,
     date: data.date,
+    time: data.time ?? null,
     categoryId: data.categoryId,
     merchant: emptyToNull(data.merchant),
     note: emptyToNull(data.note),
@@ -126,6 +128,7 @@ export async function updateTransaction(
   if (data.amountCents !== undefined) patch.amountCents = data.amountCents;
   if (input.currency !== undefined && data.currency !== undefined) patch.currency = data.currency;
   if (data.date !== undefined) patch.date = data.date;
+  if (data.time !== undefined) patch.time = data.time;
   if (data.categoryId !== undefined) patch.categoryId = data.categoryId;
   if (data.merchant !== undefined) patch.merchant = emptyToNull(data.merchant);
   if (data.note !== undefined) patch.note = emptyToNull(data.note);

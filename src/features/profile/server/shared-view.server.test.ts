@@ -61,7 +61,7 @@ async function owner(): Promise<Owner> {
   const bank = (await saveAccount(id, null, { ...account, name: "Banco Azul", kind: "bank", balanceCents: 100_000, isDefault: true })).id;
   const savings = (await saveAccount(id, null, { ...account, name: "Hucha Secreta", kind: "savings", balanceCents: 777_777 })).id;
   await createTransaction(id, { kind: "income", amountCents: 200_000, date: today, categoryId: "nomina", merchant: "Empresa Privada", accountId: bank });
-  await createTransaction(id, { kind: "expense", amountCents: 1_234, date: today, categoryId: "ocio", merchant: "Bizum de Lucía", note: "Nota íntima", accountId: bank });
+  await createTransaction(id, { kind: "expense", amountCents: 1_234, date: today, categoryId: "ocio", merchant: "Bizum de Lucía", note: "Nota íntima", time: "03:33", accountId: bank });
   await createTransaction(id, { kind: "expense", amountCents: 6_060_606, date: addDays(today, 5), categoryId: "ocio", merchant: "Previsto", accountId: bank });
   await createTransaction(id, { kind: "expense", amountCents: 4_321, date: today, categoryId: "ocio", merchant: "Suelto" });
   await createTransfer(id, { fromAccountId: bank, toAccountId: savings, amountCents: 5_000, date: today, note: "Para el viaje" });
@@ -120,7 +120,7 @@ async function connectBitcoin(o: Owner): Promise<string> {
 }
 
 /** Cifras de una respuesta serializada, para comprobar que no viaja ninguna. */
-const SECRETS = ["Hucha Secreta", "777777", "Nota íntima", "Para el viaje", "Consejo de Juan", WALLET_ADDRESS, "Ledger del cajón", "Previsto", "6060606", session.email];
+const SECRETS = ["Hucha Secreta", "777777", "Nota íntima", "03:33", "Para el viaje", "Consejo de Juan", WALLET_ADDRESS, "Ledger del cajón", "Previsto", "6060606", session.email];
 
 beforeAll(async () => {
   await setupTestDb();

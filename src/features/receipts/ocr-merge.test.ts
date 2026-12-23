@@ -33,6 +33,7 @@ TARJETA VISA
     expect(m.parsed).toMatchObject({
       merchant: "Carrefour",
       date: "2026-12-01",
+      time: "19:42",
       totalCents: 2467,
       taxCents: 224,
       paymentMethod: "card",

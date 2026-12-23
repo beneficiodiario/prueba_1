@@ -178,6 +178,7 @@ export async function restoreTransactionForUser(userId: string, input: unknown):
       amountCents: data.amountCents,
       currency: data.currency,
       date: data.date,
+      time: data.time ?? null,
       categoryId,
       merchant: data.merchant || null,
       note: data.note || null,

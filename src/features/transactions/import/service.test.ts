@@ -36,7 +36,7 @@ describe("importar", () => {
       u,
       batch(
         [
-          row({ merchant: "Tercera", amountCents: 300, date: "2026-12-02", taxCents: 50, paymentMethod: "bizum", note: " nota " }),
+          row({ merchant: "Tercera", amountCents: 300, date: "2026-12-02", taxCents: 50, paymentMethod: "bizum", note: " nota ", time: "21:40" }),
           row({ merchant: "Segunda", kind: "income", categoryId: "nomina", amountCents: 5000 }),
           row({ merchant: "Primera", amountCents: 200 }),
         ],
@@ -46,7 +46,8 @@ describe("importar", () => {
     expect(result).toMatchObject({ count: 3, accountId: account.id, openingDeltaCents: 0 });
     const saved = await listTransactions(u);
     expect(saved.map((t) => t.merchant)).toEqual(["Tercera", "Segunda", "Primera"]);
-    expect(saved[0]).toMatchObject({ userId: u, amountCents: 300, taxCents: 50, paymentMethod: "bizum", note: "nota", accountId: account.id, receiptId: null });
+    expect(saved[0]).toMatchObject({ userId: u, amountCents: 300, taxCents: 50, paymentMethod: "bizum", note: "nota", time: "21:40", accountId: account.id, receiptId: null });
+    expect(saved[1].time).toBeNull();
     expect(await balanceOf(u, account.id)).toBe(100_000 - 300 + 5000 - 200);
   });
 

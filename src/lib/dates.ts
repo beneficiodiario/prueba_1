@@ -54,6 +54,17 @@ export function todayISO(timeZone: string = APP_TIME_ZONE): ISODate {
   return dateInTimeZone(new Date(), timeZone);
 }
 
+export type ClockTime = string; // "HH:MM"
+
+export function isClockTime(value: unknown): value is ClockTime {
+  return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+/** Hora que marca el reloj del dispositivo si en él es el día `iso`; en cualquier otro día no se sabe (null). */
+export function currentTimeOn(iso: ISODate, now: Date = new Date()): ClockTime | null {
+  return toISODate(now) === iso ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : null;
+}
+
 export function isISODate(value: unknown): value is ISODate {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [y, m, d] = value.split("-").map(Number);

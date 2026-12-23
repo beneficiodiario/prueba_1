@@ -52,6 +52,7 @@ const sharedInputSchema = transactionInputSchema.pick({
   kind: true,
   amountCents: true,
   date: true,
+  time: true,
   categoryId: true,
   merchant: true,
   note: true,

@@ -69,7 +69,8 @@ export const sections: LegalSection[] = [
         <H3>Financial data you enter</H3>
         <UL>
           <li>
-            Expenses and income: amount, currency, date, category, merchant, payment method, taxes and any notes you add.
+            Expenses and income: amount, currency, date, time of purchase (if you enter it or it is on the receipt), category,
+            merchant, payment method, taxes and any notes you add.
           </li>
           <li>Categories and budgets you create.</li>
           <li>
@@ -99,7 +100,7 @@ export const sections: LegalSection[] = [
             GPS coordinates and device data.
           </li>
           <li>
-            The text recognised on the receipt and the suggested fields (merchant, amount, date, category), which you check
+            The text recognised on the receipt and the suggested fields (merchant, amount, date, time, category), which you check
             before saving.
           </li>
         </UL>

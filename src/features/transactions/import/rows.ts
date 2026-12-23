@@ -3,7 +3,7 @@ import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
 import { LANGS } from "@/lib/i18n";
 import { directionSource, type ColumnMap, type ColumnRole, type CsvTable, type ImportFormat } from "./detect";
-import { currencyOfAmount, currencyOfTitle, parseCurrency, parseDate, parseKind, parseMethod, parseSignedCents, plainText } from "./values";
+import { currencyOfAmount, currencyOfTitle, parseCurrency, parseDate, parseKind, parseMethod, parseSignedCents, parseTime, plainText } from "./values";
 
 /** Convierte las filas de un CSV en movimientos, con el formato elegido. Módulo puro. */
 
@@ -15,6 +15,7 @@ export interface ImportRow {
   /** Posición en el archivo: identifica la fila en la pantalla. */
   index: number;
   date: string;
+  time: string | null;
   kind: TransactionKind;
   amountCents: number;
   currency: string;
@@ -141,6 +142,7 @@ export function buildRows(
     rows.push({
       index,
       date,
+      time: parseTime(cell("time")),
       ...amount,
       currency,
       merchant: clip(concept, MAX_MERCHANT),

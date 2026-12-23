@@ -127,6 +127,8 @@ GRACIAS POR SU VISITA
 `);
     expect(r.totalCents).toBe(585);
     expect(r.date).toBe("2026-11-03");
+    // Se paga al salir.
+    expect(r.time).toBe("11:47");
     expect(r.merchant).toBe("Empark");
     expect(r.categoryId).toBe("transporte");
     expect(r.taxCents).toBeNull();
@@ -515,6 +517,37 @@ describe("textos adversos", () => {
       analyzeReceiptText(text, { today });
       expect(performance.now() - t0).toBeLessThan(1500);
     }
+  });
+});
+
+describe("hora de la compra", () => {
+  const time = (text: string) => parse(text).time;
+
+  it.each([
+    ["junto a la fecha", "14/11/2026 18:42  OP: 112233", "18:42"],
+    ["con segundos", "14/11/2026 18:42:07", "18:42"],
+    ["antes de la fecha", "9:05 14/11/2026", "09:05"],
+    ["con etiqueta y sin espacio", "FECHA:14/11/2026 HORA:08:14", "08:14"],
+    ["con «h»", "14/11/2026 18h42", "18:42"],
+    ["con «h» detrás", "14/11/2026 18:42h", "18:42"],
+    ["en inglés, por la tarde", "DEC 1, 2026 2:35 PM", "14:35"],
+    ["en inglés, de madrugada", "DEC 1, 2026 12:20 a.m.", "00:20"],
+    ["en la línea de al lado", "14/11/2026\nCAJA 3 18:42", "18:42"],
+    ["lejos de la fecha, con etiqueta", "14/11/2026\nCAFE 1,50\nTOTAL 1,50\nHora: 18:42", "18:42"],
+  ])("%s", (_, text, expected) => expect(time(`BAR PEPE\n${text}\nCAFE 1,50\nTOTAL 1,50`)).toBe(expected));
+
+  it.each([
+    ["no la trae", "14/11/2026"],
+    ["la caja no la sabe", "14/11/2026 00:00"],
+    ["imposible", "14/11/2026 27:80"],
+    ["horario de la tienda junto a la fecha", "HORARIO DE 9:00 A 21:00\n14/11/2026\nABIERTO DESDE LAS 9:00"],
+    ["duración de la estancia", "14/11/2026\nTIEMPO ESTANCIA 1H30"],
+    ["suelta y sin nada que la explique", "14/11/2026\nCAFE 1,50\nTOTAL 1,50\n18:42"],
+    ["de otra fecha", "14/11/2026\nCAFE 1,50\nTOTAL 1,50\nDEVOLUCIONES HASTA 14/12/2026 23:59"],
+  ])("no se inventa: %s", (_, text) => expect(time(`BAR PEPE\n${text}\nCAFE 1,50\nTOTAL 1,50`)).toBeNull());
+
+  it("de una mesa, la de cierre y no la de apertura", () => {
+    expect(time("RESTAURANTE SOL\nFecha 14/11/2026\nApertura 14/11/2026 14:10\nCierre 14/11/2026 15:45\nTOTAL 30,00")).toBe("15:45");
   });
 });
 

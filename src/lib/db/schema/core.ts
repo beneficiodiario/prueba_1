@@ -30,6 +30,8 @@ export interface Transaction {
   currency: string;
   /** Fecha civil "YYYY-MM-DD". */
   date: string;
+  /** Hora de la compra, "HH:MM" (no la de apuntarla). Null si no se sabe; falta en los movimientos anteriores a guardarla. */
+  time?: string | null;
   /** Id de categoría: slug de `DEFAULT_CATEGORIES` o id de una categoría personalizada. */
   categoryId: string;
   merchant: string | null;

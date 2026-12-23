@@ -83,6 +83,7 @@ const fields = (over: Record<string, unknown> = {}) => ({
   amountCents: 1250,
   currency: "EUR",
   date: "2026-11-20",
+  time: "11:20",
   categoryId: "restaurantes",
   merchant: "Bar Pepe",
   paymentMethod: "card" as const,
@@ -230,7 +231,7 @@ describe("tickets: guardado, aislamiento entre usuarios y borrado", () => {
     expect(receipt?.parsed?.totalCents).toBe(1250);
     expect(typeof receipt?.createdAt).toBe("number");
     const tx = await tables.transactions.get(userId, saved.transactionId);
-    expect(tx).toMatchObject({ userId, kind: "expense", amountCents: 1250, receiptId: saved.receiptId, taxCents: 114, paymentMethod: "card" });
+    expect(tx).toMatchObject({ userId, kind: "expense", amountCents: 1250, time: "11:20", receiptId: saved.receiptId, taxCents: 114, paymentMethod: "card" });
     expect(await readStoredFile(receipt!.storageKey)).not.toBeNull();
     expect(await countUserFiles(userId)).toBe(1);
 
@@ -632,6 +633,7 @@ describe("respuesta de la IA", () => {
       {
         merchant: "Bar‮ Pepe\u0000",
         date: "2026-11-02",
+        time: null,
         total: 10,
         tax: null,
         currency: "BTC",
@@ -651,6 +653,7 @@ describe("respuesta de la IA", () => {
       {
         merchant: "MERCADONA, S.A.",
         date: "2027-01-01",
+        time: "25:10",
         total: 23.456,
         tax: 99,
         currency: "eur",
@@ -660,16 +663,16 @@ describe("respuesta de la IA", () => {
       },
       { today: "2026-12-02" },
     );
-    expect(p).toMatchObject({ merchant: "Mercadona", date: null, totalCents: 2346, taxCents: null, currency: "EUR", categoryId: null, paymentMethod: "card" });
+    expect(p).toMatchObject({ merchant: "Mercadona", date: null, time: null, totalCents: 2346, taxCents: null, currency: "EUR", categoryId: null, paymentMethod: "card" });
     expect(p.items).toEqual([{ description: "Leche", amountCents: 120 }]);
   });
 
   it("acepta una respuesta correcta", () => {
     const p = sanitizeAiReceipt(
-      { merchant: "Repsol", date: "2026-11-02", total: 52.43, tax: 9.1, currency: "EUR", category: "combustible", payment_method: null, items: [] },
+      { merchant: "Repsol", date: "2026-11-02", time: "08:14", total: 52.43, tax: 9.1, currency: "EUR", category: "combustible", payment_method: null, items: [] },
       { today: "2026-12-02" },
     );
-    expect(p).toMatchObject({ totalCents: 5243, taxCents: 910, date: "2026-11-02", categoryId: "combustible" });
+    expect(p).toMatchObject({ totalCents: 5243, taxCents: 910, date: "2026-11-02", time: "08:14", categoryId: "combustible" });
     expect(p.confidence).toBeGreaterThan(0.9);
   });
 });

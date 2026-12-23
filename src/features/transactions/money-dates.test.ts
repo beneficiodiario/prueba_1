@@ -3,6 +3,7 @@ import { formatMoney, parseAmountToCents, toCents } from "@/lib/money";
 import {
   addDays,
   addMonths,
+  currentTimeOn,
   APP_TIME_ZONE,
   dateInTimeZone,
   daysBetween,
@@ -120,6 +121,16 @@ describe("fechas en los límites", () => {
     expect(isISODate("2024-02-29")).toBe(true);
     expect(isISODate("2026-13-01")).toBe(false);
     expect(isISODate("0099-01-01")).toBe(false);
+  });
+});
+
+describe("hora propuesta al apuntar", () => {
+  it("es la del reloj solo si en él es ese día; de otro día no se sabe", () => {
+    const now = new Date(2026, 2, 9, 8, 5);
+    expect(currentTimeOn("2026-03-09", now)).toBe("08:05");
+    expect(currentTimeOn("2026-03-08", now)).toBeNull();
+    // En Canarias aún es el 9 cuando en Madrid ya es el 10: se deja sin hora.
+    expect(currentTimeOn("2026-03-10", new Date(2026, 2, 9, 23, 30))).toBeNull();
   });
 });
 

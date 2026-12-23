@@ -26,13 +26,14 @@ import { AccountSelect } from "@/features/accounts/components/account-select";
 import { createSharedTransactionAction, deleteSharedTransactionAction, updateSharedTransactionAction } from "@/features/accounts/sharing-actions";
 import { PAYMENT_METHODS, categoryName, findCategory, paymentMethodName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
-import { addDays, todayISO } from "@/lib/dates";
+import { addDays, currentTimeOn, todayISO } from "@/lib/dates";
 import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
 import { SUPPORTED_CURRENCIES, currencyName, formatMoney } from "@/lib/money";
 import { createTransactionAction, deleteTransactionAction, restoreTransactionAction, updateTransactionAction } from "../actions";
 import type { TransactionDTO } from "../types";
 import { CategoryPicker } from "./category-picker";
 import { ReceiptViewer } from "./receipt-viewer";
+import { PurchaseTimeField } from "./time-field";
 
 export interface TransactionFormSheetProps {
   open: boolean;
@@ -102,6 +103,9 @@ function TransactionFormSheetInner({
   const [amountCents, setAmountCents] = useState<number | null>(transaction?.amountCents ?? null);
   const [categoryId, setCategoryId] = useState<string | null>(transaction?.categoryId ?? null);
   const [date, setDate] = useState(transaction?.date ?? todayISO());
+  // Hora puesta a mano o ya guardada. Sin ella, a un movimiento nuevo de hoy se le propone la de ahora.
+  const [chosenTime, setChosenTime] = useState<string | null>(transaction ? (transaction.time ?? "") : null);
+  const [openedAt] = useState(() => new Date());
   const [merchant, setMerchant] = useState(transaction?.merchant ?? "");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(transaction?.paymentMethod ?? null);
   const [initialAccount] = useState(() =>
@@ -127,6 +131,7 @@ function TransactionFormSheetInner({
   const yesterday = addDays(today, -1);
   const kindCategories = useMemo(() => categories.filter((c) => c.kind === kind), [categories, kind]);
   const isExpense = kind === "expense";
+  const time = chosenTime ?? currentTimeOn(date, openedAt) ?? "";
   const ids = { amount: `${formId}-amount`, category: `${formId}-category-error`, date: `${formId}-date` };
 
   const clearError = (key: string) =>
@@ -169,6 +174,7 @@ function TransactionFormSheetInner({
       amountCents,
       currency,
       date,
+      time: isExpense || editing ? time || null : null,
       categoryId,
       accountId,
       merchant: merchant.trim() || null,
@@ -375,6 +381,18 @@ function TransactionFormSheetInner({
             </div>
             {errors.date && <FieldError>{errors.date}</FieldError>}
           </div>
+
+          {isExpense && (
+            <PurchaseTimeField
+              value={time}
+              onChange={(value) => {
+                setChosenTime(value);
+                clearError("time");
+              }}
+              emptyHint={t("Opcional", "Optional")}
+              error={errors.time}
+            />
+          )}
 
           <Field label={isExpense ? t("Comercio", "Merchant") : t("Origen", "Source")} error={errors.merchant}>
             <Input

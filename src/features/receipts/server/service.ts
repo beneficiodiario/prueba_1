@@ -161,6 +161,7 @@ export async function saveScannedReceipt(userId: string, image: Uint8Array, rawF
         amountCents: fields.amountCents,
         currency: fields.currency,
         date: fields.date,
+        time: fields.time ?? null,
         categoryId: fields.categoryId,
         accountId: fields.accountId ?? null,
         merchant: fields.merchant ?? null,

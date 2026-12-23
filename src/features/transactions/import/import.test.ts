@@ -322,7 +322,7 @@ describe("archivos enormes", () => {
 describe("CSV exportado por Velora", () => {
   const custom = { id: "c1", userId: "u1", kind: "expense" as const, name: "Gimnasio", icon: "dumbbell", color: "#00b4d8", createdAt: 1 };
   const original = [
-    tx({ id: "a", amountCents: 123456, date: "2026-12-03", categoryId: "supermercado", merchant: 'Súper "Ñ"; barrio', note: "=1+1", paymentMethod: "direct_debit", taxCents: 2100, accountId: "acc" }),
+    tx({ id: "a", amountCents: 123456, date: "2026-12-03", categoryId: "supermercado", merchant: 'Súper "Ñ"; barrio', note: "=1+1", paymentMethod: "direct_debit", taxCents: 2100, accountId: "acc", time: "09:05" }),
     tx({ id: "b", kind: "income", amountCents: 5, date: "2026-12-02", categoryId: "nomina", note: "línea 1" }),
     tx({ id: "c", amountCents: 1500, currency: "JPY", date: "2026-02-28", categoryId: "c1", merchant: "-Oferta", paymentMethod: "bizum" }),
   ];
@@ -333,14 +333,21 @@ describe("CSV exportado por Velora", () => {
     const { rows, issues } = buildRows(table, format, { currency: "EUR", categories: mergeCategories([custom]) });
     expect(issues).toEqual([]);
     expect(
-      rows.map(({ kind, amountCents, currency, date, categoryId, merchant, note, paymentMethod, taxCents, account }) => ({
-        kind, amountCents, currency, date, categoryId, merchant, note, paymentMethod, taxCents, account,
+      rows.map(({ kind, amountCents, currency, date, time, categoryId, merchant, note, paymentMethod, taxCents, account }) => ({
+        kind, amountCents, currency, date, time, categoryId, merchant, note, paymentMethod, taxCents, account,
       })),
     ).toEqual(
-      original.map(({ kind, amountCents, currency, date, categoryId, merchant, note, paymentMethod, taxCents, accountId }) => ({
-        kind, amountCents, currency, date, categoryId, merchant, note, paymentMethod, taxCents, account: accountId ? "Nómina" : "",
+      original.map(({ kind, amountCents, currency, date, time, categoryId, merchant, note, paymentMethod, taxCents, accountId }) => ({
+        kind, amountCents, currency, date, time: time ?? null, categoryId, merchant, note, paymentMethod, taxCents, account: accountId ? "Nómina" : "",
       })),
     );
+  });
+
+  it("la hora solo sale de una columna propia: la que va pegada a la fecha puede ser la del apunte del banco", () => {
+    const own = movements("Fecha;Hora;Concepto;Importe\n01/12/2026;9:05:33;Bar;-1,50\n02/12/2026;;Bar;-1,50\n03/12/2026;ayer;Bar;-1,50");
+    expect(own.rows.map((r) => r.time)).toEqual(["09:05", null, null]);
+    const joined = movements("Fecha;Concepto;Importe\n01/12/2026 00:00;Bar;-1,50\n02/12/2026 10:22;Bar;-1,50");
+    expect(joined.rows.map((r) => [r.date, r.time])).toEqual([["2026-12-01", null], ["2026-12-02", null]]);
   });
 
   it("reconoce la cuenta aunque su nombre lleve el apóstrofo de las fórmulas", () => {
