@@ -78,7 +78,10 @@ Los avisos necesitan la versión 1.2 de la app (`versionCode` 3) o posterior: va
 
 ## Avisos de administrador
 
-**Ajustes → Avisos → Enviar un aviso a todos** (solo la ven los correos de `PUSH_ADMIN_EMAILS`, con el correo verificado). Pide el texto en español y en inglés, la pantalla que abre y a quién va: todos, web o Android. Para avisar de una versión nueva de la app, elige **Android** y **Google Play**. **Probar en mis dispositivos** lo envía solo a los tuyos.
+**Ajustes → Avisos → Panel de administrador**. Solo lo ven los correos de `PUSH_ADMIN_EMAILS`, con la sesión iniciada y el correo verificado; para los demás la página no existe, y el servidor lo vuelve a comprobar en cada envío.
+
+- **Probar un aviso**: el texto que quieras, a uno o a todos tus dispositivos. Hasta 20 por hora. No llega a nadie más.
+- **Enviar un aviso a todos**: pide el texto en español y en inglés, la pantalla que abre y a quién va: todos, web o Android. Para avisar de una versión nueva de la app, elige **Android** y **Google Play**. **Probar en mis dispositivos** lo envía solo a los tuyos.
 
 Es para novedades de Velora. La Política de privacidad promete que nunca se usan para promocionar a otras empresas: hacerlo exigiría pedir otro consentimiento.
 

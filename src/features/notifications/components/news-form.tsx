@@ -58,7 +58,7 @@ export function NewsForm({ counts }: { counts: { web: number; android: number } 
     >
       {(["Es", "En"] as const).map((lang) => (
         <Card key={lang} className="flex flex-col gap-4">
-          <h2 className="text-[15px] font-semibold text-fg">{lang === "Es" ? t("En español", "In Spanish") : t("En inglés", "In English")}</h2>
+          <h3 className="text-[15px] font-semibold text-fg">{lang === "Es" ? t("En español", "In Spanish") : t("En inglés", "In English")}</h3>
           <Field label={t("Título", "Title")} error={errors[`title${lang}`]} hint={`${texts[`title${lang}`].length}/${NEWS_TITLE_MAX}`}>
             <Input lang={lang.toLowerCase()} maxLength={NEWS_TITLE_MAX} autoComplete="off" {...field(`title${lang}`)} />
           </Field>
@@ -91,8 +91,8 @@ export function NewsForm({ counts }: { counts: { web: number; android: number } 
         />
         <p className="text-sm text-fg-muted">
           {t(
-            `${reach === 1 ? "Hasta 1 dispositivo" : `Hasta ${reach} dispositivos`}. Quien haya apagado «Novedades de Velora» no lo recibe.`,
-            `${reach === 1 ? "Up to 1 device" : `Up to ${reach} devices`}. People who turned off “Velora news” won’t get it.`,
+            `${reach === 1 ? "Hasta 1 dispositivo" : `Hasta ${reach} dispositivos`}.`,
+            `${reach === 1 ? "Up to 1 device" : `Up to ${reach} devices`}.`,
           )}
         </p>
       </div>

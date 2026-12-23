@@ -18,7 +18,7 @@ vi.mock("./devices", async (original) => {
 });
 vi.mock("./config", () => ({ vapidKeys: () => ({}), firebaseAccount: () => ({}), pushEnabled: () => true }));
 
-import { countDevices, sendNews } from "./broadcast";
+import { countDevices, sendAdminTest, sendNews } from "./broadcast";
 
 const news = (extra: object = {}) => ({
   id: randomUUID(), titleEs: "Versión nueva", bodyEs: "Ya puedes importar tu extracto.", titleEn: "New version", bodyEn: "You can now import your statement.",
@@ -73,6 +73,22 @@ describe("avisos de los administradores", () => {
     await expect(sendNews(ana, news({ titleEs: " " }), "send")).rejects.toMatchObject({ status: 400, fieldErrors: { titleEs: expect.any(String) } });
     await expect(sendNews(ana, news({ bodyEn: "x".repeat(NEWS_BODY_MAX + 1) }), "send")).rejects.toMatchObject({ status: 400 });
     await expect(sendNews(ana, news({ target: "https://malo.com" }), "send")).rejects.toMatchObject({ status: 400 });
+    expect(sent).toEqual([]);
+  });
+
+  it("la prueba lleva el texto tal cual, a todos sus dispositivos o al elegido", async () => {
+    expect(await sendAdminTest(ana, { deviceId: null, title: "", body: "Gasto 5€ pan" })).toEqual({ sent: 2, total: 2 });
+    expect(sent.map((s) => s.message)).toEqual([expect.objectContaining({ title: "Velora", body: "Gasto 5€ pan" }), expect.objectContaining({ body: "Gasto 5€ pan" })]);
+    sent.length = 0;
+    const phone = await android(ana);
+    expect(await sendAdminTest(ana, { deviceId: phone.id, title: "Hola", body: "Prueba" })).toEqual({ sent: 1, total: 1 });
+    expect(sent).toMatchObject([{ channel: "android", message: { title: "Hola" } }]);
+  });
+
+  it("la prueba no llega nunca al dispositivo de otra persona, ni sale vacía", async () => {
+    const other = await web(luis, "en");
+    await expect(sendAdminTest(ana, { deviceId: other.id, title: "", body: "Prueba" })).rejects.toMatchObject({ status: 400 });
+    await expect(sendAdminTest(ana, { deviceId: null, title: "", body: " " })).rejects.toMatchObject({ status: 400, fieldErrors: { body: expect.any(String) } });
     expect(sent).toEqual([]);
   });
 });

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { kv, tables } from "@/lib/db";
 import type { PushDevice } from "@/lib/db/schema";
 import type { Lang } from "@/lib/i18n";
+import { routes } from "@/lib/site";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { NEWS_BODY_MAX, NEWS_TARGETS, NEWS_TITLE_MAX, type NewsAudience } from "./catalog";
@@ -39,6 +40,24 @@ export interface NewsReport {
 }
 
 const inAudience = (audience: NewsAudience) => (device: PushDevice) => audience === "all" || device.channel === audience;
+
+const testSchema = z.object({
+  /** Uno de sus dispositivos, o null para todos. */
+  deviceId: z.string().max(64).nullable(),
+  title: z.string().trim().max(NEWS_TITLE_MAX, { error: () => tr(`Como máximo ${NEWS_TITLE_MAX} caracteres.`, `${NEWS_TITLE_MAX} characters at most.`) }),
+  body: text(NEWS_BODY_MAX),
+});
+
+/** Aviso de prueba con el texto que quiera, solo a los dispositivos de quien lo pide. `total`: a cuántos se ha intentado. */
+export async function sendAdminTest(adminId: string, input: unknown): Promise<{ sent: number; total: number }> {
+  const { deviceId, title, body } = parseOrThrow(testSchema, input);
+  const devices = (await tables.pushDevices.all(adminId)).filter((device) => deviceId === null || device.id === deviceId);
+  if (devices.length === 0) {
+    throw new ApiError(400, tr("Ese dispositivo ya no tiene los avisos activados.", "That device no longer has notifications turned on."));
+  }
+  const { sent } = await sendToDevices(adminId, devices, () => ({ title: title || "Velora", body, url: routes.app, tag: "test" }));
+  return { sent, total: devices.length };
+}
 
 /** Cuántos dispositivos hay de cada clase, para saber a cuántos llega antes de enviar. */
 export async function countDevices(): Promise<{ web: number; android: number }> {
