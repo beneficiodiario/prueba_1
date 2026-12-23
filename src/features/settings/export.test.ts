@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { createTestUser, setupTestDb, tables } from "@/test/db";
-import type { Transaction } from "@/lib/db/schema";
+import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
+import { DAILY_KEY, userKey } from "@/lib/db";
+import type { DailyState, Transaction } from "@/lib/db/schema";
 import { updateUserSettings } from "@/server/settings";
 import { createTransaction } from "@/server/transactions";
 import { site } from "@/lib/site";
@@ -312,5 +313,37 @@ describe("exportación JSON (con base de datos)", () => {
     const csv = buildTransactionsCsv(data.transactions, data.categories);
     expect(csv).toContain("Mercadona");
     expect(csv).not.toContain("SECRETO-LUIS");
+  });
+
+  it("las metas diarias salen con su texto, en el idioma y la moneda de la persona", async () => {
+    const eva = await createTestUser({ name: "Eva" });
+    await updateUserSettings(eva, { baseCurrency: "EUR" });
+    const source = await collectUserData(eva);
+    const options = { generatedAt: new Date("2026-12-02T09:00:00Z"), baseUrl: "https://caudal.example", appName: site.name };
+    expect(buildExportJson(source, options).daily).toBeNull();
+
+    const at = Date.UTC(2026, 11, 1, 8);
+    await kv.set(userKey(eva, DAILY_KEY), {
+      xp: 45,
+      lastDay: "2026-12-02",
+      streak: 2,
+      seed: 9,
+      seen: [0],
+      personal: [{ goal: "menos-10-antes-12", weekdays: [1, 2], from: "2026-12-01" }],
+      days: [
+        { date: "2026-12-01", entered: true, velora: 0, closedAt: at, veloraMet: true, personal: { goal: "menos-10-antes-12", met: false } },
+        { date: "2026-12-02", entered: true, velora: null },
+      ],
+      createdAt: at,
+      updatedAt: at,
+    } satisfies DailyState);
+
+    const { daily } = buildExportJson(await collectUserData(eva), { ...options, lang: "es" });
+    expect(daily).toMatchObject({ experience: 45, level: 1, streak: 2, createdAt: "2026-12-01T08:00:00.000Z" });
+    expect(daily?.personalGoals[0].text).toMatch(/^Menos de 10\s€ antes de las 12:00$/);
+    expect(daily?.days[0]).toMatchObject({ veloraGoalMet: true, personalGoalMet: false, closedAt: "2026-12-01T08:00:00.000Z" });
+    expect(daily?.days[0].veloraGoal).toMatch(/^No pases de 12\s€ después de las 17:00 y no hagas más de una compra$/);
+    expect(daily?.days[1]).toMatchObject({ veloraGoal: null, veloraGoalMet: null, closedAt: null });
+    expect(buildExportJson(await collectUserData(eva), { ...options, lang: "en" }).daily?.pastVeloraGoals[0]).toContain(" and make no more than one purchase");
   });
 });

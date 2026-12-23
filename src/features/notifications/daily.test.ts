@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Category } from "@/lib/categories";
 import { addDays } from "@/lib/dates";
-import type { PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
+import { DAILY_KEY, PUSH_STATE_KEY, userKey } from "@/lib/db";
+import type { DailyState, PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
 import type { BudgetWithProgress } from "@/features/transactions/queries";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
 import type { PushMessage } from "./messages";
@@ -19,7 +20,7 @@ vi.mock("./send", () => ({
   }),
 }));
 
-import { budgetAlerts, dueReminder, runDailyNotifications, secondsLeftToday } from "./daily";
+import { budgetAlerts, dueReminder, pendingGoals, runDailyNotifications, secondsLeftToday } from "./daily";
 
 const TODAY = "2026-12-22";
 const at = (day: string) => new Date(`${day}T12:00:00+01:00`).getTime();
@@ -43,6 +44,9 @@ const spend = (amountCents: number, date = TODAY, extra: Partial<Transaction> = 
     id: randomUUID(), userId: ana, kind: "expense", amountCents, currency: "EUR", date, categoryId: "supermercado", merchant: null, note: null,
     paymentMethod: null, taxCents: null, receiptId: null, createdAt: at(date), updatedAt: at(date), ...extra,
   } as Transaction);
+
+/** Como si la última revisión hubiera sido otro día, para poder repetirla. */
+const setLastReview = (lastDay: string) => kv.set(userKey(ana, PUSH_STATE_KEY), { lastDay } satisfies PushState);
 
 const titles = () => sent.map((s) => s.message.title);
 const run = async (day = TODAY) => {
@@ -190,6 +194,42 @@ describe("recordatorio", () => {
     await tables.sharedWithMe.put(ana, { id: "s1", ownerId: "x", accountId: "y", ownerName: "Luis", createdAt: 1 } as never);
     await run(addDays(TODAY, 7));
     expect(titles()).toEqual([]);
+  });
+});
+
+describe("cerrar el día de ayer", () => {
+  const daily = (lastDay: string, personal: DailyState["personal"] = []) =>
+    kv.set(userKey(ana, DAILY_KEY), { xp: 10, lastDay, streak: 1, seed: 1, seen: [], personal, days: [], createdAt: 1, updatedAt: 1 } satisfies DailyState);
+
+  it("avisa a quien usa las metas y aún no ha entrado hoy; los demás no reciben nada", async () => {
+    await run();
+    expect(titles()).toEqual([]);
+    await setLastReview("2026-12-20");
+    await daily(TODAY);
+    await run();
+    expect(titles()).toEqual([]);
+    await setLastReview("2026-12-20");
+    await daily("2026-12-21");
+    await run();
+    expect(sent.map((s) => s.message)).toMatchObject([{ title: "Cierra el día de ayer", body: "Tienes una meta nueva esperándote.", url: "/app", tag: "daily" }]);
+  });
+
+  it("cuenta también la suya, si ese día no descansa", () => {
+    const state = (weekdays: number[]) => ({ lastDay: "2026-12-21", personal: [{ goal: "cafe-uno", weekdays, from: "2026-12-01" }] }) as unknown as DailyState;
+    // 2026-12-22 es martes.
+    expect(pendingGoals(state([2]), TODAY)).toBe(2);
+    expect(pendingGoals(state([1, 3]), TODAY)).toBe(1);
+    expect(pendingGoals(null, TODAY)).toBeNull();
+  });
+
+  it("tres seguidos sin entrar y se calla", async () => {
+    await daily("2026-12-22");
+    const received: string[][] = [];
+    for (const day of ["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"]) {
+      await run(day);
+      received.push(titles().filter((t) => t === "Cierra el día de ayer"));
+    }
+    expect(received.map((r) => r.length)).toEqual([1, 1, 1, 0, 0]);
   });
 });
 

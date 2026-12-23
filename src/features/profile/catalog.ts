@@ -6,8 +6,8 @@
  *    así se pueden enseñar en el perfil público sin revelar nada de dinero.
  *  - Un marco conseguido se queda para siempre, aunque después se borren datos o pase la fecha.
  *  - La tienda de pago aún no cobra: sus marcos se enseñan como "Próximamente".
- *  - Mientras `FRAME_UNLOCKS_OPEN` sea false, solo se pueden usar los marcos gratis: todos los
- *    demás (hitos, eventos, regalos y tienda) se enseñan como "Próximamente".
+ *  - Mientras `FRAME_UNLOCKS_OPEN` sea false, solo se pueden usar los marcos gratis y los de nivel
+ *    (`src/features/daily`): los demás (hitos, eventos, regalos y tienda) se enseñan como "Próximamente".
  */
 
 import { translator, type Lang } from "@/lib/i18n";
@@ -36,10 +36,12 @@ export interface Milestone {
   frameId: FrameId;
 }
 
-export type FrameGroup = "gratis" | "hito" | "evento" | "regalo" | "tienda";
+export type FrameGroup = "gratis" | "nivel" | "hito" | "evento" | "regalo" | "tienda";
 
 export type FrameUnlock =
   | { type: "free" }
+  /** Al llegar a ese nivel en «Tu día». */
+  | { type: "level"; level: number }
   | { type: "milestone"; milestoneId: string }
   /** Se puede conseguir entre esas fechas ("MM-DD", inclusivas; puede cruzar el año). */
   | { type: "season"; from: string; to: string }
@@ -51,6 +53,9 @@ export type FrameId =
   | "cian"
   | "oceano"
   | "punteado"
+  | "marea"
+  | "oleaje"
+  | "caudal"
   | "primer-paso"
   | "cazatickets"
   | "constante"
@@ -85,6 +90,9 @@ export const FRAMES: readonly Frame[] = [
   { id: "cian", name: "Aro BeneficioDiario", group: "gratis", unlock: { type: "free" }, nameEn: "BeneficioDiario ring" },
   { id: "oceano", name: "Océano", group: "gratis", unlock: { type: "free" }, nameEn: "Ocean" },
   { id: "punteado", name: "Punteado", group: "gratis", unlock: { type: "free" }, nameEn: "Dotted" },
+  { id: "marea", name: "Marea", group: "nivel", unlock: { type: "level", level: 5 }, nameEn: "Tide" },
+  { id: "oleaje", name: "Oleaje", group: "nivel", unlock: { type: "level", level: 10 }, nameEn: "Swell" },
+  { id: "caudal", name: "Caudal", group: "nivel", unlock: { type: "level", level: 20 }, nameEn: "Current" },
   { id: "primer-paso", name: "Primer paso", group: "hito", unlock: { type: "milestone", milestoneId: "primer-movimiento" }, nameEn: "First step" },
   { id: "cazatickets", name: "Cazatickets", group: "hito", unlock: { type: "milestone", milestoneId: "diez-tickets" }, nameEn: "Receipt hunter" },
   { id: "constante", name: "Constancia", group: "hito", unlock: { type: "milestone", milestoneId: "treinta-dias" }, nameEn: "Consistency" },
@@ -108,6 +116,7 @@ export const FRAMES: readonly Frame[] = [
 
 export const FRAME_GROUPS: readonly { id: FrameGroup; title: string; hint: string; titleEn: string; hintEn: string }[] = [
   { id: "gratis", title: "Gratis", hint: "Disponibles desde el primer día.", titleEn: "Free", hintEn: "Available from day one." },
+  { id: "nivel", title: "Por nivel", hint: "Se consiguen subiendo de nivel al cerrar cada día, en el inicio.", titleEn: "Level frames", hintEn: "Earn them by levelling up as you close each day, on the home screen." },
   { id: "hito", title: "Por hitos", hint: "Se consiguen usando la app e invitando.", titleEn: "Milestone frames", hintEn: "Earn them by using the app and inviting people." },
   { id: "evento", title: "Eventos", hint: "Solo se pueden conseguir en sus fechas; luego son tuyos.", titleEn: "Events", hintEn: "Only available on certain dates; after that, they’re yours." },
   { id: "regalo", title: "Regalos", hint: "Los entrega BeneficioDiario.", titleEn: "Gifts", hintEn: "Given out by BeneficioDiario." },
@@ -220,7 +229,7 @@ export const MILESTONES: readonly Milestone[] = [
 export const DEFAULT_FRAME: FrameId = "cian";
 
 /**
- * Lanzamiento de los marcos que se consiguen (hitos, eventos, regalos). Con false todos salen como
+ * Lanzamiento de los marcos de hitos, eventos y regalos. Los de nivel no dependen de esto. Con false todos salen como
  * "Próximamente" y nadie puede ponérselos ni reclamarlos, aunque ya los tenga guardados: lo
  * conseguido no se borra y vuelve a estar disponible al pasarlo a true.
  */
@@ -271,6 +280,7 @@ export function frameState(
   open: boolean = FRAME_UNLOCKS_OPEN,
 ): FrameState {
   if (frame.unlock.type === "free") return "disponible";
+  if (frame.unlock.type === "level") return unlocked.has(frame.id) ? "disponible" : "bloqueado";
   if (!open || frame.unlock.type === "shop") return "proximamente";
   if (unlocked.has(frame.id)) return "disponible";
   if (frame.unlock.type === "season" && isSeasonOpen(frame.unlock, today)) return "reclamable";
@@ -279,5 +289,6 @@ export function frameState(
 
 /** Marco que se enseña: el guardado si hoy se puede usar; si no, el de por defecto (lo guardado no se toca). */
 export function shownFrame(id: FrameId, open: boolean = FRAME_UNLOCKS_OPEN): FrameId {
-  return open || findFrame(id)?.unlock.type === "free" ? id : DEFAULT_FRAME;
+  const type = findFrame(id)?.unlock.type;
+  return open || type === "free" || type === "level" ? id : DEFAULT_FRAME;
 }

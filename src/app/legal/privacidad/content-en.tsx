@@ -129,6 +129,21 @@ export const sections: LegalSection[] = [
             this.
           </li>
         </UL>
+        <H3>Streak, experience and daily goals</H3>
+        <UL>
+          <li>
+            If you use them: your experience and your streak, the days you came in, the goals you choose, the ones you have been
+            given and whether you met them. They are calculated from the transactions, accounts and budgets you already store. They do not
+            appear on your public profile, except for the frame you are wearing.
+          </li>
+          <li>
+            To know what time you add a purchase we use the approximate time zone of your connection. We do not store it.
+          </li>
+          <li>
+            We count how many times each goal is met overall, without storing by whom, in order to withdraw the ones that do not
+            work.
+          </li>
+        </UL>
         <H3>Preferences</H3>
         <UL>
           <li>
@@ -282,6 +297,11 @@ export const sections: LegalSection[] = [
             [
               "Personalise your profile (name, photo and frames) and calculate your milestones.",
               "Profile data and profile photo; usage counts, without amounts",
+              "Performance of the contract (art. 6(1)(b))",
+            ],
+            [
+              "Calculate your streak, your experience and your daily goals, if you use them.",
+              "Transactions, accounts and budgets you already store; days you come in; goals chosen and met",
               "Performance of the contract (art. 6(1)(b))",
             ],
             [
@@ -499,6 +519,10 @@ export const sections: LegalSection[] = [
             disappears from both accounts: whoever invited you no longer counts you, and the people you invited are no longer
             recorded as invited by you. Frames that other people have already unlocked thanks to it are kept, without any of
             your data.
+          </li>
+          <li>
+            <strong>Streak, experience and daily goals</strong>: for as long as you keep the account. Of the detail of each day,
+            only the last 14 are kept.
           </li>
           <li>
             <strong>Shared accounts</strong>: the account belongs to whoever created it. If they delete it, or delete their

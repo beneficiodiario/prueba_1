@@ -203,7 +203,7 @@ async function canClaimInvite(userId: string, memberSince: string | null): Promi
 }
 
 /** Añade marcos conseguidos (nunca quita). Devuelve el perfil guardado. */
-async function persistUnlocked(userId: string, frames: FrameId[]): Promise<StoredProfile> {
+export async function unlockFrames(userId: string, frames: FrameId[]): Promise<StoredProfile> {
   return withProfileLock(userId, async () => {
     const fresh = await ensureProfileLocked(userId);
     const missing = frames.filter((f) => !fresh.unlocked.includes(f));
@@ -219,7 +219,7 @@ export async function getProfileOverview(userId: string, account: { name: string
   let profile = await ensureProfile(userId, stored);
   const reached = reachedMilestones(metrics).map((m) => m.frameId);
   const newlyUnlocked = reached.filter((f) => !profile.unlocked.includes(f));
-  if (newlyUnlocked.length > 0) profile = await persistUnlocked(userId, newlyUnlocked);
+  if (newlyUnlocked.length > 0) profile = await unlockFrames(userId, newlyUnlocked);
 
   const unlocked = new Set<string>(profile.unlocked);
   const today = todayISO();
@@ -372,7 +372,7 @@ export async function claimFrame(userId: string, frameId: FrameId): Promise<void
   if (frame.unlock.type !== "season") throw new ApiError(400, tr("Ese marco no se puede reclamar.", "That frame can’t be claimed."));
   if (!FRAME_UNLOCKS_OPEN) throw new ApiError(409, tr("Este marco aún no está disponible. Próximamente.", "This frame isn’t available yet. Coming soon."));
   if (!isSeasonOpen(frame.unlock, todayISO())) throw new ApiError(409, tr("Este evento no está abierto ahora. Vuelve en sus fechas.", "This event isn’t open right now. Come back when it is."));
-  await persistUnlocked(userId, [frame.id]);
+  await unlockFrames(userId, [frame.id]);
 }
 
 /** Dueño y perfil de una dirección pública, solo si el perfil es público y la dirección sigue siendo suya. */

@@ -6,11 +6,14 @@ import { CategoryIcon } from "@/components/category-icon";
 import { colorAt } from "@/components/charts";
 import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/ui";
 import { CashflowBars, CategoryDonut } from "@/features/dashboard/charts";
+import { DailyCard } from "@/features/daily/components/daily-card";
+import { requestTimeZone } from "@/features/daily/server/time-zone";
 import { DashboardHero, type HeroCell } from "@/features/dashboard/hero";
 import { HomePager } from "@/features/dashboard/home-pager";
 import { startDashboardMovements } from "@/features/dashboard/movements";
 import { NetWorthPanel } from "@/features/dashboard/net-worth-panel";
 import { SharedAccountsList } from "@/features/accounts/components/shared-accounts-list";
+import { toAccountOption } from "@/features/accounts/calc";
 import type { AccountsOverview } from "@/features/accounts/service";
 import { listSharedAccounts } from "@/features/accounts/sharing";
 import { AssetLogo } from "@/features/investments/components/bits";
@@ -87,7 +90,7 @@ export default async function DashboardPage() {
   const today = todayISO();
   const m = movementBlocks(currency, today);
 
-  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, linkSlot, cardCount, hasExpense, session] = await Promise.all([
+  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, linkSlot, cardCount, hasExpense, daily, session] = await Promise.all([
     safe(m.cashflow, {
       incomeCents: 0,
       expenseCents: 0,
@@ -111,6 +114,7 @@ export default async function DashboardPage() {
     safe(getSlotView(user.id), null),
     COLLECTION_ENABLED ? safe(tables.cards.count(user.id), 0) : 0,
     safe(m.hasExpense, false),
+    safe(requestTimeZone().then(m.daily), null),
     getSession(),
   ]);
 
@@ -350,6 +354,8 @@ export default async function DashboardPage() {
       </header>
 
       {guide === "start" || guide === "progress" ? <FirstSteps view={guide} steps={steps} /> : null}
+
+      {starting || !daily ? null : <DailyCard view={daily} categories={categories} accounts={accounts.map(toAccountOption)} currency={currency} name={user.name} />}
 
       {starting ? null : (
         <>

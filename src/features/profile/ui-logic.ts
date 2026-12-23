@@ -188,6 +188,13 @@ export function frameHowTo(
   switch (unlock.type) {
     case "free":
       return t("Gratis para todo el mundo.", "Free for everyone.");
+    case "level":
+      return state === "disponible"
+        ? t(`Conseguido al llegar al nivel ${unlock.level}.`, `Earned by reaching level ${unlock.level}.`)
+        : t(
+            `Llega al nivel ${unlock.level}. Subes cerrando cada día y cumpliendo metas, en el inicio.`,
+            `Reach level ${unlock.level}. You level up by closing each day and meeting goals, on the home screen.`,
+          );
     case "milestone": {
       const m = MILESTONES.find((p) => p.id === unlock.milestoneId);
       if (!m) return t("Se consigue al completar un hito.", "Earned by completing a milestone.");

@@ -188,8 +188,8 @@ export const sections: LegalSection[] = [
             “Cancellation and termination” apply.
           </li>
           <li>
-            <strong>Frames and rewards.</strong> Frames and other rewards (for milestones, events, gifts or invitations) are
-            decorative elements of the application: they have no monetary value, cannot be exchanged for money or transferred
+            <strong>Frames and rewards.</strong> Experience, levels, frames and other rewards (for levels, milestones, events,
+            gifts or invitations) are decorative elements of the application: they have no monetary value, cannot be exchanged for money or transferred
             to another account, and their catalogue, design and the conditions for obtaining them may change or be withdrawn.
             Event frames can only be obtained on their dates.
           </li>

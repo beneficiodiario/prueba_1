@@ -178,8 +178,8 @@ const sections: LegalSection[] = [
             lo revisemos: escríbenos a <LegalEmail /> si crees que es un error. Si se repite o es grave, se aplica lo previsto en «Baja y terminación».
           </li>
           <li>
-            <strong>Marcos y recompensas.</strong> Los marcos y demás recompensas (por hitos, eventos, regalos o
-            invitaciones) son elementos decorativos de la aplicación: no tienen valor económico, no se pueden canjear por
+            <strong>Marcos y recompensas.</strong> La experiencia, los niveles, los marcos y demás recompensas (por nivel, hitos,
+            eventos, regalos o invitaciones) son elementos decorativos de la aplicación: no tienen valor económico, no se pueden canjear por
             dinero ni transferir a otra cuenta, y su catálogo, su diseño y las condiciones para conseguirlos pueden
             cambiar o retirarse. Los marcos de evento solo se pueden conseguir en sus fechas.
           </li>

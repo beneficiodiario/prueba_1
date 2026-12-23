@@ -144,6 +144,21 @@ const sections: LegalSection[] = [
             almacenamiento del navegador para ello.
           </li>
         </UL>
+        <H3>Racha, experiencia y metas diarias</H3>
+        <UL>
+          <li>
+            Si las usas: tu experiencia y tu racha, los días que has entrado, las metas que eliges, las que te han salido y
+            si las has cumplido. Se calculan con los movimientos, las cuentas y los presupuestos que ya guardas. No aparecen en tu
+            perfil público, salvo el marco que lleves puesto.
+          </li>
+          <li>
+            Para saber a qué hora apuntas una compra usamos la zona horaria aproximada de tu conexión. No la guardamos.
+          </li>
+          <li>
+            Contamos cuántas veces se consigue cada meta en total, sin guardar de quién, para retirar las que no
+            funcionan.
+          </li>
+        </UL>
         <H3>Preferencias</H3>
         <UL>
           <li>
@@ -298,6 +313,11 @@ const sections: LegalSection[] = [
             [
               "Personalizar tu perfil (nombre, foto y marcos) y calcular tus hitos.",
               "Datos del perfil y foto de perfil; recuentos de uso, sin importes",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Calcular tu racha, tu experiencia y tus metas diarias, si las usas.",
+              "Movimientos, cuentas y presupuestos que ya guardas; días en los que entras; metas elegidas y cumplidas",
               "Ejecución del contrato (art. 6.1.b)",
             ],
             [
@@ -519,6 +539,10 @@ const sections: LegalSection[] = [
             las dos cuentas: quien te invitó deja de contarte y las personas a las que invitaste dejan de constar como
             invitadas por ti. Los marcos que otras personas ya hayan conseguido gracias a ello se conservan, sin ningún
             dato tuyo.
+          </li>
+          <li>
+            <strong>Racha, experiencia y metas diarias</strong>: mientras mantengas la cuenta. Del detalle de cada día solo se
+            conservan los 14 últimos.
           </li>
           <li>
             <strong>Cuentas compartidas</strong>: la cuenta pertenece a quien la creó. Si la elimina, o borra su cuenta de
