@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T14:40:08.769Z",
+  "updatedAt": "2026-12-24T14:40:27.988Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
@@ -42,117 +42,117 @@
       "tags": []
     },
     {
-      "id": "una-investigacion-de-anthropic-revela-el-costo-de-blindar-bi",
+      "id": "narrativas-que-dominaran-2027-y-las-que-moriran-en-el-mercad",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Una investigación de Anthropic revela el costo de blindar Bitcoin contra la cuántica",
-        "en": "Una investigación de Anthropic revela el costo de blindar Bitcoin contra la cuántica"
+        "es": "Narrativas que dominarán 2027 (y las que morirán) en el mercado de Bitcoin",
+        "en": "Narrativas que dominarán 2027 (y las que morirán) en el mercado de Bitcoin"
       },
       "summary": {
-        "es": "Una alternativa diseñada para salvar los fondos podría convertirse en un nuevo \"cuello de botella\" para Bitcoin. La nota Una investigación de Anthropic revela el costo de blindar Bitcoin contra la cuántica se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "Una alternativa diseñada para salvar los fondos podría convertirse en un nuevo \"cuello de botella\" para Bitcoin. La nota Una investigación de Anthropic revela el costo de blindar Bitcoin contra la cuántica se publicó primero en CriptoNoticias - Noticias de…"
+        "es": "En 2027, las tasas de interés, la deuda soberana, la seguridad cuántica y la competencia por el capital darán de qué hablar. La nota Narrativas que dominarán 2027 (y las que morirán) en el mercado de Bitcoin se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "En 2027, las tasas de interés, la deuda soberana, la seguridad cuántica y la competencia por el capital darán de qué hablar. La nota Narrativas que dominarán 2027 (y las que morirán) en el mercado de Bitcoin se publicó primero en CriptoNoticias - Noticias de…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/investigacion-anthropic-revela-costo-blindar-bitcoin-contra-cuantica/"
+        "url": "https://www.criptonoticias.com/opinion/narrativas-dominaran-2027-moriran-mercado-bitcoin/"
       },
-      "publishedAt": "2026-12-23T11:17:50.000Z",
+      "publishedAt": "2026-12-24T10:00:00.000Z",
       "tags": []
     },
     {
-      "id": "por-que-ethereum-podria-estar-ganando-terreno-relativo-frent",
+      "id": "las-altcoins-tienen-un-nuevo-rival-de-wall-street-de-cara-a-",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Por qué Ethereum podría estar ganando terreno relativo frente a Bitcoin",
-        "en": "Por qué Ethereum podría estar ganando terreno relativo frente a Bitcoin"
+        "es": "Las altcoins tienen un nuevo rival de Wall Street de cara a 2027",
+        "en": "Las altcoins tienen un nuevo rival de Wall Street de cara a 2027"
       },
       "summary": {
-        "es": "Los ETF spot de Bitcoin en Estados Unidos registraron más de 902 millones de dólares en salidas netas la semana pasada, mientras que los ETF de Ethereum tuvieron unas entradas netas de aproximadamente 47.8 millones de dólares. Esta fue su primera semana…",
-        "en": "Los ETF spot de Bitcoin en Estados Unidos registraron más de 902 millones de dólares en salidas netas la semana pasada, mientras que los ETF de Ethereum tuvieron unas entradas netas de aproximadamente 47.8 millones de dólares. Esta fue su primera semana…"
+        "es": "Cualquier persona que mantenga altcoins hasta 2027 ahora tiene un nuevo rival del que preocuparse, y esta vez viene de Wall Street. Los contratos sobre acciones, oro y otros activos tradicionales ahora superan el volumen negociado de altcoins fuera de…",
+        "en": "Cualquier persona que mantenga altcoins hasta 2027 ahora tiene un nuevo rival del que preocuparse, y esta vez viene de Wall Street. Los contratos sobre acciones, oro y otros activos tradicionales ahora superan el volumen negociado de altcoins fuera de…"
       },
       "source": {
         "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/ethereum-supera-bitcoin-temores-cuanticos-flujos-etf/"
+        "url": "https://es.beincrypto.com/altcoins-negociacion-acciones-wall-street/"
       },
-      "publishedAt": "2026-12-23T09:23:08.000Z",
+      "publishedAt": "2026-12-24T10:00:00.000Z",
       "tags": []
     },
     {
-      "id": "bitcoin-frente-al-dia-q-la-migracion-debe-empezar-ya-en-la-r",
+      "id": "las-hardware-wallets-fallaron-en-2026-y-su-deuda-con-los-usu",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Bitcoin frente al día Q: la migración debe empezar ya en la red principal",
-        "en": "Bitcoin frente al día Q: la migración debe empezar ya en la red principal"
+        "es": "Las hardware wallets fallaron en 2026 y su deuda con los usuarios vence en 2027",
+        "en": "Las hardware wallets fallaron en 2026 y su deuda con los usuarios vence en 2027"
       },
       "summary": {
-        "es": "La amenaza cuántica obliga a migrar UTXO, multifirmas y canales Lightning. Los borradores técnicos ya están en marcha para 2027. La nota Bitcoin frente al día Q: la migración debe empezar ya en la red principal se publicó primero en CriptoNoticias - Noticias…",
-        "en": "La amenaza cuántica obliga a migrar UTXO, multifirmas y canales Lightning. Los borradores técnicos ya están en marcha para 2027. La nota Bitcoin frente al día Q: la migración debe empezar ya en la red principal se publicó primero en CriptoNoticias - Noticias…"
+        "es": "Claves que se podían reconstruir, dispositivos con espías y datos filtrados marcaron 2026. Qué deben corregir los fabricantes y qué queda abierto. La nota Las hardware wallets fallaron en 2026 y su deuda con los usuarios vence en 2027 se publicó primero en…",
+        "en": "Claves que se podían reconstruir, dispositivos con espías y datos filtrados marcaron 2026. Qué deben corregir los fabricantes y qué queda abierto. La nota Las hardware wallets fallaron en 2026 y su deuda con los usuarios vence en 2027 se publicó primero en…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/bitcoin-frente-dia-q-migracion-debe-empezar-ya/"
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/hardware-wallets-fallaron-2026-coldcard-ledger-trezor/"
       },
-      "publishedAt": "2026-12-23T11:00:00.000Z",
+      "publishedAt": "2026-12-24T14:00:00.000Z",
       "tags": []
     },
     {
-      "id": "el-congreso-de-ee-uu-abre-una-guerra-con-china-por-los-chips",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "El Congreso de EE UU abre una guerra con China por los chips para inteligencia artificial",
-        "en": "El Congreso de EE UU abre una guerra con China por los chips para inteligencia artificial"
-      },
-      "summary": {
-        "es": "Pekín, la UE y Japón se lanzan contra una nueva regulación de Washington para restringir las exportaciones de semiconductores aprobada en medio del escándalo Nvidia",
-        "en": "Pekín, la UE y Japón se lanzan contra una nueva regulación de Washington para restringir las exportaciones de semiconductores aprobada en medio del escándalo Nvidia"
-      },
-      "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/us/2026-12-23/el-congreso-de-ee-uu-abre-una-guerra-con-china-por-los-chips-para-inteligencia-artificial.html"
-      },
-      "publishedAt": "2026-12-23T04:30:01.000Z",
-      "tags": []
-    },
-    {
-      "id": "la-guerra-en-ucrania-acelera-el-rumbo-proeuropeo-de-moldavia",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "La guerra en Ucrania acelera el rumbo proeuropeo de Moldavia",
-        "en": "La guerra en Ucrania acelera el rumbo proeuropeo de Moldavia"
-      },
-      "summary": {
-        "es": "Las autoridades buscan seguridad frente a Rusia sin resolver el conflicto separatista de Transnistria",
-        "en": "Las autoridades buscan seguridad frente a Rusia sin resolver el conflicto separatista de Transnistria"
-      },
-      "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/internacional/2026-12-23/la-guerra-en-ucrania-acelera-el-rumbo-proeuropeo-de-moldavia.html"
-      },
-      "publishedAt": "2026-12-23T04:30:01.000Z",
-      "tags": []
-    },
-    {
-      "id": "la-inflacion-pce-supera-las-previsiones-y-mantiene-las-apues",
+      "id": "la-sec-recomendo-a-anthropic-incluir-super-inteligencia-en-s",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "La inflación PCE supera las previsiones y mantiene las apuestas por una subida en enero",
-        "en": "La inflación PCE supera las previsiones y mantiene las apuestas por una subida en enero"
+        "es": "La SEC recomendó a Anthropic incluir «super inteligencia» en su prospecto de acciones",
+        "en": "La SEC recomendó a Anthropic incluir «super inteligencia» en su prospecto de acciones"
       },
       "summary": {
-        "es": "El índice PCE de noviembre subió 3,8% interanual y superó las previsiones. La inflación subyacente llegó a 3,4%, en línea con la previsión anual citada por Reuters. El dato mantiene la atención de los inversores sobre una posible subida de tasas en enero,…",
-        "en": "El índice PCE de noviembre subió 3,8% interanual y superó las previsiones. La inflación subyacente llegó a 3,4%, en línea con la previsión anual citada por Reuters. El dato mantiene la atención de los inversores sobre una posible subida de tasas en enero,…"
+        "es": "Una carta del personal de la SEC recomendó a Anthropic incorporar «super inteligencia» en su prospecto. La empresa revisó el lenguaje cuatro días después, mientras la misma comunicación planteaba cambios para destacar riesgos de sus modelos de IA.",
+        "en": "Una carta del personal de la SEC recomendó a Anthropic incorporar «super inteligencia» en su prospecto. La empresa revisó el lenguaje cuatro días después, mientras la misma comunicación planteaba cambios para destacar riesgos de sus modelos de IA."
       },
       "source": {
         "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/estados-unidos/la-inflacion-pce-supera-las-previsiones-y-mantiene-las-apuestas-por-una-subida-en-enero/"
+        "url": "https://www.diariobitcoin.com/regulacion/la-sec-recomendo-a-anthropic-incluir-super-inteligencia-en-su-prospecto-de-acciones/"
       },
-      "publishedAt": "2026-12-23T14:37:00.000Z",
+      "publishedAt": "2026-12-24T14:15:50.000Z",
+      "tags": []
+    },
+    {
+      "id": "ucrania-y-rusia-se-acusan-mutuamente-de-violar-la-tregua",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Ucrania y Rusia se acusan mutuamente de violar la tregua",
+        "en": "Ucrania y Rusia se acusan mutuamente de violar la tregua"
+      },
+      "summary": {
+        "es": "Autoridades ucranianas reportaron explosiones y presencia de drones en Zaporiyia, así como ataques en Donetsk. La parte rusa, en tanto, informó supuestos ataques con artillería contra sus fuerzas.",
+        "en": "Autoridades ucranianas reportaron explosiones y presencia de drones en Zaporiyia, así como ataques en Donetsk. La parte rusa, en tanto, informó supuestos ataques con artillería contra sus fuerzas."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/ucrania-y-rusia-se-acusan-mutuamente-de-violar-la-tregua/a-80292340?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-24T12:48:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "zelenski-propone-extender-hasta-el-7-de-enero-la-tregua-de-4",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Zelenski propone extender hasta el 7 de enero la tregua de 48 horas",
+        "en": "Zelenski propone extender hasta el 7 de enero la tregua de 48 horas"
+      },
+      "summary": {
+        "es": "El presidente de Ucrania señaló que lo mejor sería “no volver a la guerra”. La idea fue apoyada por la Unión Europea, pero rechazada por el Kremlin.",
+        "en": "El presidente de Ucrania señaló que lo mejor sería “no volver a la guerra”. La idea fue apoyada por la Unión Europea, pero rechazada por el Kremlin."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/zelenski-propone-extender-hasta-el-7-de-enero-la-tregua-de-48-horas/a-80292065?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-24T11:45:00.000Z",
       "tags": []
     }
   ]
