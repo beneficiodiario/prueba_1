@@ -116,17 +116,7 @@ Común:
 - [ ] Cuenta de prueba con datos de ejemplo para los revisores. Los revisores no pueden recibir un código en una bandeja que no controlan, así que dales una cuenta **con contraseña**: créala en **Crear cuenta → Prefiero usar contraseña** con un correo tuyo, añade unos movimientos de ejemplo y pásales el correo y la contraseña; entran desde **Entrar → Entrar con contraseña**.
 - [ ] Capturas de pantalla del móvil (Inicio, Escanear, Inversiones, Carteras), icono 512/1024 (`public/icons/icon-512.png`, `mobile/assets/icon.png`), descripción en español.
 
-Google Play (Play Console):
-
-- [ ] **Avisos**: `android/app/google-services.json` en su sitio (sin él la compilación de publicación falla) y las claves en Vercel. Guía: [notificaciones.md](notificaciones.md).
-- [ ] Versión: `versionCode` (entero que sube en cada envío) y `versionName` en `android/app/build.gradle`.
-- [ ] Clave de firma: Android Studio → **Build → Generate Signed App Bundle** → crea un keystore (guárdalo fuera del repositorio con sus contraseñas: si lo pierdes no podrás actualizar) y activa **Play App Signing**.
-- [ ] **Enlaces de invitación**: pon en `public/.well-known/assetlinks.json` la huella SHA-256 del certificado de firma de la app (Play Console → **Integridad de la app**) y quita la de depuración.
-- [ ] Sube el `.aab` a una pista de prueba interna primero.
-- [ ] **Seguridad de los datos**: declara datos personales (correo, nombre), información financiera (movimientos, inversiones introducidas por el usuario), fotos (tickets, solo si el usuario las sube), identificadores del dispositivo (el de los avisos, solo si el usuario los activa; finalidad: funciones de la app y comunicaciones del desarrollador); cifrados en tránsito; el usuario puede pedir su eliminación (borrar cuenta en Ajustes). Sin publicidad. Revisa con cuidado qué cuenta como «compartir»: la foto del ticket va a Anthropic si el usuario activa la lectura con IA, y las direcciones públicas de wallets se consultan en exploradores y nodos públicos de cada red.
-- [ ] **Enlace web para eliminar la cuenta**: Google Play exige una URL donde pedir el borrado sin reinstalar la app. Puedes indicar `<APP_URL>/legal/privacidad#derechos` (explica cómo borrarla en Ajustes o por correo).
-- [ ] Clasificación de contenido, público objetivo (los Términos permiten usarla desde los 14 años; elige los grupos de edad en coherencia), categoría **Finanzas**, permisos: cámara y notificaciones.
-- [ ] Las apps financieras pueden requerir la declaración de **Funciones financieras** en Play Console: Velora es un gestor de finanzas personales sin préstamos ni operaciones.
+Google Play: la clave de firma, la compilación, los textos de la ficha y las respuestas a las declaraciones están en [google-play.md](google-play.md).
 
 App Store (App Store Connect, desde un Mac):
 
