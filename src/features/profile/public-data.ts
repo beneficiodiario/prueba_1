@@ -1,8 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { describeError } from "@/server/api";
+import { blockState, type BlockState } from "./server/blocks";
 import type { Referrer } from "./server/referrals";
-import { findReferrer, getPublicAvatar, getPublicProfile } from "./server/service";
+import { findReferrer, getPublicAvatar, getPublicProfile, getPublicShare } from "./server/service";
 import { getSharedNumbers, getSharedOutline, isOwnProfile } from "./server/shared-view";
 import { toOverview, type SharedOutline, type SharedOverview } from "./share";
 import { HANDLE_RE, type PublicProfile } from "./types";
@@ -53,6 +54,12 @@ export async function loadSharedData(handle: string, viewerId: string | null): P
     console.error("[perfil] No se pudo leer lo compartido:", describeError(error));
     return { ...nothing, failed: true };
   }
+}
+
+/** Bloqueos entre quien mira y el titular del perfil. */
+export async function loadBlockState(handle: string, viewerId: string | null): Promise<BlockState> {
+  const ownerId = viewerId && (await getPublicShare(handle))?.ownerId;
+  return ownerId ? blockState(viewerId, ownerId) : { key: null, blocksViewer: false };
 }
 
 /** Foto pública lista para la imagen de compartir (PNG en data URI) o null. */

@@ -425,7 +425,7 @@ describe("precios", () => {
 });
 
 describe("coste", () => {
-  it("muchas visitas a la vez hacen un solo cálculo, y las siguientes no tocan Redis", async () => {
+  it("muchas visitas a la vez hacen un solo cálculo, y las siguientes solo miran si hay un bloqueo", async () => {
     const o = await owner();
     await share(o, { accounts: [o.bank], investments: ["crypto"], operations: true, wallets: [o.wallet] });
     const target = (globalThis as unknown as { __caudalKV: { kv: KV } }).__caudalKV.kv as unknown as Record<string, unknown>;
@@ -435,9 +435,11 @@ describe("coste", () => {
     try {
       const first = await getSharedNumbers("quien-mira", o.handle);
       const cost = calls;
-      expect(cost).toBeLessThanOrEqual(14);
+      // Los bloqueos no pasan por la memoria: valen desde el momento.
+      const blockReads = 2;
+      expect(cost).toBeLessThanOrEqual(14 + blockReads);
       const again = await Promise.all(Array.from({ length: 30 }, (_, i) => getSharedNumbers(`visita-${i}`, o.handle)));
-      expect(calls).toBe(cost);
+      expect(calls).toBe(cost + 30 * blockReads);
       expect(again.every((n) => n === first)).toBe(true);
       clearSharedViews();
       calls = 0;

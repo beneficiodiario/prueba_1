@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Link2, UserMinus } from "lucide-react";
+import { Flag, Link2, UserMinus } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Avatar, Button, ConfirmDialog, IconButton, ListGroup, ListRow, Sheet, toast } from "@/components/ui";
+import { ReportSheet } from "@/features/profile/components/profile-safety";
 import { ShareLink } from "@/features/profile/components/share-links";
 import { dateInTimeZone, formatDate } from "@/lib/dates";
 import type { ActionResult } from "@/lib/result";
@@ -27,6 +28,7 @@ export function ShareSheet({ open, onClose, account, sharing, canInvite }: Share
   const [invite, setInvite] = useState<{ url: string; expiresAt: number } | null>(null);
   const [busy, setBusy] = useState<"create" | "revoke" | "remove" | null>(null);
   const [removing, setRemoving] = useState<AccountSharing["members"][number] | null>(null);
+  const [reporting, setReporting] = useState(false);
   const expiresAt = invite?.expiresAt ?? sharing.inviteExpiresAt;
   const day = (ms: number) => formatDate(dateInTimeZone(new Date(ms)), "medium", locale);
 
@@ -133,9 +135,15 @@ export function ShareSheet({ open, onClose, account, sharing, canInvite }: Share
                 {t("Anular enlace", "Cancel link")}
               </Button>
             )}
+            {sharing.members.length > 0 && (
+              <Button variant="ghost" size="sm" leftIcon={<Flag />} onClick={() => setReporting(true)} className="self-center">
+                {t("Denunciar a alguien", "Report someone")}
+              </Button>
+            )}
           </div>
         </div>
       </Sheet>
+      <ReportSheet open={reporting} onClose={() => setReporting(false)} target={{ kind: "account", id: account.id }} signedIn />
       <ConfirmDialog
         open={removing !== null}
         onClose={() => setRemoving(null)}

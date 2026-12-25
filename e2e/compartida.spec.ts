@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { dismissCookieNotice, sendCodeAndEnter } from "./helpers";
+import { dismissCookieNotice, sendCodeAndEnter, submitReport } from "./helpers";
 import { freshUser } from "./fixtures";
 
 async function createAccount(page: Page, name: string, balance: string) {
@@ -62,6 +62,13 @@ test("invitar a otra persona a una cuenta: se registra, la ve, apunta, y deja de
   await expect(form).toBeHidden();
   await expect(guest.locator("main").getByText("975,00").first()).toBeVisible();
   await expect(guest.locator("main").getByText(/^Tú · /)).toBeVisible();
+
+  // Se puede denunciar a alguien de la cuenta sin salir de la app.
+  await guest.getByRole("button", { name: "Denunciar a alguien" }).click();
+  const report = guest.getByRole("dialog", { name: "Denunciar a alguien de esta cuenta" });
+  await report.getByLabel("¿Qué ha pasado?").selectOption({ label: "Acoso, odio o amenazas" });
+  await report.getByLabel("Detalles").fill("Prueba automática.");
+  await submitReport(guest, report);
 
   // Solo ve esa cuenta.
   await guest.goto("/app/cuentas");

@@ -2,6 +2,7 @@ import "server-only";
 import { kv, type KVOp } from "@/lib/db";
 import { DEFAULT_FRAME } from "../catalog";
 import { parseShareSettings, type ShareSettings } from "../share";
+import { listBlocks, purgeBlockOps } from "./blocks";
 import {
   avatarKey,
   GLOBAL_AVATAR_BYTES_KEY,
@@ -23,8 +24,9 @@ import { parseStoredProfile } from "./store";
  *  - dirección pública y código de invitación (solo si siguen siendo suyos);
  *  - su entrada en el hash de quien le invitó (deja de contar);
  *  - la marca "invitado por" de las personas a las que invitó;
+ *  - sus bloqueos, en los dos sentidos;
  *  - los bytes de su foto en el contador global.
- * Coste: 2 lecturas + 2 borrados condicionados + 1 operación atómica. Repetirla es inofensivo:
+ * Coste: 4 lecturas + 2 borrados condicionados + 1 operación atómica. Repetirla es inofensivo:
  * la foto se borra, su tamaño guardado se pone a 0 y el contador se descuenta en la MISMA
  * operación atómica, así que si la baja falla después y se repite, no se descuenta dos veces.
  *
@@ -42,7 +44,7 @@ export async function purgeProfileTraces(userId: string): Promise<void> {
   // Otra vez: una visita entre medias ha podido volver a guardar el perfil en memoria.
   forgetPublic(profile);
   const invitees = await kv.hkeys(referralsKey(userId));
-  const ops: KVOp[] = [];
+  const ops: KVOp[] = await purgeBlockOps(userId);
   if (invitedBy && typeof invitedBy.by === "string" && invitedBy.by !== userId) {
     ops.push({ op: "hdel", key: referralsKey(invitedBy.by), field: userId });
   }
@@ -61,7 +63,7 @@ export async function purgeProfileTraces(userId: string): Promise<void> {
   if (profile && profile.avatarBytes > 0) await kv.incrby(GLOBAL_AVATAR_BYTES_KEY, 0, { min: 0 });
 }
 
-/** Perfil para la exportación de datos (RGPD). Sin datos de otras personas: solo cuántas. */
+/** Perfil para la exportación de datos (RGPD). De otras personas, solo cuántas y la dirección pública de las que ha bloqueado. */
 export interface ProfileExport {
   displayName: string | null;
   handle: string | null;
@@ -76,20 +78,23 @@ export interface ProfileExport {
   joinedWithInvitation: boolean;
   /** Personas que entraron con tu código: cuántas ya cuentan y cuántas en total. */
   referrals: { counted: number; total: number };
+  /** A quién ha bloqueado. */
+  blocked: { handle: string; at: number }[];
   createdAt: number | null;
   updatedAt: number | null;
   /** Qué datos enseña en su perfil público (mientras lo sea). */
   share: ShareSettings;
 }
 
-/** Dos órdenes (MGET perfil + invitación, HVALS invitaciones). null si nunca abrió su perfil ni le invitaron. */
+/** Tres órdenes (MGET perfil + invitación, HVALS invitaciones, HGETALL bloqueos). null si no hay nada de eso. */
 export async function exportProfile(userId: string): Promise<ProfileExport | null> {
-  const [[rawProfile, invited], referrals] = await Promise.all([
+  const [[rawProfile, invited], referrals, blocks] = await Promise.all([
     kv.mget<unknown>([profileKey(userId), invitedByKey(userId)]),
     kv.hvals<number>(referralsKey(userId)),
+    listBlocks(userId),
   ]);
   const profile = parseStoredProfile(rawProfile);
-  if (!profile && !invited && referrals.length === 0) return null;
+  if (!profile && !invited && referrals.length === 0 && blocks.length === 0) return null;
   return {
     displayName: profile?.displayName ?? null,
     handle: profile?.handle ?? null,
@@ -102,6 +107,7 @@ export async function exportProfile(userId: string): Promise<ProfileExport | nul
     memberSince: profile?.memberSince ?? null,
     joinedWithInvitation: Boolean(invited),
     referrals: { counted: referrals.filter((v) => Number(v) === REFERRAL_ACTIVE).length, total: referrals.length },
+    blocked: blocks.map(({ handle, at }) => ({ handle, at })),
     createdAt: profile?.createdAt || null,
     updatedAt: profile?.updatedAt || null,
     share: profile?.share ?? parseShareSettings(null),

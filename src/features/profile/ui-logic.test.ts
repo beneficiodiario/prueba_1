@@ -20,7 +20,6 @@ import {
   photoFileError,
   profileUrl,
   registerWithRef,
-  reportMailto,
   squareCrop,
   withReferral,
 } from "./ui-logic";
@@ -165,12 +164,6 @@ describe("enlaces y referidos", () => {
     expect(invitedLabel(0)).toMatch(/Aún no/);
     expect(invitedLabel(1)).toBe("1 persona invitada por ti ya usa Velora.");
     expect(invitedLabel(4)).toBe("4 personas invitadas por ti ya usan Velora.");
-  });
-
-  it("el enlace de denuncia va al correo de contacto con el perfil", () => {
-    const href = reportMailto("contacto@x.test", "ana", "https://x.test");
-    expect(href.startsWith("mailto:contacto@x.test?subject=")).toBe(true);
-    expect(decodeURIComponent(href)).toContain("https://x.test/u/ana");
   });
 });
 

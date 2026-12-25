@@ -92,6 +92,11 @@ export function codeContent(what: string, code: string, lang: Lang = "es"): stri
   );
 }
 
+/** Cuerpo de un aviso sin botón: un texto principal y otro más pequeño. */
+export function noticeContent(intro: string, note: string): string {
+  return paragraph(escapeHtml(intro)) + paragraph(escapeHtml(note), SMALL);
+}
+
 /** Cuerpo de un correo con un botón (p. ej. restablecer la contraseña). */
 export function actionContent(intro: string, label: string, url: string, note: string, lang: Lang = "es"): string {
   const t = translator(lang);

@@ -56,6 +56,8 @@ import type {
  *   u:<userId>:avatar    valor     foto de perfil (WebP 256×256 en base64)
  *   u:<userId>:refs      hash      persona invitada → 0 (aún sin movimientos) | 1 (ya cuenta)
  *   u:<userId>:invitedBy valor     quién le invitó (src/features/profile/server)
+ *   u:<userId>:blocks    hash      personas a las que ha bloqueado (src/features/profile/server/blocks.ts)
+ *   u:<userId>:blockedBy hash      quién le ha bloqueado, para borrar su rastro con la cuenta
  *   u:<userId>:plan      valor     lo que ha pagado: plan e informes (src/features/plans)
  *   u:<userId>:investor  valor     ajustes de las herramientas de Investor (src/features/investor)
  *   u:<userId>:daily     valor     experiencia, racha y metas de «Tu día» (src/features/daily)
@@ -201,6 +203,10 @@ export const AVATAR_KEY = "avatar";
 export const REFERRALS_KEY = "refs";
 /** Quién invitó al usuario. */
 export const INVITED_BY_KEY = "invitedBy";
+/** Personas a las que ha bloqueado. */
+export const BLOCKS_KEY = "blocks";
+/** Quién ha bloqueado al usuario (solo para borrar su rastro con la cuenta). */
+export const BLOCKED_BY_KEY = "blockedBy";
 /** Avisos ya enviados (`PushState`). */
 export const PUSH_STATE_KEY = "pushed";
 /** Lo que ha pagado (`PlanRecord`). */
@@ -221,6 +227,8 @@ export const USER_KEY_NAMES: readonly string[] = [
   AVATAR_KEY,
   REFERRALS_KEY,
   INVITED_BY_KEY,
+  BLOCKS_KEY,
+  BLOCKED_BY_KEY,
   PUSH_STATE_KEY,
   PLAN_KEY,
   INVESTOR_KEY,

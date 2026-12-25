@@ -168,8 +168,10 @@ const sections: LegalSection[] = [
             invertir.
           </li>
           <li>
-            <strong>Avisos.</strong> Si ves un perfil que incumple estas normas, escríbenos a <LegalEmail /> indicando su
-            dirección. Lo revisaremos lo antes posible.
+            <strong>Denuncias y bloqueos.</strong> Si ves un perfil que incumple estas normas, pulsa «Denunciar este
+            perfil» o escríbenos a <LegalEmail /> indicando su dirección. Lo revisaremos lo antes posible. Con tu cuenta
+            también puedes bloquear a esa persona. En una cuenta compartida puedes denunciar a alguien, salir de ella o,
+            si es tuya, quitarle el acceso.
           </li>
           <li>
             <strong>Retirada de contenidos.</strong> Podemos hacer privado un perfil, quitar su foto y su nombre público

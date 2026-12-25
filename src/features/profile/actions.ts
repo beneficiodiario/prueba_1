@@ -1,12 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { clientIpFrom } from "@/lib/client-ip";
 import type { ActionResult } from "@/lib/result";
 import { routes } from "@/lib/site";
 import { runAction } from "@/server/api";
 import { assertRateLimit } from "@/server/rate-limit";
-import { requireUser } from "@/server/session";
+import { getCurrentUser, requireUser } from "@/server/session";
 import type { FrameId } from "./catalog";
+import type { ReportInput } from "./report";
+import { blockProfile, unblockProfile } from "./server/blocks";
+import { reportAbuse } from "./server/reports";
 import { applyReferral, claimFrame, claimInvite, removeAvatar, updateProfile } from "./server/service";
 import type { MyProfile, ProfileUpdateInput } from "./types";
 
@@ -64,6 +69,38 @@ export async function claimInviteAction(invite: string): Promise<ActionResult<{ 
     const user = await requireUser();
     await assertRateLimit(`profile:referral:${user.id}`, { limit: 10, windowMs: 60 * 60_000 });
     await claimInvite(user.id, typeof invite === "string" ? invite : "");
+    revalidatePath(PROFILE_PATH);
+    return { ok: true as const };
+  });
+}
+
+/** Denuncia un perfil público (no hace falta tener cuenta) o a alguien de una cuenta compartida. */
+export async function reportAction(input: ReportInput): Promise<ActionResult<{ ok: true }>> {
+  return runAction(async () => {
+    await reportAbuse({ user: await getCurrentUser(), ip: clientIpFrom(await headers()) }, input);
+    return { ok: true as const };
+  });
+}
+
+/** Bloquea a la persona de un perfil público. */
+export async function blockProfileAction(handle: string): Promise<ActionResult<{ ok: true }>> {
+  return runAction(async () => {
+    const user = await requireUser();
+    await assertRateLimit(`profile:block:${user.id}`, { limit: 60, windowMs: 60 * 60_000 });
+    await blockProfile(user.id, typeof handle === "string" ? handle.slice(0, 100) : "");
+    revalidatePath("/u/[handle]", "page");
+    revalidatePath(PROFILE_PATH);
+    return { ok: true as const };
+  });
+}
+
+/** Desbloquea a una persona. `key` sale de la lista de bloqueados, nunca es su id. */
+export async function unblockProfileAction(key: string): Promise<ActionResult<{ ok: true }>> {
+  return runAction(async () => {
+    const user = await requireUser();
+    await assertRateLimit(`profile:block:${user.id}`, { limit: 60, windowMs: 60 * 60_000 });
+    await unblockProfile(user.id, typeof key === "string" ? key : "");
+    revalidatePath("/u/[handle]", "page");
     revalidatePath(PROFILE_PATH);
     return { ok: true as const };
   });

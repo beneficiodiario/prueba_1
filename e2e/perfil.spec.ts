@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { RECEIPT_PHOTO, apiSignUp, dismissCookieNotice } from "./helpers";
+import { RECEIPT_PHOTO, apiSignUp, dismissCookieNotice, submitReport } from "./helpers";
 
 test.describe("perfil: foto, marco, perfil público e invitación", () => {
   // Usuario aparte: el perfil público y la dirección no deben chocar con el usuario principal.
@@ -80,9 +80,20 @@ test.describe("perfil: foto, marco, perfil público e invitación", () => {
       expect(html).not.toContain(user.email);
       expect(html).not.toContain("@caudal.test");
       expect(html).toContain('name="robots" content="noindex, nofollow"');
-      await expect(visitor.getByRole("link", { name: "Denunciar este perfil" })).toHaveAttribute("href", /^mailto:/);
 
       await dismissCookieNotice(visitor);
+      // Se denuncia sin salir de la app y sin cuenta; para bloquear hace falta tenerla.
+      await expect(visitor.getByRole("button", { name: "Bloquear" })).toHaveCount(0);
+      await visitor.getByRole("button", { name: "Denunciar este perfil" }).click();
+      const report = visitor.getByRole("dialog", { name: `Denunciar a @${handle}` });
+      await report.getByRole("button", { name: "Enviar denuncia" }).click();
+      await expect(report.getByText("Elige un motivo.")).toBeVisible();
+      await report.getByLabel("¿Qué pasa con este perfil?").selectOption({ label: "Otro motivo" });
+      await report.getByRole("button", { name: "Enviar denuncia" }).click();
+      await expect(report.getByText("Cuéntanos qué pasa.")).toBeVisible();
+      await report.getByLabel("Detalles").fill("Prueba automática.");
+      await submitReport(visitor, report);
+
       await visitor.getByRole("link", { name: "Crear mi cuenta" }).click();
       await visitor.waitForURL(/\/registro\?ref=[a-z2-9]{8}$/);
       const registerUrl = visitor.url();
@@ -120,6 +131,50 @@ test.describe("perfil: foto, marco, perfil público e invitación", () => {
       expect((await (await after.newPage()).goto(`/u/${handle}`))?.status()).toBe(404);
     } finally {
       await after.close();
+    }
+  });
+
+  test("bloquear a una persona y desbloquearla", async ({ page, browser }) => {
+    const stamp = Date.now().toString(36);
+    const [ana, luis] = [`ana${stamp}`.slice(0, 20), `luis${stamp}`.slice(0, 20)];
+    const makePublic = async (p: typeof page, prefix: string, handle: string) => {
+      await apiSignUp(p.request, prefix);
+      await p.goto("/app/perfil");
+      await dismissCookieNotice(p);
+      const main = p.locator("main");
+      await main.getByLabel("Dirección pública").fill(handle);
+      await main.getByRole("button", { name: "Guardar cambios" }).click();
+      await expect(p.getByText("Perfil guardado").first()).toBeVisible();
+      await main.getByRole("switch", { name: "Perfil público" }).click();
+      await expect(main.getByRole("switch", { name: "Perfil público" })).toHaveAttribute("aria-checked", "true");
+    };
+    await makePublic(page, "bloquea", ana);
+    const other = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+    try {
+      const luisPage = await other.newPage();
+      await makePublic(luisPage, "bloqueado", luis);
+      expect((await luisPage.goto(`/u/${ana}`))?.status()).toBe(200);
+
+      // En el propio perfil no hay a quién denunciar ni bloquear.
+      await page.goto(`/u/${ana}`);
+      await expect(page.getByText(`@${ana}`)).toBeVisible();
+      await expect(page.getByRole("button", { name: /Denunciar|Bloquear/ })).toHaveCount(0);
+
+      await page.goto(`/u/${luis}`);
+      await page.getByRole("button", { name: "Bloquear" }).click();
+      await page.getByRole("dialog", { name: `¿Bloquear a @${luis}?` }).getByRole("button", { name: "Bloquear" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: `Has bloqueado a @${luis}` })).toBeVisible();
+      // Con su cuenta, para la otra persona es como si no existiera.
+      expect((await luisPage.goto(`/u/${ana}`))?.status()).toBe(404);
+
+      await page.goto("/app/perfil");
+      const blocked = page.getByRole("region", { name: "Personas bloqueadas" });
+      await expect(blocked.getByText(`@${luis}`)).toBeVisible();
+      await blocked.getByRole("button", { name: `Desbloquear a @${luis}` }).click();
+      await expect(blocked).toBeHidden();
+      expect((await luisPage.goto(`/u/${ana}`))?.status()).toBe(200);
+    } finally {
+      await other.close();
     }
   });
 

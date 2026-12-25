@@ -143,6 +143,16 @@ const sections: LegalSection[] = [
             ninguno de los dos, no enseña ningún nombre. El código viaja en el propio enlace: no usamos cookies ni
             almacenamiento del navegador para ello.
           </li>
+          <li>
+            Si bloqueas a alguien: a quién y cuándo. La otra persona no recibe ningún aviso. Se borra al desbloquearla o
+            cuando cualquiera de las dos elimina su cuenta.
+          </li>
+          <li>
+            Si denuncias un perfil o a alguien de una cuenta compartida: su dirección o el nombre de la cuenta y quién
+            participa en ella (sin saldo ni movimientos), el motivo, lo que escribas y, si has entrado en tu cuenta, tu
+            correo. Nos llega por correo electrónico y no se guarda en la aplicación. A la persona denunciada no le decimos
+            quién ha sido.
+          </li>
         </UL>
         <H3>Racha, experiencia y metas diarias</H3>
         <UL>
@@ -329,6 +339,11 @@ const sections: LegalSection[] = [
               "Invitaciones: contar las personas que se unen con tu código y evitar abusos (solo cuentas nuevas, una vez por cuenta).",
               "Código de invitación y vínculo entre las dos cuentas",
               "Ejecución del contrato (art. 6.1.b) e interés legítimo en evitar abusos (art. 6.1.f)",
+            ],
+            [
+              "Atender las denuncias y aplicar los bloqueos entre personas.",
+              "Perfil o cuenta compartida que se denuncia y quién participa, motivo, detalles y, con sesión iniciada, tu correo; personas a las que bloqueas",
+              "Interés legítimo en retirar contenido abusivo y proteger a las personas usuarias (art. 6.1.f)",
             ],
             [
               "Compartir una cuenta con las personas a las que tú envíes el enlace de invitación. Opcional.",
