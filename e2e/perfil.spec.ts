@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { RECEIPT_PHOTO, apiSignUp, dismissCookieNotice } from "./helpers";
+import { RECEIPT_PHOTO, apiSignUp, dismissCookieNotice, submitReport } from "./helpers";
 
 test.describe("perfil: foto, marco, perfil público e invitación", () => {
   // Usuario aparte: el perfil público y la dirección no deben chocar con el usuario principal.
@@ -92,9 +92,7 @@ test.describe("perfil: foto, marco, perfil público e invitación", () => {
       await report.getByRole("button", { name: "Enviar denuncia" }).click();
       await expect(report.getByText("Cuéntanos qué pasa.")).toBeVisible();
       await report.getByLabel("Detalles").fill("Prueba automática.");
-      await report.getByRole("button", { name: "Enviar denuncia" }).click();
-      await expect(visitor.getByText("Denuncia enviada").first()).toBeVisible();
-      await expect(report).toBeHidden();
+      await submitReport(visitor, report);
 
       await visitor.getByRole("link", { name: "Crear mi cuenta" }).click();
       await visitor.waitForURL(/\/registro\?ref=[a-z2-9]{8}$/);

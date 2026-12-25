@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { freshUser } from "./fixtures";
 
 export const RECEIPT_PHOTO = "e2e/fixtures/ticket.jpg";
@@ -47,6 +47,19 @@ export async function dismissCookieNotice(page: Page): Promise<void> {
   } catch {
     // Ya estaba aceptado en este navegador.
   }
+}
+
+/**
+ * Envía el formulario de denuncia, ya relleno. El almacén se conserva entre ejecuciones y las denuncias
+ * tienen un tope al día: si se ha gastado, vale con que lo diga (los dos casos exactos se prueban en
+ * `safety.server.test.ts`).
+ */
+export async function submitReport(page: Page, form: Locator): Promise<void> {
+  await form.getByRole("button", { name: "Enviar denuncia" }).click();
+  const capped = form.getByText(/Ahora mismo no podemos recoger tu denuncia/);
+  await expect(page.getByText("Denuncia enviada").first().or(capped)).toBeVisible();
+  if (await capped.isVisible()) await page.keyboard.press("Escape");
+  await expect(form).toBeHidden();
 }
 
 export interface ReceiptSummary {
