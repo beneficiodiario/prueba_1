@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.beneficiodiario.controldiario",
       "sha256_cert_fingerprints": [
-        "6B:98:FF:6B:ED:1C:FA:1C:3F:3E:70:4C:75:2F:F2:A4:42:99:83:DA:5A:5B:D9:55:6B:6A:F4:D7:CD:32:09:49"
+        "54:3C:9C:E3:A4:46:B6:3E:5E:28:7E:92:26:A4:40:F0:49:15:3F:83:26:05:A9:77:1D:7B:4D:2F:63:E4:BF:83",
+        "19:5B:26:16:6C:4B:E4:AC:B4:E0:63:2C:5F:A0:B5:59:33:CE:F0:EA:A2:32:E7:F2:A8:4B:34:3A:2D:27:C0:17",
+        "96:36:D4:87:DE:F7:A5:A1:30:67:4D:27:19:43:A3:88:81:CF:EB:77:93:07:FF:34:F3:FF:D7:75:5B:33:C9:7D"
       ]
     }
   }

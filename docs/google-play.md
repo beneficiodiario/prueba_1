@@ -48,7 +48,7 @@ Cada envío necesita un `versionCode` mayor que el anterior (`android/app/build.
 3. **Contenido de la app**: las [declaraciones](#declaraciones) de abajo.
 4. **Ficha principal**: los [textos](#ficha) y los [gráficos](#gráficos). Añade la traducción al inglés.
 5. **Prueba cerrada** con los 12 testers si tu cuenta la necesita, y después **Producción**.
-6. **Enlaces de invitación**: en **Integridad de la app**, copia la huella SHA-256 del certificado de firma de la app y ponla en `public/.well-known/assetlinks.json` en lugar de la de depuración. Hasta entonces las invitaciones se abren en el navegador.
+6. **Enlaces de invitación**: `public/.well-known/assetlinks.json` ya lleva las tres huellas SHA-256 con las que firma Google Play. Si cambias la clave de firma, copia el JSON nuevo de **Aumentar usuarios → Enlaces profundos**. Una APK que no venga de Google Play abre las invitaciones en el navegador.
 
 Si al registrar el paquete pide demostrar que es tuyo (pasa cuando la app ya se instaló fuera de Google Play), da un texto: guárdalo en `android/app/src/main/assets/adi-registration.properties`, ejecuta `.\gradlew assembleRelease`, sube la APK y borra el fichero.
 

@@ -82,7 +82,7 @@ Los enlaces `https://app.beneficiodiario.com/unirse/<código>` se abren en la ap
 
 - El `intent-filter` con `autoVerify` de `AndroidManifest.xml`, solo para `/unirse/`.
 - `MainActivity.java` e `InviteLink.java`, que abren el enlace en el WebView. Solo aceptan invitaciones del servidor de la app.
-- `public/.well-known/assetlinks.json`, con la huella SHA-256 del certificado que firma la APK. Hoy es la clave de depuración del equipo donde se compila la APK de prueba: una APK compilada en otro equipo no abrirá los enlaces.
+- `public/.well-known/assetlinks.json`, con las huellas SHA-256 de los certificados con los que Google Play firma la app (Play Console → **Aumentar usuarios → Enlaces profundos** da el JSON). Una APK compilada a mano no las lleva: en ella las invitaciones se abren en el navegador.
 
 Android comprueba `assetlinks.json` al instalar: despliega primero la web y después instala la APK. Para ver el resultado: `adb shell pm get-app-links com.beneficiodiario.controldiario` (tiene que decir `verified`).
 
