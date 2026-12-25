@@ -71,10 +71,11 @@ function raster(svg, width, height) {
   return sharp(Buffer.from(svg), { density }).resize(width, height, height ? { fit: "fill" } : undefined);
 }
 
-async function png(svg, width, file, { opaque = false, height } = {}) {
+async function png(svg, width, file, { opaque = false, alpha = false, height } = {}) {
   await mkdir(path.dirname(file), { recursive: true });
   let img = raster(svg, width, height);
   if (opaque) img = img.flatten({ background: BG_LIGHT });
+  if (alpha) img = img.ensureAlpha();
   await img.png({ compressionLevel: 9 }).toFile(file);
   return file;
 }
@@ -275,7 +276,8 @@ for (const [name, width, height, logo] of [
 ]) {
   await out(png(velora.bannerSvg(width, height, logo), width, kit("redes", `${name}.png`), { opaque: true }));
 }
-await out(png(BLEED, 512, kit("tienda", "google-play-icono-512.png"), { opaque: true }));
+// Google Play pide un PNG de 32 bits, con canal alfa aunque no haya nada transparente.
+await out(png(BLEED, 512, kit("tienda", "google-play-icono-512.png"), { opaque: true, alpha: true }));
 await out(png(velora.bannerSvg(1024, 500, 800), 1024, kit("tienda", "google-play-grafico-1024x500.png"), { opaque: true }));
 await out(png(BLEED, 1024, kit("tienda", "app-store-icono-1024.png"), { opaque: true }));
 await out(png(vectors.velora, 2048, kit("media", "velora-2048.png")));

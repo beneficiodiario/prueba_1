@@ -6,12 +6,13 @@ import { describe, expect, it } from "vitest";
 import HomePage from "@/app/(marketing)/page";
 import AvisoLegalPage from "@/app/legal/aviso-legal/page";
 import CookiesPage from "@/app/legal/cookies/page";
+import EliminarCuentaPage from "@/app/legal/eliminar-cuenta/page";
 import PrivacidadPage from "@/app/legal/privacidad/page";
 import TerminosPage from "@/app/legal/terminos/page";
 import { faq, heroCopy, pillars, privacyPoints, steps } from "@/components/marketing/content";
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/components/marketing/llms";
 import { INTEREST_LINKS } from "@/features/links/catalog";
-import { legal } from "@/lib/site";
+import { legal, routes, site } from "@/lib/site";
 import { adCookies, cookieInventory } from "./legal-data";
 import { SiteFooter } from "./site-footer";
 
@@ -26,6 +27,7 @@ const pages: Record<string, () => ReactElement | Promise<ReactElement>> = {
   privacidad: () => PrivacidadPage(),
   cookies: () => CookiesPage(),
   términos: () => TerminosPage(),
+  "eliminar cuenta": () => EliminarCuentaPage(),
   pie: () => <SiteFooter />,
 };
 
@@ -173,6 +175,16 @@ describe("textos legales", () => {
     expect(faq.find((f) => f.question === "¿Es asesoramiento financiero?")?.answer).toMatch(/enlace de invitación por el que BeneficioDiario puede recibir una comisión/);
     const linksPage = readFileSync(path.resolve(process.cwd(), "src/app/(app)/app/links/page.tsx"), "utf8");
     expect(`${linksPage} ${JSON.stringify(INTEREST_LINKS)}`).not.toMatch(/recomend|recommend/i);
+  });
+
+  // Lo que Google Play comprueba en el enlace de borrado: nombre de la app y de quien la publica, y una vía real para pedirlo.
+  it("eliminar cuenta: nombra la app, deja pedirlo sin ella y no promete borrar lo que se conserva", () => {
+    const text = publicTexts["eliminar cuenta"];
+    expect(text).toContain(`tu cuenta de ${site.name}, la app de ${legal.ownerName}`);
+    expect(text).toContain("No hace falta tener la app instalada");
+    expect(html["eliminar cuenta"]).toContain(`href="mailto:${legal.email}"`);
+    expect(html["eliminar cuenta"]).toContain(`href="${routes.login}?next=${encodeURIComponent(routes.settings)}"`);
+    expect(text).toMatch(/Qué se conserva .*cuenta compartida de otra persona, sin tu nombre/);
   });
 
   it("los términos mantienen el aviso de que no es asesoramiento y la ley aplicable", () => {

@@ -22,6 +22,7 @@ function legalLinksMd(): string[] {
     `- [Política de cookies](${abs(routes.legal.cookies)}): solo dos cookies propias, la de la sesión y la del idioma; las guías públicas pueden llevar anuncios, con sus propias cookies y consentimiento.`,
     `- [Términos y condiciones](${abs(routes.legal.terms)}): condiciones de uso; no es asesoramiento financiero; wallets en solo lectura.`,
     `- [Aviso legal](${abs(routes.legal.notice)}): quién ofrece el servicio, cómo contactar y condiciones del sitio web (LSSI-CE).`,
+    `- [Eliminar tu cuenta](${abs(routes.legal.deleteAccount)}): cómo pedir la baja desde la app, la web o por correo, qué se borra y qué se conserva.`,
   ];
 }
 

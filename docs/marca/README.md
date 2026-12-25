@@ -16,7 +16,7 @@ Todo sale de una sola geometría (`src/components/brand/velora-geometry.ts`). Pa
 ## Listos para subir (esta carpeta)
 
 - `redes/`: avatar (se recorta bien en círculo), publicaciones, historia y cabeceras de X, Facebook, LinkedIn y YouTube.
-- `tienda/`: icono y gráfico de Google Play, icono de App Store.
+- `tienda/`: icono, gráfico y capturas de Google Play (español e inglés), icono de App Store.
 - `media/`: PNG de 2048 px; los símbolos y las versiones horizontales, con fondo transparente.
 
 ## Reglas

@@ -307,7 +307,7 @@ Nombre de la app, rutas y datos del titular: `src/lib/site.ts`.
 
 ## Móvil
 
-Guía detallada: [docs/movil.md](docs/movil.md).
+Guía detallada: [docs/movil.md](docs/movil.md). Para publicar en Google Play: [docs/google-play.md](docs/google-play.md).
 
 - **PWA** (sin tiendas): iPhone/iPad (Safari) **Compartir → Añadir a pantalla de inicio**; Android (Chrome) **Instalar** o menú ⋮ → **Instalar aplicación**; o **Ajustes → Instalar la app**. Por privacidad no se guardan datos financieros en el dispositivo: solo código estático y el motor de OCR.
 - **Apps nativas** (Capacitor): carcasa fina que carga `https://app.beneficiodiario.com` (cambiable con `CAP_SERVER_URL`). El acceso con código por correo funciona dentro de la app. Android necesita Android Studio; iOS necesita un Mac con Xcode 16 o posterior.
