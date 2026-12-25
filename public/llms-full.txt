@@ -2154,7 +2154,7 @@ Se atenderá a la normativa aplicable. Si tienes la condición de consumidor, se
 # Política de privacidad
 
 URL: https://beneficiodiario.com/privacidad
-Actualizado: 2026-12-15
+Actualizado: 2026-12-25
 
 ### Gestión y contacto
 
@@ -2192,6 +2192,19 @@ Si aceptas la analítica, cargamos Google Analytics 4, un servicio de Google que
 La medición publicitaria de Google queda desactivada salvo que aceptes también la categoría de publicidad.
 
 - [Cómo protege los datos Google Analytics](https://support.google.com/analytics/answer/6004245?hl=es)
+
+### Publicidad de Google y de otros proveedores
+
+Esta web puede mostrar anuncios de Google AdSense y de A-ADS. Solo se cargan si aceptas la categoría de publicidad.
+
+Los proveedores de terceros, incluido Google, utilizan cookies para mostrar anuncios basados en las visitas que has hecho a esta web o a otras. Las cookies de publicidad permiten a Google y a sus partners mostrarte anuncios según tus visitas a este sitio y a otros sitios de Internet.
+
+Puedes desactivar los anuncios personalizados en la configuración de anuncios de Google. Para otros proveedores, visita sus páginas o www.aboutads.info. También puedes retirar tu permiso aquí con el enlace «Configurar privacidad».
+
+- [Configuración de anuncios de Google](https://adssettings.google.com/)
+- [Cómo usa Google los datos en sus anuncios](https://policies.google.com/technologies/ads?hl=es)
+- [Desactivar anuncios personalizados de otros proveedores](https://www.aboutads.info/)
+- [Privacidad de A-ADS](https://aads.com/privacy_policy/)
 
 ### Proveedores y newsletter externa
 

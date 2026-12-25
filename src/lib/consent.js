@@ -1,6 +1,6 @@
 export const CONSENT_KEY = 'bd_cookie_consent'
 // Súbela cuando cambie lo que se informa: la elección anterior deja de valer y se pregunta de nuevo.
-export const CONSENT_VERSION = 3
+export const CONSENT_VERSION = 4
 export const CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000
 
 export function getConsent() {
