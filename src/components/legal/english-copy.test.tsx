@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import AvisoLegalPage from "@/app/legal/aviso-legal/page";
 import CookiesPage from "@/app/legal/cookies/page";
+import EliminarCuentaPage from "@/app/legal/eliminar-cuenta/page";
 import PrivacidadPage from "@/app/legal/privacidad/page";
 import TerminosPage from "@/app/legal/terminos/page";
 import GuidePage from "@/app/(marketing)/[guia]/page";
@@ -28,6 +29,7 @@ const pages: Record<string, () => ReactElement | Promise<ReactElement>> = {
   privacidad: () => PrivacidadPage(),
   cookies: () => CookiesPage(),
   términos: () => TerminosPage(),
+  "eliminar cuenta": () => EliminarCuentaPage(),
   pie: () => <SiteFooter />,
   ...Object.fromEntries(Object.values(routes.guides).map((path) => [path, () => GuidePage({ params: Promise.resolve({ guia: path.slice(1) }) })])),
 };
@@ -44,13 +46,13 @@ describe("versión inglesa", () => {
     const markup = (await render(name, "en"))
       .replaceAll("Agencia Española de Protección de Datos", "")
       // Rutas y anclas: no se traducen.
-      .replace(/\/(?:control-de-gastos|escanear-tickets|seguimiento-de-inversiones|dividir-gastos)/g, "")
+      .replace(/\/(?:legal\/eliminar-cuenta|control-de-gastos|escanear-tickets|seguimiento-de-inversiones|dividir-gastos)/g, "")
       .replace(/\b(?:href|id|aria-labelledby|aria-describedby)="[^"]*"/g, "");
     expect(markup).not.toMatch(/[áéíóúñ¿¡«»]/i);
     expect(markup).not.toMatch(/\b(?:el|los|las|del|una|para|con|sin|gastos|cuenta|datos|hoy|Cerrar|Entrar)\b/);
   });
 
-  it.each(["aviso legal", "privacidad", "cookies", "términos"])("%s: misma estructura que el original", async (name) => {
+  it.each(["aviso legal", "privacidad", "cookies", "términos", "eliminar cuenta"])("%s: misma estructura que el original", async (name) => {
     const [es, en] = [await render(name, "es"), await render(name, "en")];
     const ids = (markup: string) => [...markup.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids(en)).toEqual(ids(es));

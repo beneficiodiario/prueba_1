@@ -193,7 +193,7 @@ describe("dominio de producción", () => {
     expect(urls).toEqual([
       `${PRODUCTION_URL}/`,
       ...Object.values(routes.guides).map((p) => `${PRODUCTION_URL}${p}`),
-      ...[routes.legal.privacy, routes.legal.terms, routes.legal.cookies, routes.legal.notice].map((p) => `${PRODUCTION_URL}${p}`),
+      ...[routes.legal.privacy, routes.legal.terms, routes.legal.cookies, routes.legal.notice, routes.legal.deleteAccount].map((p) => `${PRODUCTION_URL}${p}`),
     ]);
   });
 
@@ -230,9 +230,10 @@ describe("dominio de producción", () => {
       import("@/app/legal/privacidad/page"),
       import("@/app/legal/cookies/page"),
       import("@/app/legal/terminos/page"),
+      import("@/app/legal/eliminar-cuenta/page"),
     ]);
     const canonicals = (await Promise.all(pages.map((p) => p.generateMetadata()))).map((m) => m.alternates?.canonical);
-    expect(canonicals).toEqual([routes.home, routes.legal.notice, routes.legal.privacy, routes.legal.cookies, routes.legal.terms]);
+    expect(canonicals).toEqual([routes.home, routes.legal.notice, routes.legal.privacy, routes.legal.cookies, routes.legal.terms, routes.legal.deleteAccount]);
   });
 });
 

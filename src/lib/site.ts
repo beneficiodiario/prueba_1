@@ -138,6 +138,8 @@ export const routes = {
     terms: "/legal/terminos",
     cookies: "/legal/cookies",
     notice: "/legal/aviso-legal",
+    /** La exige Google Play: pedir la baja sin tener la app instalada. */
+    deleteAccount: "/legal/eliminar-cuenta",
   },
 } as const;
 

@@ -25,5 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: url(routes.legal.terms), lastModified: legalDate, changeFrequency: "yearly", priority: 0.4 },
     { url: url(routes.legal.cookies), lastModified: legalDate, changeFrequency: "yearly", priority: 0.3 },
     { url: url(routes.legal.notice), lastModified: legalDate, changeFrequency: "yearly", priority: 0.3 },
+    { url: url(routes.legal.deleteAccount), lastModified: legalDate, changeFrequency: "yearly", priority: 0.3 },
   ];
 }
