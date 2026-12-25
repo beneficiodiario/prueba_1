@@ -27,18 +27,7 @@ const T = {
     en: 'Real people sharing their experience with BeneficioDiario projects.',
   },
   rating:  { es: '5 de 5 estrellas', en: '5 out of 5 stars' },
-  stats: {
-    es: [
-      { value: 96, suffix: '%',  label: 'Satisfacción' },
-      { value: 3,  suffix: '',   label: 'Proyectos activos' },
-      { value: 24, suffix: '/7', label: 'Contenido y soporte' },
-    ],
-    en: [
-      { value: 96, suffix: '%',  label: 'Satisfaction' },
-      { value: 3,  suffix: '',   label: 'Active projects' },
-      { value: 24, suffix: '/7', label: 'Content & support' },
-    ],
-  },
+  activeProjects: { value: 3, label: { es: 'Proyectos activos', en: 'Active projects' } },
 }
 
 function Stars({ label }) {
@@ -84,7 +73,7 @@ function Testimonial({ t, lang }) {
   )
 }
 
-function BigNumber({ stat }) {
+function BigNumber({ value, label }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.5 })
 
@@ -92,10 +81,9 @@ function BigNumber({ stat }) {
     <motion.div variants={scaleIn}>
       <Card tone="glass" className="py-7 sm:py-9 text-center">
         <div ref={ref} className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-fg tabular">
-          {inView ? <CountUp end={stat.value} duration={2} separator="." /> : '0'}
-          {stat.suffix}
+          {inView ? <CountUp end={value} duration={2} separator="." /> : '0'}
         </div>
-        <div className="font-body text-xs font-medium text-fg-subtle mt-1.5">{stat.label}</div>
+        <div className="font-body text-xs font-medium text-fg-subtle mt-1.5">{label}</div>
       </Card>
     </motion.div>
   )
@@ -103,7 +91,7 @@ function BigNumber({ stat }) {
 
 export default function Results({ lang }) {
   const testimonials = TESTIMONIALS[lang] || TESTIMONIALS.es
-  const numbers = T.stats[lang] || T.stats.es
+  const { value, label } = T.activeProjects
 
   return (
     <Section id="resultados" tone="subtle" className="overflow-hidden">
@@ -128,9 +116,9 @@ export default function Results({ lang }) {
         initial={revealInitial}
         whileInView="visible"
         viewport={viewport}
-        className="mt-14 grid grid-cols-3 gap-3 sm:gap-4"
+        className="mt-14 mx-auto max-w-xs"
       >
-        {numbers.map((s, i) => <BigNumber key={i} stat={s} />)}
+        <BigNumber value={value} label={label[lang] || label.es} />
       </motion.div>
     </Section>
   )

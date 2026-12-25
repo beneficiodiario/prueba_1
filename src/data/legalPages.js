@@ -1,5 +1,5 @@
 export const LEGAL_UPDATED = '2026-10-26'
-const UPDATED = { '/privacidad': '2026-12-15', '/cookies': '2026-12-17' }
+const UPDATED = { '/privacidad': '2026-12-25', '/cookies': '2026-12-17' }
 export const CONTACT = { name: 'Beneficio Diario', location: 'Barcelona, España', email: 'info@beneficiodiario.com' }
 
 export const LEGAL_PAGES = [
@@ -54,6 +54,11 @@ export const LEGAL_PAGES = [
         'Si aceptas la analítica, cargamos Google Analytics 4, un servicio de Google que mide las visitas a las páginas. Guarda en tu navegador las cookies _ga y _ga_<identificador>, y Google recibe la dirección de la página visitada y datos técnicos del navegador y del dispositivo. Sin tu consentimiento no se descarga su código.',
         'La medición publicitaria de Google queda desactivada salvo que aceptes también la categoría de publicidad.',
       ], links: [{ label: 'Cómo protege los datos Google Analytics', href: 'https://support.google.com/analytics/answer/6004245?hl=es' }] },
+      { h: 'Publicidad de Google y de otros proveedores', p: [
+        'Esta web puede mostrar anuncios de Google AdSense y de A-ADS. Solo se cargan si aceptas la categoría de publicidad.',
+        'Los proveedores de terceros, incluido Google, utilizan cookies para mostrar anuncios basados en las visitas que has hecho a esta web o a otras. Las cookies de publicidad permiten a Google y a sus partners mostrarte anuncios según tus visitas a este sitio y a otros sitios de Internet.',
+        'Puedes desactivar los anuncios personalizados en la configuración de anuncios de Google. Para otros proveedores, visita sus páginas o www.aboutads.info. También puedes retirar tu permiso aquí con el enlace «Configurar privacidad».',
+      ], links: [{ label: 'Configuración de anuncios de Google', href: 'https://adssettings.google.com/' }, { label: 'Cómo usa Google los datos en sus anuncios', href: 'https://policies.google.com/technologies/ads?hl=es' }, { label: 'Desactivar anuncios personalizados de otros proveedores', href: 'https://www.aboutads.info/' }, { label: 'Privacidad de A-ADS', href: 'https://aads.com/privacy_policy/' }] },
       { h: 'Proveedores y newsletter externa', p: [
         'Vercel Inc. puede prestar alojamiento y analítica. Google presta Google Analytics 4 cuando aceptas la analítica. La configuración publicitaria puede utilizar Google AdSense o A-ADS con consentimiento y cuando haya espacios activos. Google Fonts sirve fuentes tipográficas y recibe la solicitud técnica de descarga, que incluye la IP.',
         'La newsletter es opcional y se tramita en una página externa de Beehiiv. Aquí no introduces un correo ni lo enviamos en parámetros de URL. Revisa el formulario externo, su información de privacidad, quién lo gestiona y cómo darte de baja antes de suscribirte.',
