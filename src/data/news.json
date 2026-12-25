@@ -1,25 +1,44 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24T14:40:27.988Z",
+  "updatedAt": "2026-12-25T14:32:59.904Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "mistral-no-puede-gastar-como-los-gigantes-de-la-ia-asi-que-s",
+      "id": "que-le-roben-tus-datos-a-una-empresa-tiene-un-castigo-ejempl",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Mistral no puede gastar como los gigantes de la IA, así que su baza es europea: el CERN y ASML",
-        "en": "Mistral no puede gastar como los gigantes de la IA, así que su baza es europea: el CERN y ASML"
+        "es": "Que le roben tus datos a una empresa tiene un castigo ejemplar (sobre el papel): esto es lo que dice la ley",
+        "en": "Que le roben tus datos a una empresa tiene un castigo ejemplar (sobre el papel): esto es lo que dice la ley"
       },
       "summary": {
-        "es": "Mistral ha creado un equipo propio de investigación científica y lo ha puesto a trabajar con quienes manejan el mayor acelerador de partículas del mundo y las máquinas con las que se fabrican los chips más avanzados. Qué ha ocurrido. Mistral Discovery…",
-        "en": "Mistral ha creado un equipo propio de investigación científica y lo ha puesto a trabajar con quienes manejan el mayor acelerador de partículas del mundo y las máquinas con las que se fabrican los chips más avanzados. Qué ha ocurrido. Mistral Discovery…"
+        "es": "Acompañadme en esta triste historia. En marzo de 2021, un ransomware tumbó el SEPE. La Agencia Española de Protección de Datos investigó el caso y concluyó que el organismo \"no disponía de las medidas de seguridad razonables\" y que, además, había avisado…",
+        "en": "Acompañadme en esta triste historia. En marzo de 2021, un ransomware tumbó el SEPE. La Agencia Española de Protección de Datos investigó el caso y concluyó que el organismo \"no disponía de las medidas de seguridad razonables\" y que, además, había avisado…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/mistral-no-puede-gastar-como-gigantes-ia-asi-que-su-baza-europea-cern-asml"
+        "url": "https://www.xataka.com/seguridad/que-le-roben-tus-datos-a-empresa-tiene-castigo-ejemplar-papel-esto-que-dice-ley"
       },
-      "publishedAt": "2026-12-23T12:00:30.000Z",
+      "publishedAt": "2026-12-25T14:00:27.000Z",
+      "tags": []
+    },
+    {
+      "id": "2026-el-ano-en-que-la-regulacion-de-criptoactivos-dejo-las-p",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "2026: el año en que la regulación de criptoactivos dejó las promesas y fijó plazos",
+        "en": "2026: el año en que la regulación de criptoactivos dejó las promesas y fijó plazos"
+      },
+      "summary": {
+        "es": "La UE, Estados Unidos y Brasil activaron en 2026 licencias, normas fiscales y plazos de autorización para las empresas del sector. La nota 2026: el año en que la regulación de criptoactivos dejó las promesas y fijó plazos se publicó primero en CriptoNoticias…",
+        "en": "La UE, Estados Unidos y Brasil activaron en 2026 licencias, normas fiscales y plazos de autorización para las empresas del sector. La nota 2026: el año en que la regulación de criptoactivos dejó las promesas y fijó plazos se publicó primero en CriptoNoticias…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/regulacion/2026-ano-regulacion-criptoactivos-dejo-promesas-fijo-plazos/"
+      },
+      "publishedAt": "2026-12-25T10:00:00.000Z",
       "tags": []
     },
     {
@@ -42,117 +61,98 @@
       "tags": []
     },
     {
-      "id": "narrativas-que-dominaran-2027-y-las-que-moriran-en-el-mercad",
+      "id": "pax-gold-cede-mientras-81-del-mercado-sube-con-una-beta-de-0",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Narrativas que dominarán 2027 (y las que morirán) en el mercado de Bitcoin",
-        "en": "Narrativas que dominarán 2027 (y las que morirán) en el mercado de Bitcoin"
+        "es": "PAX Gold cede mientras 81% del mercado sube, con una beta de 0,07 frente a BTC",
+        "en": "PAX Gold cede mientras 81% del mercado sube, con una beta de 0,07 frente a BTC"
       },
       "summary": {
-        "es": "En 2027, las tasas de interés, la deuda soberana, la seguridad cuántica y la competencia por el capital darán de qué hablar. La nota Narrativas que dominarán 2027 (y las que morirán) en el mercado de Bitcoin se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "En 2027, las tasas de interés, la deuda soberana, la seguridad cuántica y la competencia por el capital darán de qué hablar. La nota Narrativas que dominarán 2027 (y las que morirán) en el mercado de Bitcoin se publicó primero en CriptoNoticias - Noticias de…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/opinion/narrativas-dominaran-2027-moriran-mercado-bitcoin/"
-      },
-      "publishedAt": "2026-12-24T10:00:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "las-altcoins-tienen-un-nuevo-rival-de-wall-street-de-cara-a-",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Las altcoins tienen un nuevo rival de Wall Street de cara a 2027",
-        "en": "Las altcoins tienen un nuevo rival de Wall Street de cara a 2027"
-      },
-      "summary": {
-        "es": "Cualquier persona que mantenga altcoins hasta 2027 ahora tiene un nuevo rival del que preocuparse, y esta vez viene de Wall Street. Los contratos sobre acciones, oro y otros activos tradicionales ahora superan el volumen negociado de altcoins fuera de…",
-        "en": "Cualquier persona que mantenga altcoins hasta 2027 ahora tiene un nuevo rival del que preocuparse, y esta vez viene de Wall Street. Los contratos sobre acciones, oro y otros activos tradicionales ahora superan el volumen negociado de altcoins fuera de…"
-      },
-      "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/altcoins-negociacion-acciones-wall-street/"
-      },
-      "publishedAt": "2026-12-24T10:00:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "las-hardware-wallets-fallaron-en-2026-y-su-deuda-con-los-usu",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Las hardware wallets fallaron en 2026 y su deuda con los usuarios vence en 2027",
-        "en": "Las hardware wallets fallaron en 2026 y su deuda con los usuarios vence en 2027"
-      },
-      "summary": {
-        "es": "Claves que se podían reconstruir, dispositivos con espías y datos filtrados marcaron 2026. Qué deben corregir los fabricantes y qué queda abierto. La nota Las hardware wallets fallaron en 2026 y su deuda con los usuarios vence en 2027 se publicó primero en…",
-        "en": "Claves que se podían reconstruir, dispositivos con espías y datos filtrados marcaron 2026. Qué deben corregir los fabricantes y qué queda abierto. La nota Las hardware wallets fallaron en 2026 y su deuda con los usuarios vence en 2027 se publicó primero en…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/hardware-wallets-fallaron-2026-coldcard-ledger-trezor/"
-      },
-      "publishedAt": "2026-12-24T14:00:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "la-sec-recomendo-a-anthropic-incluir-super-inteligencia-en-s",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "La SEC recomendó a Anthropic incluir «super inteligencia» en su prospecto de acciones",
-        "en": "La SEC recomendó a Anthropic incluir «super inteligencia» en su prospecto de acciones"
-      },
-      "summary": {
-        "es": "Una carta del personal de la SEC recomendó a Anthropic incorporar «super inteligencia» en su prospecto. La empresa revisó el lenguaje cuatro días después, mientras la misma comunicación planteaba cambios para destacar riesgos de sus modelos de IA.",
-        "en": "Una carta del personal de la SEC recomendó a Anthropic incorporar «super inteligencia» en su prospecto. La empresa revisó el lenguaje cuatro días después, mientras la misma comunicación planteaba cambios para destacar riesgos de sus modelos de IA."
+        "es": "PAX Gold retrocede 0,2% mientras la mayoría de las grandes criptomonedas sube. Su baja correlación y beta frente a BTC describen una sensibilidad limitada a Bitcoin, pero no explican por sí solas el movimiento diario. El precio sigue por debajo de sus medias…",
+        "en": "PAX Gold retrocede 0,2% mientras la mayoría de las grandes criptomonedas sube. Su baja correlación y beta frente a BTC describen una sensibilidad limitada a Bitcoin, pero no explican por sí solas el movimiento diario. El precio sigue por debajo de sus medias…"
       },
       "source": {
         "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/regulacion/la-sec-recomendo-a-anthropic-incluir-super-inteligencia-en-su-prospecto-de-acciones/"
+        "url": "https://www.diariobitcoin.com/analisis/pax-gold-cede-mientras-81-del-mercado-sube-con-una-beta-de-007-frente-a-btc/"
       },
-      "publishedAt": "2026-12-24T14:15:50.000Z",
+      "publishedAt": "2026-12-25T11:41:11.000Z",
       "tags": []
     },
     {
-      "id": "ucrania-y-rusia-se-acusan-mutuamente-de-violar-la-tregua",
-      "category": "world",
+      "id": "carta-abierta-a-quienes-entraron-en-el-ultimo-ciclo-de-bitco",
+      "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Ucrania y Rusia se acusan mutuamente de violar la tregua",
-        "en": "Ucrania y Rusia se acusan mutuamente de violar la tregua"
+        "es": "Carta abierta a quienes entraron en el último ciclo de bitcoin",
+        "en": "Carta abierta a quienes entraron en el último ciclo de bitcoin"
       },
       "summary": {
-        "es": "Autoridades ucranianas reportaron explosiones y presencia de drones en Zaporiyia, así como ataques en Donetsk. La parte rusa, en tanto, informó supuestos ataques con artillería contra sus fuerzas.",
-        "en": "Autoridades ucranianas reportaron explosiones y presencia de drones en Zaporiyia, así como ataques en Donetsk. La parte rusa, en tanto, informó supuestos ataques con artillería contra sus fuerzas."
+        "es": "Una reflexión para quienes llegaron a bitcoin recientemente: no confundas tus expectativas de inversión con tu tranquilidad o tu futuro. La nota Carta abierta a quienes entraron en el último ciclo de bitcoin se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "Una reflexión para quienes llegaron a bitcoin recientemente: no confundas tus expectativas de inversión con tu tranquilidad o tu futuro. La nota Carta abierta a quienes entraron en el último ciclo de bitcoin se publicó primero en CriptoNoticias - Noticias de…"
       },
       "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/ucrania-y-rusia-se-acusan-mutuamente-de-violar-la-tregua/a-80292340?maca=spa-rss-sp-all-1122-rdf"
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/opinion/carta-abierta-quienes-entraron-ultimo-ciclo-bitcoin/"
       },
-      "publishedAt": "2026-12-24T12:48:00.000Z",
+      "publishedAt": "2026-12-25T11:00:00.000Z",
       "tags": []
     },
     {
-      "id": "zelenski-propone-extender-hasta-el-7-de-enero-la-tregua-de-4",
+      "id": "leon-xiv-denuncia-las-violaciones-del-derecho-humanitario-y-",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Zelenski propone extender hasta el 7 de enero la tregua de 48 horas",
-        "en": "Zelenski propone extender hasta el 7 de enero la tregua de 48 horas"
+        "es": "León XIV denuncia las violaciones del derecho humanitario y el sufrimiento de los niños en Ucrania, Gaza y Sudán",
+        "en": "León XIV denuncia las violaciones del derecho humanitario y el sufrimiento de los niños en Ucrania, Gaza y Sudán"
       },
       "summary": {
-        "es": "El presidente de Ucrania señaló que lo mejor sería “no volver a la guerra”. La idea fue apoyada por la Unión Europea, pero rechazada por el Kremlin.",
-        "en": "El presidente de Ucrania señaló que lo mejor sería “no volver a la guerra”. La idea fue apoyada por la Unión Europea, pero rechazada por el Kremlin."
+        "es": "El Papa llama a “despertar” de las conciencias en su mensaje de Navidad y reivindica “el poder del derecho y no el derecho de la fuerza”",
+        "en": "El Papa llama a “despertar” de las conciencias en su mensaje de Navidad y reivindica “el poder del derecho y no el derecho de la fuerza”"
       },
       "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/zelenski-propone-extender-hasta-el-7-de-enero-la-tregua-de-48-horas/a-80292065?maca=spa-rss-sp-all-1122-rdf"
+        "name": "El País Mundo",
+        "url": "https://elpais.com/internacional/2026-12-25/leon-xiv-denuncia-las-violaciones-del-derecho-humanitario-y-el-sufrimiento-de-los-ninos-en-ucrania-gaza-y-sudan.html"
       },
-      "publishedAt": "2026-12-24T11:45:00.000Z",
+      "publishedAt": "2026-12-25T11:52:04.000Z",
+      "tags": []
+    },
+    {
+      "id": "trump-asegura-que-decidira-en-las-proximas-semanas-si-es-nec",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Trump asegura que decidirá en las próximas semanas si es necesaria una acción militar de Estados Unidos en Cuba",
+        "en": "Trump asegura que decidirá en las próximas semanas si es necesaria una acción militar de Estados Unidos en Cuba"
+      },
+      "summary": {
+        "es": "El presidente determina que ”sucederá algo en Cuba\" antes de que deje el cargo, en enero de 2029",
+        "en": "El presidente determina que ”sucederá algo en Cuba\" antes de que deje el cargo, en enero de 2029"
+      },
+      "source": {
+        "name": "El País Mundo",
+        "url": "https://elpais.com/us/2026-12-25/trump-asegura-que-decidira-en-las-proximas-semanas-si-es-necesaria-una-accion-militar-de-estados-unidos-en-cuba.html"
+      },
+      "publishedAt": "2026-12-25T09:32:20.000Z",
+      "tags": []
+    },
+    {
+      "id": "el-s-p-500-podria-caer-un-15-hasta-su-minimo-de-marzo-advier",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "El S&P 500 podría caer un 15% hasta su mínimo de marzo, advierte un estratega de Wall Street",
+        "en": "El S&P 500 podría caer un 15% hasta su mínimo de marzo, advierte un estratega de Wall Street"
+      },
+      "summary": {
+        "es": "Las acciones cierran 2026 con un rally navideño, pero una estratega de Wall Street está mirando hacia atrás a marzo. Mary Ann Bartels de Sanctuary Wealth está preocupada de que el S&P 500 pueda probar el mínimo de ese mes. Una caída a ese nivel, cerca de…",
+        "en": "Las acciones cierran 2026 con un rally navideño, pero una estratega de Wall Street está mirando hacia atrás a marzo. Mary Ann Bartels de Sanctuary Wealth está preocupada de que el S&P 500 pueda probar el mínimo de ese mes. Una caída a ese nivel, cerca de…"
+      },
+      "source": {
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/sp-500-reprueba-minimo-marzo-repunte/"
+      },
+      "publishedAt": "2026-12-25T08:00:00.000Z",
       "tags": []
     }
   ]
