@@ -186,6 +186,8 @@ Nombre visible: **Velora**, una app de BeneficioDiario. Logo en `public/brand/` 
 
 ## Metas diarias
 
+> **Ocultas desde el 25 de diciembre de 2026.** Se vuelven a enseñar con `DAILY_ENABLED = true` en `src/lib/site.ts`. Mientras tanto no salen la tarjeta, el aviso ni los marcos por nivel; lo que cada persona ya tenía se conserva.
+
 Tarjeta del inicio (`src/features/daily`). Cada día se cierra el anterior con un botón, se cobra la experiencia y salen dos metas: la de Velora, distinta para cada persona, y la propia, si ha elegido una.
 
 - **Nada suma durante el día.** Al cerrar se dan 10 XP, más 15 por la meta de Velora y 10 por la propia; si no salen, 5 cada una. La experiencia solo da niveles y tres marcos (niveles 5, 10 y 20).

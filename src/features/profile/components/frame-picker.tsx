@@ -5,6 +5,7 @@ import { Check, Clock, Gift, Lock, Sparkles } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Sheet } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { DAILY_ENABLED } from "@/lib/site";
 import { FRAMES, FRAME_GROUPS, frameName, type Frame, type FrameId, type FrameState } from "../catalog";
 import type { MilestoneProgress } from "../types";
 import { frameHowTo, frameStatusLabel } from "../ui-logic";
@@ -28,6 +29,9 @@ const STATE_ICON: Partial<Record<FrameState, typeof Lock>> = {
   reclamable: Sparkles,
 };
 
+/** Los de nivel solo se consiguen con las metas diarias: sin ellas no se enseñan. */
+const GROUPS = FRAME_GROUPS.filter((g) => DAILY_ENABLED || g.id !== "nivel");
+
 /** Selector de marcos agrupado: gratis, hitos, eventos, regalos y tienda. */
 export function FramePicker({ frames, current, milestones, name, photo, busy, onUse, onClaim }: FramePickerProps) {
   const { t, lang } = useI18n();
@@ -46,7 +50,7 @@ export function FramePicker({ frames, current, milestones, name, photo, busy, on
 
   return (
     <div className="flex flex-col gap-7">
-      {FRAME_GROUPS.map((group) => {
+      {GROUPS.map((group) => {
         const items = FRAMES.filter((f) => f.group === group.id);
         if (items.length === 0) return null;
         const headingId = `marcos-${group.id}`;

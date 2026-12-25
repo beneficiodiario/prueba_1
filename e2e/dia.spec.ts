@@ -1,10 +1,35 @@
 import { expect, test } from "@playwright/test";
+import { DAILY_ENABLED } from "../src/lib/site";
 import { apiSignUp, dismissCookieNotice, STORAGE_WITHOUT_SESSION } from "./helpers";
 
 /** Metas diarias. Cerrar un día ya empezado depende de la fecha: se prueba en service.server.test.ts. */
 test.use({ storageState: STORAGE_WITHOUT_SESSION });
 
+test("metas diarias ocultas: ni en el inicio con gastos ni en los marcos del perfil", async ({ page }) => {
+  test.skip(DAILY_ENABLED, "Las metas diarias se enseñan.");
+  await apiSignUp(page.request, "dia");
+  await page.goto("/app/movimientos?nuevo=gasto");
+  await dismissCookieNotice(page);
+  const form = page.getByRole("dialog");
+  await form.getByLabel("Importe").fill("4,50");
+  await form.getByRole("radio", { name: /Restaurantes/ }).click();
+  await form.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(form).toBeHidden();
+
+  await page.goto("/app");
+  await expect(page.getByText(/4,50/).first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Tu día" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Dos metas cada día" })).toHaveCount(0);
+  await expect(page.getByText(/\bXP\b/)).toHaveCount(0);
+
+  await page.goto("/app/perfil");
+  await expect(page.getByRole("heading", { name: "Marcos", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gratis" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Por nivel" })).toHaveCount(0);
+});
+
 test("metas diarias: empezar, cambiar la de Velora una vez y elegir la propia", async ({ page }) => {
+  test.skip(!DAILY_ENABLED, "Las metas diarias están ocultas.");
   await apiSignUp(page.request, "dia");
   await page.goto("/app");
   await dismissCookieNotice(page);

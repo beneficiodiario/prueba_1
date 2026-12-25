@@ -38,7 +38,7 @@ import type { WalletsSummary } from "@/features/wallets/types";
 import { DEFAULT_CATEGORIES, categoryName, findCategory } from "@/lib/categories";
 import { formatDate, parseISODate, todayISO } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { COLLECTION_ENABLED, routes, site } from "@/lib/site";
+import { COLLECTION_ENABLED, DAILY_ENABLED, routes, site } from "@/lib/site";
 import { describeError } from "@/server/api";
 import { getI18n, withLang } from "@/server/i18n";
 import { getSession, requireUser } from "@/server/session";
@@ -114,7 +114,7 @@ export default async function DashboardPage() {
     safe(getSlotView(user.id), null),
     COLLECTION_ENABLED ? safe(tables.cards.count(user.id), 0) : 0,
     safe(m.hasExpense, false),
-    safe(requestTimeZone().then(m.daily), null),
+    DAILY_ENABLED ? safe(requestTimeZone().then(m.daily), null) : null,
     getSession(),
   ]);
 

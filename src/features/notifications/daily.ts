@@ -9,6 +9,7 @@ import { getBudgetsWithProgress, type BudgetWithProgress } from "@/features/tran
 import { categoryName } from "@/lib/categories";
 import { APP_TIME_ZONE, addDays, dateInTimeZone, daysBetween, monthKey, todayISO, type ISODate } from "@/lib/dates";
 import type { Lang } from "@/lib/i18n";
+import { DAILY_ENABLED } from "@/lib/site";
 import { getUserSettings } from "@/server/settings";
 import { loadTransactions } from "@/server/transactions";
 import { usersWithDevices } from "./devices";
@@ -95,7 +96,7 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
     tables.budgets.all(userId),
     tables.categories.all(userId),
     loadTransactions(userId),
-    readDailyState(userId),
+    DAILY_ENABLED ? readDailyState(userId) : null,
   ]);
 
   const next: PushState = { ...stored, lastDay: today };

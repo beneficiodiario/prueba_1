@@ -19,6 +19,7 @@ import {
   toast,
 } from "@/components/ui";
 import type { ActionResult } from "@/lib/result";
+import { DAILY_ENABLED } from "@/lib/site";
 import { claimFrameAction, removeAvatarAction, updateProfileAction } from "../actions";
 import { FRAME_UNLOCKS_OPEN, findFrame, frameName, type FrameId } from "../catalog";
 import { applyShareChange, sharesSomething, type ShareChange } from "../share";
@@ -495,10 +496,15 @@ export function ProfileView({ overview, accountImage, origin, plan }: ProfileVie
                   "Toca uno disponible para ponértelo. Los demás te dicen cómo conseguirlos.",
                   "Tap an available one to use it. The others tell you how to get them.",
                 )
-              : t(
-                  "Toca uno disponible para ponértelo. Los de nivel se consiguen cerrando cada día en el inicio; el resto llegará próximamente.",
-                  "Tap an available one to use it. Level frames are earned by closing each day on the home screen; the rest are coming soon.",
-                )}
+              : DAILY_ENABLED
+                ? t(
+                    "Toca uno disponible para ponértelo. Los de nivel se consiguen cerrando cada día en el inicio; el resto llegará próximamente.",
+                    "Tap an available one to use it. Level frames are earned by closing each day on the home screen; the rest are coming soon.",
+                  )
+                : t(
+                    "Toca uno gratis para ponértelo. Los demás llegarán próximamente.",
+                    "Tap a free one to use it. The rest are coming soon.",
+                  )}
           </p>
         </div>
         <FramePicker

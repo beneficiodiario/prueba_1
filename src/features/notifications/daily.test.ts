@@ -10,6 +10,13 @@ import type { PushMessage } from "./messages";
 
 const { getFxRate } = vi.hoisted(() => ({ getFxRate: vi.fn() }));
 vi.mock("@/server/market", () => ({ getFxRate }));
+const flags = vi.hoisted(() => ({ daily: true }));
+vi.mock("@/lib/site", async (original) => ({
+  ...(await original<typeof import("@/lib/site")>()),
+  get DAILY_ENABLED() {
+    return flags.daily;
+  },
+}));
 const sent: { userId: string; message: PushMessage }[] = [];
 let failing: string | null = null;
 vi.mock("./send", () => ({
@@ -58,6 +65,7 @@ beforeEach(async () => {
   await setupTestDb();
   sent.length = 0;
   failing = null;
+  flags.daily = true;
   getFxRate.mockReset().mockResolvedValue(1);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   ana = await createTestUser();
@@ -212,6 +220,13 @@ describe("cerrar el día de ayer", () => {
     await daily("2026-12-21");
     await run();
     expect(sent.map((s) => s.message)).toMatchObject([{ title: "Cierra el día de ayer", body: "Tienes una meta nueva esperándote.", url: "/app", tag: "daily" }]);
+  });
+
+  it("con las metas diarias ocultas no avisa a nadie", async () => {
+    flags.daily = false;
+    await daily("2026-12-21");
+    await run();
+    expect(titles()).toEqual([]);
   });
 
   it("cuenta también la suya, si ese día no descansa", () => {

@@ -90,6 +90,13 @@ export const social = {
  */
 export const COLLECTION_ENABLED: boolean = false;
 
+/**
+ * Metas diarias («Tu día», `src/features/daily`): ocultas. Con `false` no salen la tarjeta del inicio,
+ * el aviso de la mañana ni los marcos por nivel, y sus acciones responden 404. La experiencia y las
+ * metas ya guardadas se conservan y se siguen exportando.
+ */
+export const DAILY_ENABLED: boolean = false;
+
 export const routes = {
   home: "/",
   login: "/login",
