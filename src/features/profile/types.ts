@@ -91,6 +91,15 @@ export interface PublicProfile {
   memberSince: string;
 }
 
+/** Alguien a quien se ha bloqueado, tal como se enseña en «Mi perfil». */
+export interface BlockedProfile {
+  /** Clave para desbloquear. */
+  key: string;
+  /** Dirección que tenía al bloquearla. */
+  handle: string;
+  at: number;
+}
+
 /** Para la cabecera de la app. */
 export interface HeaderProfile {
   frameId: FrameId;

@@ -307,14 +307,3 @@ export async function applyReferralBestEffort(
     if (timer) clearTimeout(timer);
   }
 }
-
-/** Enlace "Denunciar este perfil" al correo de contacto. */
-export function reportMailto(email: string, handle: string, origin: string, lang: Lang = "es"): string {
-  const t = translator(lang);
-  const subject = t(`Denuncia del perfil @${handle}`, `Report of profile @${handle}`);
-  const body = t(
-    `Quiero denunciar este perfil público: ${profileUrl(origin, handle)}\n\nMotivo:\n`,
-    `I want to report this public profile: ${profileUrl(origin, handle)}\n\nReason:\n`,
-  );
-  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}

@@ -83,6 +83,7 @@ const en: LegalData = {
     "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, which data you choose to show on it, and your invite code",
     "your profile photo, if you upload one, cropped to 256 × 256 pixels, recompressed and without EXIF metadata or GPS location",
     "invitations: who invited you, if you joined with a code, and which accounts you invited, only to count them and to delete that link when either of the two accounts is deleted",
+    "the people you block and since when, until you unblock them or either of the two accounts is deleted",
   ],
   marketDataSources: [
     "CoinGecko (cryptocurrencies)",

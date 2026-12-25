@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Plus } from "lucide-react";
+import { Flag, LogOut, Plus } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, ConfirmDialog, PageHeader, toast } from "@/components/ui";
+import { ReportSheet } from "@/features/profile/components/profile-safety";
 import { TransactionFormSheet } from "@/features/transactions/components";
 import type { TransactionDTO } from "@/features/transactions/types";
 import type { Category } from "@/lib/categories";
@@ -41,6 +42,7 @@ export function SharedAccountScreen({ account, people, rows, total, transactions
   const [form, setForm] = useState<FormState>({ open: false, kind: "expense", transaction: null });
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const add = (kind: TransactionKind) => setForm({ open: true, kind, transaction: null });
   const money = (cents: number) => formatMoney(cents, account.currency, { locale });
 
@@ -99,15 +101,14 @@ export function SharedAccountScreen({ account, people, rows, total, transactions
           }}
         />
 
-        <Button
-          variant="ghost-danger"
-          size="sm"
-          leftIcon={<LogOut />}
-          onClick={() => setLeaveOpen(true)}
-          className="self-center"
-        >
-          {t("Salir de esta cuenta", "Leave this account")}
-        </Button>
+        <div className="flex flex-wrap justify-center gap-x-2">
+          <Button variant="ghost" size="sm" leftIcon={<Flag />} onClick={() => setReporting(true)}>
+            {t("Denunciar a alguien", "Report someone")}
+          </Button>
+          <Button variant="ghost-danger" size="sm" leftIcon={<LogOut />} onClick={() => setLeaveOpen(true)}>
+            {t("Salir de esta cuenta", "Leave this account")}
+          </Button>
+        </div>
       </div>
 
       <TransactionFormSheet
@@ -119,6 +120,7 @@ export function SharedAccountScreen({ account, people, rows, total, transactions
         baseCurrency={account.currency}
         sharedAccountId={account.id}
       />
+      <ReportSheet open={reporting} onClose={() => setReporting(false)} target={{ kind: "account", id: account.id }} signedIn />
       <ConfirmDialog
         open={leaveOpen}
         onClose={() => setLeaveOpen(false)}

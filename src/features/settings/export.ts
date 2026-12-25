@@ -184,6 +184,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
           memberSince: source.profile.memberSince,
           joinedWithInvitation: source.profile.joinedWithInvitation,
           referrals: source.profile.referrals,
+          blockedProfiles: source.profile.blocked.map((b) => ({ handle: b.handle, blockedAt: iso(b.at) })),
           publicData: source.profile.share,
           createdAt: iso(source.profile.createdAt),
           updatedAt: iso(source.profile.updatedAt),

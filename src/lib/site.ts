@@ -55,7 +55,7 @@ export const legal = {
   ownerUrl: "https://beneficiodiario.com",
   email: "beneficiodiarioficial@gmail.com",
   /** Fecha de última revisión de los textos legales (ISO). */
-  lastUpdated: "2026-12-23",
+  lastUpdated: "2026-12-25",
 } as const;
 
 /** Lema y descripción en el idioma pedido (`site` guarda los españoles). */

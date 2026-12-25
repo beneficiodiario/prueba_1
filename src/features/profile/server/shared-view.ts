@@ -31,6 +31,7 @@ import {
   type SharedToken,
   type ShareSettings,
 } from "../share";
+import { blockedBetween } from "./blocks";
 import { forgetPublic, TtlLru } from "./public-cache";
 import { getPublicShare, type PublicShare } from "./service";
 import { readProfile } from "./store";
@@ -86,7 +87,10 @@ const loadIfAny = async (handle: string): Promise<SharedNumbers | null> => {
 
 /** Números de un perfil público para alguien con sesión. null si no es público o no comparte nada. */
 export async function getSharedNumbers(viewerId: string, handle: string): Promise<SharedNumbers | null> {
-  return viewerId ? loadIfAny(handle) : null;
+  if (!viewerId) return null;
+  const ownerId = (await getPublicShare(handle))?.ownerId;
+  if (!ownerId || (await blockedBetween(viewerId, ownerId))) return null;
+  return loadIfAny(handle);
 }
 
 /** Solo los nombres de lo que comparte, para quien no tiene cuenta. */

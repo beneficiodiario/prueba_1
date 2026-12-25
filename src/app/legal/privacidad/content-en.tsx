@@ -128,6 +128,15 @@ export const sections: LegalSection[] = [
             chosen neither, it shows no name. The code travels in the link itself: we do not use cookies or browser storage for
             this.
           </li>
+          <li>
+            If you block someone: who and when. The other person is not notified. It is deleted when you unblock them or when
+            either of you deletes their account.
+          </li>
+          <li>
+            If you report a profile or someone on a shared account: its address, or the account’s name and who is on it (without
+            its balance or transactions), the reason, what you write and, if you are signed in, your email. It reaches us by
+            email and is not stored in the application. We do not tell the reported person who it was.
+          </li>
         </UL>
         <H3>Streak, experience and daily goals</H3>
         <UL>
@@ -318,6 +327,11 @@ export const sections: LegalSection[] = [
               "Invitations: count the people who join with your code and prevent abuse (new accounts only, once per account).",
               "Invite code and link between the two accounts",
               "Performance of the contract (art. 6(1)(b)) and legitimate interest in preventing abuse (art. 6(1)(f))",
+            ],
+            [
+              "Handle reports and apply blocks between people.",
+              "Reported profile, or shared account and who is on it, reason, details and, if signed in, your email; the people you block",
+              "Legitimate interest in removing abusive content and protecting users (art. 6(1)(f))",
             ],
             [
               "Send you notifications: recurring payments, shared accounts, budgets, monthly summary, reminders and application news. Optional: we offer it when you sign in and it is only turned on if you accept; you then receive all of them. Never used to promote other companies.",

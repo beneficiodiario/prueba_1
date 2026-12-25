@@ -63,6 +63,15 @@ test("invitar a otra persona a una cuenta: se registra, la ve, apunta, y deja de
   await expect(guest.locator("main").getByText("975,00").first()).toBeVisible();
   await expect(guest.locator("main").getByText(/^Tú · /)).toBeVisible();
 
+  // Se puede denunciar a alguien de la cuenta sin salir de la app.
+  await guest.getByRole("button", { name: "Denunciar a alguien" }).click();
+  const report = guest.getByRole("dialog", { name: "Denunciar a alguien de esta cuenta" });
+  await report.getByLabel("¿Qué ha pasado?").selectOption({ label: "Acoso, odio o amenazas" });
+  await report.getByLabel("Detalles").fill("Prueba automática.");
+  await report.getByRole("button", { name: "Enviar denuncia" }).click();
+  await expect(guest.getByText("Denuncia enviada").first()).toBeVisible();
+  await expect(report).toBeHidden();
+
   // Solo ve esa cuenta.
   await guest.goto("/app/cuentas");
   await expect(guest.getByRole("link", { name: new RegExp(home) })).toBeVisible();

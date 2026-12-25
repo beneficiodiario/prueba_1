@@ -101,6 +101,7 @@ export const storedData = [
   "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado, qué datos eliges enseñar en él y tu código de invitación",
   "la foto de perfil, si subes una, recortada a 256 × 256 píxeles, recomprimida y sin metadatos EXIF ni ubicación GPS",
   "las invitaciones: quién te invitó, si entraste con un código, y a qué cuentas invitaste tú, solo para contarlas y para borrar ese vínculo cuando se elimina cualquiera de las dos cuentas",
+  "las personas a las que bloqueas y desde cuándo, hasta que las desbloquees o se elimine cualquiera de las dos cuentas",
 ] as const;
 
 // ── Fuentes externas ─────────────────────────────────────────────────────────

@@ -198,9 +198,9 @@ Velora is a personal finance tracker. Users type in or scan their own data. It d
 
 ### Clasificación de contenido
 
-Categoría de utilidades o similar, no juego ni red social. Violencia, sexo, drogas y apuestas: no. Los usuarios pueden mostrar contenido a otros: **sí** (nombre y foto del perfil público, y cuentas compartidas). Hay cómo denunciar un perfil («Denunciar este perfil») y retirarlo (`scripts/moderar-perfil.mjs`). No comparte la ubicación.
+Categoría de utilidades o similar, no juego ni red social. Violencia, sexo, drogas y apuestas: no. Los usuarios pueden mostrar contenido a otros: **sí** (nombre y foto del perfil público, y cuentas compartidas). Hay cómo denunciar un perfil (formulario «Denunciar este perfil»), bloquear a una persona y retirar un perfil (`scripts/moderar-perfil.mjs`). No comparte la ubicación.
 
-La norma de contenido de usuarios también habla de bloquear a otras personas. Velora no lo tiene, porque no hay mensajes, comentarios ni seguidores. Si la revisión lo pide, hay que añadirlo.
+La norma de contenido de usuarios exige denunciar y bloquear dentro de la app. Los dos botones están al pie de cada perfil público (`/u/<dirección>`); bloquear pide tener cuenta. En una cuenta compartida se puede denunciar a alguien, salir o quitarle el acceso. Las denuncias llegan al correo de contacto: hay que mirarlas y actuar. A quien se ha bloqueado se le desbloquea en «Mi perfil».
 
 ### Funciones financieras
 

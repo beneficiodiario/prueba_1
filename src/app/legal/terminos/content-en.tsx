@@ -177,8 +177,10 @@ export const sections: LegalSection[] = [
             entered by its owner, may be incomplete or false, and is not financial advice or a recommendation to invest.
           </li>
           <li>
-            <strong>Reports.</strong> If you see a profile that breaches these rules, write to us at <LegalEmail /> stating
-            its address. We will review it as soon as possible.
+            <strong>Reports and blocks.</strong> If you see a profile that breaches these rules, press “Report this profile”
+            or write to us at <LegalEmail /> stating its address. We will review it as soon as possible. With your account you
+            can also block that person. On a shared account you can report someone, leave it or, if it is yours, remove their
+            access.
           </li>
           <li>
             <strong>Removal of content.</strong> We may make a profile private, remove its photo and public name, or ask you

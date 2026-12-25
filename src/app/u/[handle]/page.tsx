@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Award, CalendarDays, Eye, Flag } from "lucide-react";
+import { Award, Ban, CalendarDays, Eye } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
 import { PublicShell } from "@/components/marketing/public-shell";
 import { findFrame, frameName } from "@/features/profile/catalog";
 import { AvatarFrame } from "@/features/profile/components/avatar-frame";
+import { ProfileSafety, ReportProfile, UnblockButton } from "@/features/profile/components/profile-safety";
 import { SharedDisclaimer, SharedNumbersView, SharedOutlineView } from "@/features/profile/components/shared-data";
-import { loadPublicProfile, loadSharedData } from "@/features/profile/public-data";
+import { loadBlockState, loadPublicProfile, loadSharedData } from "@/features/profile/public-data";
 import { publicAvatarUrl } from "@/features/profile/types";
-import { formatYearMonth, profilePath, registerWithRef, reportMailto, withReferral } from "@/features/profile/ui-logic";
-import { legal, routes, site, social } from "@/lib/site";
+import { formatYearMonth, profilePath, registerWithRef, withReferral } from "@/features/profile/ui-logic";
+import { routes, site, social } from "@/lib/site";
 import { getI18n } from "@/server/i18n";
 import { getCurrentUser } from "@/server/session";
 
@@ -24,9 +25,11 @@ const AS_GUEST = "sin-cuenta";
 export async function generateMetadata({ params }: PageProps<"/u/[handle]">): Promise<Metadata> {
   const { t } = await getI18n();
   const { handle } = await params;
-  const profile = await loadPublicProfile(handle);
+  const [profile, user] = await Promise.all([loadPublicProfile(handle), getCurrentUser()]);
   const robots = { index: false, follow: false } as const;
-  if (!profile) return { title: t("Perfil no encontrado", "Profile not found"), robots };
+  const block = profile && (await loadBlockState(profile.handle, user?.id ?? null));
+  if (!profile || block?.blocksViewer) return { title: t("Perfil no encontrado", "Profile not found"), robots };
+  if (block?.key) return { title: t("Perfil bloqueado", "Blocked profile"), robots };
   const title = `${profile.displayName} (@${profile.handle})`;
   const description = t(
     `Perfil de ${profile.displayName} en ${site.name}, la app de BeneficioDiario para controlar gastos, tickets e inversiones.`,
@@ -49,6 +52,10 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
   const { handle } = await params;
   const [profile, user] = await Promise.all([loadPublicProfile(handle), getCurrentUser()]);
   if (!profile) notFound();
+  const block = await loadBlockState(profile.handle, user?.id ?? null);
+  // Para quien ha sido bloqueado, como si no existiera.
+  if (block.blocksViewer) notFound();
+  if (block.key) return <BlockedProfile handle={profile.handle} blockKey={block.key} />;
   const asGuest = (await searchParams).ver === AS_GUEST;
   const { numbers, outline, isOwn, failed } = await loadSharedData(profile.handle, asGuest ? null : (user?.id ?? null));
 
@@ -173,14 +180,32 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
             </section>
           )}
 
-          <a
-            href={reportMailto(legal.email, profile.handle, site.url, lang)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3 text-sm text-fg-subtle underline-offset-4 hover:text-fg hover:underline"
-          >
-            <Flag aria-hidden className="size-4" />
-            {t("Denunciar este perfil", "Report this profile")}
-          </a>
+          {!isOwn && !asGuest && <ProfileSafety handle={profile.handle} canBlock={user !== null} />}
         </article>
+      </div>
+    </PublicShell>
+  );
+}
+
+/** Un perfil que ha bloqueado quien mira: sin foto, nombre ni datos. */
+async function BlockedProfile({ handle, blockKey }: { handle: string; blockKey: string }) {
+  const { t } = await getI18n();
+  return (
+    <PublicShell>
+      <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 pb-16 pt-16 text-center sm:pt-24">
+        <span className="grid size-14 place-items-center rounded-[18px] bg-surface-sunken text-fg-muted">
+          <Ban aria-hidden className="size-6" />
+        </span>
+        <h1 className="mt-5 break-words font-display text-2xl font-extrabold tracking-tight text-fg">
+          {t(`Has bloqueado a @${handle}`, `You blocked @${handle}`)}
+        </h1>
+        <p className="mt-2 text-fg-muted">{t("Mientras siga así, no ves su perfil.", "You won’t see their profile while it stays that way.")}</p>
+        <div className="mt-6">
+          <UnblockButton blockKey={blockKey} handle={handle} />
+        </div>
+        <div className="mt-4">
+          <ReportProfile handle={handle} signedIn />
+        </div>
       </div>
     </PublicShell>
   );

@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { assertCanShareAccount } from "@/features/plans/limits";
+import { blockedBetween } from "@/features/profile/server/blocks";
 import { deleteReceiptsForTransaction } from "@/features/receipts/server/service";
 import { mergeUserCategories } from "@/features/transactions/queries";
 import { toTransactionDTO, type TransactionDTO } from "@/features/transactions/types";
@@ -171,6 +172,7 @@ export async function previewInvite(token: unknown, userId: string | null): Prom
   const found = await findInvite(token);
   if (!found) return null;
   const { invite, account } = found;
+  if (userId && (await blockedBetween(userId, invite.userId))) return null;
   const membership = userId ? await findMembership(invite.userId, account.id, userId) : undefined;
   return {
     ownerName: invite.ownerName,
@@ -187,6 +189,8 @@ export async function acceptInvite(userId: string, token: unknown, nameInput: un
   if (!pending) throw inviteGone();
   const ownerId = pending.invite.userId;
   if (ownerId === userId) throw new ApiError(400, tr("Esta cuenta ya es tuya: envía el enlace a la otra persona.", "This account is already yours: send the link to the other person."));
+  // El mismo mensaje que un enlace gastado: no se dice que hay un bloqueo.
+  if (await blockedBetween(userId, ownerId)) throw inviteGone();
   if ((await tables.sharedWithMe.count(userId)) >= MAX_JOINED_ACCOUNTS) {
     throw new ApiError(409, tr(`Puedes unirte a ${MAX_JOINED_ACCOUNTS} cuentas como mucho.`, `You can join up to ${MAX_JOINED_ACCOUNTS} accounts.`));
   }
@@ -365,6 +369,28 @@ export async function deleteSharedTransaction(userId: string, shareId: string, i
   });
   // Ya sin el cerrojo: las fotos tienen el suyo. El ticket se va con su gasto, como cuando lo borra el titular.
   await deleteReceiptsForTransaction(ownerId, id);
+}
+
+export interface AccountPeople {
+  accountName: string;
+  ownerId: string;
+  members: { name: string; userId: string }[];
+}
+
+/**
+ * Quién está en una cuenta compartida, para denunciar a alguien de ella. `id` es el de la cuenta para
+ * su titular y el de su acceso para quien se ha unido. null si no la comparte. Lleva ids de usuario:
+ * solo para quien modera, nunca para el navegador.
+ */
+export async function peopleInAccount(userId: string, id: string): Promise<AccountPeople | null> {
+  const own = await tables.accounts.get(userId, id);
+  const access = own ? null : await findAccess(userId, id);
+  const account = own ?? access?.account;
+  if (!account) return null;
+  const ownerId = access?.ownerId ?? userId;
+  const members = (await tables.accountMembers.all(ownerId)).filter((m) => m.accountId === account.id);
+  if (members.length === 0) return null;
+  return { accountName: account.name, ownerId, members: members.map((m) => ({ name: m.name, userId: m.memberId })) };
 }
 
 /** Sale de la cuenta. Funciona también si el titular ya la borró y solo quedaba el puntero. */
