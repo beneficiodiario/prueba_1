@@ -159,31 +159,30 @@ export const projects = [
   {
     id: 'pocket', title: 'Pocket Dragons', tag: 'NFT · COLECCIÓN', tagColor: '#f59e0b', emoji: '🐲', isNew: true,
     desc: {
-      es: 'Pocket Dragons es una colección NFT con un tope anunciado de unos 6.000 ejemplares, vinculada a un juego del mismo equipo. El acceso al mint suele estar restringido por lista blanca y los detalles concretos (chain, precio y fecha) han ido cambiando durante su desarrollo. Comprar un NFT no es un airdrop: su valor depende de que otra persona quiera pagarlo en el mercado secundario y puede caer a cero.',
-      en: 'Pocket Dragons is an NFT collection capped at around 6,000 units, linked to a game from the same team. Mint access is usually whitelist-gated and the exact details (chain, price and date) have shifted during development. Buying an NFT is not an airdrop: its value depends on someone else wanting to pay for it on the secondary market, and it can fall to zero.'
+      es: 'Pocket Dragons es una colección NFT vinculada a un juego del mismo equipo. El mint ya está cerrado: la única forma de hacerse con un ejemplar ahora es el mercado secundario en OpenSea, al precio que marque la oferta. Comprar un NFT no es un airdrop: su valor depende de que otra persona quiera pagarlo y puede caer a cero. Nuestro enlace de referidos te suma al programa de Keepers del proyecto.',
+      en: 'Pocket Dragons is an NFT collection linked to a game from the same team. The mint is now closed: the only way to get one is the secondary market on OpenSea, at whatever price the market sets. Buying an NFT is not an airdrop: its value depends on someone else wanting to pay for it and it can fall to zero. Our referral link adds you to the project’s Keepers programme.'
     },
     features: {
-      es: ['Oferta máxima declarada: en torno a 6.000 NFTs', 'Acceso al mint por lista blanca', 'Confirma siempre la web oficial antes de pagar', 'No es un airdrop: compras un activo digital', 'Riesgo principal: iliquidez y caída fuerte del precio', 'No es asesoramiento financiero'],
-      en: ['Declared maximum supply: around 6,000 NFTs', 'Mint access by whitelist', 'Always confirm the official site before paying', 'Not an airdrop: you are buying a digital asset', 'Main risk: illiquidity and a sharp fall in price', 'This is not financial advice']
+      es: ['Mint cerrado: solo compra en OpenSea (secundario)', 'Precio no fijo: depende de la oferta del mercado', 'Nuestro enlace de Keeper: 9T1XR37K', 'No es un airdrop: compras un activo digital', 'Riesgo principal: iliquidez y caída fuerte del precio', 'No es asesoramiento financiero'],
+      en: ['Mint closed: only OpenSea (secondary market) is available', 'Non-fixed price: depends on market supply', 'Our Keeper code: 9T1XR37K', 'Not an airdrop: you are buying a digital asset', 'Main risk: illiquidity and a sharp fall in price', 'This is not financial advice']
     },
     stats: { es: { roi: 'Variable', risk: 'Alto', time: 'Puntual', min: 'Variable' }, en: { roi: 'Variable', risk: 'High', time: 'One-off', min: 'Variable' } },
     gradient: 'linear-gradient(135deg, #78350f, #f59e0b)', image: '/pocket-cover.webp',
-    // TODO: sustituir link y refCode cuando el usuario envíe el enlace de referidos oficial.
-    link: '#pocket-dragons-pendiente', refCode: null, videoUrl: null, featured: true, featuredRow: 2,
+    link: 'https://pocketdragons.io/?keeper=9T1XR37K', refCode: '9T1XR37K', videoUrl: null, featured: true, featuredRow: 2,
   },
   {
     id: 'cambria', title: 'Cambria', tag: 'JUEGO · RISK-TO-EARN', tagColor: '#06b6d4', emoji: '⚔️', isNew: true,
     desc: {
-      es: 'Cambria es un juego on-chain inspirado en Runescape donde cada ronda implica apostar una cantidad en Keys (su ficha interna, ~0,10 $ cada una) y salir con el resultado de la partida. El propio proyecto lo describe como «risk-to-earn»: puedes acabar con más, con menos o con cero. Hay un modo gratuito para probar, pero competir por premios reales exige mintear un Royal Charter.',
-      en: 'Cambria is an on-chain game inspired by Runescape where each round means staking an amount in Keys (its internal unit, ~$0.10 each) and ending with whatever the round pays out. The project itself calls it “risk-to-earn”: you may end with more, with less or with nothing. A free mode is available, but competing for real prizes requires minting a Royal Charter.'
+      es: 'Cambria es un juego on-chain inspirado en Runescape donde cada ronda implica apostar una cantidad en Keys y salir con el resultado de la partida. El propio proyecto lo describe como «risk-to-earn»: puedes acabar con más, con menos o con cero. El mint del Royal Charter ya está cerrado; para conseguir uno ahora toca el mercado secundario de OpenSea. También existe la testnet de Genesis para probar el juego sin arriesgar dinero.',
+      en: 'Cambria is an on-chain game inspired by Runescape where each round means staking an amount in Keys and ending with whatever the round pays out. The project itself calls it “risk-to-earn”: you may end with more, with less or with nothing. The Royal Charter mint is now closed; to get one you have to use the OpenSea secondary market. A Genesis testnet is also available to try the game without putting money at risk.'
     },
     features: {
-      es: ['Stakes por ronda limitados a unos 5 $ en Keys', 'Modo gratuito de prueba; premios reales con Royal Charter', 'Premio acumulado aportado por los propios jugadores', 'Ha migrado de chain varias veces: confirma hoy la activa', 'Duelos retirados; formato centrado en rondas', 'No es asesoramiento financiero'],
-      en: ['Per-round stakes capped at about $5 in Keys', 'Free trial available; real prizes need a Royal Charter', 'Prize pool funded by the players themselves', 'It has moved chains several times: confirm the current one', 'Duelling retired; format now focused on rounds', 'This is not financial advice']
+      es: ['Mint del Royal Charter cerrado: solo OpenSea (secundario)', 'Testnet de Genesis para probar sin gastar', 'Stakes por ronda limitados a unos 5 $ en Keys', 'Premio acumulado aportado por los propios jugadores', 'Documentación oficial en docs.cambria.gg', 'No es asesoramiento financiero'],
+      en: ['Royal Charter mint closed: OpenSea (secondary) only', 'Genesis testnet available to try without spending', 'Per-round stakes capped at about $5 in Keys', 'Prize pool funded by the players themselves', 'Official documentation at docs.cambria.gg', 'This is not financial advice']
     },
     stats: { es: { roi: 'Variable', risk: 'Alto', time: 'Puntual', min: '~5 $' }, en: { roi: 'Variable', risk: 'High', time: 'One-off', min: '~$5' } },
     gradient: 'linear-gradient(135deg, #0e7490, #06b6d4)', image: '/cambria-cover.webp',
-    link: 'https://play.cambria.gg', refCode: null, videoUrl: null, featured: true, featuredRow: 2,
+    link: 'https://lobby.cambria.gg/?code=javiitolevelup', refCode: 'javiitolevelup', videoUrl: null, featured: true, featuredRow: 2,
   },
 ]
 
