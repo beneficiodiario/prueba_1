@@ -210,6 +210,8 @@ export const blogPosts = [
     tag: { es: 'Novedad', en: 'Update' },
     readTime: '2 min',
     image: '/nuevos-proyectos-cover.webp',
+    imageAlt: { es: 'Portadas de Pocket Dragons y Cambria', en: 'Pocket Dragons and Cambria cover art' },
+    related: [],
     content: NUEVOS,
   },
   {
