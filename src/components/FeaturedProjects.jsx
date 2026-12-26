@@ -215,7 +215,7 @@ export default function FeaturedProjects({ lang }) {
         subtitle={T.sub[lang]}
       />
 
-      <Row items={ROWS[0]} lang={lang} />
+      <Row items={ROWS[0]} lang={lang} cols={3} />
       {ROWS[1].length > 0 && (
         <>
           <Divider label={T.more[lang]} className="my-9" />
