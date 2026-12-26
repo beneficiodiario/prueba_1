@@ -33,6 +33,8 @@ export {
   FiArrowUpRight,
   FiExternalLink,
   FiChevronDown,
+  FiChevronLeft,
+  FiChevronRight,
   FiRefreshCw,
   FiSmartphone,
   FiBell,

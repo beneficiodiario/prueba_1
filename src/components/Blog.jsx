@@ -100,8 +100,8 @@ function PostCard({ post, lang }) {
 }
 
 export default function Blog({ lang }) {
-  // El primero ya sale destacado arriba, en Novedades.
-  const posts = blogPosts.slice(1)
+  // Los 3 primeros ya salen en el carrusel de Novedades.
+  const posts = blogPosts.slice(3)
   if (!posts.length) return null
 
   return (
