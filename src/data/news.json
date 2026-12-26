@@ -1,44 +1,25 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25T14:32:59.904Z",
+  "updatedAt": "2026-12-26T13:58:31.125Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "que-le-roben-tus-datos-a-una-empresa-tiene-un-castigo-ejempl",
-      "category": "ai",
-      "importance": "high",
-      "title": {
-        "es": "Que le roben tus datos a una empresa tiene un castigo ejemplar (sobre el papel): esto es lo que dice la ley",
-        "en": "Que le roben tus datos a una empresa tiene un castigo ejemplar (sobre el papel): esto es lo que dice la ley"
-      },
-      "summary": {
-        "es": "Acompañadme en esta triste historia. En marzo de 2021, un ransomware tumbó el SEPE. La Agencia Española de Protección de Datos investigó el caso y concluyó que el organismo \"no disponía de las medidas de seguridad razonables\" y que, además, había avisado…",
-        "en": "Acompañadme en esta triste historia. En marzo de 2021, un ransomware tumbó el SEPE. La Agencia Española de Protección de Datos investigó el caso y concluyó que el organismo \"no disponía de las medidas de seguridad razonables\" y que, además, había avisado…"
-      },
-      "source": {
-        "name": "Xataka",
-        "url": "https://www.xataka.com/seguridad/que-le-roben-tus-datos-a-empresa-tiene-castigo-ejemplar-papel-esto-que-dice-ley"
-      },
-      "publishedAt": "2026-12-25T14:00:27.000Z",
-      "tags": []
-    },
-    {
-      "id": "2026-el-ano-en-que-la-regulacion-de-criptoactivos-dejo-las-p",
+      "id": "hackeo-navideno-a-coinbase-bybit-habria-congelado-menos-del-",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "2026: el año en que la regulación de criptoactivos dejó las promesas y fijó plazos",
-        "en": "2026: el año en que la regulación de criptoactivos dejó las promesas y fijó plazos"
+        "es": "Hackeo navideño a Coinbase: Bybit habría congelado menos del 1% de lo robado",
+        "en": "Hackeo navideño a Coinbase: Bybit habría congelado menos del 1% de lo robado"
       },
       "summary": {
-        "es": "La UE, Estados Unidos y Brasil activaron en 2026 licencias, normas fiscales y plazos de autorización para las empresas del sector. La nota 2026: el año en que la regulación de criptoactivos dejó las promesas y fijó plazos se publicó primero en CriptoNoticias…",
-        "en": "La UE, Estados Unidos y Brasil activaron en 2026 licencias, normas fiscales y plazos de autorización para las empresas del sector. La nota 2026: el año en que la regulación de criptoactivos dejó las promesas y fijó plazos se publicó primero en CriptoNoticias…"
+        "es": "Aunque el monto es pequeño frente al robo, el rastreo dejó al descubierto movimientos que comenzaron días antes del ataque. La nota Hackeo navideño a Coinbase: Bybit habría congelado menos del 1% de lo robado se publicó primero en CriptoNoticias - Noticias…",
+        "en": "Aunque el monto es pequeño frente al robo, el rastreo dejó al descubierto movimientos que comenzaron días antes del ataque. La nota Hackeo navideño a Coinbase: Bybit habría congelado menos del 1% de lo robado se publicó primero en CriptoNoticias - Noticias…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/regulacion/2026-ano-regulacion-criptoactivos-dejo-promesas-fijo-plazos/"
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/robo-navideno-coinbase-bybit-habria-congelado-fondos/"
       },
-      "publishedAt": "2026-12-25T10:00:00.000Z",
+      "publishedAt": "2026-12-26T12:51:04.000Z",
       "tags": []
     },
     {
@@ -61,98 +42,117 @@
       "tags": []
     },
     {
-      "id": "pax-gold-cede-mientras-81-del-mercado-sube-con-una-beta-de-0",
+      "id": "tmc-obtiene-una-certificacion-para-mineria-submarina-y-abre-",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "PAX Gold cede mientras 81% del mercado sube, con una beta de 0,07 frente a BTC",
-        "en": "PAX Gold cede mientras 81% del mercado sube, con una beta de 0,07 frente a BTC"
+        "es": "TMC obtiene una certificación para minería submarina y abre un nuevo frente legal",
+        "en": "TMC obtiene una certificación para minería submarina y abre un nuevo frente legal"
       },
       "summary": {
-        "es": "PAX Gold retrocede 0,2% mientras la mayoría de las grandes criptomonedas sube. Su baja correlación y beta frente a BTC describen una sensibilidad limitada a Bitcoin, pero no explican por sí solas el movimiento diario. El precio sigue por debajo de sus medias…",
-        "en": "PAX Gold retrocede 0,2% mientras la mayoría de las grandes criptomonedas sube. Su baja correlación y beta frente a BTC describen una sensibilidad limitada a Bitcoin, pero no explican por sí solas el movimiento diario. El precio sigue por debajo de sus medias…"
+        "es": "The Metals Company sostiene que una reforma federal podría dificultar la revocación de un eventual permiso para explotar minerales del fondo del Pacífico. Sin embargo, la certificación que recibió solo abre una revisión ambiental y especialistas legales…",
+        "en": "The Metals Company sostiene que una reforma federal podría dificultar la revocación de un eventual permiso para explotar minerales del fondo del Pacífico. Sin embargo, la certificación que recibió solo abre una revisión ambiental y especialistas legales…"
       },
       "source": {
         "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/analisis/pax-gold-cede-mientras-81-del-mercado-sube-con-una-beta-de-007-frente-a-btc/"
+        "url": "https://www.diariobitcoin.com/regulacion/tmc-obtiene-una-certificacion-para-mineria-submarina-y-abre-un-nuevo-frente-legal/"
       },
-      "publishedAt": "2026-12-25T11:41:11.000Z",
+      "publishedAt": "2026-12-26T13:30:32.000Z",
       "tags": []
     },
     {
-      "id": "carta-abierta-a-quienes-entraron-en-el-ultimo-ciclo-de-bitco",
+      "id": "etf-de-ethereum-de-blackrock-ethb-atrae-usd-619-millones-mie",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Carta abierta a quienes entraron en el último ciclo de bitcoin",
-        "en": "Carta abierta a quienes entraron en el último ciclo de bitcoin"
+        "es": "ETF de Ethereum de BlackRock: ETHB atrae USD $619 millones mientras ETHA pierde USD $1.770 millones",
+        "en": "ETF de Ethereum de BlackRock: ETHB atrae USD $619 millones mientras ETHA pierde USD $1.770 millones"
       },
       "summary": {
-        "es": "Una reflexión para quienes llegaron a bitcoin recientemente: no confundas tus expectativas de inversión con tu tranquilidad o tu futuro. La nota Carta abierta a quienes entraron en el último ciclo de bitcoin se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "Una reflexión para quienes llegaron a bitcoin recientemente: no confundas tus expectativas de inversión con tu tranquilidad o tu futuro. La nota Carta abierta a quienes entraron en el último ciclo de bitcoin se publicó primero en CriptoNoticias - Noticias de…"
+        "es": "El ETF de Ethereum con staking de BlackRock acumuló USD $619,09 millones en entradas desde marzo, mientras ETHA registró salidas por USD $1.770 millones en 2026 hasta el 18 de diciembre. El retroceso de ETHA se suma a una pérdida neta de USD $1.740 millones…",
+        "en": "El ETF de Ethereum con staking de BlackRock acumuló USD $619,09 millones en entradas desde marzo, mientras ETHA registró salidas por USD $1.770 millones en 2026 hasta el 18 de diciembre. El retroceso de ETHA se suma a una pérdida neta de USD $1.740 millones…"
       },
       "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/opinion/carta-abierta-quienes-entraron-ultimo-ciclo-bitcoin/"
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/estados-unidos/etf-de-ethereum-de-blackrock-ethb-atrae-usd-619-millones-mientras-etha-pierde-usd-1-770-millones/"
       },
-      "publishedAt": "2026-12-25T11:00:00.000Z",
+      "publishedAt": "2026-12-26T13:24:06.000Z",
       "tags": []
     },
     {
-      "id": "leon-xiv-denuncia-las-violaciones-del-derecho-humanitario-y-",
+      "id": "rusia-reanuda-los-bombardeos-sobre-ucrania-nada-mas-concluir",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "León XIV denuncia las violaciones del derecho humanitario y el sufrimiento de los niños en Ucrania, Gaza y Sudán",
-        "en": "León XIV denuncia las violaciones del derecho humanitario y el sufrimiento de los niños en Ucrania, Gaza y Sudán"
+        "es": "Rusia reanuda los bombardeos sobre Ucrania nada más concluir la tregua navideña",
+        "en": "Rusia reanuda los bombardeos sobre Ucrania nada más concluir la tregua navideña"
       },
       "summary": {
-        "es": "El Papa llama a “despertar” de las conciencias en su mensaje de Navidad y reivindica “el poder del derecho y no el derecho de la fuerza”",
-        "en": "El Papa llama a “despertar” de las conciencias en su mensaje de Navidad y reivindica “el poder del derecho y no el derecho de la fuerza”"
+        "es": "Al menos dos personas ha muerto en ataques con drones en Kiev y Zaporiyia, y el alcalde de la capital ha instado a la población a refugiarse. Los dos países habían denunciado vulneraciones previas del alto el fuego",
+        "en": "Al menos dos personas ha muerto en ataques con drones en Kiev y Zaporiyia, y el alcalde de la capital ha instado a la población a refugiarse. Los dos países habían denunciado vulneraciones previas del alto el fuego"
       },
       "source": {
         "name": "El País Mundo",
-        "url": "https://elpais.com/internacional/2026-12-25/leon-xiv-denuncia-las-violaciones-del-derecho-humanitario-y-el-sufrimiento-de-los-ninos-en-ucrania-gaza-y-sudan.html"
+        "url": "https://elpais.com/internacional/2026-12-26/el-alcalde-de-kiev-dice-que-la-capital-de-ucrania-ha-sido-atacada-con-misiles-luego-de-la-tregua-por-navidad.html"
       },
-      "publishedAt": "2026-12-25T11:52:04.000Z",
+      "publishedAt": "2026-12-26T13:16:32.000Z",
       "tags": []
     },
     {
-      "id": "trump-asegura-que-decidira-en-las-proximas-semanas-si-es-nec",
+      "id": "asi-era-viajar-por-alemania-en-1828-goethe-atraveso-40-front",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Trump asegura que decidirá en las próximas semanas si es necesaria una acción militar de Estados Unidos en Cuba",
-        "en": "Trump asegura que decidirá en las próximas semanas si es necesaria una acción militar de Estados Unidos en Cuba"
+        "es": "Así era viajar por Alemania en 1828: Goethe atravesó 40 fronteras",
+        "en": "Así era viajar por Alemania en 1828: Goethe atravesó 40 fronteras"
       },
       "summary": {
-        "es": "El presidente determina que ”sucederá algo en Cuba\" antes de que deje el cargo, en enero de 2029",
-        "en": "El presidente determina que ”sucederá algo en Cuba\" antes de que deje el cargo, en enero de 2029"
+        "es": "Durante siglos, Alemania fue un mosaico de pequeños Estados. Esta situación no cambió hasta la fundación del Imperio en 1871. El legado de esta historia sigue siendo perceptible en la República Federal.",
+        "en": "Durante siglos, Alemania fue un mosaico de pequeños Estados. Esta situación no cambió hasta la fundación del Imperio en 1871. El legado de esta historia sigue siendo perceptible en la República Federal."
       },
       "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/us/2026-12-25/trump-asegura-que-decidira-en-las-proximas-semanas-si-es-necesaria-una-accion-militar-de-estados-unidos-en-cuba.html"
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/así-era-viajar-por-alemania-en-1828-goethe-atravesó-40-fronteras/a-80265201?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-25T09:32:20.000Z",
+      "publishedAt": "2026-12-26T11:23:00.000Z",
       "tags": []
     },
     {
-      "id": "el-s-p-500-podria-caer-un-15-hasta-su-minimo-de-marzo-advier",
+      "id": "que-le-roben-tus-datos-a-una-empresa-tiene-un-castigo-ejempl",
+      "category": "ai",
+      "importance": "high",
+      "title": {
+        "es": "Que le roben tus datos a una empresa tiene un castigo ejemplar (sobre el papel): esto es lo que dice la ley",
+        "en": "Que le roben tus datos a una empresa tiene un castigo ejemplar (sobre el papel): esto es lo que dice la ley"
+      },
+      "summary": {
+        "es": "Acompañadme en esta triste historia. En marzo de 2021, un ransomware tumbó el SEPE. La Agencia Española de Protección de Datos investigó el caso y concluyó que el organismo \"no disponía de las medidas de seguridad razonables\" y que, además, había avisado…",
+        "en": "Acompañadme en esta triste historia. En marzo de 2021, un ransomware tumbó el SEPE. La Agencia Española de Protección de Datos investigó el caso y concluyó que el organismo \"no disponía de las medidas de seguridad razonables\" y que, además, había avisado…"
+      },
+      "source": {
+        "name": "Xataka",
+        "url": "https://www.xataka.com/seguridad/que-le-roben-tus-datos-a-empresa-tiene-castigo-ejemplar-papel-esto-que-dice-ley"
+      },
+      "publishedAt": "2026-12-25T14:00:27.000Z",
+      "tags": []
+    },
+    {
+      "id": "china-fija-multas-de-hasta-diez-veces-las-ganancias-por-viol",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "El S&P 500 podría caer un 15% hasta su mínimo de marzo, advierte un estratega de Wall Street",
-        "en": "El S&P 500 podría caer un 15% hasta su mínimo de marzo, advierte un estratega de Wall Street"
+        "es": "China fija multas de hasta diez veces las ganancias por violar cuotas de tierras raras",
+        "en": "China fija multas de hasta diez veces las ganancias por violar cuotas de tierras raras"
       },
       "summary": {
-        "es": "Las acciones cierran 2026 con un rally navideño, pero una estratega de Wall Street está mirando hacia atrás a marzo. Mary Ann Bartels de Sanctuary Wealth está preocupada de que el S&P 500 pueda probar el mínimo de ese mes. Una caída a ese nivel, cerca de…",
-        "en": "Las acciones cierran 2026 con un rally navideño, pero una estratega de Wall Street está mirando hacia atrás a marzo. Mary Ann Bartels de Sanctuary Wealth está preocupada de que el S&P 500 pueda probar el mínimo de ese mes. Una caída a ese nivel, cerca de…"
+        "es": "China unificó las sanciones por incumplir cuotas y controles de trazabilidad de tierras raras: las multas pueden alcanzar diez veces las ganancias ilegales y algunas infracciones implican suspender operaciones.",
+        "en": "China unificó las sanciones por incumplir cuotas y controles de trazabilidad de tierras raras: las multas pueden alcanzar diez veces las ganancias ilegales y algunas infracciones implican suspender operaciones."
       },
       "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/sp-500-reprueba-minimo-marzo-repunte/"
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/regulacion/china-fija-multas-de-hasta-diez-veces-las-ganancias-por-violar-cuotas-de-tierras-raras/"
       },
-      "publishedAt": "2026-12-25T08:00:00.000Z",
+      "publishedAt": "2026-12-26T13:37:57.000Z",
       "tags": []
     }
   ]
