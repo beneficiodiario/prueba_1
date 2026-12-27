@@ -9,8 +9,9 @@ import {
   walletNetworks,
 } from "@/components/legal/legal-data";
 import { legal, routes, site } from "@/lib/site";
+import { calculators } from "./calculators";
 import { faq, pillars, privacyPoints, sectionIds, steps } from "./content";
-import { guides } from "./guides";
+import { guides, type Guide } from "./guides";
 
 /** Textos para modelos de lenguaje según la convención llms.txt (https://llmstxt.org). */
 
@@ -44,6 +45,11 @@ export function buildLlmsTxt(): string {
     "",
     ...guides.map((guide) => `- [${guide.label}](${abs(guide.path)}): ${guide.description}`),
     "",
+    "## Calculadoras sin registro",
+    "",
+    `- [Todas las calculadoras](${abs(routes.calculators.index)}): se usan sin cuenta y calculan en el navegador; lo que se escribe no se envía ni se guarda.`,
+    ...calculators.map((page) => `- [${page.label}](${abs(page.path)}): ${page.description}`),
+    "",
     "## Cómo funciona",
     "",
     ...steps.map((s, i) => `${i + 1}. **${s.title}**: ${s.body}`),
@@ -64,6 +70,27 @@ export function buildLlmsTxt(): string {
     `- [Preguntas frecuentes](${abs(routes.home)}#${sectionIds.faq})`,
     "",
   ].join("\n");
+}
+
+/** Texto completo de una guía o una calculadora. `extra` va detrás de la introducción. */
+function pageMd(page: Guide, extra: readonly string[] = []): string[] {
+  return [
+    `### ${page.heading}`,
+    "",
+    `Página: ${abs(page.path)} (actualizada el ${page.updated})`,
+    "",
+    page.intro,
+    "",
+    ...extra,
+    ...page.sections.flatMap((section) => [
+      `#### ${section.title}`,
+      "",
+      ...(section.paragraphs ?? []).flatMap((text) => [text, ""]),
+      ...(section.steps ? [...section.steps.map((text, i) => `${i + 1}. ${text}`), ""] : []),
+      ...(section.list ? [...section.list.map((text) => `- ${text}`), ""] : []),
+    ]),
+    ...page.faq.flatMap((item) => [`#### ${item.question}`, "", item.answer, ""]),
+  ];
 }
 
 export function buildLlmsFullTxt(): string {
@@ -161,22 +188,12 @@ export function buildLlmsFullTxt(): string {
     "",
     "## Funciones en detalle",
     "",
-    ...guides.flatMap((guide) => [
-      `### ${guide.heading}`,
-      "",
-      `Página: ${abs(guide.path)} (actualizada el ${guide.updated})`,
-      "",
-      guide.intro,
-      "",
-      ...guide.sections.flatMap((section) => [
-        `#### ${section.title}`,
-        "",
-        ...(section.paragraphs ?? []).flatMap((text) => [text, ""]),
-        ...(section.steps ? [...section.steps.map((text, i) => `${i + 1}. ${text}`), ""] : []),
-        ...(section.list ? [...section.list.map((text) => `- ${text}`), ""] : []),
-      ]),
-      ...guide.faq.flatMap((item) => [`#### ${item.question}`, "", item.answer, ""]),
-    ]),
+    ...guides.flatMap((guide) => pageMd(guide)),
+    "## Calculadoras sin registro",
+    "",
+    "Se usan sin cuenta. Todo se calcula en el navegador: lo que se escribe no se envía ni se guarda. El resultado es orientativo y no es asesoramiento.",
+    "",
+    ...calculators.flatMap((page) => pageMd(page, [`Fuentes consultadas: ${page.sources.map((source) => source.label).join("; ")}.`, ""])),
     "## Preguntas frecuentes",
     "",
     ...faq.flatMap((f) => [`### ${f.question}`, "", f.answer, ""]),

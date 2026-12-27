@@ -3,6 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 import { Logo, OwnerMark } from "@/components/brand/logo";
 import { useI18n } from "@/components/i18n/provider";
+import { calculatorLinks } from "@/components/marketing/calculator-links";
 import { guideLinks } from "@/components/marketing/guide-links";
 import { ReferralLink } from "@/components/marketing/referral-link";
 import { cn } from "@/lib/cn";
@@ -100,18 +101,32 @@ export function SiteFooter({ className }: { className?: string }) {
             </ul>
           </nav>
 
-          <nav aria-label={t("Cuenta", "Account")}>
-            <h2 className={headingClass}>{t("Tu cuenta", "Your account")}</h2>
-            <ul className="mt-3">
-              {accountLinks.map((l) => (
-                <li key={l.href}>
-                  <ReferralLink href={l.href} className={linkClass}>
-                    {l.label[lang]}
-                  </ReferralLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="space-y-8">
+            <nav aria-label={t("Cuenta", "Account")}>
+              <h2 className={headingClass}>{t("Tu cuenta", "Your account")}</h2>
+              <ul className="mt-3">
+                {accountLinks.map((l) => (
+                  <li key={l.href}>
+                    <ReferralLink href={l.href} className={linkClass}>
+                      {l.label[lang]}
+                    </ReferralLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <nav aria-label={t("Calculadoras", "Calculators")}>
+              <h2 className={headingClass}>{t("Calculadoras", "Calculators")}</h2>
+              <ul className="mt-3">
+                {calculatorLinks.map((l) => (
+                  <li key={l.href}>
+                    <ReferralLink href={l.href} className={linkClass}>
+                      {l.label[lang]}
+                    </ReferralLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
 
           <nav aria-label={t("Comunidad", "Community")}>
             <h2 className={headingClass}>{t("Comunidad", "Community")}</h2>
