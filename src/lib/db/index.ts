@@ -4,6 +4,7 @@ import { kv, type KVOp } from "@/lib/kv";
 import type {
   AccountInvite,
   AccountMember,
+  AccountSplit,
   Asset,
   Budget,
   CollectionCard,
@@ -51,6 +52,7 @@ import type {
  *   u:<userId>:trf       hash  id → traspaso             (tables.transfers)
  *   u:<userId>:mbr       hash  id → persona con acceso a una cuenta suya  (tables.accountMembers)
  *   u:<userId>:inv       hash  id → invitación pendiente a una cuenta     (tables.accountInvites)
+ *   u:<userId>:asp       hash  id → reparto de una cuenta compartida suya (tables.accountSplits)
  *   u:<userId>:shm       hash  id → cuenta ajena a la que se ha unido     (tables.sharedWithMe)
  *   u:<userId>:alr       hash  id → alerta de precio     (tables.priceAlerts)
  *   u:<userId>:tag       hash  id → etiqueta             (tables.tags)
@@ -195,6 +197,7 @@ export const tables = {
   transfers: defineUserTable<MoneyTransfer>("trf"),
   accountMembers: defineUserTable<AccountMember>("mbr"),
   accountInvites: defineUserTable<AccountInvite>("inv"),
+  accountSplits: defineUserTable<AccountSplit>("asp"),
   sharedWithMe: defineUserTable<SharedAccountLink>("shm"),
   pushDevices: defineUserTable<PushDevice>("push"),
   priceAlerts: defineUserTable<PriceAlert>("alr"),

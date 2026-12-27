@@ -48,8 +48,25 @@ export interface MoneyTransfer {
  * sola no da acceso a nada (ver `src/features/accounts/sharing.ts`).
  */
 
+/**
+ * Qué puede hacer en la cuenta quien se ha unido:
+ *  - `view`: ver el saldo y el extracto;
+ *  - `add`: además apuntar, y editar y borrar lo que ha apuntado;
+ *  - `manage`: además, editar y borrar lo de los demás.
+ * Invitar, quitar a alguien, cambiar permisos o porcentajes y borrar la cuenta es siempre del titular.
+ */
+export type AccountPermission = "view" | "add" | "manage";
+
+/** Condiciones de una persona en la cuenta: se ofrecen al invitarla y el titular las puede cambiar. */
+export interface AccountTerms {
+  /** Falta en lo guardado antes de que hubiera permisos: entonces se podía editar y borrar todo (`manage`). */
+  permission?: AccountPermission;
+  /** Su parte de la cuenta, en centésimas de punto (33,33 % = 3333). Falta o null = sin porcentaje. */
+  shareBps?: number | null;
+}
+
 /** Persona con acceso a una cuenta. Vive en los datos del titular. */
-export interface AccountMember {
+export interface AccountMember extends AccountTerms {
   id: string;
   /** Titular de la cuenta. */
   userId: string;
@@ -62,7 +79,7 @@ export interface AccountMember {
 }
 
 /** Enlace de invitación pendiente: como mucho uno por cuenta, de un solo uso. Vive en los datos del titular. */
-export interface AccountInvite {
+export interface AccountInvite extends AccountTerms {
   id: string;
   userId: string;
   accountId: string;
@@ -81,5 +98,46 @@ export interface SharedAccountLink {
   ownerId: string;
   accountId: string;
   ownerName: string;
+  /** Suma su parte de la cuenta en su total. El porcentaje no está aquí: manda la fila del titular. */
+  inTotal?: boolean;
+  createdAt: number;
+}
+
+/**
+ * Reparto de los gastos de una cuenta con porcentajes: de aquí sale quién debe a quién. Una fila por
+ * cuenta, con su mismo id, en los datos del titular. Las personas van por el id de su `AccountMember`,
+ * que se conserva cuando salen: lo que quedó a deber no desaparece.
+ */
+export interface AccountSplit {
+  /** Id de la cuenta. */
+  id: string;
+  userId: string;
+  /** Día desde el que cuentan los gastos. */
+  since: string;
+  /** Porcentajes que valían desde cada día, del más antiguo al más reciente. */
+  periods: SharePeriod[];
+  settlements: Settlement[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SharePeriod {
+  from: string;
+  /** Id de `AccountMember` → centésimas de punto. Lo que falte hasta el 100 % es del titular; vacío = sin porcentajes. */
+  shares: Record<string, number>;
+}
+
+/** Dinero que una persona ha devuelto a otra fuera de la aplicación. No es gasto, ingreso ni traspaso. */
+export interface Settlement {
+  id: string;
+  /** Id de `AccountMember`; null = la persona titular. */
+  fromId: string | null;
+  toId: string | null;
+  amountCents: number;
+  date: string;
+  /** Desde cuándo se contaban los gastos al marcarla: los que salda no pueden dejar de contar sin ella. */
+  since: string;
+  /** Quién la marcó. */
+  createdBy: string | null;
   createdAt: number;
 }

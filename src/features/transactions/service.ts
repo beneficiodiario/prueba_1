@@ -171,7 +171,7 @@ const restoreSchema = transactionInputSchema.extend({ id: idSchema, createdBy: z
  * si ese id ya existe para este usuario (doble toque, reintento de red) devuelve la fila
  * guardada sin duplicarla. Si una categoría personalizada se borró entretanto, usa la
  * genérica de su tipo; un ticket que ya no es del usuario, una cuenta o una etiqueta borradas o
- * alguien que ya no está en la cuenta se descartan.
+ * alguien que no participa en la cuenta se descartan.
  * Los ids viven dentro del hash del propio usuario: el de otra persona nunca se toca.
  */
 export async function restoreTransactionForUser(userId: string, input: unknown): Promise<TransactionDTO> {
@@ -206,8 +206,7 @@ export async function restoreTransactionForUser(userId: string, input: unknown):
       accountId: account?.currency === data.currency ? account.id : null,
       tagIds: await ownTagIds(userId, data.tagIds),
     };
-    const author = data.createdBy && values.accountId ? await tables.accountMembers.get(userId, data.createdBy) : null;
-    const createdBy = author?.accountId === values.accountId ? author?.id : null;
+    const createdBy = values.accountId && data.createdBy ? await authorIn(userId, values.accountId, data.createdBy) : null;
     try {
       return toTransactionDTO(await createTransaction(userId, values, { id: data.id, createdBy }));
     } catch (error) {
@@ -219,6 +218,17 @@ export async function restoreTransactionForUser(userId: string, input: unknown):
       throw error;
     }
   });
+}
+
+/**
+ * Quién apuntó un movimiento que vuelve a su cuenta, o null si ya no se sabe. Con porcentajes se conserva
+ * también a quien ha salido: si pasara a ser del titular, el balance diría que lo pagó él. No hace falta
+ * más comprobación: es la cuenta de quien restaura, que ya puede apuntar en ella lo que quiera.
+ */
+async function authorIn(userId: string, accountId: string, authorId: string): Promise<string | null> {
+  const author = await tables.accountMembers.get(userId, authorId);
+  if (author) return author.accountId === accountId ? author.id : null;
+  return (await tables.accountSplits.get(userId, accountId)) ? authorId : null;
 }
 
 // ───────────────────────── Categorías personalizadas ─────────────────────────

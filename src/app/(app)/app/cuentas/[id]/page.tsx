@@ -5,6 +5,7 @@ import { AccountScreen } from "@/features/accounts/components/account-screen";
 import { toLedgerRows } from "@/features/accounts/ledger-rows";
 import { getAccountsOverview } from "@/features/accounts/service";
 import { MAX_MEMBERS, loadSharing } from "@/features/accounts/sharing";
+import { getOwnBalance } from "@/features/accounts/sharing-balance";
 import { getUserCategories } from "@/features/transactions/queries";
 import { todayISO } from "@/lib/dates";
 import { getI18n } from "@/server/i18n";
@@ -27,13 +28,16 @@ export default async function AccountPage({ params }: PageProps<"/app/cuentas/[i
     getUserCategories(user.id),
     loadSharing(user.id),
   ]);
-  const { accounts, transfers } = await getAccountsOverview(user.id, baseCurrency, transactions);
+  const [{ accounts, transfers }, balance] = await Promise.all([
+    getAccountsOverview(user.id, baseCurrency, transactions),
+    getOwnBalance(user.id, id, transactions),
+  ]);
   const account = accounts.find((a) => a.id === id);
   if (!account) notFound();
 
   const names = new Map(accounts.map((a) => [a.id, a.name]));
   const nameOf = (accountId: string | null) => (accountId && names.get(accountId)) || t("una cuenta eliminada", "a deleted account");
-  const sharing = allSharing.get(account.id) ?? { members: [], inviteExpiresAt: null };
+  const sharing = allSharing.get(account.id) ?? { members: [], invite: null };
   const authors = new Map(sharing.members.map((m) => [m.id, m.name]));
   const ledger = buildLedger(account, transactions, transfers);
   const rows = toLedgerRows(ledger, {
@@ -60,6 +64,7 @@ export default async function AccountPage({ params }: PageProps<"/app/cuentas/[i
       total={ledger.length}
       sharing={sharing}
       canInvite={sharing.members.length < MAX_MEMBERS}
+      balance={balance}
     />
   );
 }

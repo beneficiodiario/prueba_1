@@ -103,7 +103,9 @@ describe("órdenes a Redis por pantalla", () => {
     expect(counter.calls.sort()).toEqual(["get", ...Array<string>(6).fill("hvals")]);
   });
 
-  it("panel de inicio: 6 órdenes para todos los bloques de movimientos", async () => {
+  // Una de las 8, los accesos a cuentas de otras personas, es la misma que ya hace la lista de compartidas:
+  // en una página de verdad se lee una vez (`cache` de React, que fuera de ella no actúa).
+  it("panel de inicio: 8 órdenes para todos los bloques de movimientos", async () => {
     const u = await seedUser();
     const counter = startCounting();
     const blocks = startDashboardMovements(u);
@@ -126,7 +128,7 @@ describe("órdenes a Redis por pantalla", () => {
     expect(recent).toHaveLength(5);
     expect(totalCount).toBe(2_000);
     expect(budgets).toHaveLength(1);
-    expect(counter.calls.sort()).toEqual(["get", "hvals", "hvals", "hvals", "hvals", "hvals"]);
+    expect(counter.calls.sort()).toEqual(["get", ...Array.from({ length: 7 }, () => "hvals")]);
   });
 
   it("presupuestos y categorías: una carga compartida", async () => {

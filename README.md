@@ -236,12 +236,14 @@ Para este basta el *Readonly Token* de la consola de Upstash: ponlo en `.env.loc
 
 ## Cuentas compartidas
 
-Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para que otra persona vea esa cuenta, y solo esa, y apunte gastos e ingresos en ella.
+Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para que otra persona vea esa cuenta, y solo esa, con el permiso y el porcentaje que se elijan al invitarla.
 
 - La cuenta y sus movimientos no se mueven ni se duplican: siguen en los datos de su titular. Quien se une recibe una membresía (`mbr`, en los datos del titular, que es la que manda) y un puntero (`shm`, en los suyos).
 - `src/features/accounts/sharing.ts` es la **única** puerta a datos de otra persona. Comprueba la membresía bajo el cerrojo del titular y nunca devuelve nombres de otras cuentas, categorías propias que la cuenta no usa, tickets ni ids de usuario. Si añades algo a esa pantalla, pásalo por ahí y amplía el test de fugas de `sharing.test.ts`.
 - El enlace vale una vez, caduca a los 7 días y solo se guarda su hash. Uno pendiente por cuenta, 5 personas por cuenta y 20 cuentas ajenas por persona.
-- El saldo de una cuenta ajena no suma en los totales, presupuestos ni gráficos de quien se une.
+- **Permisos** (`permissions.ts`): solo ver, ver y apuntar (cambia solo lo suyo) y gestionar (también lo de los demás). Invitar, quitar a alguien, cambiar permisos o porcentajes y borrar la cuenta es siempre del titular. Se leen de la fila del titular en cada lectura y cada escritura; una fila sin permiso es de antes de que los hubiera y vale como «gestionar», que es lo que se podía hacer. Cada nivel se prueba en `sharing-permissions.test.ts`, también llamando directamente a las acciones.
+- **Porcentajes** (`shares.ts`): opcionales, en centésimas de punto; suman 100 como mucho, contando la invitación pendiente, y lo que falta es del titular. Con ellos, `getAccountsOverview` y `getAccountsHistory` suman solo su parte (`partCents`; el saldo entero sigue en `balanceCents`). Quien se une decide si suma la suya en su total (`inTotal`, en su puntero): sin eso, el saldo de una cuenta ajena no suma en sus totales. Nunca entra en sus presupuestos ni en sus gráficos de gastos.
+- **Quién debe a quién** (`sharing-balance.ts`): cada gasto cuenta como pagado por quien lo apunta y se reparte con el porcentaje de su día. La fila `asp` del titular guarda desde cuándo se cuenta, los porcentajes de cada periodo y los pagos marcados, que no son gastos, ingresos ni traspasos.
 
 ---
 
