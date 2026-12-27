@@ -7,3 +7,7 @@ export * from "./wallets";
 export * from "./tools";
 export * from "./notifications";
 export * from "./plans";
+export * from "./labels";
+export * from "./goals";
+export * from "./property";
+export * from "./dividends";

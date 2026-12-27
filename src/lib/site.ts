@@ -118,6 +118,12 @@ export const routes = {
   acceptAccountInvite: "/app/unirse",
   recurring: "/app/recurrentes",
   splits: "/app/dividir",
+  /** Calendario de cobros y pagos. */
+  agenda: "/app/agenda",
+  goals: "/app/objetivos",
+  properties: "/app/inmuebles",
+  /** Reglas y etiquetas de los movimientos. */
+  rules: "/app/reglas",
   collection: "/app/coleccion",
   links: "/app/links",
   settings: "/app/ajustes",

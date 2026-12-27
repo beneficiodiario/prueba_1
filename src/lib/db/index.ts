@@ -8,16 +8,21 @@ import type {
   Budget,
   CollectionCard,
   CustomCategory,
+  DividendPayment,
   MoneyAccount,
   MoneyTransfer,
   PriceAlert,
+  Property,
   PushDevice,
   RecurringExpense,
+  SavingsGoal,
   SharedAccountLink,
   SplitExpense,
+  Tag,
   InvestmentOp,
   Receipt,
   Transaction,
+  TransactionRule,
   Wallet,
   WalletBalance,
 } from "./schema";
@@ -48,6 +53,11 @@ import type {
  *   u:<userId>:inv       hash  id → invitación pendiente a una cuenta     (tables.accountInvites)
  *   u:<userId>:shm       hash  id → cuenta ajena a la que se ha unido     (tables.sharedWithMe)
  *   u:<userId>:alr       hash  id → alerta de precio     (tables.priceAlerts)
+ *   u:<userId>:tag       hash  id → etiqueta             (tables.tags)
+ *   u:<userId>:rul       hash  id → regla de movimientos (tables.rules)
+ *   u:<userId>:gol       hash  id → objetivo de ahorro   (tables.goals)
+ *   u:<userId>:prp       hash  id → inmueble             (tables.properties)
+ *   u:<userId>:div       hash  id → dividendo cobrado    (tables.dividends)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:imp       valor     última importación de un CSV, para deshacerla (src/features/transactions/import)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
@@ -185,6 +195,11 @@ export const tables = {
   sharedWithMe: defineUserTable<SharedAccountLink>("shm"),
   pushDevices: defineUserTable<PushDevice>("push"),
   priceAlerts: defineUserTable<PriceAlert>("alr"),
+  tags: defineUserTable<Tag>("tag"),
+  rules: defineUserTable<TransactionRule>("rul"),
+  goals: defineUserTable<SavingsGoal>("gol"),
+  properties: defineUserTable<Property>("prp"),
+  dividends: defineUserTable<DividendPayment>("div"),
 } as const;
 
 /** Claves del usuario que no son tablas. */
