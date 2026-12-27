@@ -55,7 +55,7 @@ export const legal = {
   ownerUrl: "https://beneficiodiario.com",
   email: "beneficiodiarioficial@gmail.com",
   /** Fecha de última revisión de los textos legales (ISO). */
-  lastUpdated: "2026-12-25",
+  lastUpdated: "2026-12-27",
 } as const;
 
 /** Lema y descripción en el idioma pedido (`site` guarda los españoles). */
@@ -118,6 +118,8 @@ export const routes = {
   acceptAccountInvite: "/app/unirse",
   recurring: "/app/recurrentes",
   splits: "/app/dividir",
+  /** Página pública de un gasto dividido, para quien recibe el enlace (`/reparto/<código>`). */
+  sharedSplit: "/reparto",
   /** Calendario de cobros y pagos. */
   agenda: "/app/agenda",
   goals: "/app/objetivos",
@@ -151,3 +153,6 @@ export const routes = {
 
 /** Enlace que se envía para compartir una cuenta. */
 export const accountInviteUrl = (origin: string, token: string) => `${origin}${routes.accountInvite}/${encodeURIComponent(token)}`;
+
+/** Enlace que se envía para que cada cual vea su parte de un gasto dividido. */
+export const splitShareUrl = (origin: string, token: string) => `${origin}${routes.sharedSplit}/${encodeURIComponent(token)}`;

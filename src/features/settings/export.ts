@@ -300,7 +300,11 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     })),
     // Las filas de herramientas no llevan datos derivados: se exportan tal cual, sin el id de usuario.
     recurring: (source.recurring ?? []).map(exportToolRow),
-    splits: (source.splits ?? []).map(exportToolRow),
+    // Del enlace público, lo que enseña y hasta cuándo: su hash no.
+    splits: (source.splits ?? []).map(({ link, ...split }) => ({
+      ...exportToolRow(split),
+      link: link ? { payerName: link.payerName, note: link.note, createdAt: iso(link.createdAt), expiresAt: iso(link.expiresAt) } : null,
+    })),
     cards: (source.cards ?? []).map(exportToolRow),
     moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),
     transfers: (source.transfers ?? []).map(exportToolRow),

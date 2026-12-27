@@ -58,6 +58,10 @@ describe("sitemap", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
+  it("no incluye los enlaces de los gastos divididos", () => {
+    expect(urls.some((u) => u.includes(routes.sharedSplit))).toBe(false);
+  });
+
   it("no incluye las pantallas de acceso, que son noindex", () => {
     for (const path of [routes.login, routes.register, routes.forgot, routes.reset]) {
       expect(urls).not.toContain(`${site.url}${path}`);

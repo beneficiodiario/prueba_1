@@ -79,7 +79,8 @@ import type {
  * cada meta diaria, sin decir a quién), `profile:handle:<dirección>` y
  * `profile:ref:<código>` (dirección pública y código de invitación → id; se sueltan al
  * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
- * e invitación; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria)
+ * e invitación; caduca solo), `splitlink:<hash>` (enlace público de un gasto dividido → quien lo creó
+ * y reparto; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria)
  * y `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo).
  *
  * No hay SQL: cada tabla se lee entera (`all`) y se filtra, ordena y agrega en

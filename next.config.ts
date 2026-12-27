@@ -51,6 +51,14 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: `/((?!(?:${guideSlugs})$).*)`, headers: [{ key: "Content-Security-Policy", value: APP_CSP }] },
+      // El enlace de un gasto dividido lleva el código en la dirección: ni sale como `Referer` ni se indexa.
+      {
+        source: `${routes.sharedSplit}/:path*`,
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
       // El logo, los iconos y las imágenes para compartir son públicos: redes sociales y
       // clientes de correo tienen que poder mostrarlos desde otro origen.
       // Igual la foto de un perfil PÚBLICO (la ruta ya responde 404 si el perfil es privado).

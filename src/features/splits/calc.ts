@@ -1,4 +1,4 @@
-import type { SplitExpense, SplitParticipant } from "@/lib/db/schema";
+import type { SplitExpense, SplitLink, SplitParticipant } from "@/lib/db/schema";
 
 /**
  * Reparto a partes iguales en céntimos exactos: la suma siempre es el total.
@@ -32,9 +32,26 @@ export function sumShares(participants: Pick<SplitParticipant, "shareCents">[]):
   return participants.reduce((s, p) => s + p.shareCents, 0);
 }
 
+/** Cuántas personas han dicho desde el enlace que ya han pagado y esperan respuesta. */
+export const pendingClaims = (splits: Pick<SplitExpense, "participants">[]): number =>
+  splits.flatMap((s) => s.participants).filter((p) => !p.paid && p.claim?.status === "pending").length;
+
 /** Totales de varias cuentas para la cabecera, en la moneda a la que pasa `convert`: cada una guarda la suya. */
 export async function summarizeSplits(splits: (Split & { currency: string })[], convert: (cents: number, currency: string) => Promise<number>) {
   const open = splits.map((s) => ({ currency: s.currency, ...balance(s) })).filter((s) => !s.settled);
   const owed = await Promise.all(open.map((s) => convert(s.owedCents, s.currency)));
   return { owedCents: owed.reduce((sum, cents) => sum + cents, 0), openCount: open.length };
 }
+
+/** Lo que dura un enlace público y lo que cabe en él (`share.ts`). */
+export const SPLIT_LINK_DAYS = 30;
+export const PAYER_NAME_MAX = 40;
+export const LINK_NOTE_MAX = 200;
+
+/** Un reparto tal y como llega a la pantalla: del enlace, todo menos su hash. */
+export type SplitView = Omit<SplitExpense, "link"> & { link: (Pick<SplitLink, "payerName" | "note" | "expiresAt"> & { live: boolean }) | null };
+
+export const toSplitView = ({ link, ...split }: SplitExpense, now = Date.now()): SplitView => ({
+  ...split,
+  link: link ? { payerName: link.payerName, note: link.note, expiresAt: link.expiresAt, live: link.expiresAt > now } : null,
+});

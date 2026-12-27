@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetsMessage, chargesMessage, joinedMessage, movementMessage, reminderMessage, summaryMessage, testMessage } from "./messages";
+import { budgetsMessage, chargesMessage, joinedMessage, movementMessage, reminderMessage, splitClaimMessage, summaryMessage, testMessage } from "./messages";
 
 const TODAY = "2026-12-22";
 const TOMORROW = "2026-12-23";
@@ -35,6 +35,12 @@ describe("textos de los avisos", () => {
     expect(joinedMessage("Luis", casa, "es").title).toBe("Luis se ha unido a «Casa»");
     expect(movementMessage("Ana", { kind: "income", merchant: null }, casa, "es")).toMatchObject({ title: "Ana ha apuntado un ingreso", body: "En «Casa»." });
     expect(movementMessage("Ana", { kind: "expense", merchant: "Mercado" }, casa, "en")).toMatchObject({ title: "Ana added an expense", body: "Mercado, in “Casa”.", url: casa.url });
+    expect(splitClaimMessage("Ana", "Cena", "split:1:a", "es")).toEqual({
+      title: "Ana dice que ya ha pagado",
+      body: "Su parte de «Cena». Confírmalo cuando te llegue.",
+      url: "/app/dividir",
+      tag: "split:1:a",
+    });
     expect(testMessage("en").title).toBe("Notifications are working");
   });
 });

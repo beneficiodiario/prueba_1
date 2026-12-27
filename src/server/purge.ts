@@ -4,6 +4,7 @@ import { purgeSharingTraces } from "@/features/accounts/sharing-store";
 import { removeAllDevices } from "@/features/notifications/devices";
 import { purgePlanTraces } from "@/features/plans/traces";
 import { purgeProfileTraces } from "@/features/profile/server/lifecycle";
+import { purgeSplitLinks } from "@/features/splits/link-store";
 import { deleteUserFiles } from "./storage";
 
 /**
@@ -18,7 +19,8 @@ import { deleteUserFiles } from "./storage";
  *  2. Lo que el perfil tiene fuera de `u:<id>:*` (`purgeProfileTraces`): su dirección pública,
  *     su código de invitación, su rastro en quien le invitó y en quienes invitó, y los bytes
  *     de su foto de perfil. También las cuentas compartidas (`purgeSharingTraces`): quienes se
- *     unieron a las suyas pierden el acceso y sale de aquellas a las que se unió. Y los índices de
+ *     unieron a las suyas pierden el acceso y sale de aquellas a las que se unió. Los enlaces de sus
+ *     gastos divididos dejan de valer (`purgeSplitLinks`). Y los índices de
  *     sus dispositivos con avisos (`removeAllDevices`). Después, las fotos de tickets (y sus bytes
  *     vuelven al contador global) y los índices de sus compras (`purgePlanTraces`).
  *  3. Todas las tablas y preferencias, de golpe, en una operación atómica.
@@ -37,6 +39,7 @@ export async function purgeUserData(userId: string): Promise<void> {
     // Antes que las claves propias: hay que leer el perfil para soltar lo que tiene fuera.
     await purgeProfileTraces(userId);
     await purgeSharingTraces(userId);
+    await purgeSplitLinks(userId);
     await removeAllDevices(userId);
     await deleteUserFiles(userId);
     await purgePlanTraces(userId);
