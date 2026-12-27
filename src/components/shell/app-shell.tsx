@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   CalendarClock,
+  CalendarDays,
   ChevronRight,
   House,
   Landmark,
@@ -56,6 +57,7 @@ const PRIMARY_NAV: NavItem[] = [
 const TOOLS_NAV: NavItem[] = [
   { href: routes.accounts, label: { es: "Cuentas", en: "Accounts" }, icon: Landmark },
   { href: routes.recurring, label: { es: "Recurrentes", en: "Recurring" }, icon: CalendarClock },
+  { href: routes.agenda, label: { es: "Agenda", en: "Calendar" }, icon: CalendarDays },
   { href: routes.splits, label: { es: "Dividir gastos", en: "Split bills" }, icon: Users },
   ...(COLLECTION_ENABLED ? [{ href: routes.collection, label: { es: "Mi colección", en: "My collection" }, icon: Layers }] : []),
   { href: routes.links, label: { es: "Links de interés", en: "Useful links" }, icon: Link2 },

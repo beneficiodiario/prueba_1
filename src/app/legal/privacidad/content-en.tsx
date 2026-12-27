@@ -161,6 +161,10 @@ export const sections: LegalSection[] = [
             language even before you sign in.
           </li>
           <li>
+            If you have a recurring item that records itself, your device’s time zone, so that it is recorded on your day and
+            not ours. It is deleted when none are left.
+          </li>
+          <li>
             In your browser (not on our servers): the light or dark theme, your choice in the cookie notice, whether you
             have dismissed the invitation to install the app, and whether you have turned on or declined notifications on that device. The
             details are in the{" "}
