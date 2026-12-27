@@ -11,3 +11,6 @@ export * from "./labels";
 export * from "./goals";
 export * from "./property";
 export * from "./dividends";
+export * from "./connections";
+export * from "./captures";
+export * from "./assistants";

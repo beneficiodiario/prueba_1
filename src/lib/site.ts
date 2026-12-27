@@ -106,6 +106,8 @@ export const routes = {
   app: "/app",
   /** La aplicación con datos inventados, para enseñarla a quien acaba de llegar. */
   sample: "/app/ejemplo",
+  /** Lo mismo sin registrarse. */
+  demo: "/demo",
   transactions: "/app/movimientos",
   scan: "/app/escanear",
   investments: "/app/inversiones",
@@ -126,6 +128,14 @@ export const routes = {
   properties: "/app/inmuebles",
   /** Reglas y etiquetas de los movimientos. */
   rules: "/app/reglas",
+  /** Brókers y exchanges conectados en solo lectura. */
+  connections: "/app/conexiones",
+  /** Conectar ChatGPT, Claude y otros asistentes. */
+  assistants: "/app/asistentes",
+  /** Apuntar lo que se paga con el móvil (Google Wallet, Apple Pay). */
+  phonePayments: "/app/pagos-movil",
+  /** Resumen de un mes ya cerrado. */
+  monthReview: "/app/cierre",
   collection: "/app/coleccion",
   links: "/app/links",
   settings: "/app/ajustes",

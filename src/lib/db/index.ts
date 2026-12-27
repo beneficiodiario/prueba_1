@@ -6,8 +6,12 @@ import type {
   AccountMember,
   AccountSplit,
   Asset,
+  AssistantGrant,
   Budget,
+  CaptureDevice,
+  CapturedPayment,
   CollectionCard,
+  Connection,
   CustomCategory,
   DividendPayment,
   MoneyAccount,
@@ -60,6 +64,10 @@ import type {
  *   u:<userId>:gol       hash  id → objetivo de ahorro   (tables.goals)
  *   u:<userId>:prp       hash  id → inmueble             (tables.properties)
  *   u:<userId>:div       hash  id → dividendo cobrado    (tables.dividends)
+ *   u:<userId>:con       hash  id → conexión con un bróker, con sus claves cifradas (tables.connections)
+ *   u:<userId>:cdv       hash  id → móvil que apunta pagos (tables.captureDevices)
+ *   u:<userId>:cpt       hash  id → pago llegado del móvil (tables.capturedPayments)
+ *   u:<userId>:asg       hash  id → permiso de un asistente (tables.assistantGrants)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:imp       valor     última importación de un CSV, para deshacerla (src/features/transactions/import)
  *   u:<userId>:rulrun    hash      última regla aplicada a movimientos ya apuntados, para deshacerla (src/features/rules)
@@ -207,6 +215,10 @@ export const tables = {
   goals: defineUserTable<SavingsGoal>("gol"),
   properties: defineUserTable<Property>("prp"),
   dividends: defineUserTable<DividendPayment>("div"),
+  connections: defineUserTable<Connection>("con"),
+  captureDevices: defineUserTable<CaptureDevice>("cdv"),
+  capturedPayments: defineUserTable<CapturedPayment>("cpt"),
+  assistantGrants: defineUserTable<AssistantGrant>("asg"),
 } as const;
 
 /** Claves del usuario que no son tablas. */
