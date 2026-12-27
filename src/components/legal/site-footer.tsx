@@ -18,6 +18,7 @@ import { legalLinks } from "./legal-links";
 
 const appLinks = [
   ...guideLinks,
+  { href: routes.demo, label: { es: "Demo sin registro", en: "Demo without an account" } },
   { href: "/#como-funciona", label: { es: "Cómo funciona", en: "How it works" } },
   { href: "/#privacidad", label: { es: "Privacidad y seguridad", en: "Privacy and security" } },
   { href: "/#preguntas", label: { es: "Preguntas frecuentes", en: "FAQ" } },

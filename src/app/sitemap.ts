@@ -6,6 +6,8 @@ import { legal, routes, site } from "@/lib/site";
 
 /** Última vez que cambió el contenido de la portada. Cámbiala al editarla, no en cada despliegue. */
 const HOME_UPDATED = "2026-12-22";
+/** Lo mismo para lo que se puede hacer en la demo. */
+const DEMO_UPDATED = "2026-12-27";
 
 /**
  * Todas las URL públicas e indexables. Ni la zona privada (/app) ni las pantallas
@@ -17,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     { url: url(routes.home), lastModified: new Date(HOME_UPDATED), changeFrequency: "weekly", priority: 1 },
+    { url: url(routes.demo), lastModified: new Date(DEMO_UPDATED), changeFrequency: "monthly", priority: 0.7 },
     ...guides.map((guide) => ({
       url: url(guide.path),
       lastModified: new Date(guide.updated),

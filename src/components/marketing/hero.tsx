@@ -1,8 +1,10 @@
-import { Check } from "lucide-react";
-import type { Lang } from "@/lib/i18n";
+import { ArrowRight, Check } from "lucide-react";
+import { translator, type Lang } from "@/lib/i18n";
+import { routes } from "@/lib/site";
 import { landingContent } from "./content-i18n";
 import { HeroActions } from "./hero-actions";
 import { PhoneDemo } from "./phone-demo";
+import { ReferralLink } from "./referral-link";
 
 const TRUST = {
   es: ["Gratis", "App sin rastreadores", "Wallets en solo lectura"],
@@ -21,6 +23,7 @@ export function Backdrop({ className = "" }: { className?: string }) {
 }
 
 export function Hero({ lang }: { lang: Lang }) {
+  const t = translator(lang);
   const { heroCopy } = landingContent(lang);
   const title = heroCopy.title;
   const cut = title.lastIndexOf(" ");
@@ -41,7 +44,14 @@ export function Hero({ lang }: { lang: Lang }) {
           <div className="animate-rise mt-8 flex flex-col gap-3 [animation-delay:240ms] min-[440px]:flex-row min-[440px]:flex-wrap">
             <HeroActions />
           </div>
-          <ul className="animate-rise mt-7 flex flex-wrap gap-x-5 gap-y-2 [animation-delay:360ms]">
+          <ReferralLink
+            href={routes.demo}
+            className="animate-rise mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-brand-fg underline-offset-4 [animation-delay:300ms] hover:underline"
+          >
+            {t("Probar la demo sin crear cuenta", "Try the demo without an account")}
+            <ArrowRight aria-hidden className="size-4" />
+          </ReferralLink>
+          <ul className="animate-rise mt-4 flex flex-wrap gap-x-5 gap-y-2 [animation-delay:360ms]">
             {TRUST[lang].map((point) => (
               <li key={point} className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted">
                 <span className="inline-flex size-5 items-center justify-center rounded-full bg-success/14 text-success-fg">

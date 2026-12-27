@@ -21,6 +21,7 @@ Varias funciones se desarrollan a la vez, cada una en su rama, y se juntan en `c
 - Cada texto, en español y en inglés, con `t("…", "…")` o `tr("…", "…")`.
 - Componentes de `src/components/ui`, colores por token y claro y oscuro. Móvil primero: 390 px sin desplazamiento lateral.
 - Estados vacío, cargando y error, y todo manejable con teclado.
+- En las pantallas que también enseña la demo, `Link` y `useRouter` de `@/components/host`, y las acciones del servidor con `useAction(accion)`. Si un botón abre un formulario, antes `allows(accion)` de `useAllows()`.
 
 ## Antes de dar algo por hecho
 

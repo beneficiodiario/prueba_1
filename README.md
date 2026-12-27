@@ -187,7 +187,9 @@ Nombre visible: **Velora**, una app de BeneficioDiario. Logo en `public/brand/` 
 
 - **«Por dónde empezar»** (`src/features/onboarding`): en una cuenta vacía es lo primero del inicio, con «Apuntar un gasto» como acción principal y sin cifras a cero. Con algo ya apuntado encoge y marca lo hecho. Se va al completar los tres pasos (gasto, inversión y wallet) o al ocultarla, y queda guardado en `onboardingDone`.
 - Las cuentas anteriores a `GUIDE_SINCE` (`guide.ts`) solo la ven si están vacías.
-- **Vista de ejemplo** (`/app/ejemplo`): datos inventados en `sample.ts`, que se calculan al pintar. No lee ni escribe en la cuenta.
+- **Vista de ejemplo** (`/app/ejemplo`): datos inventados en `sample-book.ts`, que se calculan al pintar. No lee ni escribe en la cuenta.
+- **Demo pública** (`/demo`, `src/features/demo`): los mismos datos, sin cuenta y con las pantallas de verdad. Lo que se toca vive en la memoria de la página y al recargar vuelve al principio. Las pantallas no llaman por su cuenta al servidor: `src/components/host` les da los enlaces (`Link`, `useRouter`), las acciones (`useAction`) y las lecturas (`useReader`), y la demo responde en su lugar. Una acción sin su manejador en `demo/actions.ts` contesta que en la demo no se puede. `src/proxy.ts` quita la sesión de la petición.
+- `parity.test.ts` compara cada pantalla de la demo con la de la aplicación e `isolation.test.ts` falla si alguna llama al servidor directamente.
 
 ---
 
