@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
-import { DAILY_KEY, userKey } from "@/lib/db";
-import type { DailyState, Property, Transaction } from "@/lib/db/schema";
+import { emptyState } from "@/features/connections/plan";
+import { DAILY_KEY, LAST_BROKER_IMPORT_KEY, userKey } from "@/lib/db";
+import type { BrokerImport, DailyState, Property, Transaction } from "@/lib/db/schema";
 import { updateUserSettings } from "@/server/settings";
 import { createTransaction } from "@/server/transactions";
 import { site } from "@/lib/site";
@@ -368,6 +369,20 @@ describe("exportación JSON (con base de datos)", () => {
     const { properties } = buildExportJson(await collectUserData(eva), { generatedAt: new Date(at), baseUrl: "https://caudal.example/", appName: site.name });
     expect(properties).toHaveLength(1);
     expect(properties[0]).toMatchObject({ id: "piso-eva", valuations: property.valuations, debt: property.debt, rental: property.rental, createdAt: "2026-12-01T08:00:00.000Z" });
+  });
+
+  it("las conexiones con brókers salen sin la clave", async () => {
+    const eva = await createTestUser({ name: "Eva" });
+    const at = Date.UTC(2026, 11, 1, 8);
+    await tables.connections.put(eva, { id: "con-eva", userId: eva, provider: "bitvavo", secret: "CLAVE-CIFRADA", lastReadAt: at, lastTryAt: at, problem: null, busyUntil: null, skipped: 0, createdAt: at, updatedAt: at });
+    await tables.connectionStates.put(eva, { ...emptyState("con-eva"), seen: ["bitvavo-1"], holdings: [{ assetId: "x", units: 2, cost: null, currency: "EUR" }], staged: "LECTURA-A-MEDIAS" });
+    await kv.set(userKey(eva, LAST_BROKER_IMPORT_KEY), { id: "i", digest: "RESUMEN", broker: "degiro", opIds: ["a", "b"], paymentIds: [], createdAt: at } satisfies BrokerImport);
+    const json = buildExportJson(await collectUserData(eva), { generatedAt: new Date(at), baseUrl: "https://caudal.example/", appName: site.name });
+    expect(json.investments.connections).toEqual([
+      expect.objectContaining({ provider: "bitvavo", lastReadAt: "2026-12-01T08:00:00.000Z", read: 1, holdings: [{ assetId: "x", asset: null, units: 2, unitCost: null, currency: "EUR" }] }),
+    ]);
+    expect(json.investments.lastBrokerImport).toEqual({ broker: "degiro", operations: 2, payments: 0, createdAt: "2026-12-01T08:00:00.000Z" });
+    expect(JSON.stringify(json)).not.toMatch(/CLAVE-CIFRADA|LECTURA-A-MEDIAS|RESUMEN|secret/);
   });
 
   it("las metas diarias salen con su texto, en el idioma y la moneda de la persona", async () => {

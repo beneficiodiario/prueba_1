@@ -1,6 +1,7 @@
 /** Textos de los tipos con campos propios: qué es, cómo va y cómo se llama cada operación. Puro. */
 
 import type { AssetDetails, LoanStatus, Metal, Payout } from "@/lib/db/schema/investments";
+import { priceSource } from "@/features/connections/providers";
 import { formatDate } from "@/lib/dates";
 import type { Translate } from "@/lib/i18n";
 import { formatMoney, formatPrice, formatUnits } from "@/lib/money";
@@ -49,9 +50,12 @@ const dueText = (date: string, today: string, locale: string, t: Translate): str
 };
 
 /** Línea bajo el nombre en la lista de posiciones, para lo que no tiene un precio que enseñar. */
-export function positionText(pos: Pick<PositionView, "details" | "units">, today: string, locale: string, t: Translate): string {
+export function positionText(pos: Pick<PositionView, "details" | "units" | "providerId">, today: string, locale: string, t: Translate): string {
   const { details, units } = pos;
-  if (!details) return t("Valor fijado a mano", "Value set manually");
+  if (!details) {
+    const broker = priceSource(pos.providerId, t);
+    return broker ? t(`Precio de ${broker}`, `Price from ${broker}`) : t("Valor fijado a mano", "Value set manually");
+  }
   switch (details.kind) {
     case "option":
       return `${details.position === "short" ? t("Vendida", "Sold") : t("Comprada", "Bought")} · ${dueText(details.expiry, today, locale, t)}`;

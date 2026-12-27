@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connectionsEnabled } from "@/features/connections/server/vault";
 import { PortfolioScreen } from "@/features/investments/components/portfolio-screen";
 import { getIncomeSummary } from "@/features/investments/dividends/service";
 import { getPortfolioSafe } from "@/features/investments/service";
@@ -21,5 +22,5 @@ export default async function InvestmentsPage({ searchParams }: PageProps<"/app/
   const [{ baseCurrency }, access, sp] = await Promise.all([getUserSettings(user.id), getPlanAccess(user), searchParams]);
   const [portfolio, income] = await Promise.all([getPortfolioSafe(user.id, baseCurrency), getIncomeSummary(user.id, baseCurrency).catch(() => null)]);
   const nueva = Array.isArray(sp.nueva) ? sp.nueva[0] : sp.nueva;
-  return <PortfolioScreen initial={portfolio} income={income} openAdd={nueva === "1"} tools={access.plan === "investor" ? <InvestorTools t={t} lang={lang} /> : undefined} />;
+  return <PortfolioScreen initial={portfolio} income={income} openAdd={nueva === "1"} connections={connectionsEnabled()} tools={access.plan === "investor" ? <InvestorTools t={t} lang={lang} /> : undefined} />;
 }

@@ -5,11 +5,12 @@ import Link from "@/components/host/link";
 import { useAllows } from "@/components/host/host";
 import { useRouter } from "@/components/host/navigation";
 import { motion } from "motion/react";
-import { Plus, Sprout } from "lucide-react";
+import { Cable, FileUp, Plus, Sprout } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
 import { DonutChart, Sparkline, colorAt } from "@/components/charts";
 import { useI18n } from "@/components/i18n/provider";
-import { AnimatedNumber, Button, Card, CardHeader, CardTitle, Delta, EmptyState, Money, PageHeader, SegmentedControl } from "@/components/ui";
+import { AnimatedNumber, Button, Card, CardHeader, CardTitle, Delta, EmptyState, IconTile, ListGroup, ListRow, Money, PageHeader, SegmentedControl } from "@/components/ui";
+import { BROKER_IMPORT_PATH } from "@/features/connections/paths";
 import { cn } from "@/lib/cn";
 import { todayISO } from "@/lib/dates";
 import type { Translate } from "@/lib/i18n";
@@ -32,8 +33,8 @@ const sortOptions = (t: Translate): { value: SortKey; label: string }[] => [
   { value: "name", label: t("Nombre", "Name") },
 ];
 
-/** `tools`: accesos a las herramientas de Investor. Los pinta el servidor, para que nadie más los descargue. */
-export function PortfolioScreen({ initial, income, openAdd, tools }: { initial: Portfolio; income: IncomeSummary | null; openAdd: boolean; tools?: ReactNode }) {
+/** `connections`: si se puede conectar con brókers. `tools`: accesos a las herramientas de Investor. Los pinta el servidor, para que nadie más los descargue. */
+export function PortfolioScreen({ initial, income, openAdd, connections, tools }: { initial: Portfolio; income: IncomeSummary | null; openAdd: boolean; connections: boolean; tools?: ReactNode }) {
   const { t } = useI18n();
   const router = useRouter();
   const { data, isValidating, mutate } = usePortfolio(initial);
@@ -111,10 +112,37 @@ export function PortfolioScreen({ initial, income, openAdd, tools }: { initial: 
         </>
       )}
 
+      <BrokerLinks connections={connections} />
+
       <MarketDisclaimer />
 
       <AddInvestmentSheet open={sheetOpen} onClose={closeSheet} baseCurrency={base} onSaved={onSaved} />
     </div>
+  );
+}
+
+/** Traer las operaciones en vez de escribirlas. */
+function BrokerLinks({ connections }: { connections: boolean }) {
+  const { t } = useI18n();
+  return (
+    <ListGroup label={t("Traer tus operaciones", "Bring in your transactions")}>
+      {connections && (
+        <ListRow
+          href={routes.connections}
+          leading={<IconTile icon={<Cable />} size="sm" />}
+          title={t("Conectar brókers y exchanges", "Connect brokers and exchanges")}
+          subtitle={t("Solo lectura, y se actualiza cada día", "Read-only, and updated every day")}
+          chevron
+        />
+      )}
+      <ListRow
+        href={BROKER_IMPORT_PATH}
+        leading={<IconTile icon={<FileUp />} size="sm" />}
+        title={t("Importar un archivo de tu bróker", "Import a file from your broker")}
+        subtitle={t("El historial que descargas en CSV o Excel", "The history you download as CSV or Excel")}
+        chevron
+      />
+    </ListGroup>
   );
 }
 
@@ -226,7 +254,9 @@ function PositionRow({ pos, base }: { pos: PositionView; base: string }) {
         </span>
         <span className="mt-0.5 block truncate text-sm text-fg-muted">
           {closed
-            ? t("Posición cerrada", "Closed position")
+            ? pos.opsCount > 0
+              ? t("Posición cerrada", "Closed position")
+              : t("Solo cobros", "Payments only")
             : manual || pos.details
               ? positionText(pos, todayISO(), locale, t)
               : `${formatUnits(pos.units, locale)} · ${pos.price !== null ? formatPrice(pos.price, pos.quoteCurrency, locale) : t("sin precio", "no price")}`}

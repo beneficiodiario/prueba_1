@@ -152,7 +152,7 @@ export const guidesEn: readonly Guide[] = [
     description:
       "Bring your shares, ETFs, funds and crypto together and see what they're worth and how much you've made or lost. Read-only wallets, no keys needed.",
     heading: "All your investments in a single portfolio",
-    intro: `${site.name} brings together your shares, ETFs, funds and cryptocurrencies and tells you what they're worth and how much you've made or lost. You log your purchases and the app looks up the prices. It doesn't connect to your broker and can't move your money.`,
+    intro: `${site.name} brings together your shares, ETFs, funds and cryptocurrencies and tells you what they're worth and how much you've made or lost. You log your purchases, or import the file from your broker, and the app looks up the prices. It can't move your money.`,
     updated: UPDATED,
     sections: [
       {
@@ -186,7 +186,7 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         list: [
-          "It doesn't connect to brokers or exchanges, or buy or sell for you.",
+          "It doesn't buy or sell for you.",
           "It doesn't record dividends, so the gain doesn't include them.",
           "It doesn't prepare tax reports.",
           "It doesn't recommend investments. Any investment can lose value.",
@@ -204,7 +204,7 @@ export const guidesEn: readonly Guide[] = [
       },
       {
         question: "Can I import trades from my broker?",
-        answer: "No. Trades are logged by hand.",
+        answer: "Yes, using the file you download from Interactive Brokers, Trading 212, DEGIRO, Trade Republic or Bitvavo. You see what will be added before anything is saved, and you can undo it.",
       },
     ],
   },

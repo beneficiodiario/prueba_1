@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { runConnectionTasks } from "@/features/connections/server/daily";
 import { pushEnabled } from "@/features/notifications/config";
 import { runPlanTasks } from "@/features/investor/daily";
 import { runDailyNotifications } from "@/features/notifications/daily";
@@ -8,7 +9,7 @@ import { kv } from "@/lib/db";
 import { describeError } from "@/server/api";
 
 export const maxDuration = 300;
-/** Lo que pueden sumar los recurrentes, los planes y los avisos: el resto queda para acabar la última cuenta y contestar. */
+/** Lo que pueden sumar los recurrentes, los planes, las conexiones y los avisos: el resto queda para acabar la última cuenta y contestar. */
 const BUDGET_MS = 280_000;
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
@@ -34,6 +35,13 @@ const reviewPlans = () =>
     return null;
   });
 
+/** Ni un bróker que no contesta: lo que falte se trae al día siguiente o al abrir la pantalla. */
+const readConnections = () =>
+  runConnectionTasks().catch((error: unknown) => {
+    console.error("[conexiones] la revisión diaria ha fallado:", describeError(error));
+    return null;
+  });
+
 /** Revisión de cada mañana (`crons` en vercel.json). Repetir la llamada no repite los avisos. */
 export async function GET(request: Request): Promise<Response> {
   const respond = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -46,8 +54,9 @@ export async function GET(request: Request): Promise<Response> {
     const recurring = await postRecurring();
     // Los planes también mandan correo: se revisan aunque no haya claves para los avisos push.
     const plans = await reviewPlans();
-    if (!pushEnabled()) return respond({ skipped: "sin claves", recurring, plans });
-    const report = { ...(await runDailyNotifications(undefined, Math.min(240_000, BUDGET_MS - (Date.now() - started)))), recurring, plans };
+    const connections = await readConnections();
+    if (!pushEnabled()) return respond({ skipped: "sin claves", recurring, plans, connections });
+    const report = { ...(await runDailyNotifications(undefined, Math.min(240_000, BUDGET_MS - (Date.now() - started)))), recurring, plans, connections };
     console.info("[avisos] revisión diaria", JSON.stringify(report));
     return respond(report);
   } finally {

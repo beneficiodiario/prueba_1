@@ -12,6 +12,7 @@ import type {
   CapturedPayment,
   CollectionCard,
   Connection,
+  ConnectionState,
   CustomCategory,
   DividendPayment,
   MoneyAccount,
@@ -65,11 +66,13 @@ import type {
  *   u:<userId>:prp       hash  id → inmueble             (tables.properties)
  *   u:<userId>:div       hash  id → dividendo cobrado    (tables.dividends)
  *   u:<userId>:con       hash  id → conexión con un bróker, con sus claves cifradas (tables.connections)
+ *   u:<userId>:cst       hash  id → qué se ha leído ya de cada conexión (tables.connectionStates)
  *   u:<userId>:cdv       hash  id → móvil que apunta pagos (tables.captureDevices)
  *   u:<userId>:cpt       hash  id → pago llegado del móvil (tables.capturedPayments)
  *   u:<userId>:asg       hash  id → permiso de un asistente (tables.assistantGrants)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:imp       valor     última importación de un CSV, para deshacerla (src/features/transactions/import)
+ *   u:<userId>:impbrk    valor     última importación de un bróker, para deshacerla (src/features/connections)
  *   u:<userId>:rulrun    hash      última regla aplicada a movimientos ya apuntados, para deshacerla (src/features/rules)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
  *   u:<userId>:imgs      hash      fichero → bytes que ocupa la foto guardada (base64)
@@ -93,8 +96,9 @@ import type {
  * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
  * e invitación; caduca solo), `splitlink:<hash>` (enlace público de un gasto dividido → quien lo creó
  * y reparto; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria),
- * `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo)
- * y `recurring:auto` (quién tiene recurrentes que se apuntan solos, para la tarea diaria).
+ * `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo),
+ * `recurring:auto` (quién tiene recurrentes que se apuntan solos, para la tarea diaria) y
+ * `connections:users` (quién tiene conexiones con brókers → cuándo se revisaron, para la misma tarea).
  *
  * No hay SQL: cada tabla se lee entera (`all`) y se filtra, ordena y agrega en
  * memoria. Un usuario tiene como mucho unos miles de filas, así que es una sola
@@ -216,6 +220,7 @@ export const tables = {
   properties: defineUserTable<Property>("prp"),
   dividends: defineUserTable<DividendPayment>("div"),
   connections: defineUserTable<Connection>("con"),
+  connectionStates: defineUserTable<ConnectionState>("cst"),
   captureDevices: defineUserTable<CaptureDevice>("cdv"),
   capturedPayments: defineUserTable<CapturedPayment>("cpt"),
   assistantGrants: defineUserTable<AssistantGrant>("asg"),
@@ -225,6 +230,8 @@ export const tables = {
 export const SETTINGS_KEY = "settings";
 /** Última importación de un CSV (`ImportBatch`). */
 export const LAST_IMPORT_KEY = "imp";
+/** Última importación desde un archivo de un bróker (`BrokerImport`). */
+export const LAST_BROKER_IMPORT_KEY = "impbrk";
 /** Última regla aplicada a movimientos ya apuntados (`RuleRun` y sus cambios). */
 export const LAST_RULE_RUN_KEY = "rulrun";
 /** Prefijo de las fotos (una clave por foto: `u:<userId>:img:<fichero>`). */
@@ -259,6 +266,7 @@ export const USER_KEY_NAMES: readonly string[] = [
   ...Object.values(tables).map((t) => t.name),
   SETTINGS_KEY,
   LAST_IMPORT_KEY,
+  LAST_BROKER_IMPORT_KEY,
   LAST_RULE_RUN_KEY,
   IMAGES_KEY,
   IMAGE_INDEX_KEY,

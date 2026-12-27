@@ -1,4 +1,5 @@
 import "server-only";
+import { exportBrokerImport, exportConnections } from "@/features/connections/export";
 import { readDailyState } from "@/features/daily/server/service";
 import { exportProfile } from "@/features/profile/server/lifecycle";
 import { readRecurringState } from "@/features/recurring/state";
@@ -6,8 +7,8 @@ import { getLastRuleRun, listRules } from "@/features/rules/server/rules";
 import { listTags } from "@/features/rules/server/tags";
 import { getLastImport } from "@/features/transactions/import/service";
 import { auth } from "@/lib/auth";
-import { INVESTOR_KEY, PLAN_KEY, kv, tables, userKey } from "@/lib/db";
-import type { InvestorSettings, PlanRecord } from "@/lib/db/schema";
+import { INVESTOR_KEY, LAST_BROKER_IMPORT_KEY, PLAN_KEY, kv, tables, userKey } from "@/lib/db";
+import type { BrokerImport, InvestorSettings, PlanRecord } from "@/lib/db/schema";
 import { ApiError } from "@/server/api";
 import { getUserSettings } from "@/server/settings";
 import type { ExportSource, Timestamp } from "./export";
@@ -21,7 +22,7 @@ const ms = (value: Timestamp | null | undefined): number => {
 /**
  * Lee todos los datos del usuario (siempre por el id de la sesión): cada tabla UNA vez
  * (`tables.x.all` = una orden a Redis) y se ordena en memoria.
- * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + una por tabla + perfil (2) + Investor, plan y recurrentes (3).
+ * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + una por tabla + perfil (2) + Investor, plan, recurrentes e importaciones (5).
  */
 export async function collectUserData(userId: string): Promise<ExportSource> {
   const ctx = await auth.$context;
@@ -61,6 +62,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     lastRuleRun,
     recurringState,
     goals,
+    connections,
+    connectionStates,
+    lastBrokerImport,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
     ctx.internalAdapter.findAccounts(userId),
@@ -97,6 +101,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     getLastRuleRun(userId),
     readRecurringState(userId),
     tables.goals.all(userId),
+    tables.connections.all(userId),
+    tables.connectionStates.all(userId),
+    kv.get<BrokerImport>(userKey(userId, LAST_BROKER_IMPORT_KEY)),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
 
@@ -137,6 +144,8 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     assets: assets.sort((a, b) => a.createdAt - b.createdAt),
     investmentOps: investmentOps.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt),
     dividends: dividends.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt),
+    connections: exportConnections(connections, connectionStates, assets),
+    lastBrokerImport: exportBrokerImport(lastBrokerImport),
     wallets: wallets.sort((a, b) => a.createdAt - b.createdAt),
     walletBalances,
     recurring: recurring.sort((a, b) => a.createdAt - b.createdAt),

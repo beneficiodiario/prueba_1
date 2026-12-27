@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import {
   adCookies,
   aiProvider,
+  brokerServices,
   chainDataSources,
   cookieInventory,
   infrastructureProviders,
@@ -31,6 +32,7 @@ export interface LegalData {
   marketDataSources: readonly string[];
   walletNetworks: readonly string[];
   chainDataSources: readonly string[];
+  brokerServices: readonly string[];
   cookieInventory: readonly CookieEntry[];
   adCookies: readonly CookieEntry[];
 }
@@ -78,6 +80,7 @@ const en: LegalData = {
     "the accounts you share: with whom (the name they chose when joining), their permission and percentage, who added each transaction, the payments between you that you mark, which accounts of other people you have joined, and unused invite links, as a hash, until they are used or expire",
     "the bills you split: the names you enter, each person’s share, who has paid or says they have paid and, if you create a link, the name and note you add to it, its expiry date and its code, as a hash",
     "investment trades, and the dividends and interest you record",
+    "if you connect a broker or an exchange: which one it is, your encrypted read-only key, when it was last read, what it says you hold and what is left to decide; and which trades the last file import brought in, so that it can be undone",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",
     "if you use the Investor tools, the settings and alerts you set up in them; and, if you buy a plan, what you bought, when, the amount and the payment identifier, without your card details",
@@ -107,6 +110,7 @@ const en: LegalData = {
     "public XRP Ledger servers",
     "TronGrid (Tron)",
   ],
+  brokerServices,
   cookieInventory: [
     {
       name: `${AUTH_COOKIE_PREFIX}.session_token`,
@@ -208,6 +212,7 @@ const es: LegalData = {
   pushServices,
   walletNetworks,
   chainDataSources,
+  brokerServices,
   cookieInventory,
   adCookies,
 };

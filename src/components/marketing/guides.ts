@@ -180,7 +180,7 @@ export const guides: readonly Guide[] = [
     description:
       "Junta tus acciones, ETF, fondos y criptomonedas y mira cuánto valen y cuánto ganas o pierdes. Con wallets en solo lectura y sin dar claves.",
     heading: "Todas tus inversiones, en una sola cartera",
-    intro: `${site.name} reúne tus acciones, ETF, fondos y criptomonedas y te dice cuánto valen y cuánto has ganado o perdido. Apuntas tus compras y la app busca los precios. No se conecta a tu bróker ni puede mover tu dinero.`,
+    intro: `${site.name} reúne tus acciones, ETF, fondos y criptomonedas y te dice cuánto valen y cuánto has ganado o perdido. Apuntas tus compras, o importas el archivo de tu bróker, y la app busca los precios. No puede mover tu dinero.`,
     updated: UPDATED,
     sections: [
       {
@@ -214,7 +214,7 @@ export const guides: readonly Guide[] = [
       {
         title: "Qué no hace",
         list: [
-          "No se conecta a brókeres ni a exchanges, ni compra o vende por ti.",
+          "No compra ni vende por ti.",
           "No registra dividendos, así que la ganancia no los incluye.",
           "No prepara informes fiscales.",
           "No recomienda inversiones. Toda inversión puede perder valor.",
@@ -232,7 +232,7 @@ export const guides: readonly Guide[] = [
       },
       {
         question: "¿Puedo importar las operaciones de mi bróker?",
-        answer: "No. Las operaciones se apuntan a mano.",
+        answer: "Sí, con el archivo que descargas de Interactive Brokers, Trading 212, DEGIRO, Trade Republic o Bitvavo. Antes de guardar nada ves qué se va a apuntar, y puedes deshacerlo.",
       },
     ],
   },

@@ -420,7 +420,7 @@ async function assetSplits(asset: Pick<Asset, "provider" | "providerId">): Promi
  * ¿Es el mismo activo? Una pieza de oro comparte símbolo con el oro como materia prima, y un plan de
  * pensiones no se mezcla con un fondo: se rescata y tributa de otra forma.
  */
-const sameListing = (a: Pick<Asset, "provider" | "providerId" | "kind">, b: Pick<Asset, "provider" | "providerId" | "kind">) =>
+export const sameListing = (a: Pick<Asset, "provider" | "providerId" | "kind">, b: Pick<Asset, "provider" | "providerId" | "kind">) =>
   a.provider === b.provider && a.providerId === b.providerId && a.kind !== "metal" && (a.kind === "pension") === (b.kind === "pension");
 
 export async function addOperation(userId: string, raw: AddOperationInput): Promise<{ assetId: string; op: OperationView }> {
