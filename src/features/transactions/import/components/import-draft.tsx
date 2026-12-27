@@ -23,6 +23,9 @@ import { ImportList, type ReviewRow } from "./import-list";
 
 const sameName = (a: string, b: string) => foldText(a).trim() === foldText(b).trim();
 
+/** Etiquetas que se nombran en el aviso de las que faltan. */
+const MAX_TAG_NAMES = 5;
+
 export interface ImportDraftProps {
   data: ImportPageData;
   today: string;
@@ -77,9 +80,9 @@ export function ImportDraft({ data, today, fileName, file, chosenTable, onTable,
 
   const complete = isComplete(format.columns);
   const currency = account?.currency ?? baseCurrency;
-  const { rows: allRows, issues } = useMemo(
-    () => (complete ? buildRows(table, format, { currency, categories }) : { rows: [], issues: [] }),
-    [complete, table, format, currency, categories],
+  const { rows: allRows, issues, missingTags } = useMemo(
+    () => (complete ? buildRows(table, format, { currency, categories, tags }) : { rows: [], issues: [], missingTags: [] }),
+    [complete, table, format, currency, categories, tags],
   );
   const { rows, otherCurrency } = useMemo(() => {
     const ofAccount = fileAccount === null ? allRows : allRows.filter((r) => r.account === fileAccount);
@@ -115,6 +118,7 @@ export function ImportDraft({ data, today, fileName, file, chosenTable, onTable,
     [suggestedRows, chosenCategories, repeated, marked, proposed],
   );
 
+  const tagNames = missingTags.slice(0, MAX_TAG_NAMES).join(", ") + (missingTags.length > MAX_TAG_NAMES ? "…" : "");
   const selected = review.filter((r) => r.selected);
   const totals = totalsByCurrency(selected);
   // El saldo que se pone al crear la cuenta ya incluye lo anterior a ese día.
@@ -338,6 +342,14 @@ export function ImportDraft({ data, today, fileName, file, chosenTable, onTable,
                       `Se importan hasta ${count(MAX_IMPORT_ROWS)} de una vez y hemos marcado los primeros. Para los demás, vuelve a abrir este archivo al terminar: los ya importados saldrán como repetidos.`,
                       `You can import up to ${count(MAX_IMPORT_ROWS)} at a time and we've ticked the first ones. For the rest, open this file again when you're done: the ones already imported will show as repeated.`,
                     )}
+              </p>
+            )}
+            {missingTags.length > 0 && (
+              <p role="status" className="rounded-card bg-surface-sunken px-4 py-3 text-sm text-fg-muted [overflow-wrap:anywhere]">
+                {t(
+                  `El archivo lleva etiquetas que no tienes: ${tagNames}. Se importa sin ellas. Si las quieres, créalas antes en Reglas y etiquetas.`,
+                  `The file has tags you don't have: ${tagNames}. It'll be imported without them. If you want them, create them first in Rules and tags.`,
+                )}
               </p>
             )}
             <ImportList
