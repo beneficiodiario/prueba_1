@@ -85,7 +85,7 @@ export function SlotCard({ slot, canSimulate, canRemove }: SlotCardProps) {
   ];
 
   return (
-    <Card as="section" id={SHARE_ANCHOR} radius="blob" padding="none" className="scroll-mt-24 overflow-hidden" aria-labelledby="comparte-titulo">
+    <Card as="section" id={SHARE_ANCHOR} radius="blob" padding="none" className="scroll-mt-5 overflow-hidden lg:scroll-mt-14" aria-labelledby="comparte-titulo">
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
