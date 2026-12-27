@@ -114,15 +114,15 @@ export async function receiptPhotoLimit(userId: string, except: string): Promise
   return tr(`Este mes ya has guardado las ${max} fotos de tickets de tu plan.`, `You’ve already saved the ${max} receipt photos your plan includes this month.`);
 }
 
-/** Exportar a CSV e importar movimientos son de Investor. La copia completa en JSON la tiene todo el mundo (RGPD). */
+/** Exportar a CSV o Excel e importar movimientos son de Investor. La copia completa en JSON la tiene todo el mundo (RGPD). */
 export async function assertCsvAllowed(userId: string): Promise<void> {
   const access = await limitsFor(userId);
   if (!access || access.plan === "investor") return;
   throw new ApiError(
     403,
     tr(
-      "Importar el extracto del banco y exportar los movimientos en CSV es del plan Investor. Puedes descargar todos tus datos en JSON desde Ajustes.",
-      "Importing your bank statement and exporting transactions as CSV is part of Investor. You can download all your data as JSON from Settings.",
+      "Importar el extracto del banco y exportar a CSV o Excel es del plan Investor. Puedes descargar todos tus datos en JSON desde Ajustes.",
+      "Importing your bank statement and exporting to CSV or Excel is part of Investor. You can download all your data as JSON from Settings.",
     ),
   );
 }

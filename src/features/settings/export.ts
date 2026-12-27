@@ -418,7 +418,7 @@ export const CSV_HEADERS = [
   "etiquetas",
 ] as const;
 
-const FORMULA_START = /^[=+\-@\t\r]/;
+export const FORMULA_START = /^[=+\-@\t\r]/;
 
 /**
  * Evita la inyección de fórmulas en hojas de cálculo (CSV injection):
@@ -492,7 +492,7 @@ export function buildTransactionsCsv(
 }
 
 /** "velora-datos-2026-12-02.json" */
-export function exportFilename(appName: string, kind: "datos" | "movimientos" | `renta-${number}`, isoDate: string, ext: "json" | "csv"): string {
+export function exportFilename(appName: string, kind: "datos" | "movimientos" | `renta-${number}`, isoDate: string, ext: "json" | "csv" | "xlsx"): string {
   const slug =
     appName
       .normalize("NFD")

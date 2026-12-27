@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Braces, FileSpreadsheet, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
+import { Braces, FileSpreadsheet, ReceiptText, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { downloadFile } from "@/lib/download";
 import type { Lang } from "@/lib/i18n";
 import { useI18n } from "@/components/i18n/provider";
@@ -13,6 +13,7 @@ import { FormAlert, focusFirstInvalid } from "@/features/auth/form-alert";
 import { PasswordInput } from "@/features/auth/password-input";
 import { useEmailCode } from "@/features/auth/use-email-code";
 import { forgetTarget, releasePush } from "@/features/notifications/push-client";
+import { ExcelExportSheet } from "@/features/settings/excel/export-sheet";
 import { authClient } from "@/lib/auth-client";
 import { routes, site } from "@/lib/site";
 
@@ -30,6 +31,7 @@ export interface DataSectionProps {
 
 export function DataSection(props: DataSectionProps) {
   const [downloading, setDownloading] = useState<ExportFormat | null>(null);
+  const [excelOpen, setExcelOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { t } = useI18n();
 
@@ -58,8 +60,14 @@ export function DataSection(props: DataSectionProps) {
         />
         <ListRow
           leading={<IconTile icon={FileSpreadsheet} size="sm" color="var(--success)" />}
+          title={t("Descargar en Excel", "Download as Excel")}
+          subtitle={t("Todo en hojas de cálculo, del periodo que elijas", "Everything in spreadsheets, for the period you choose")}
+          onClick={() => setExcelOpen(true)}
+        />
+        <ListRow
+          leading={<IconTile icon={ReceiptText} size="sm" color="var(--success)" />}
           title={t("Exportar movimientos (CSV)", "Export transactions (CSV)")}
-          subtitle={t("Listo para abrir en Excel o Numbers", "Ready to open in Excel or Numbers")}
+          subtitle={t("Para volver a importarlos o abrirlos en otra app", "To import them again or open them in another app")}
           trailing={downloading === "csv" ? <Spinner size="sm" label={t("Preparando descarga", "Preparing download")} /> : undefined}
           onClick={() => void download("csv")}
           chevron={downloading !== "csv"}
@@ -81,6 +89,7 @@ export function DataSection(props: DataSectionProps) {
         </Button>
       </div>
 
+      <ExcelExportSheet open={excelOpen} onClose={() => setExcelOpen(false)} />
       <DeleteAccountSheet open={deleteOpen} onClose={() => setDeleteOpen(false)} {...props} />
     </section>
   );

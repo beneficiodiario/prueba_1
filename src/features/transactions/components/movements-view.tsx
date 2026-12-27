@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileUp, FilterX, ListChecks, PiggyBank, Plus, ReceiptText, Search, Wallet, Wand2, X } from "lucide-react";
+import { FileSpreadsheet, FileUp, FilterX, ListChecks, PiggyBank, Plus, ReceiptText, Search, Wallet, Wand2, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import {
   Button,
@@ -16,6 +16,7 @@ import {
   Select,
   Spinner,
   buttonClasses,
+  toast,
 } from "@/components/ui";
 import { CategoryIcon } from "@/components/category-icon";
 import type { AccountOption } from "@/features/accounts/calc";
@@ -25,8 +26,10 @@ import { NO_TAG, type TagOption } from "@/features/rules/types";
 import { categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
+import { downloadFile } from "@/lib/download";
 import type { TransactionKind, TransactionRule } from "@/lib/db/schema";
 import { routes } from "@/lib/site";
+import { movementsParams, type KindFilter } from "../filters";
 import { BUDGETS_PATH, IMPORT_PATH } from "../paths";
 import { formatMonthLabel, type PeriodSlug, type ResolvedPeriod } from "../period";
 import type { DayTotal, TransactionDTO } from "../types";
@@ -35,8 +38,6 @@ import { PeriodControl } from "./period-control";
 import { TransactionFormSheet } from "./transaction-form-sheet";
 import { TransactionList } from "./transaction-list";
 import { useUrlParams } from "./use-url-params";
-
-export type KindFilter = "todos" | "gastos" | "ingresos";
 
 export type InitialSheet = { mode: "new"; kind: TransactionKind } | { mode: "edit"; transaction: TransactionDTO } | null;
 
@@ -118,6 +119,18 @@ export function MovementsView(props: MovementsViewProps) {
       if (!next.delete(tx.id)) next.add(tx.id);
       return next;
     });
+
+  // ── Excel con todo lo que cumple los filtros, no solo lo cargado ──
+  const [exporting, setExporting] = useState(false);
+  const exportExcel = async () => {
+    if (exporting) return;
+    setExporting(true);
+    const params = new URLSearchParams({ format: "xlsx", scope: "movements", ...movementsParams(filters, period) });
+    const error = await downloadFile(`/api/export?${params}`, "movimientos.xlsx", t);
+    setExporting(false);
+    if (error) toast.error(error);
+    else toast.success(t("Movimientos exportados", "Transactions exported"));
+  };
 
   // ── Búsqueda con espera (?q=) ──
   // Estado local: no se sobrescribe con la URL para no pisar lo que se está escribiendo.
@@ -407,12 +420,22 @@ export function MovementsView(props: MovementsViewProps) {
                   {t("Seleccionar", "Select")}
                 </button>
               )}
+              {shown > 0 && !selection && (
+                <button type="button" onClick={() => void exportExcel()} aria-disabled={exporting} className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 font-medium text-brand-fg transition-colors hover:bg-surface-sunken">
+                  {exporting ? <Spinner size="sm" label={t("Preparando descarga", "Preparing download")} /> : <FileSpreadsheet aria-hidden className="size-4" />}
+                  {t("Exportar", "Export")}
+                  <span className="sr-only"> {t("a Excel", "to Excel")}</span>
+                </button>
+              )}
               <Link
                 href={IMPORT_PATH}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 font-medium text-brand-fg transition-colors hover:bg-surface-sunken"
               >
                 <FileUp aria-hidden className="size-4" />
-                {t("Importar movimientos", "Import transactions")}
+                <span>
+                  {t("Importar", "Import")}
+                  <span className="max-sm:sr-only"> {t("movimientos", "transactions")}</span>
+                </span>
               </Link>
             </div>
           </div>

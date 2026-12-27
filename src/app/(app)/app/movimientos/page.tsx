@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { toAccountOption } from "@/features/accounts/calc";
 import { toTagOption } from "@/features/rules/types";
-import { MovementsView, type InitialSheet, type KindFilter } from "@/features/transactions/components/movements-view";
-import { firstParam, resolvePeriod } from "@/features/transactions/period";
+import { MovementsView, type InitialSheet } from "@/features/transactions/components/movements-view";
+import { readMovementsParams } from "@/features/transactions/filters";
+import { firstParam } from "@/features/transactions/period";
 import { loadMovementsPage } from "@/features/transactions/page-data";
 import { toTransactionDTO } from "@/features/transactions/types";
 import { monthKey, todayISO } from "@/lib/dates";
@@ -26,12 +27,7 @@ export default async function MovementsPage({
   const { lang } = await getI18n();
   const sp = await searchParams;
   const today = todayISO();
-  const period = resolvePeriod({ periodo: firstParam(sp.periodo), mes: firstParam(sp.mes) }, today, lang);
-
-  const tipo = firstParam(sp.tipo);
-  const kindFilter: KindFilter = tipo === "gastos" || tipo === "ingresos" ? tipo : "todos";
-  const kind = kindFilter === "gastos" ? "expense" : kindFilter === "ingresos" ? "income" : undefined;
-  const q = (firstParam(sp.q) ?? "").trim().slice(0, 80);
+  const { period, kindFilter, kind, rawCategory, rawAccount, rawTag, q } = readMovementsParams((name) => firstParam(sp[name]), today, lang);
   const pageParam = Number.parseInt(firstParam(sp.pagina) ?? "1", 10);
   const page = Number.isFinite(pageParam) ? Math.min(Math.max(pageParam, 1), MAX_PAGES) : 1;
 
@@ -62,9 +58,9 @@ export default async function MovementsPage({
     today,
     period,
     kind,
-    rawCategory: firstParam(sp.categoria) ?? null,
-    rawAccount: firstParam(sp.cuenta) ?? null,
-    rawTag: firstParam(sp.etiqueta) ?? null,
+    rawCategory,
+    rawAccount,
+    rawTag,
     q,
     limit: PAGE_SIZE * page,
     editar,
