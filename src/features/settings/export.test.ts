@@ -261,6 +261,24 @@ describe("exportación JSON (con base de datos)", () => {
       note: null,
       createdAt: t0,
     });
+    const maturityDate = "2027-10-01";
+    await tables.assets.put(ana, {
+      id: "fixed-ana",
+      userId: ana,
+      kind: "fixed",
+      provider: "manual",
+      providerId: "fixed-ana",
+      symbol: "",
+      name: "Depósito",
+      quoteCurrency: "EUR",
+      manualPrice: 1,
+      logoUrl: null,
+      details: { kind: "fixed", type: "deposit", annualRate: 0.03, maturityDate, payout: "maturity" },
+      createdAt: t0,
+    });
+    const interest = { type: "interest" as const, date: "2026-11-20", currency: "EUR", baseCurrency: "EUR", baseRate: 1, accountId: null, transactionId: null, receivedCents: null, createdAt: t0, updatedAt: t0 };
+    await tables.dividends.put(ana, { ...interest, id: "pay-ana", userId: ana, assetId: "fixed-ana", grossCents: 1000, originTaxCents: 0, spainTaxCents: 190, note: "Cupón" });
+    await tables.dividends.put(luis, { ...interest, id: "pay-luis", userId: luis, assetId: "x", grossCents: 1, originTaxCents: 0, spainTaxCents: 0, note: "SECRETO-LUIS" });
     await tables.wallets.put(ana, { id: "w-ana", userId: ana, chain: "bitcoin", address: "bc1qana", label: "Ledger", source: "ledger", lastSyncedAt: null, lastError: null, createdAt: t0 });
     await tables.walletBalances.put(ana, {
       id: "wb-ana",
@@ -298,7 +316,10 @@ describe("exportación JSON (con base de datos)", () => {
     expect(json.receipts).toHaveLength(1);
     expect(json.receipts[0].imageUrl).toBe("https://caudal.example/api/receipts/rec-ana/image");
     expect(json.receipts[0]).not.toHaveProperty("storageKey");
-    expect(json.investments.assets.map((a) => a.symbol)).toEqual(["BTC"]);
+    expect(json.investments.assets.map((a) => a.symbol)).toEqual(["BTC", ""]);
+    expect(json.investments.assets[1].details).toMatchObject({ kind: "fixed", annualRate: 0.03, maturityDate });
+    expect(json.investments.income).toEqual([expect.objectContaining({ id: "pay-ana", grossCents: 1000, spainTaxCents: 190, note: "Cupón", createdAt: "2026-11-01T08:00:00.000Z" })]);
+    expect(json.investments.income[0]).not.toHaveProperty("userId");
     expect(json.investments.operations).toHaveLength(1);
     expect(json.wallets).toHaveLength(1);
     expect(json.wallets[0].balances[0]).toMatchObject({ symbol: "BTC", amount: 0.5, updatedAt: "2026-11-30T00:00:00.000Z" });

@@ -93,6 +93,25 @@ async function seedEverything(userId: string) {
     note: null,
     createdAt: t0,
   });
+  await tables.dividends.put(userId, {
+    id: "d1",
+    userId,
+    assetId: "a1",
+    type: "dividend",
+    date: "2026-11-10",
+    grossCents: 1000,
+    originTaxCents: 150,
+    spainTaxCents: 162,
+    currency: "EUR",
+    baseCurrency: "EUR",
+    baseRate: 1,
+    accountId: null,
+    transactionId: null,
+    receivedCents: null,
+    note: null,
+    createdAt: t0,
+    updatedAt: t0,
+  });
   await tables.wallets.put(userId, { id: "w1", userId, chain: "bitcoin", address: `bc1q${userId}`, label: "Ledger", source: "ledger", lastSyncedAt: null, lastError: null, createdAt: t0 });
   await tables.walletBalances.put(userId, {
     id: "wb1",

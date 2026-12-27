@@ -94,8 +94,9 @@ const sections: LegalSection[] = [
           </li>
           <li>
             Operaciones de inversión: activo (por ejemplo, su símbolo de cotización), cantidad, precio, comisiones y
-            fecha.
+            fecha. En algunos tipos, también sus condiciones, como el interés, el vencimiento o la plataforma.
           </li>
+          <li>Dividendos e intereses que apuntes como cobrados: importe, retenciones, fecha y cuenta de destino.</li>
           <li>
             Wallets en modo solo lectura: red, dirección pública o clave pública extendida (xpub), la etiqueta que le
             pongas, su origen declarado (por ejemplo, «Ledger») y los últimos saldos leídos de la cadena de bloques.
