@@ -10,10 +10,13 @@ import { DonutChart, Sparkline, colorAt } from "@/components/charts";
 import { useI18n } from "@/components/i18n/provider";
 import { AnimatedNumber, Button, Card, CardHeader, CardTitle, Delta, EmptyState, Money, PageHeader, SegmentedControl } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { todayISO } from "@/lib/dates";
 import type { Translate } from "@/lib/i18n";
 import { formatMoney, formatPercent, formatPrice, formatUnits } from "@/lib/money";
 import { routes } from "@/lib/site";
 import type { AssetKind } from "@/lib/db/schema/investments";
+import { IncomeCard, type IncomeSummary } from "../dividends/components/income-section";
+import { positionText } from "../product-text";
 import { kindLabel, type Portfolio, type PositionView } from "../types";
 import { AddInvestmentSheet } from "./add-investment-sheet";
 import { AssetLogo, LiveIndicator, MarketDisclaimer, PnlPill } from "./bits";
@@ -28,7 +31,7 @@ const sortOptions = (t: Translate): { value: SortKey; label: string }[] => [
 ];
 
 /** `tools`: accesos a las herramientas de Investor. Los pinta el servidor, para que nadie más los descargue. */
-export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfolio; openAdd: boolean; tools?: ReactNode }) {
+export function PortfolioScreen({ initial, income, openAdd, tools }: { initial: Portfolio; income: IncomeSummary | null; openAdd: boolean; tools?: ReactNode }) {
   const { t } = useI18n();
   const router = useRouter();
   const { data, isValidating, mutate } = usePortfolio(initial);
@@ -89,7 +92,8 @@ export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfoli
         </Card>
       ) : (
         <>
-          <HeroCard portfolio={p} />
+          <HeroCard portfolio={p} incomeCents={income?.totalNetCents ?? 0} />
+          {income && <IncomeCard summary={income} currency={initial.baseCurrency} />}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
             <PositionsCard positions={p.positions} base={base} />
             <AllocationCard portfolio={p} />
@@ -107,7 +111,7 @@ export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfoli
   );
 }
 
-function HeroCard({ portfolio: p }: { portfolio: Portfolio }) {
+function HeroCard({ portfolio: p, incomeCents }: { portfolio: Portfolio; incomeCents: number }) {
   const { t, locale } = useI18n();
   const base = p.baseCurrency;
   const totals = p.totals;
@@ -143,6 +147,9 @@ function HeroCard({ portfolio: p }: { portfolio: Portfolio }) {
                   ` · sales: ${formatMoney(totals.realizedCents, base, { signed: true, locale })} realised`,
                 )
               : ""}
+            {incomeCents > 0
+              ? t(` · cobros: ${formatMoney(incomeCents, base, { signed: true, locale })} netos`, ` · payments: ${formatMoney(incomeCents, base, { signed: true, locale })} net`)
+              : ""}
           </p>
         </div>
         <ValueChart baseCurrency={base} liveValueCents={totals.valueCents} height={190} />
@@ -152,8 +159,8 @@ function HeroCard({ portfolio: p }: { portfolio: Portfolio }) {
 }
 
 function sortPositions(list: PositionView[], key: SortKey, locale: string): PositionView[] {
-  const open = list.filter((p) => p.units > 0);
-  const closed = list.filter((p) => p.units <= 0);
+  const open = list.filter((p) => p.units !== 0);
+  const closed = list.filter((p) => p.units === 0);
   const cmp: Record<SortKey, (a: PositionView, b: PositionView) => number> = {
     value: (a, b) => b.valueCents - a.valueCents,
     pnl: (a, b) => (b.pnlRatio ?? -Infinity) - (a.pnlRatio ?? -Infinity),
@@ -194,7 +201,7 @@ function PositionsCard({ positions, base }: { positions: PositionView[]; base: s
 
 function PositionRow({ pos, base }: { pos: PositionView; base: string }) {
   const { t, locale } = useI18n();
-  const closed = pos.units <= 0;
+  const closed = pos.units === 0;
   const manual = pos.provider === "manual";
   return (
     <Link
@@ -213,8 +220,8 @@ function PositionRow({ pos, base }: { pos: PositionView; base: string }) {
         <span className="mt-0.5 block truncate text-sm text-fg-muted">
           {closed
             ? t("Posición cerrada", "Closed position")
-            : manual
-              ? t("Valor fijado a mano", "Value set manually")
+            : manual || pos.details
+              ? positionText(pos, todayISO(), locale, t)
               : `${formatUnits(pos.units, locale)} · ${pos.price !== null ? formatPrice(pos.price, pos.quoteCurrency, locale) : t("sin precio", "no price")}`}
         </span>
       </span>
@@ -297,6 +304,11 @@ function AllocationCard({ portfolio: p }: { portfolio: Portfolio }) {
           </li>
         ))}
       </ul>
+      {p.positions.some((pos) => pos.valueCents < 0) && (
+        <p className="mt-4 text-xs leading-relaxed text-fg-subtle">
+          {t("Las opciones vendidas restan del total, pero no salen en el reparto.", "Options you’ve sold are taken off the total but aren’t part of the allocation.")}
+        </p>
+      )}
     </Card>
   );
 }

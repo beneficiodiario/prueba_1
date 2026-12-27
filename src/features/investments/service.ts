@@ -1,9 +1,9 @@
 import "server-only";
 import { z } from "zod";
 import { assertCanAddAsset } from "@/features/plans/limits";
-import { kv, LockTimeoutError, newId, tables, withUserLock, type KVOp } from "@/lib/db";
-import type { Asset, AssetKind, InvestmentOp } from "@/lib/db/schema/investments";
-import { addDays, formatDate, isISODate, todayISO, toISODate } from "@/lib/dates";
+import { kv, newId, tables, type KVOp } from "@/lib/db";
+import type { Asset, AssetDetails, AssetKind, InvestmentOp } from "@/lib/db/schema/investments";
+import { addDays, formatDate, todayISO, toISODate } from "@/lib/dates";
 import { fromCents, toCents } from "@/lib/money";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { currentLang, currentLocale, tr } from "@/server/i18n";
@@ -23,7 +23,6 @@ import {
   type SplitEvent,
 } from "@/server/market";
 import { fxKey, isValidProviderId, refKey, safeLogoUrl, seriesKey } from "@/server/market/types";
-import { getUserSettings } from "@/server/settings";
 import {
   allocation,
   amountFromUnits,
@@ -34,9 +33,8 @@ import {
   buildValueSeries,
   InvestmentCalcError,
   invertSeries,
-  isNotFutureDate,
   portfolioTotals,
-  replayOps,
+  replayPosition,
   sampleDates,
   unitsFromAmount,
   valuePosition,
@@ -44,6 +42,9 @@ import {
   type OpSide,
   type SeriesAssetInput,
 } from "./calc";
+import { paymentRemovalOps } from "./dividends/service";
+import { isShort, openingSide } from "./products";
+import { baseCurrencyOf, cannotConvert, currencyCode, fee, getOwnedAsset, isoDate, locked, money, notFoundAsset, positive, toBaseCents } from "./store";
 import {
   KIND_LABELS,
   type ChartRange,
@@ -66,32 +67,7 @@ import {
  * de `withUserLock(userId, "inversiones")`; las llamadas a proveedores, fuera.
  */
 
-const LOCK_SCOPE = "inversiones";
-
-/**
- * Lee, valida y escribe sin que otra petición del mismo usuario se cuele en medio
- * (sustituye a la transacción SQL). Dentro solo hay órdenes a Redis, nunca red.
- */
-async function locked<T>(userId: string, fn: () => Promise<T>): Promise<T> {
-  try {
-    return await withUserLock(userId, LOCK_SCOPE, fn, { ttlMs: 30_000 });
-  } catch (error) {
-    if (error instanceof LockTimeoutError) throw new ApiError(409, tr(error.message, "Another operation is in progress. Try again in a few seconds."));
-    throw error;
-  }
-}
-
 // ───────────────────────── Validación ─────────────────────────
-
-const isoDate = z
-  .string({ error: () => tr("Indica la fecha.", "Enter the date.") })
-  .refine(isISODate, { error: () => tr("La fecha no es válida.", "That date isn’t valid.") })
-  .refine((d) => isNotFutureDate(d), { error: () => tr("La fecha no puede ser futura.", "The date can’t be in the future.") });
-
-const currencyCode = z
-  .string()
-  .transform((s) => s.trim().toUpperCase())
-  .pipe(z.string().regex(/^[A-Z]{3}$/, { error: () => tr("Moneda no válida.", "Invalid currency.") }));
 
 const httpsUrl = z
   .string()
@@ -104,7 +80,7 @@ export const assetRefInputSchema = z
   .object({
     provider: z.enum(["coingecko", "yahoo"]),
     providerId: z.string().trim().min(1).max(80),
-    kind: z.enum(["crypto", "stock", "etf", "fund", "commodity"]),
+    kind: z.enum(["crypto", "stock", "etf", "fund", "commodity", "pension"]),
     symbol: z.string().trim().min(1).max(40),
     name: z.string().trim().min(1).max(120),
     currency: currencyCode.nullable().optional(),
@@ -112,10 +88,6 @@ export const assetRefInputSchema = z
     logoUrl: httpsUrl.nullable().optional(),
   })
   .refine((v) => isValidProviderId(v.provider, v.providerId), { error: () => tr("Activo no válido.", "Invalid asset."), path: ["providerId"] });
-
-const money = z.number({ error: () => tr("Indica un importe.", "Enter an amount.") }).int().positive({ error: () => tr("El importe debe ser mayor que cero.", "The amount must be greater than zero.") }).max(1e13);
-const positive = z.number().finite().positive({ error: () => tr("Debe ser mayor que cero.", "Must be greater than zero.") }).max(1e15);
-const fee = z.number().int().min(0, { error: () => tr("La comisión no puede ser negativa.", "The fee can’t be negative.") }).max(1e12);
 
 export const addOperationSchema = z
   .object({
@@ -158,13 +130,19 @@ export const manualAssetSchema = z.object({
 });
 export type ManualAssetInput = z.input<typeof manualAssetSchema>;
 
-export const manualPriceSchema = z.object({
-  currentValueCents: z.number().int().min(0, { error: () => tr("El valor no puede ser negativo.", "The value can’t be negative.") }).max(1e13),
-});
+/** El valor de todo lo que se tiene o el precio de una unidad (en las opciones, la prima). */
+export const manualPriceSchema = z
+  .object({
+    currentValueCents: z.number().int().min(0, { error: () => tr("El valor no puede ser negativo.", "The value can’t be negative.") }).max(1e13).optional(),
+    unitPrice: z.number().finite().min(0, { error: () => tr("El precio no puede ser negativo.", "The price can’t be negative.") }).max(1e12).optional(),
+  })
+  .refine((v) => v.currentValueCents !== undefined || v.unitPrice !== undefined, {
+    error: () => tr("Indica el valor actual.", "Enter the current value."),
+    path: ["currentValueCents"],
+  });
 
 // ───────────────────────── Datos del usuario ─────────────────────────
 
-const notFoundAsset = () => new ApiError(404, tr("No encontramos esa inversión.", "We couldn’t find that investment."));
 const notFoundOp = () => new ApiError(404, tr("No encontramos esa operación.", "We couldn’t find that transaction."));
 
 /** Activos y operaciones del usuario (2 órdenes, en paralelo). Operaciones en orden cronológico. */
@@ -180,7 +158,7 @@ function byDateThenCreated(a: InvestmentOp, b: InvestmentOp): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
-async function loadOps(userId: string): Promise<InvestmentOp[]> {
+export async function loadOps(userId: string): Promise<InvestmentOp[]> {
   return (await tables.investmentOps.all(userId)).sort(byDateThenCreated);
 }
 
@@ -191,13 +169,7 @@ async function loadBook(userId: string): Promise<Book> {
   return { assets, ops };
 }
 
-const opsOfAsset = (ops: InvestmentOp[], assetId: string) => ops.filter((o) => o.assetId === assetId);
-
-async function getOwnedAsset(userId: string, assetId: string): Promise<Asset> {
-  const asset = await tables.assets.get(userId, assetId);
-  if (!asset) throw notFoundAsset();
-  return asset;
-}
+export const opsOfAsset = (ops: InvestmentOp[], assetId: string) => ops.filter((o) => o.assetId === assetId);
 
 // ───────────────────────── Utilidades ─────────────────────────
 
@@ -210,14 +182,6 @@ function calcError(error: unknown): never {
 
 function marketRef(asset: Pick<Asset, "provider" | "providerId">): AssetRef | null {
   return asset.provider === "manual" ? null : { provider: asset.provider, providerId: asset.providerId };
-}
-
-async function baseCurrencyOf(userId: string): Promise<string> {
-  try {
-    return (await getUserSettings(userId)).baseCurrency || "EUR";
-  } catch {
-    return "EUR";
-  }
 }
 
 /** Día en que se registró una operación (sus unidades están en acciones de ese día). */
@@ -280,13 +244,6 @@ function fxRequestsForOps(rows: InvestmentOp[], base: string, dayRates = false):
   return out;
 }
 
-/** Importe en moneda base con el tipo del día; si no hay tipo histórico, el último conocido. */
-async function toBaseCents(amountCents: number, currency: string, base: string, date: string): Promise<number | null> {
-  if (currency === base) return amountCents;
-  const rate = (await getFxRate(currency, base, date)) ?? (await getFxRate(currency, base));
-  return rate ? toCents(fromCents(amountCents, currency) * rate, base) : null;
-}
-
 /** Operaciones listas para calcular, con los tipos de cambio ya traídos en `fx` (sin E/S). */
 function toCalcOps(
   rows: InvestmentOp[],
@@ -327,6 +284,8 @@ export function toOperationView(r: InvestmentOp): OperationView {
     fxRate: r.fxRate,
     feeCents: r.feeCents,
     note: r.note,
+    closing: r.closing ?? null,
+    premiumCents: r.premiumCents ?? null,
   };
 }
 
@@ -405,15 +364,7 @@ async function priceOperation(
   }
 
   const baseAmountCents = await toBaseCents(amountCents, input.currency, base, input.date);
-  if (baseAmountCents === null) {
-    throw new ApiError(
-      503,
-      tr(
-        `No hemos podido convertir ${input.currency} a ${base}. Inténtalo en unos minutos.`,
-        `We couldn’t convert ${input.currency} to ${base}. Try again in a few minutes.`,
-      ),
-    );
-  }
+  if (baseAmountCents === null) throw cannotConvert(input.currency, base);
   return {
     side: input.side,
     date: input.date,
@@ -430,16 +381,21 @@ async function priceOperation(
 
 /**
  * Comprueba que la secuencia de operaciones (en acciones de hoy, con los splits
- * aplicados) nunca vende más de lo que hay. Solo cuentan las unidades: sin red.
+ * aplicados) nunca cierra más de lo que hay abierto. Solo cuentan las unidades: sin red.
  */
-function assertValidSequence(rows: InvestmentOp[], splits: SplitEvent[]): void {
+export function assertValidSequence(asset: Pick<Asset, "details">, rows: InvestmentOp[], splits: SplitEvent[] = []): void {
   const ops = applySplits(
     [...rows].sort(byDateThenCreated).map((r) => rowToCalcOp(r, r.amountCents)),
     splits,
   );
   try {
-    replayOps(ops, currentLang());
+    replayPosition(ops, isShort(asset.details), currentLang());
   } catch (error) {
+    // En estos tipos las unidades son contratos, gramos o nominal: el mensaje de «vender unidades» confunde.
+    if (asset.details && error instanceof InvestmentCalcError && error.field === "units") {
+      const message = tr("Es más de lo que tenías abierto en esa fecha.", "That’s more than you had open on that date.");
+      throw new ApiError(400, message, { quantity: message });
+    }
     calcError(error);
   }
 }
@@ -460,8 +416,12 @@ async function assetSplits(asset: Pick<Asset, "provider" | "providerId">): Promi
 
 // ───────────────────────── Operaciones ─────────────────────────
 
-const sameListing = (a: Pick<Asset, "provider" | "providerId">, provider: string, providerId: string) =>
-  a.provider === provider && a.providerId === providerId;
+/**
+ * ¿Es el mismo activo? Una pieza de oro comparte símbolo con el oro como materia prima, y un plan de
+ * pensiones no se mezcla con un fondo: se rescata y tributa de otra forma.
+ */
+const sameListing = (a: Pick<Asset, "provider" | "providerId" | "kind">, b: Pick<Asset, "provider" | "providerId" | "kind">) =>
+  a.provider === b.provider && a.providerId === b.providerId && a.kind !== "metal" && (a.kind === "pension") === (b.kind === "pension");
 
 export async function addOperation(userId: string, raw: AddOperationInput): Promise<{ assetId: string; op: OperationView }> {
   const input = parseOrThrow(addOperationSchema, raw);
@@ -474,7 +434,7 @@ export async function addOperation(userId: string, raw: AddOperationInput): Prom
   } else if (input.asset) {
     draft = input.asset;
     const d = draft;
-    asset = (await tables.assets.all(userId)).find((a) => sameListing(a, d.provider, d.providerId)) ?? null;
+    asset = (await tables.assets.all(userId)).find((a) => sameListing(a, d)) ?? null;
   }
 
   // Activo nuevo: la moneda de cotización sale del propio precio del proveedor.
@@ -508,7 +468,7 @@ export async function addOperation(userId: string, raw: AddOperationInput): Prom
     } else if (draft) {
       const d = draft;
       // Un activo por proveedor e id (antes, índice único): se reutiliza si ya existe.
-      target = assets.find((a) => sameListing(a, d.provider, d.providerId));
+      target = assets.find((a) => sameListing(a, d));
       if (!target) {
         await assertCanAddAsset(userId, d.kind);
         created = {
@@ -529,7 +489,7 @@ export async function addOperation(userId: string, raw: AddOperationInput): Prom
     }
     if (!target) throw new ApiError(400, tr("Elige un activo.", "Choose an asset."));
     const row = asRow(userId, target.id, newId(), priced, input.note || null);
-    assertValidSequence([...opsOfAsset(ops, target.id), row], splits);
+    assertValidSequence(target, [...opsOfAsset(ops, target.id), row], splits);
 
     const writes: KVOp[] = [];
     if (created) writes.push(tables.assets.putOp(userId, created));
@@ -593,6 +553,7 @@ export async function updateOperation(userId: string, opId: string, raw: UpdateO
     if (!current) throw notFoundOp();
     const updated: InvestmentOp = { ...current, ...priced, note, createdAt };
     assertValidSequence(
+      asset,
       rows.map((r) => (r.id === op.id ? updated : r)),
       splits,
     );
@@ -601,7 +562,7 @@ export async function updateOperation(userId: string, opId: string, raw: UpdateO
   });
 }
 
-/** Borra una operación; si era la última del activo, borra también el activo. */
+/** Borra una operación; si era la última del activo, borra también el activo y sus cobros. */
 export async function deleteOperation(userId: string, opId: string): Promise<{ assetDeleted: boolean; assetId: string }> {
   const found = await tables.investmentOps.get(userId, opId);
   if (!found) throw notFoundOp();
@@ -613,22 +574,24 @@ export async function deleteOperation(userId: string, opId: string): Promise<{ a
     if (!all.some((r) => r.id === opId)) throw notFoundOp();
     const rows = all.filter((r) => r.id !== opId);
     if (rows.length > 0) {
-      assertValidSequence(rows, splits);
+      assertValidSequence(asset, rows, splits);
       await tables.investmentOps.delete(userId, opId);
       return { assetDeleted: false, assetId: found.assetId };
     }
-    await kv.atomic([tables.investmentOps.deleteOp(userId, opId), tables.assets.deleteOp(userId, found.assetId)]);
+    const payments = await paymentRemovalOps(userId, found.assetId);
+    await kv.atomic([tables.investmentOps.deleteOp(userId, opId), ...payments, tables.assets.deleteOp(userId, found.assetId)]);
     return { assetDeleted: true, assetId: found.assetId };
   });
 }
 
-/** Borra un activo y todas sus operaciones (todo o nada). */
+/** Borra un activo con todas sus operaciones y sus cobros (todo o nada). */
 export async function deleteAsset(userId: string, assetId: string): Promise<void> {
   await locked(userId, async () => {
     const [asset, ops] = await Promise.all([tables.assets.get(userId, assetId), tables.investmentOps.all(userId)]);
     if (!asset) throw notFoundAsset();
     await kv.atomic([
       ...opsOfAsset(ops, assetId).map((o) => tables.investmentOps.deleteOp(userId, o.id)),
+      ...(await paymentRemovalOps(userId, assetId)),
       tables.assets.deleteOp(userId, assetId),
     ]);
   });
@@ -640,15 +603,7 @@ export async function addManualAsset(userId: string, raw: ManualAssetInput): Pro
   await assertCanAddAsset(userId, "custom");
   const base = await baseCurrencyOf(userId);
   const baseAmountCents = await toBaseCents(input.investedCents, input.currency, base, input.date);
-  if (baseAmountCents === null) {
-    throw new ApiError(
-      503,
-      tr(
-        `No hemos podido convertir ${input.currency} a ${base}. Inténtalo en unos minutos.`,
-        `We couldn’t convert ${input.currency} to ${base}. Try again in a few minutes.`,
-      ),
-    );
-  }
+  if (baseAmountCents === null) throw cannotConvert(input.currency, base);
   const now = Date.now();
   const asset: Asset = {
     id: newId(),
@@ -688,9 +643,9 @@ export async function addManualAsset(userId: string, raw: ManualAssetInput): Pro
   return { assetId: asset.id };
 }
 
-/** Fija el valor actual total de un activo manual (se reparte entre sus unidades). */
+/** Fija a mano lo que vale un activo: en total (se reparte entre sus unidades) o por unidad. */
 export async function updateManualPrice(userId: string, assetId: string, raw: z.input<typeof manualPriceSchema>): Promise<void> {
-  const { currentValueCents } = parseOrThrow(manualPriceSchema, raw);
+  const { currentValueCents, unitPrice } = parseOrThrow(manualPriceSchema, raw);
   // Solo cuentan las unidades (sin tipos de cambio ni red): todo dentro del cerrojo.
   await locked(userId, async () => {
     const [asset, ops] = await Promise.all([tables.assets.get(userId, assetId), loadOps(userId)]);
@@ -701,15 +656,21 @@ export async function updateManualPrice(userId: string, assetId: string, raw: z.
         tr("Este activo tiene precio de mercado: no se puede fijar a mano.", "This asset has a market price, so you can’t set it yourself."),
       );
     }
-    let units: number;
-    try {
-      units = replayOps(opsOfAsset(ops, assetId).map((r) => rowToCalcOp(r, r.amountCents)), currentLang()).units;
-    } catch (error) {
-      calcError(error);
-    }
-    if (units <= 0) throw new ApiError(400, tr("No te quedan unidades de este activo.", "You have no units of this asset left."));
-    await tables.assets.put(userId, { ...asset, manualPrice: fromCents(currentValueCents, asset.quoteCurrency) / units });
+    const units = Math.abs(openUnits(asset, opsOfAsset(ops, assetId)));
+    if (units === 0) throw new ApiError(400, tr("No te quedan unidades de este activo.", "You have no units of this asset left."));
+    // Una unidad de una opción es un contrato; la prima se da por unidad del subyacente.
+    const perUnit = unitPrice === undefined ? fromCents(currentValueCents ?? 0, asset.quoteCurrency) / units : unitPrice * (asset.details?.kind === "option" ? asset.details.multiplier : 1);
+    await tables.assets.put(userId, { ...asset, manualPrice: perUnit });
   });
+}
+
+/** Unidades abiertas según sus operaciones; en negativo si es una posición vendida. */
+export function openUnits(asset: Pick<Asset, "details">, rows: InvestmentOp[]): number {
+  try {
+    return replayPosition([...rows].sort(byDateThenCreated).map((r) => rowToCalcOp(r, r.amountCents)), isShort(asset.details), currentLang()).units;
+  } catch (error) {
+    calcError(error);
+  }
 }
 
 // ───────────────────────── Cartera ─────────────────────────
@@ -768,10 +729,11 @@ function buildPosition(
 ): { view: PositionView; costBaseCents: number } {
   let state;
   try {
-    state = replayOps(ops);
+    state = replayPosition(ops, isShort(asset.details));
   } catch {
-    // Datos incoherentes (no debería ocurrir: se valida al guardar). Se valoran solo las compras.
-    state = replayOps(ops.filter((o) => o.side === "buy"));
+    // Datos incoherentes (no debería ocurrir: se valida al guardar). Se valoran solo las aperturas.
+    const opening = openingSide(asset.details);
+    state = replayPosition(ops.filter((o) => o.side === opening), isShort(asset.details));
   }
   const ref = marketRef(asset);
   const quote = ref ? (market.quotes[refKey(ref)] ?? null) : null;
@@ -807,11 +769,13 @@ function buildPosition(
       providerId: asset.providerId,
       logoUrl: asset.logoUrl,
       quoteCurrency: priceCurrency,
+      details: asset.details ?? null,
       units: state.units,
       avgPrice: averagePrice(state),
       price,
       change24h,
       investedCents: state.costBaseCents,
+      openedCents: isShort(asset.details) ? state.withdrawnCents : state.contributedCents,
       valueCents: v.valueCents,
       pnlCents: v.pnlCents,
       pnlRatio: v.pnlRatio,
@@ -926,7 +890,7 @@ export async function getPortfolioSafe(userId: string, baseCurrency: string, { s
 }
 
 export interface AssetDetail {
-  asset: Pick<Asset, "id" | "name" | "symbol" | "kind" | "provider" | "providerId" | "logoUrl" | "quoteCurrency">;
+  asset: Pick<Asset, "id" | "name" | "symbol" | "kind" | "provider" | "providerId" | "logoUrl" | "quoteCurrency"> & { details: AssetDetails | null };
   position: PositionView;
   operations: OperationView[];
   baseCurrency: string;
@@ -1003,6 +967,7 @@ export async function getAssetDetail(userId: string, assetId: string, baseCurren
       providerId: asset.providerId,
       logoUrl: asset.logoUrl,
       quoteCurrency: asset.quoteCurrency,
+      details: asset.details ?? null,
     },
     position: { ...view, weight: 1 },
     operations: views.reverse(),
@@ -1134,7 +1099,7 @@ export async function getValueSeries(
       priceCurrency = currency;
     }
     const fx = fxFor(currency);
-    return { ops: assetOps, prices, fx: fx.points, fxNow: fx.now, baseCurrency: base };
+    return { ops: assetOps, prices, fx: fx.points, fxNow: fx.now, baseCurrency: base, short: isShort(a.details) };
   });
 
   const dates = sampleDates(from, today, 180);

@@ -1,6 +1,10 @@
 /** Reparto por tipo de inversión frente al que quiere la persona. Puro: compara números suyos, no aconseja. */
 
+import { ASSET_KINDS } from "@/features/investments/types";
 import type { AssetKind } from "@/lib/db/schema";
+
+/** Tipos que entran en el reparto. Las opciones no: lo que valen no dice cuánto arriesgan, y vendidas restan. */
+export const REBALANCE_KINDS = ASSET_KINDS.filter((kind) => kind !== "option");
 
 export type Targets = Partial<Record<AssetKind, number>>;
 

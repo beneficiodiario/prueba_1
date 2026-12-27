@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CalcOp } from "@/features/investments/calc";
+import { ASSET_KINDS } from "@/features/investments/types";
 import type { PriceAlert } from "@/lib/db/schema";
 import { inTodayShares, parsePrice, reachedAlerts } from "./alerts";
 import { simulateBenchmark } from "./benchmark";
@@ -7,7 +8,7 @@ import { expectedDividends, receivedDividends } from "./dividends";
 import { checkRebuy, runFifo } from "./fifo";
 import { alertsMessage, driftMessage, model721Message, planEndingMessage } from "./messages";
 import { model721NoticesDue, model721Period, model721Status } from "./model721";
-import { rebalance } from "./rebalance";
+import { REBALANCE_KINDS, rebalance } from "./rebalance";
 
 let n = 0;
 const op = (side: "buy" | "sell", date: string, units: number, cents: number): CalcOp => ({
@@ -126,7 +127,36 @@ describe("dividendos", () => {
   });
 });
 
+describe("dividendos previstos que ya se han apuntado", () => {
+  const held = [op("buy", "2024-01-01", 1, 1)];
+  const quarterly = ["2025-12-18", "2026-03-19", "2026-06-18", "2026-09-17"].map((date) => ({ date, amount: 1 }));
+  const expected = (paidOn: string[], today = "2026-12-20", events = quarterly) => expectedDividends(held, events, today, paidOn).map((d) => d.date);
+
+  it("el que ya se ha cobrado deja de esperarse, y solo ese", () => {
+    expect(expected([])).toEqual(["2026-12-21", "2027-03-19", "2027-06-18", "2027-09-17"]);
+    expect(expected(["2026-12-19"])).toEqual(["2027-03-19", "2027-06-18", "2027-09-17"]);
+    // Los de fechas anteriores ya estaban fuera de lo previsto: no descuentan nada.
+    expect(expected(["2026-10-02", "2026-07-01"])).toHaveLength(4);
+  });
+
+  it("llega semanas después de la fecha ex, también con pagos mensuales", () => {
+    const monthly = Array.from({ length: 12 }, (_, i) => ({ date: `2026-${String(i + 1).padStart(2, "0")}-05`, amount: 1 }));
+    // Los cobros de noviembre y diciembre corresponden a pagos que ya se conocen: no tachan los de enero en adelante.
+    expect(expected(["2026-11-25", "2026-12-20"], "2026-12-20", monthly)).toHaveLength(12);
+    expect(expected(["2027-01-08"], "2027-01-08", monthly)[0]).toBe("2027-02-05");
+  });
+
+  it("un cobro no descuenta más de un pago ni los de dentro de meses", () => {
+    expect(expected(["2026-12-19", "2026-12-19"])).toEqual(["2027-03-19", "2027-06-18", "2027-09-17"]);
+  });
+});
+
 describe("reparto", () => {
+  it("las opciones no se pueden repartir; el resto de tipos, sí", () => {
+    expect(REBALANCE_KINDS).not.toContain("option");
+    expect(REBALANCE_KINDS).toHaveLength(ASSET_KINDS.length - 1);
+  });
+
   it("mide la desviación, lo que habría que mover y cuánto añadir sin vender", () => {
     const r = rebalance({ etf: 600_00, crypto: 400_00 }, { etf: 80, crypto: 20 }, 5);
     expect(r.rows).toMatchObject([

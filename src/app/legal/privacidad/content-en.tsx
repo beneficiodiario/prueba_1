@@ -81,7 +81,11 @@ export const sections: LegalSection[] = [
             If you share an account: with whom, under the name that person chose when joining, and who added each
             transaction. If you join someone else&apos;s, which one it is and who invited you.
           </li>
-          <li>Investment trades: asset (for example, its ticker symbol), quantity, price, fees and date.</li>
+          <li>
+            Investment trades: asset (for example, its ticker symbol), quantity, price, fees and date. For some types, also
+            their terms, such as the interest rate, the maturity date or the platform.
+          </li>
+          <li>Dividends and interest you record as received: amount, tax withheld, date and the account they went to.</li>
           <li>
             Read-only wallets: network, public address or extended public key (xpub), the label you give it, its declared
             source (for example, “Ledger”) and the latest balances read from the blockchain. Bear in mind that an address or

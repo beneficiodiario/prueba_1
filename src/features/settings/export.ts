@@ -10,6 +10,7 @@ import type {
   CollectionCard,
   CustomCategory,
   DailyState,
+  DividendPayment,
   ImportBatch,
   InvestmentOp,
   InvestorSettings,
@@ -87,6 +88,8 @@ export interface ExportSource {
   receipts: Receipt[];
   assets: Asset[];
   investmentOps: InvestmentOp[];
+  /** Dividendos e intereses cobrados. */
+  dividends?: DividendPayment[];
   wallets: Wallet[];
   walletBalances: WalletBalance[];
   /** Herramientas (opcionales: las exportaciones antiguas de los tests no las traen). */
@@ -278,6 +281,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
         quoteCurrency: a.quoteCurrency,
         manualPrice: a.manualPrice,
         logoUrl: a.logoUrl,
+        details: a.details ?? null,
         createdAt: iso(a.createdAt),
       })),
       operations: source.investmentOps.map((o) => ({
@@ -295,8 +299,11 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
         baseCurrency: o.baseCurrency ?? null,
         baseAmountCents: o.baseAmountCents ?? null,
         note: o.note,
+        closing: o.closing ?? null,
+        premiumCents: o.premiumCents ?? null,
         createdAt: iso(o.createdAt),
       })),
+      income: (source.dividends ?? []).map(exportToolRow),
     },
     wallets: source.wallets.map((w) => ({
       id: w.id,

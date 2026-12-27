@@ -11,6 +11,11 @@ export const MAX_SHARED_WALLETS = 150;
 /** Perfiles de cuando las wallets se encendían en bloque: vale por todas hasta que toque alguna. */
 const ALL_WALLETS = "todas";
 
+/** Los que se pueden enseñar. Una opción no: su nombre lleva el precio de ejercicio y, vendida, su valor resta. */
+export const SHAREABLE_KINDS = ASSET_KINDS.filter((kind) => kind !== "option");
+/** Los que había cuando las inversiones se encendían en bloque. Los de después nacen apagados. */
+const BLOCK_KINDS: readonly AssetKind[] = ["crypto", "stock", "etf", "fund", "commodity", "custom"];
+
 /** Lo que ha elegido enseñar. Todo apagado mientras no diga lo contrario. */
 export interface ShareSettings {
   /** Ids de sus cuentas (y `LOOSE_ACCOUNT_ID`). */
@@ -38,7 +43,7 @@ export function parseShareSettings(raw: unknown): ShareSettings {
     accounts: idList(r.accounts, MAX_SHARED_ACCOUNTS),
     concepts: r.concepts === true,
     // `true`: de cuando las inversiones y las wallets se encendían en bloque.
-    investments: ASSET_KINDS.filter((kind) => r.investments === true || kinds.includes(kind)),
+    investments: SHAREABLE_KINDS.filter((kind) => (r.investments === true ? BLOCK_KINDS : kinds).includes(kind)),
     operations: r.operations === true,
     wallets: r.wallets === true ? [ALL_WALLETS] : idList(r.wallets, MAX_SHARED_WALLETS),
   };
@@ -117,7 +122,8 @@ export interface SharedPosition {
   symbol: string;
   kind: AssetKind;
   logoUrl: string | null;
-  units: number;
+  /** null si no se cuenta en unidades (lo que se presta y los planes sin valor liquidativo). */
+  units: number | null;
   /** Precio actual en `quoteCurrency`; null si no se conoce. */
   price: number | null;
   quoteCurrency: string;

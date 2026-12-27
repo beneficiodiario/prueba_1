@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bitcoin, Building2, ChartCandlestick, Gem, Landmark, PiggyBank, type LucideIcon } from "lucide-react";
+import { Bitcoin, Building2, CalendarClock, ChartCandlestick, Coins, Gem, HandCoins, Landmark, PiggyBank, Split, Umbrella, type LucideIcon } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { IconTile } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -16,6 +16,11 @@ const KIND_ICON: Record<AssetKind, LucideIcon> = {
   etf: ChartCandlestick,
   fund: Landmark,
   commodity: Gem,
+  pension: Umbrella,
+  crowdfunding: HandCoins,
+  fixed: CalendarClock,
+  option: Split,
+  metal: Coins,
   custom: PiggyBank,
 };
 
@@ -25,6 +30,11 @@ const KIND_COLOR: Record<AssetKind, string> = {
   etf: "var(--brand-500)",
   fund: "#0077B6",
   commodity: "#14B8A6",
+  pension: "#8B5CF6",
+  crowdfunding: "#F97316",
+  fixed: "#0EA5E9",
+  option: "#EC4899",
+  metal: "#CA8A04",
   custom: "#10B981",
 };
 

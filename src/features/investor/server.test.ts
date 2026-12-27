@@ -52,6 +52,8 @@ vi.mock("@/server/market", async () => {
 });
 
 const { addOperation } = await import("@/features/investments/service");
+const { addProduct, saveTrade } = await import("@/features/investments/products-service");
+const { addPayment } = await import("@/features/investments/dividends/service");
 const investor = await import("./server");
 const { BENCHMARKS, DEFAULT_BENCHMARK } = await import("./benchmark");
 const { runPlanTasks } = await import("./daily");
@@ -131,7 +133,60 @@ describe("renta en otra moneda", () => {
   });
 });
 
+describe("tipos con reglas propias", () => {
+  const OPTION = { kind: "option", underlying: "ACME", type: "put", position: "short", strike: 100, expiry: "2026-06-19", contracts: 1, multiplier: 100, premium: 2, currency: "EUR", date: "2026-01-10" } as const;
+
+  it("no entran en la renta, y se dice cuáles se cerraron ese año", async () => {
+    await trade(ana, ACME, "buy", "2026-01-10", 10, 100);
+    await trade(ana, ACME, "sell", "2026-06-10", 10, 110);
+    // Una opción vendida se abre con una venta: abrirla no es cerrarla.
+    const option = await addProduct(ana, OPTION);
+    const deposit = await addProduct(ana, { kind: "fixed", type: "deposit", name: "Depósito", currency: "EUR", date: "2026-01-10", amountCents: 500_00 });
+    expect((await investor.getTaxReport(ana, 2026)).excluded).toEqual([]);
+    await saveTrade(ana, option.assetId, null, { side: "buy", date: "2026-06-19", quantity: 1, closing: "expired", amountCents: 0 });
+    await saveTrade(ana, deposit.assetId, null, { side: "sell", date: "2027-01-10", quantity: 500, amountCents: 520_00, closing: "repaid" });
+
+    const report = await investor.getTaxReport(ana, 2026);
+    expect(report).toMatchObject({ excluded: ["option"], years: [2026], totals: { netCents: 100_00 } });
+    expect(report.groups.flatMap((g) => g.sales)).toHaveLength(1);
+    expect(buildTaxCsv(report, "es")).not.toContain("put");
+    expect(await investor.getTaxReport(ana, 2027)).toMatchObject({ groups: [], excluded: ["fixed"] });
+  });
+
+  it("ni en el modelo 721, aunque se fuerce", async () => {
+    const { assetId } = await addProduct(ana, { kind: "metal", metal: "gold", grams: 100, purity: 1, currency: "EUR", date: "2026-01-10", amountCents: 60_000_00 });
+    await investor.saveModel721(ana, { foreignAssetIds: [assetId], lastDeclaredCents: null });
+    expect(await investor.getModel721View(ana)).toMatchObject({ totalCents: 0, status: "below", assets: [] });
+  });
+
+  it("las opciones no cuentan en el reparto ni admiten objetivo; un depósito, sí", async () => {
+    await trade(ana, ACME, "buy", "2026-01-10", 10, 100);
+    market.quotes.set("yahoo:ACME.MC", { price: 100, currency: "EUR" });
+    await addProduct(ana, OPTION);
+    await addProduct(ana, { kind: "fixed", type: "deposit", name: "Depósito", currency: "EUR", date: "2026-01-10", amountCents: 1_000_00 });
+    await investor.saveTargets(ana, { targets: { stock: 50, fixed: 50 }, bandPoints: 5 });
+    expect(await investor.getRebalanceView(ana, "EUR")).toMatchObject({ values: { stock: 1_000_00, fixed: 1_000_00 }, hasOptions: true, stale: false, result: { drifted: false } });
+    await expect(investor.saveTargets(ana, { targets: { stock: 50, option: 50 } as never, bandPoints: 5 })).rejects.toMatchObject({ status: 400 });
+  });
+});
+
 describe("dividendos", () => {
+  it("los previstos descuentan los que ya se han apuntado, y los cobrados no se tocan", async () => {
+    const { assetId } = await trade(ana, ACME, "buy", "2025-01-10", 10, 100);
+    market.dividends.set("yahoo:ACME.MC", { currency: "EUR", events: [{ date: "2026-01-20", amount: 1 }, { date: "2026-07-20", amount: 2 }] });
+    const dates = async () => {
+      const view = await investor.getDividendsView(ana, "EUR");
+      return { expected: view.expected.map((d) => d.date), received: view.received.length, next12: view.next12Cents };
+    };
+    expect(await dates()).toEqual({ expected: ["2027-01-20", "2027-07-20"], received: 2, next12: 30_00 });
+    const pay = (over: object) => addPayment(ana, { id: crypto.randomUUID(), payment: { assetId, type: "dividend", date: "2027-01-14", grossCents: 10_00, originTaxCents: 0, spainTaxCents: 1_90, currency: "EUR", ...over } });
+    // Unos intereses no son el dividendo que se espera.
+    await pay({ type: "interest" });
+    expect((await dates()).expected).toHaveLength(2);
+    await pay({});
+    expect(await dates()).toEqual({ expected: ["2027-07-20"], received: 2, next12: 20_00 });
+  });
+
   it("suma lo cobrado al cambio de cada día y estima el año que viene", async () => {
     await trade(ana, APPLE, "buy", "2025-12-01", 10, 200);
     await trade(ana, ACME, "buy", "2026-01-10", 1, 100);
@@ -186,6 +241,19 @@ describe("índice", () => {
     expect(priceOnly).toMatchObject({ dividendsCents: 0, dividendsMissing: false });
     market.dividends.clear();
     expect(await investor.getBenchmarkView(ana, "EUR", DEFAULT_BENCHMARK, "MAX")).toMatchObject({ dividendsCents: 0, dividendsMissing: true });
+  });
+
+  it("los intereses apuntados salen del índice una vez, y un dividendo apuntado no se cuenta dos", async () => {
+    const { assetId } = await trade(ana, ACME, "buy", "2026-12-01", 10, 100);
+    market.quotes.set("yahoo:ACME.MC", { price: 100, currency: "EUR" });
+    market.series.set("yahoo:ACME.MC", { currency: "EUR", points: [{ date: "2026-12-01", price: 100 }] });
+    market.series.set(`yahoo:${DEFAULT_BENCHMARK.ref.providerId}`, { currency: "EUR", points: [{ date: "2026-11-27", price: 50 }, { date: "2027-01-14", price: 50 }] });
+    market.dividends.set("yahoo:ACME.MC", { currency: "EUR", events: [{ date: "2026-12-10", amount: 1 }] });
+    const deposit = await addProduct(ana, { kind: "fixed", type: "deposit", name: "Depósito", currency: "EUR", date: "2026-12-01", amountCents: 1_000_00 });
+    const payment = { date: "2026-12-20", grossCents: 10_00, originTaxCents: 0, spainTaxCents: 1_90, currency: "EUR" };
+    await addPayment(ana, { id: crypto.randomUUID(), payment: { ...payment, assetId, type: "dividend" } });
+    await addPayment(ana, { id: crypto.randomUUID(), payment: { ...payment, assetId: deposit.assetId, type: "interest", grossCents: 4_00, spainTaxCents: 0 } });
+    expect(await investor.getBenchmarkView(ana, "EUR", DEFAULT_BENCHMARK, "MAX")).toMatchObject({ dividendsCents: 14_00, dividendsMissing: false });
   });
 
   it("sin operaciones no hay nada que comparar; sin precios del índice, lo dice", async () => {

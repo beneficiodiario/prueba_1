@@ -3,11 +3,11 @@
 import { useState, useTransition } from "react";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Field, Input, Select, toast } from "@/components/ui";
-import { ASSET_KINDS, kindLabel } from "@/features/investments/types";
+import { kindLabel } from "@/features/investments/types";
 import type { AssetKind } from "@/lib/db/schema";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { clearTargetsAction, saveTargetsAction } from "../actions";
-import { targetsTotal, type RebalanceRow, type Targets } from "../rebalance";
+import { REBALANCE_KINDS, targetsTotal, type RebalanceRow, type Targets } from "../rebalance";
 import type { RebalanceView } from "../server";
 import { Notes, Notice } from "./bits";
 
@@ -66,6 +66,9 @@ export function RebalancePanel({ view }: { view: RebalanceView }) {
             "It compares your portfolio with the allocation you set. Velora doesn’t tell you which one to choose or what to buy or sell. Selling may involve taxes and fees.",
           )}
         </p>
+        {view.hasOptions && (
+          <p>{t("Tus opciones no entran en el reparto: lo que valen no dice cuánto arriesgas con ellas.", "Your options aren’t part of the allocation: their value doesn’t say how much you’re risking with them.")}</p>
+        )}
         <p>{t("Lo revisamos cada mañana y te avisamos una vez cuando se sale del margen, si tienes activados los avisos.", "We check it every morning and let you know once when it goes out of range, if you have notifications on.")}</p>
       </Notes>
     </div>
@@ -156,7 +159,7 @@ function TargetsForm({ view, total, onDone, onSaved }: { view: RebalanceView; to
         }}
       >
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {ASSET_KINDS.map((kind) => (
+          {REBALANCE_KINDS.map((kind) => (
             <Field key={kind} label={kindLabel(kind, lang)}>
               <Input
                 inputMode="numeric"

@@ -45,6 +45,7 @@ export function TaxPanel({ view, today }: { view: TaxPanelReport; today: string 
         </div>
         <div className={cn("transition-opacity duration-150", pending && "opacity-50")} aria-busy={pending}>
           {view.kind === "open" ? <Report report={view.report} /> : <Locked {...view} />}
+          {view.kind === "open" && view.report.excluded.length > 0 && <Excluded report={view.report} />}
         </div>
       </Card>
       <Notes>
@@ -56,8 +57,14 @@ export function TaxPanel({ view, today }: { view: TaxPanelReport; today: string 
         </p>
         <p>
           {t(
-            "Sale de lo que has apuntado en Velora, así que revísalo antes de declarar. No distingue los traspasos entre fondos (que no tributan) y, si has dado de alta el mismo valor dos veces, calcula cada uno aparte. No incluye dividendos ni staking.",
-            "It comes from what you’ve recorded in Velora, so check it before filing. It can’t tell transfers between funds apart (which aren’t taxed in Spain) and, if you added the same security twice, each one is worked out separately. Dividends and staking aren’t included.",
+            "Sale de lo que has apuntado en Velora, así que revísalo antes de declarar. No distingue los traspasos entre fondos (que no tributan) y, si has dado de alta el mismo valor dos veces, calcula cada uno aparte. No incluye dividendos, intereses ni staking.",
+            "It comes from what you’ve recorded in Velora, so check it before filing. It can’t tell transfers between funds apart (which aren’t taxed in Spain) and, if you added the same security twice, each one is worked out separately. Dividends, interest and staking aren’t included.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Tampoco están los planes de pensiones, el crowdfunding, los depósitos, letras y bonos, las opciones ni los metales físicos: tributan con reglas propias que aquí no aplicamos.",
+            "Pension plans, crowdfunding, deposits, bills and bonds, options and physical metals aren’t included either: they’re taxed under their own rules, which we don’t apply here.",
           )}
         </p>
         <p>
@@ -69,6 +76,22 @@ export function TaxPanel({ view, today }: { view: TaxPanelReport; today: string 
         <p>{t("Es una ayuda para rellenar la declaración, no asesoramiento fiscal.", "It’s meant to help you fill in your return; it isn’t tax advice.")}</p>
       </Notes>
     </section>
+  );
+}
+
+/** Lo que cerró ese año y no está en las cifras. */
+function Excluded({ report: { year, excluded } }: { report: TaxReport }) {
+  const { t, lang, locale } = useI18n();
+  const kinds = new Intl.ListFormat(locale, { type: "conjunction" }).format(excluded.map((kind) => kindLabel(kind, lang).toLocaleLowerCase(locale)));
+  return (
+    <div className="mt-5">
+      <Notice>
+        {t(
+          `En ${year} cerraste algo en: ${kinds}. No está en estas cifras porque tributa con sus propias reglas: consúltalo con los datos fiscales de tu entidad.`,
+          `In ${year} you closed something in: ${kinds}. It isn’t in these figures because it’s taxed under its own rules: check it against your provider’s tax statement.`,
+        )}
+      </Notice>
+    </div>
   );
 }
 
@@ -112,11 +135,17 @@ function Report({ report }: { report: TaxReport }) {
       if (error) toast.error(error);
     });
   if (report.groups.length === 0) {
+    // Cerró algo que no se calcula aquí: decirle que no vendió nada sería falso.
+    const onlyExcluded = report.excluded.length > 0;
     return (
       <EmptyState
         icon={<FileText />}
-        title={t(`No vendiste nada en ${report.year}`, `You sold nothing in ${report.year}`)}
-        description={t("Mientras no vendas, no hay ganancia ni pérdida que declarar por tus inversiones.", "Until you sell, there’s no gain or loss to declare on your investments.")}
+        title={onlyExcluded ? t(`Sin ventas que calcular en ${report.year}`, `No sales to work out in ${report.year}`) : t(`No vendiste nada en ${report.year}`, `You sold nothing in ${report.year}`)}
+        description={
+          onlyExcluded
+            ? t("Aquí solo salen acciones, ETF, fondos, criptomonedas, materias primas y otros activos.", "Only stocks, ETFs, funds, crypto, commodities and other assets show up here.")
+            : t("Mientras no vendas, no hay ganancia ni pérdida que declarar por tus inversiones.", "Until you sell, there’s no gain or loss to declare on your investments.")
+        }
       />
     );
   }

@@ -13,14 +13,17 @@ import type { ActionResult } from "@/lib/result";
 import type { AssetKind, OpSide } from "@/lib/db/schema/investments";
 import { addOperationAction, updateOperationAction } from "../actions";
 import type { OperationView, PricePreview } from "../types";
-import type { AssetSearchResult } from "@/server/market/types";
+import type { AssetSearchKind, AssetSearchResult } from "@/server/market/types";
 import { pricePreviewUrl, usePricePreview } from "./data";
+
+/** Resultado del buscador; un fondo se puede guardar como plan de pensiones. */
+export type PickedAsset = Omit<AssetSearchResult, "kind"> & { kind: AssetSearchKind | "pension" };
 
 export interface FormAsset {
   /** Activo ya guardado (aportación, venta, edición). */
   assetId?: string;
   /** Resultado de búsqueda (alta nueva). */
-  search?: AssetSearchResult;
+  search?: PickedAsset;
   provider: "coingecko" | "yahoo" | "manual";
   providerId: string;
   symbol: string;
