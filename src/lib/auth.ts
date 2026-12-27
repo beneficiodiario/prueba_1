@@ -21,7 +21,7 @@ import {
   takeSendFailure,
   type SendFailure,
 } from "@/server/mailer";
-import { disconnectAllAssistants } from "@/features/assistants/purge";
+import { cutOffAssistants } from "@/features/assistants/purge";
 import { removeAllDevices } from "@/features/notifications/devices";
 import { purgeUserData, sweepUserData } from "@/server/purge";
 import { updateUserSettings } from "@/server/settings";
@@ -220,7 +220,7 @@ export const auth = betterAuth({
       const failed = (what: string) => (error: unknown) => console.error(what, error instanceof Error ? error.name : "error");
       await Promise.all([
         removeAllDevices(user.id).catch(failed("[avisos] no se pudieron quitar los dispositivos:")),
-        disconnectAllAssistants(user.id).catch(failed("[asistentes] no se pudieron desconectar:")),
+        cutOffAssistants(user.id).catch(failed("[asistentes] no se pudieron desconectar:")),
       ]);
     },
     sendResetPassword: async ({ user, url }, request) => {

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { APIError } from "better-auth/api";
 import { createAdapterFactory, type CleanedWhere } from "better-auth/adapters";
 import { find as findAuthRows, kvSecondaryStorage, matches, type AuthRow } from "@/lib/auth-kv-adapter";
-import { tables } from "@/lib/db";
+import { tables, withUserLock } from "@/lib/db";
 import type { AssistantGrant } from "@/lib/db/schema";
 import { kv, type KVOp } from "@/lib/kv";
 
@@ -12,6 +12,7 @@ import { kv, type KVOp } from "@/lib/kv";
  * aplicación (`auth-kv-adapter.ts`): aquí las cuentas y las sesiones solo se leen.
  *
  *   mcp:client:<client_id>      programa registrado; caduca si nadie lo usa
+ *   mcp:client-used:<client_id>   marca de que alguien lo tiene conectado: alarga lo anterior
  *   mcp:code:<hash>             código de autorización, de un solo uso y unos minutos
  *   mcp:at:<hash>  mcp:rt:<hash>   tokens de acceso y de renovación
  *   mcp:consent:<persona>:<client_id>   lo que se acaba de aceptar (minutos)
@@ -56,6 +57,7 @@ const KINDS: Record<string, Kind> = {
 const NATURAL_KEY: Partial<Record<Kind, string>> = { client: "clientId", code: "identifier", at: "token", rt: "token" };
 
 const recordKey = (kind: Kind, id: string) => `mcp:${kind}:${id}`;
+const usedClientKey = (clientId: string) => `mcp:client-used:${clientId}`;
 const sessionKey = (id: string) => `mcp:session:${id}`;
 const userTokensKey = (userId: string) => `mcp:user:${userId}`;
 const byCodeKey = (codeId: string) => `mcp:by-code:${codeId}`;
@@ -174,7 +176,14 @@ async function createRecord(kind: Kind, data: Row): Promise<Row> {
   return record;
 }
 
-async function createToken(kind: "at" | "rt", id: string, data: Row): Promise<Row> {
+/**
+ * Con el cerrojo de los permisos: así no se cruza con quien los está cambiando o retirando, y durante
+ * la baja de la cuenta (que lo ocupa) no queda ningún token escrito después de la limpieza.
+ */
+const createToken = (kind: "at" | "rt", id: string, data: Row): Promise<Row> =>
+  withUserLock(String(data.userId), "herramientas", () => writeToken(kind, id, data));
+
+async function writeToken(kind: "at" | "rt", id: string, data: Row): Promise<Row> {
   const userId = String(data.userId);
   const clientId = String(data.clientId);
   const grant = (await tables.assistantGrants.all(userId)).find((g) => g.clientId === clientId);
@@ -195,7 +204,7 @@ async function createToken(kind: "at" | "rt", id: string, data: Row): Promise<Ro
     if (key) ops.push({ op: "sadd", key, member }, { op: "expire", key, seconds: INDEX_TTL });
   }
   if (kind === "rt") {
-    ops.push({ op: "expire", key: recordKey("client", clientId), seconds: USED_CLIENT_TTL });
+    ops.push({ op: "expire", key: recordKey("client", clientId), seconds: USED_CLIENT_TTL }, { op: "set", key: usedClientKey(clientId), value: 1, ex: USED_CLIENT_TTL });
     for (const field of await expiredTokens(index)) ops.push({ op: "hdel", key: index, field });
   }
   await kv.atomic(ops);
@@ -217,7 +226,8 @@ async function updateRecord(kind: Kind, current: Row, patch: Row): Promise<Row> 
   delete changes.rotationReplayResponse;
   if (Object.keys(changes).length === 0) return current;
   const next: Row = { ...current, ...changes, id: current.id };
-  const ttl = kind === "client" ? USED_CLIENT_TTL : ttlFor(kind, next);
+  // Que se vuelva a leer su ficha no alarga la vida de un programa que nadie ha llegado a conectar.
+  const ttl = kind === "client" && (await kv.exists(usedClientKey(String(current.id)))) ? USED_CLIENT_TTL : ttlFor(kind, next);
   await kv.set(recordKey(kind, String(current.id)), next, { ex: ttl });
   return next;
 }

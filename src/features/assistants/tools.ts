@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import * as z from "zod";
+import { defaultAccount } from "@/features/accounts/calc";
 import { getAccountsOverview, listAccounts } from "@/features/accounts/service";
 import type { AgendaEvent } from "@/features/agenda/types";
 import { getWealth } from "@/features/dashboard/wealth";
@@ -160,6 +161,18 @@ const defineTool = <Input extends z.ZodObject, Output extends z.ZodObject>(spec:
   run: (context, input) => spec.run(context, spec.input.parse(input)),
 });
 
+/**
+ * Inversiones y wallets. Si no se pueden leer, sus resúmenes no fallan: vienen a cero. En pantalla se
+ * nota; un asistente daría por bueno un patrimonio al que le faltan, así que aquí sí es un error.
+ */
+async function loadHoldings(userId: string, currency: string) {
+  const [portfolio, wallets] = await Promise.all([getPortfolioSummary(userId, currency), getWalletsSummary(userId, currency)]);
+  if ((portfolio.stale && portfolio.positions.length === 0) || (wallets.stale && wallets.wallets.length === 0)) {
+    throw new Error("No se han podido leer las inversiones o las wallets");
+  }
+  return { portfolio, wallets };
+}
+
 // ───────────────────────── Patrimonio y saldos ─────────────────────────
 
 const getOverview = defineTool({
@@ -194,10 +207,9 @@ const getOverview = defineTool({
   }),
   run: async ({ userId, currency }) => {
     const today = await todayFor(userId);
-    const [overview, portfolio, wallets, properties, recurring] = await Promise.all([
+    const [overview, { portfolio, wallets }, properties, recurring] = await Promise.all([
       getAccountsOverview(userId, currency),
-      getPortfolioSummary(userId, currency),
-      getWalletsSummary(userId, currency),
+      loadHoldings(userId, currency),
       listProperties(userId),
       listRecurring(userId),
     ]);
@@ -221,7 +233,7 @@ const getOverview = defineTool({
         ownShare: toMoney(account.partCents, account.currency),
         main: account.isDefault,
       })),
-      stalePrices: (portfolio.positions.length > 0 && portfolio.stale) || (wallets.wallets.length > 0 && wallets.stale),
+      stalePrices: portfolio.stale || wallets.stale,
     };
   },
 });
@@ -510,9 +522,8 @@ const getInvestments = defineTool({
   }),
   run: async ({ userId, currency }, { days }) => {
     const today = await todayFor(userId);
-    const [portfolio, wallets, events] = await Promise.all([
-      getPortfolioSummary(userId, currency),
-      getWalletsSummary(userId, currency),
+    const [{ portfolio, wallets }, events] = await Promise.all([
+      loadHoldings(userId, currency),
       investmentsSource.load({ userId, today, from: today, to: addDays(today, days), transactions: [] }),
     ]);
     const open = portfolio.positions.filter((p) => p.units !== 0).sort((a, b) => b.valueCents - a.valueCents);
@@ -521,7 +532,7 @@ const getInvestments = defineTool({
       invested: toMoney(portfolio.investedCents, currency),
       profit: toMoney(portfolio.pnlCents, currency),
       profitPercent: portfolio.pnlRatio === null ? null : percent(portfolio.pnlRatio),
-      stalePrices: (open.length > 0 && portfolio.stale) || (wallets.wallets.length > 0 && wallets.stale),
+      stalePrices: (open.length > 0 && portfolio.stale) || wallets.stale,
       positions: open.slice(0, MAX_ROWS).map((p) => ({
         name: p.name,
         symbol: p.symbol,
@@ -587,15 +598,18 @@ const addTransaction = defineTool({
     category: z.string().max(80).optional().describe("Category name. If it does not match, the error lists the available ones"),
     description: z.string().max(120).optional().describe("Merchant or payer"),
     note: z.string().max(500).optional(),
-    account: z.string().max(80).optional().describe("Name of the account it goes in or out of. Leave it out unless the person said which one"),
+    account: z.string().max(80).optional().describe("Name of the account it goes in or out of. Leave it out unless the person said which one: their main account is used if it is in the same currency"),
     paymentMethod: z.enum(paymentMethods as [string, ...string[]]).optional(),
   }),
   output: z.object({ added: transactionOutput }),
   run: async ({ userId, currency: mainCurrency }, input) => {
     const lang = currentLang();
     const [categories, accounts, today] = await Promise.all([getUserCategories(userId), listAccounts(userId), todayFor(userId)]);
-    const account = input.account === undefined ? null : matchByName(input.account, accounts);
-    const currency = input.currency ?? account?.currency ?? mainCurrency;
+    // Sin decir cuál va a la principal, como al apuntarlo a mano. En otra moneda no puede: se queda sin cuenta.
+    const main = defaultAccount(accounts);
+    const named = input.account === undefined ? null : matchByName(input.account, accounts);
+    const currency = input.currency ?? (named ?? main)?.currency ?? mainCurrency;
+    const account = named ?? (main?.currency === currency ? main : null);
     const transaction = {
       kind: input.kind,
       amountCents: toCents(input.amount, currency),

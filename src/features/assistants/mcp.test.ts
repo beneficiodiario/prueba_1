@@ -227,6 +227,9 @@ describe("límites", () => {
       expect(blocked.status).toBe(429);
       expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
       expect((await rpc(two.access_token, listBody)).status).toBe(200);
+      // Las rechazadas no gastan el día de la persona.
+      const [day] = await kv.keys(`rl:mcp-day:${person.userId}:*`);
+      expect(await kv.get(day)).toBe(61);
     } finally {
       vi.useRealTimers();
     }

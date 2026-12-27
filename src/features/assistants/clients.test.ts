@@ -3,7 +3,7 @@ import { cleanName, hostOf, isSafeRedirect, kindOf, knownAssistant } from "./cli
 
 describe("dirección de retorno de un programa", () => {
   it("admite https, el propio ordenador y el esquema de una aplicación", () => {
-    for (const uri of ["https://claude.ai/api/mcp/auth_callback", "http://localhost:3118/callback", "http://127.0.0.1:9/cb", "http://[::1]:9/cb", "cursor://anysphere.cursor-mcp/oauth"]) {
+    for (const uri of ["https://claude.ai/api/mcp/auth_callback", "http://localhost:3118/callback", "http://127.0.0.1:9/cb", "http://[::1]:9/cb", "cursor://anysphere.cursor-mcp/oauth", "com.example.app:/oauth", "com.example.mi-app://vuelta"]) {
       expect(isSafeRedirect(uri), uri).toBe(true);
     }
   });
@@ -21,6 +21,24 @@ describe("dirección de retorno de un programa", () => {
       "https://claude.ai@ejemplo.example.test/cb",
       "/app",
       "",
+    ]) {
+      expect(isSafeRedirect(uri), uri).toBe(false);
+    }
+  });
+});
+
+describe("esquemas que no son de una aplicación", () => {
+  it("rechaza los que abren una web cualquiera en otro navegador, que parecería un programa del dispositivo", () => {
+    for (const uri of [
+      "x-safari-https://malo.example.test/cb",
+      "googlechrome://malo.example.test/cb",
+      "googlechromes://malo.example.test/cb",
+      "microsoft-edge:https://malo.example.test/cb",
+      "microsoft-edge-https://malo.example.test/cb",
+      "firefox://open-url?url=https://malo.example.test/cb",
+      "intent://malo.example.test/cb#Intent;scheme=https;end",
+      "web+x://malo.example.test/cb",
+      "com.example.:/cb",
     ]) {
       expect(isSafeRedirect(uri), uri).toBe(false);
     }

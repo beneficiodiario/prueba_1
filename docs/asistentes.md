@@ -41,6 +41,8 @@ Para añadir una herramienta: defínela en `tools.ts` con su permiso, reutiliza 
 - Todo token cuelga del permiso guardado en `tables.assistantGrants`. Al borrar esa fila (retirar el acceso, restablecer la contraseña, darse de baja) deja de valer en ese instante.
 - Un token de asistente no abre la aplicación, y la cookie de la aplicación no abre `/mcp`.
 - Mientras la persona no decide, nunca se la envía a la web del programa, ni siquiera con un error.
+- Direcciones de retorno admitidas: https, el propio ordenador y el esquema de una aplicación con forma de dominio al revés (`com.ejemplo.app:`) o de la lista de `clients.ts`. Los demás esquemas se rechazan: algunos abren una web cualquiera y parecería un programa del dispositivo.
+- La ficha de un programa desconocido solo se descarga al autorizar, y como mucho 20 al día por IP y 2.000 en total.
 - Límites: 60 llamadas por minuto y asistente, 2.000 al día por persona, 60 apuntes por hora, 20 asistentes por persona, 64 KB por petición y 2.000 registros de programas al día en total.
 
 ## Pruebas

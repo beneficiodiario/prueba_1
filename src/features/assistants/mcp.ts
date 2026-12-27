@@ -11,7 +11,7 @@ import {
 } from "@modelcontextprotocol/server";
 import { revalidatePath } from "next/cache";
 import { clientIpFrom } from "@/lib/client-ip";
-import { tables } from "@/lib/db";
+import { LockTimeoutError, tables, withUserLock } from "@/lib/db";
 import type { AssistantGrant } from "@/lib/db/schema";
 import { langFromLocale } from "@/lib/i18n";
 import { routes, site } from "@/lib/site";
@@ -147,8 +147,10 @@ const tooMany = (seconds: number) => refusal(429, "Too many requests", { "Retry-
 async function touch({ userId, id, lastUsedAt }: AssistantGrant): Promise<void> {
   const now = Date.now();
   if (lastUsedAt !== null && now - lastUsedAt < LAST_USED_EVERY_MS) return;
-  // Solo cambia el dato si el permiso sigue ahí: retirarlo a la vez no lo resucita.
-  await tables.assistantGrants.update(userId, id, { lastUsedAt: now });
+  // Con el cerrojo, para no devolver los permisos que la persona esté quitando a la vez. Si está ocupado, otra vez será.
+  await withUserLock(userId, "herramientas", () => tables.assistantGrants.update(userId, id, { lastUsedAt: now }), { waitMs: 0 }).catch((error: unknown) => {
+    if (!(error instanceof LockTimeoutError)) throw error;
+  });
 }
 
 export async function handleMcp(request: Request): Promise<Response> {
@@ -193,8 +195,10 @@ export async function handleMcp(request: Request): Promise<Response> {
   if (!found.access) return refusal(500, "Internal error");
   const { grant, scopes } = found.access;
 
-  const [perAssistant, perPerson] = await Promise.all([rateLimit(`mcp:${grant.id}`, PER_ASSISTANT), rateLimit(`mcp-day:${grant.userId}`, PER_PERSON)]);
+  // En este orden: lo que se le rechaza a un asistente no gasta el día de los demás.
+  const perAssistant = await rateLimit(`mcp:${grant.id}`, PER_ASSISTANT);
   if (!perAssistant.ok) return tooMany(perAssistant.retryAfterSec);
+  const perPerson = await rateLimit(`mcp-day:${grant.userId}`, PER_PERSON);
   if (!perPerson.ok) return tooMany(perPerson.retryAfterSec);
 
   let parsedBody: unknown;

@@ -169,8 +169,32 @@ describe("get_investments", () => {
   });
 });
 
+describe("si no se pueden leer las inversiones", () => {
+  it.each(["assets", "wallets"] as const)("no da por bueno un patrimonio al que le faltan (%s)", async (table) => {
+    const u = await createTestUser();
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const broken = vi.spyOn(tables[table], "all").mockRejectedValue(new Error("sin conexión"));
+    try {
+      await expect(run(u, "get_overview")).rejects.toThrow();
+      await expect(run(u, "get_investments")).rejects.toThrow();
+    } finally {
+      broken.mockRestore();
+      log.mockRestore();
+    }
+    expect(await run(u, "get_overview")).toMatchObject({ netWorth: { amount: 0 }, stalePrices: false });
+  });
+});
+
 describe("add_transaction", () => {
   const coffee = { kind: "expense", amount: 1.5, category: "restaurantes", description: "Café" };
+
+  it("sin decir la cuenta va a la principal, y el saldo lo nota; en otra moneda se queda sin cuenta", async () => {
+    const u = await createTestUser();
+    await saveAccount(u, null, { name: "Banco", kind: "bank", currency: "USD", balanceCents: 1000_00, color: "#00B4D8", isDefault: true });
+    expect(await run(u, "add_transaction", { ...coffee, amount: 200 })).toMatchObject({ added: { account: "Banco", amount: { amount: 200, currency: "USD" } } });
+    expect(await run(u, "get_overview")).toMatchObject({ accounts: [{ name: "Banco", main: true, balance: { amount: 800, currency: "USD" } }] });
+    expect(await run(u, "add_transaction", { ...coffee, currency: "EUR" })).toMatchObject({ added: { account: null, amount: { amount: 1.5, currency: "EUR" } } });
+  });
 
   it("apunta con la fecha de hoy y la moneda de la cuenta que se diga", async () => {
     const u = await createTestUser();

@@ -6,10 +6,11 @@ import { betterAuth } from "better-auth";
 import { auth, authIpAddressOptions } from "@/lib/auth";
 import { createKvRateLimitStorage } from "@/lib/auth-kv-adapter";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
+import { clientIpFrom } from "@/lib/client-ip";
 import { routes, site } from "@/lib/site";
-import { rateLimit } from "@/server/rate-limit";
+import { rateLimit, type RateLimitOptions } from "@/server/rate-limit";
 import { isSafeRedirect } from "./clients";
-import { assistantsAuthAdapter, hashSecret } from "./oauth-store";
+import { assistantsAuthAdapter, hashSecret, readClient } from "./oauth-store";
 import { ASSISTANT_SCOPES, OFFLINE_SCOPE, knownScopes } from "./scopes";
 
 /**
@@ -42,7 +43,14 @@ const REFRESH_TOKEN_PREFIX = "velora_rt_";
 const MAX_BODY_BYTES = 16 * 1024;
 /** La petición entera viaja en la dirección de la pantalla de permiso, y al entrar en la cuenta, en `?next=` (tope de 2048). */
 const MAX_REQUEST_URL = 1900;
-const DAILY_REGISTRATIONS = 2000;
+const DAY_MS = 24 * 60 * 60_000;
+const DAILY_REGISTRATIONS: RateLimitOptions = { limit: 2000, windowMs: DAY_MS };
+/**
+ * Fichas públicas que aún no conocemos. Cada una es una descarga y un registro que puede provocar
+ * cualquiera sin cuenta, así que van contadas. Las de los asistentes en uso ya están guardadas.
+ */
+const NEW_CARDS_PER_IP: RateLimitOptions = { limit: 20, windowMs: DAY_MS };
+const DAILY_NEW_CARDS: RateLimitOptions = { limit: 2000, windowMs: DAY_MS };
 
 export interface AssistantUrls {
   origin: string;
@@ -103,7 +111,14 @@ async function createServer() {
           authorize: { window: 60, max: 60 },
         },
       }),
-      cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28", metadataStaleIfError: "24h" }),
+      cimd({
+        fetchClientMetadataResource,
+        metadataProfile: "mcp-2026-07-28",
+        metadataStaleIfError: "24h",
+        // El tope que frena a quien abuse es el de cada dominio (30 por minuto). El de todos juntos va
+        // holgado: con el de fábrica, unos pocos dominios dejaban sin renovar a los asistentes de los demás.
+        metadataFetchPolicy: { maximumConcurrentFetches: 100, maximumFetchesPerMinute: 1200 },
+      }),
     ],
   });
 }
@@ -132,7 +147,8 @@ function oauthError(status: number, error: string, description: string): Respons
 async function forward(request: Request, path: string, init: { cookies?: boolean; body?: string; contentType?: string } = {}): Promise<Response> {
   const { origin } = await assistantUrls();
   const headers = new Headers(request.headers);
-  for (const name of ["dpop", "content-length", "transfer-encoding", ...(init.cookies ? [] : ["cookie"])]) headers.delete(name);
+  // Ningún programa tiene contraseña: no se atiende la cabecera con la que se enviaría.
+  for (const name of ["authorization", "dpop", "content-length", "transfer-encoding", ...(init.cookies ? [] : ["cookie"])]) headers.delete(name);
   if (init.contentType) headers.set("content-type", init.contentType);
   // Una navegación normal: que responda con una redirección y no con JSON.
   if (init.cookies) {
@@ -165,6 +181,13 @@ async function readBody(request: Request): Promise<string | null> {
   }
 }
 
+/** ¿Se puede ir a por la ficha de este programa? Sí si ya lo conocemos o si no se han pedido demasiadas nuevas. */
+async function mayFetchCard(clientId: string, headers: Headers): Promise<boolean> {
+  if (!URL.canParse(clientId) || (await readClient(clientId))) return true;
+  if (!(await rateLimit(`mcp-card:${clientIpFrom(headers)}`, NEW_CARDS_PER_IP)).ok) return false;
+  return (await rateLimit("mcp-cards", DAILY_NEW_CARDS)).ok;
+}
+
 const AUTHORIZE_PARAMS = ["response_type", "client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method"] as const;
 
 /** GET /oauth2/authorize: comprueba la petición del programa y lleva a la pantalla de permiso. */
@@ -190,17 +213,35 @@ export async function handleAuthorize(request: Request): Promise<Response> {
   // Se pregunta siempre, aunque ya se haya aceptado antes.
   query.set("prompt", "consent");
 
+  if (!(await mayFetchCard(query.get("client_id") ?? "", request.headers))) return failed("temporarily_unavailable");
   const response = await forward(request, `/oauth2/authorize?${query}`, { cookies: true });
   const location = response.headers.get("location") ?? "";
   // Cualquiera puede registrar un programa: mientras la persona no decida, no se la manda a su web, ni siquiera con un error.
   return location.startsWith(`${routes.assistantsAuthorize}?`) && location.length <= MAX_REQUEST_URL ? response : failed("invalid_request");
 }
 
+/** Los programas que nombra la petición: en el formulario o dentro de la firma. Sin comprobar todavía. */
+function claimedClients(form: URLSearchParams): string[] {
+  const signed = form.getAll("client_assertion").flatMap((assertion): unknown[] => {
+    try {
+      const claims: unknown = JSON.parse(Buffer.from(assertion.split(".")[1] ?? "", "base64url").toString());
+      return claims && typeof claims === "object" ? ["sub" in claims && claims.sub, "iss" in claims && claims.iss] : [];
+    } catch {
+      return [];
+    }
+  });
+  return [...new Set([...form.getAll("client_id"), ...signed])].filter((id): id is string => typeof id === "string" && id !== "");
+}
+
 /** POST /oauth2/token y /oauth2/revoke. */
 export async function handleTokenRequest(request: Request, path: "/oauth2/token" | "/oauth2/revoke"): Promise<Response> {
   const body = await readBody(request);
   if (body === null) return oauthError(413, "invalid_request", "request too large");
-  return forward(request, path, { body });
+  // Quien trae un código o un token pasó antes por la autorización y quedó guardado. A uno desconocido
+  // no se le busca la ficha: sería dejar que cualquiera nos hiciera descargar y guardar lo que quisiera.
+  const known = await Promise.all(claimedClients(new URLSearchParams(body)).map(readClient));
+  if (known.includes(null)) return oauthError(401, "invalid_client", "unknown client");
+  return forward(request, path, { body, contentType: "application/x-www-form-urlencoded" });
 }
 
 /**
@@ -219,9 +260,9 @@ export async function handleRegister(request: Request): Promise<Response> {
   if (!sent || typeof sent !== "object" || Array.isArray(sent)) return oauthError(400, "invalid_client_metadata", "a JSON object is required");
   const { client_name: name, redirect_uris: redirects, application_type: type } = sent as Record<string, unknown>;
   if (!Array.isArray(redirects) || redirects.length === 0 || redirects.length > 10 || !redirects.every((uri) => typeof uri === "string" && uri.length <= 500 && isSafeRedirect(uri))) {
-    return oauthError(400, "invalid_redirect_uri", "between 1 and 10 redirect URIs are required: https, a loopback address or the scheme of an app");
+    return oauthError(400, "invalid_redirect_uri", "between 1 and 10 redirect URIs are required: https, a loopback address or an app scheme in reverse domain form (com.example.app:)");
   }
-  const { ok, retryAfterSec } = await rateLimit("mcp-register", { limit: DAILY_REGISTRATIONS, windowMs: 24 * 60 * 60_000 });
+  const { ok, retryAfterSec } = await rateLimit("mcp-register", DAILY_REGISTRATIONS);
   if (!ok) {
     const response = oauthError(429, "temporarily_unavailable", "too many registrations");
     response.headers.set("Retry-After", String(retryAfterSec));

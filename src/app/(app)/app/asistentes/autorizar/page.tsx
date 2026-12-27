@@ -89,6 +89,7 @@ export default async function AuthorizeAssistantPage({ searchParams }: PageProps
           {t(`¿Conectar ${who} con ${site.name}?`, `Connect ${who} to ${site.name}?`)}
         </h1>
         <p className="mt-3 text-fg-muted">
+          {request.known && `${t(`Sigue solo si acabas de pedirlo tú desde ${request.known.product}.`, `Go on only if you've just asked for it yourself from ${request.known.product}.`)} `}
           {t("Podrá usar solo lo que marques, y puedes retirarlo cuando quieras.", "It will only be able to use what you tick, and you can withdraw it whenever you like.")}
         </p>
       </header>

@@ -1,3 +1,4 @@
+import { AsyncResource } from "node:async_hooks";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   MCP_URL,
@@ -24,6 +25,8 @@ import { kv, setupTestDb, tables } from "@/test/db";
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 
+import { auth } from "@/lib/auth";
+import { MemoryKV } from "@/lib/kv/memory";
 import { connectAssistant, disconnectAssistant, listAssistants, readAssistantRequest, rejectAssistant } from "./grants";
 
 let ana: Person;
@@ -342,6 +345,78 @@ describe("retirar el acceso", () => {
     }
     await expect(newCode(person, await newProgram())).rejects.toMatchObject({ status: 409 });
     await expect(newCode(person, clientId)).resolves.toBeTruthy();
+  });
+});
+
+describe("a la vez que la persona cambia algo", () => {
+  const pause = () => new Promise((done) => setTimeout(done, 300));
+
+  /** Justo antes de la primera escritura en una clave con `part`, deja que `other` avance todo lo que pueda. */
+  function meanwhile(method: "hsetIfExists" | "atomic", part: string, other: () => Promise<unknown>) {
+    const { hsetIfExists, atomic } = MemoryKV.prototype;
+    // Es otra petición: no hereda el contexto de la que se interrumpe.
+    const start = AsyncResource.bind(other);
+    let started: Promise<unknown> | null = null;
+    const interrupt = async (keys: string[]) => {
+      if (started || !keys.some((key) => key.includes(part))) return;
+      started = start();
+      await Promise.race([started, pause()]);
+    };
+    const spy =
+      method === "atomic"
+        ? vi.spyOn(MemoryKV.prototype, "atomic").mockImplementation(async function (this: MemoryKV, ops) {
+            await interrupt(ops.map((op) => op.key));
+            return atomic.call(this, ops);
+          })
+        : vi.spyOn(MemoryKV.prototype, "hsetIfExists").mockImplementation(async function (this: MemoryKV, key, field, value) {
+            await interrupt([key]);
+            return hsetIfExists.call(this, key, field, value);
+          });
+    return async () => {
+      expect(started).not.toBeNull();
+      await started;
+      spy.mockRestore();
+    };
+  }
+
+  it.each(["una consulta", "una renovación"])("un permiso que se está quitando no vuelve por culpa de %s", async (what) => {
+    const person = await signUpPerson("carrera");
+    const clientId = await newProgram();
+    const tokens = await newTokens(person, ["summary:read", "transactions:write"], clientId);
+    const narrowed = meanwhile("hsetIfExists", person.userId, () => newCode(person, clientId, ["summary:read"]));
+    const response = await (what === "una consulta" ? callTool(tokens.access_token, "get_overview") : refresh(clientId, tokens.refresh_token));
+    expect(response.ok).toBe(true);
+    await narrowed();
+    expect(await listAssistants(person.userId)).toMatchObject([{ scopes: ["summary:read"] }]);
+  });
+
+  it("restablecer la contraseña también corta lo que se estaba conectando en ese momento", async () => {
+    const person = await signUpPerson("robo");
+    const clientId = await newProgram();
+    const user = await (await auth.$context).internalAdapter.findUserById(person.userId);
+    if (!user) throw new Error("sin cuenta");
+    const put = tables.assistantGrants.put.bind(tables.assistantGrants);
+    let reset: Promise<void> | undefined;
+    const spy = vi.spyOn(tables.assistantGrants, "put").mockImplementation(async (...args) => {
+      reset = Promise.resolve(auth.options.emailAndPassword.onPasswordReset({ user }));
+      await Promise.race([reset, pause()]);
+      return put(...args);
+    });
+    const code = await newCode(person, clientId);
+    await reset;
+    spy.mockRestore();
+    expect(await listAssistants(person.userId)).toEqual([]);
+    expect(await errorOf(await redeem(clientId, code))).toBe("invalid_grant");
+  });
+
+  it("borrar la cuenta durante una renovación no deja tokens sueltos", async () => {
+    const person = await signUpPerson("adios");
+    const tokens = await newTokens(person);
+    const deleted = meanwhile("atomic", "mcp:rt:", () => auth.api.deleteUser({ body: { password: "una-clave-larga-1" }, headers: person.headers }));
+    await refresh(tokens.clientId, tokens.refresh_token);
+    await deleted();
+    expect(await kv.keys(`mcp:user:${person.userId}`)).toEqual([]);
+    for (const key of [...(await kv.keys("mcp:rt:*")), ...(await kv.keys("mcp:at:*"))]) expect(await kv.get(key)).not.toMatchObject({ userId: person.userId });
   });
 });
 

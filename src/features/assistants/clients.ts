@@ -29,14 +29,22 @@ const KNOWN = new Map<string, KnownAssistant>([
 /** El asistente que hay detrás de un dominio, si es de los conocidos. */
 export const knownAssistant = (host: string): KnownAssistant | null => KNOWN.get(host) ?? null;
 
-/** Esquemas que el navegador ejecuta o abre como contenido en vez de volver a un programa. */
-const UNSAFE_PROTOCOLS = new Set(["javascript:", "data:", "vbscript:", "file:", "blob:", "about:", "view-source:"]);
+/** Aplicaciones conocidas cuyo esquema no lleva el dominio de su autor. */
+const APP_PROTOCOLS = new Set(["cursor:"]);
+/** Esquema propio como los pide la norma (RFC 8252, 7.1): un dominio al revés, "com.ejemplo.app:". */
+const REVERSE_DOMAIN = /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+:$/;
 
-/** ¿Se puede mandar el navegador a esta dirección de retorno? Sin cifrar solo vale el propio ordenador. */
+/**
+ * ¿Se puede mandar el navegador a esta dirección de retorno? Sin cifrar solo vale el propio ordenador.
+ * De los esquemas propios, solo los que son de una aplicación: hay otros que ejecutan código
+ * ("javascript:") o que abren una web cualquiera en otro navegador ("x-safari-https:"), y esa web se
+ * presentaría como si fuera un programa del dispositivo.
+ */
 export function isSafeRedirect(redirectUri: string): boolean {
   const url = URL.parse(redirectUri);
-  if (!url || UNSAFE_PROTOCOLS.has(url.protocol) || url.username || url.password) return false;
-  return url.protocol !== "http:" || LOOPBACK.has(url.hostname);
+  if (!url || url.username || url.password) return false;
+  if (url.protocol === "http:") return LOOPBACK.has(url.hostname);
+  return url.protocol === "https:" || APP_PROTOCOLS.has(url.protocol) || REVERSE_DOMAIN.test(url.protocol);
 }
 
 /** Dominio al que vuelve un programa. "localhost" si está en el propio ordenador y "cursor:" si abre una aplicación. */
