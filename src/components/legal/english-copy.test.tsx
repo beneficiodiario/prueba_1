@@ -7,12 +7,22 @@ import EliminarCuentaPage from "@/app/legal/eliminar-cuenta/page";
 import PrivacidadPage from "@/app/legal/privacidad/page";
 import TerminosPage from "@/app/legal/terminos/page";
 import GuidePage from "@/app/(marketing)/[guia]/page";
+import BankPage from "@/app/(marketing)/bancos/[banco]/page";
+import BanksPage from "@/app/(marketing)/bancos/page";
 import FifoPage from "@/app/(marketing)/calculadoras/ganancias-fifo/page";
 import MortgagePage from "@/app/(marketing)/calculadoras/hipoteca/page";
 import Form721Page from "@/app/(marketing)/calculadoras/modelo-721/page";
 import CalculatorsPage from "@/app/(marketing)/calculadoras/page";
+import ComparisonPage from "@/app/(marketing)/comparativas/[comparativa]/page";
+import ComparisonsPage from "@/app/(marketing)/comparativas/page";
+import Form720GuidePage from "@/app/(marketing)/modelo-720/page";
+import Form721GuidePage from "@/app/(marketing)/modelo-721/page";
 import HomePage from "@/app/(marketing)/page";
 import { I18nProvider } from "@/components/i18n/provider";
+import { articleAuthors } from "@/components/marketing/article-authors";
+import { articleUrls } from "@/components/marketing/article-sources";
+import { bankArticlesFor } from "@/components/marketing/banks";
+import { comparisonsFor } from "@/components/marketing/comparisons";
 import { landingContent } from "@/components/marketing/content-i18n";
 import type { Lang } from "@/lib/i18n";
 import { legal, routes } from "@/lib/site";
@@ -40,7 +50,21 @@ const pages: Record<string, () => ReactElement | Promise<ReactElement>> = {
   "modelo 721": () => Form721Page(),
   "ganancias por FIFO": () => FifoPage(),
   ...Object.fromEntries(Object.values(routes.guides).map((path) => [path, () => GuidePage({ params: Promise.resolve({ guia: path.slice(1) }) })])),
+  bancos: () => BanksPage(),
+  ...Object.fromEntries(bankArticlesFor("en").map(({ path }) => [path, () => BankPage({ params: Promise.resolve({ banco: path.slice(`${routes.banks}/`.length) }) })])),
+  comparativas: () => ComparisonsPage(),
+  ...Object.fromEntries(comparisonsFor("en").map(({ path }) => [path, () => ComparisonPage({ params: Promise.resolve({ comparativa: path.slice(`${routes.comparisons.index}/`.length) }) })])),
+  "guía del 720": () => Form720GuidePage(),
+  "guía del 721": () => Form721GuidePage(),
 };
+
+/** Lo que va en español a propósito: menús de los bancos entre comillas, títulos de sus archivos, firmas y fuentes. */
+const withoutQuotedSpanish = (markup: string) =>
+  [...Object.values(articleUrls).sort((a, b) => b.length - a.length), ...articleAuthors.map((author) => author.name)]
+    .reduce((text, literal) => text.replaceAll(literal, ""), markup.replaceAll("&amp;", "&"))
+    .replace(/<ul translate="no"[\s\S]*?<\/ul>/g, "")
+    .replace(/“[^”]*”/g, "")
+    .replace(/\/(?:bancos|comparativas)(?:\/[a-z0-9-]+)?|#si-no-se-lee/g, "");
 
 async function render(name: string, lang: Lang): Promise<string> {
   request.lang = lang;
@@ -51,7 +75,7 @@ const count = (markup: string, re: RegExp) => (markup.match(re) ?? []).length;
 
 describe("versión inglesa", () => {
   it.each(Object.keys(pages))("%s: no queda español a la vista ni en los atributos", async (name) => {
-    const markup = (await render(name, "en"))
+    const markup = withoutQuotedSpanish(await render(name, "en"))
       .replaceAll("Agencia Española de Protección de Datos", "")
       // Rutas y anclas: no se traducen.
       .replace(/\/(?:legal\/eliminar-cuenta|control-de-gastos|escanear-tickets|seguimiento-de-inversiones|dividir-gastos)/g, "")

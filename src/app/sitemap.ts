@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
+import { bankArticlesEs, bankIndex } from "@/components/marketing/banks";
 import { CONSULTED } from "@/components/marketing/calculator-sources";
 import { calculators } from "@/components/marketing/calculators";
+import { comparisonIndex, comparisonsFor } from "@/components/marketing/comparisons";
 import { guides } from "@/components/marketing/guides";
+import { taxGuidesFor } from "@/components/marketing/tax-guides";
 import { legal, routes, site } from "@/lib/site";
 
 /** Última vez que cambió el contenido de la portada. Cámbiala al editarla, no en cada despliegue. */
@@ -14,6 +17,12 @@ const HOME_UPDATED = "2026-12-22";
 export default function sitemap(): MetadataRoute.Sitemap {
   const legalDate = new Date(`${legal.lastUpdated}T00:00:00Z`);
   const url = (path: string) => (path === routes.home ? `${site.url}/` : `${site.url}${path}`);
+  const article = (page: { path: string; updated: string }, priority: number) => ({
+    url: url(page.path),
+    lastModified: new Date(page.updated),
+    changeFrequency: "monthly" as const,
+    priority,
+  });
 
   return [
     { url: url(routes.home), lastModified: new Date(HOME_UPDATED), changeFrequency: "weekly", priority: 1 },
@@ -30,6 +39,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    article({ ...bankIndex.es, path: routes.banks }, 0.7),
+    ...bankArticlesEs.map((page) => article(page, 0.6)),
+    article({ ...comparisonIndex.es, path: routes.comparisons.index }, 0.6),
+    ...comparisonsFor("es").map((page) => article(page, 0.7)),
+    ...taxGuidesFor("es").map((page) => article(page, 0.8)),
     { url: url(routes.legal.privacy), lastModified: legalDate, changeFrequency: "yearly", priority: 0.4 },
     { url: url(routes.legal.terms), lastModified: legalDate, changeFrequency: "yearly", priority: 0.4 },
     { url: url(routes.legal.cookies), lastModified: legalDate, changeFrequency: "yearly", priority: 0.3 },

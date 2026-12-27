@@ -43,6 +43,7 @@ Sin `.env.local` la app también arranca: usa un almacén en fichero (`./data/kv
 | Objetivos | Metas de ahorro con cifra y fecha, ligadas a una cuenta o con aportaciones a mano. |
 | Dividir gastos | Reparto de una cena o un viaje, con un enlace para que cada persona vea su parte sin registrarse. |
 | Calculadoras | Páginas públicas en `/calculadoras`, sin cuenta: funcionan en el navegador y no guardan nada. |
+| Bancos, comparativas y guías | Páginas públicas en `/bancos` (la lista sale del importador), `/comparativas`, `/modelo-720` y `/modelo-721`, con sus fuentes. Los datos fiscales se comprueban antes de cada campaña. |
 | Escanear ticket | Foto con la cámara (o desde la galería) → importe, fecha, hora y comercio leídos por OCR en el dispositivo (Tesseract, gratis y privado); opcionalmente con Claude (IA) si configuras la clave. |
 | Inmuebles | Valor (el tuyo o una estimación con el índice de precios del INE), hipoteca, parte ya tuya y rentabilidad del alquiler. Suman al patrimonio y las deudas restan ([criterios](docs/inmuebles.md)). |
 | Inversiones | Cripto, acciones, ETF y fondos con precio en vivo, rentabilidad y evolución. También planes de pensiones, crowdfunding, depósitos, letras y bonos, opciones y metales físicos, y los dividendos e intereses que cobras. |

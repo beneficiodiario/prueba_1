@@ -8,6 +8,7 @@ import { socialMeta } from "@/lib/social-meta";
 import { CONSULTED } from "./calculator-sources";
 import { calculatorIndex, calculatorsFor, type CalculatorPage } from "./calculators";
 import { guidesFor } from "./guides";
+import { readMore } from "./public-pages";
 import { ReferralLink } from "./referral-link";
 import { breadcrumbJsonLd, calculatorJsonLd, faqJsonLd, organizationJsonLd } from "./structured-data";
 
@@ -31,6 +32,7 @@ export function CalculatorArticle({ page, lang, children }: { page: CalculatorPa
   const index = calculatorIndex[lang];
   const others = calculatorsFor(lang).filter((other) => other !== page);
   const guide = guidesFor(lang).find((g) => g.path === page.guide);
+  const related = [...(guide ? [guide] : []), ...readMore(page.path, lang)];
   const consulted = new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(CONSULTED));
   const home = t("Inicio", "Home");
   return (
@@ -140,12 +142,18 @@ export function CalculatorArticle({ page, lang, children }: { page: CalculatorPa
               </li>
             ))}
           </ul>
-          {guide && (
+          {related.length > 0 && (
             <>
               <p className="mt-8 font-display text-sm font-bold text-fg">{t("Relacionado", "Related")}</p>
-              <ReferralLink href={guide.path} className={`${SIDE_LINK} mt-3`}>
-                {guide.label}
-              </ReferralLink>
+              <ul className="mt-3">
+                {related.map((other) => (
+                  <li key={other.path}>
+                    <ReferralLink href={other.path} className={SIDE_LINK}>
+                      {other.label}
+                    </ReferralLink>
+                  </li>
+                ))}
+              </ul>
             </>
           )}
         </nav>

@@ -5,6 +5,7 @@ import { serializeJsonLd } from "@/components/legal/json-ld";
 import { cookieInventory, walletNetworks } from "@/components/legal/legal-data";
 import { MAX_IMPORT_ROWS } from "@/features/transactions/import/limits";
 import { legal, PRODUCTION_URL, routes, site, social } from "@/lib/site";
+import { bankArticlesFor } from "./banks";
 import { calculatorLinks } from "./calculator-links";
 import { CONSULTED } from "./calculator-sources";
 import { calculatorAt, calculatorIndex, calculators, calculatorsFor } from "./calculators";
@@ -23,6 +24,9 @@ import {
   softwareApplicationJsonLd,
   websiteJsonLd,
 } from "./structured-data";
+
+/** Bancos, comparativas y guías de los modelos, en el orden del sitemap (se comprueban en `articles.test.tsx`). */
+const articlePaths = [routes.banks, ...bankArticlesFor("es").map((page) => page.path), ...Object.values(routes.comparisons), ...Object.values(routes.taxGuides)];
 
 describe("robots", () => {
   const result = robots();
@@ -57,7 +61,7 @@ describe("sitemap", () => {
 
   it("incluye todas las páginas públicas y ninguna privada", () => {
     expect(urls).toEqual(
-      expect.arrayContaining([`${site.url}/`, ...[...Object.values(routes.guides), ...Object.values(routes.calculators)].map((p) => `${site.url}${p}`), ...Object.values(routes.legal).map((p) => `${site.url}${p}`)]),
+      expect.arrayContaining([`${site.url}/`, ...[...Object.values(routes.guides), ...Object.values(routes.calculators), ...articlePaths].map((p) => `${site.url}${p}`), ...Object.values(routes.legal).map((p) => `${site.url}${p}`)]),
     );
     expect(urls.some((u) => u.includes("/app") || u.includes("/api"))).toBe(false);
     expect(new Set(urls).size).toBe(urls.length);
@@ -264,6 +268,7 @@ describe("dominio de producción", () => {
       `${PRODUCTION_URL}/`,
       ...Object.values(routes.guides).map((p) => `${PRODUCTION_URL}${p}`),
       ...Object.values(routes.calculators).map((p) => `${PRODUCTION_URL}${p}`),
+      ...articlePaths.map((p) => `${PRODUCTION_URL}${p}`),
       ...[routes.legal.privacy, routes.legal.terms, routes.legal.cookies, routes.legal.notice, routes.legal.deleteAccount].map((p) => `${PRODUCTION_URL}${p}`),
     ]);
   });
