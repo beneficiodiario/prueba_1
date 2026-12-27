@@ -9,11 +9,14 @@ import { capitalize, formatMonthLabel, shiftMonth } from "../period";
 /** Selector compacto "‹ noviembre 2026 ›". */
 export function MonthStepper({
   month,
+  min,
   max,
   onChange,
   className,
 }: {
   month: string;
+  /** Primer mes permitido (YYYY-MM). */
+  min?: string;
   /** Último mes permitido (YYYY-MM). */
   max?: string;
   onChange: (month: string) => void;
@@ -29,7 +32,12 @@ export function MonthStepper({
         className,
       )}
     >
-      <IconButton aria-label={`${t("Mes anterior", "Previous month")}: ${formatMonthLabel(prev, locale)}`} onClick={() => onChange(prev)}>
+      <IconButton
+        aria-label={`${t("Mes anterior", "Previous month")}: ${formatMonthLabel(prev, locale)}`}
+        disabled={min !== undefined && month <= min}
+        onClick={() => onChange(prev)}
+        className="disabled:opacity-30"
+      >
         <ChevronLeft />
       </IconButton>
       <p aria-live="polite" className="min-w-0 flex-1 truncate text-center font-display text-[15px] font-semibold text-fg">
