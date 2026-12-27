@@ -155,6 +155,18 @@ const FORMATS: readonly BankFormat[] = [
   },
 ];
 
+export interface RecognisedBank {
+  name: string;
+  /** Títulos de cada descarga que se reconoce, en su orden y sin los que no salen siempre. */
+  headers: readonly (readonly string[])[];
+}
+
+/** Entidades que se reconocen, con sus títulos. De aquí salen las páginas públicas de bancos: así no se desincronizan. */
+export const RECOGNISED_BANKS: readonly RecognisedBank[] = [...new Set(FORMATS.map((format) => format.bank))].map((name) => ({
+  name,
+  headers: FORMATS.filter((format) => format.bank === name).map((format) => format.header.filter((title) => !title.endsWith("?"))),
+}));
+
 /** Dónde está cada título de un formato en esa fila, si son justo esos y en ese orden. Las celdas vacías no cuentan. */
 function positionsOf({ header }: BankFormat, titles: readonly { text: string; index: number }[]): Map<string, number> | null {
   const found = new Map<string, number>();

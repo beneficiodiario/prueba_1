@@ -9,9 +9,13 @@ import {
   walletNetworks,
 } from "@/components/legal/legal-data";
 import { legal, routes, site } from "@/lib/site";
+import type { Article, ComparisonTable } from "./article-types";
+import { bankEntries, bankIndex } from "./banks";
 import { calculators } from "./calculators";
+import { comparisonIndex, comparisonsFor } from "./comparisons";
 import { faq, pillars, privacyPoints, sectionIds, steps } from "./content";
-import { guides, type Guide } from "./guides";
+import { guides } from "./guides";
+import { taxGuidesFor } from "./tax-guides";
 
 /** Textos para modelos de lenguaje según la convención llms.txt (https://llmstxt.org). */
 
@@ -26,6 +30,8 @@ function legalLinksMd(): string[] {
     `- [Eliminar tu cuenta](${abs(routes.legal.deleteAccount)}): cómo pedir la baja desde la app, la web o por correo, qué se borra y qué se conserva.`,
   ];
 }
+
+const banks = bankEntries("es");
 
 export function buildLlmsTxt(): string {
   return [
@@ -51,6 +57,22 @@ export function buildLlmsTxt(): string {
     `- [Todas las calculadoras](${abs(routes.calculators.index)}): se usan sin cuenta y calculan en el navegador; lo que se escribe no se envía ni se guarda.`,
     ...calculators.map((page) => `- [${page.label}](${abs(page.path)}): ${page.description}`),
     "",
+    "## Bancos compatibles",
+    "",
+    `- [Todos los bancos](${abs(routes.banks)}): entidades cuyo archivo de movimientos se reconoce (${banks.map((bank) => bank.name).join(", ")}) y qué hacer si no se lee. No hay conexión con los bancos ni acuerdos con ellos.`,
+    ...banks.flatMap(({ page }) => (page ? [`- [${page.label}](${abs(page.path)}): ${page.description}`] : [])),
+    "",
+    "## Comparativas",
+    "",
+    ...comparisonsFor("es").map((page) => `- [${page.label}](${abs(page.path)}): ${page.description}`),
+    `- [Todas las comparativas](${abs(routes.comparisons.index)})`,
+    "",
+    "## Modelos 720 y 721",
+    "",
+    "Información general, con sus fuentes oficiales y la fecha en que se consultaron. No es asesoramiento fiscal.",
+    "",
+    ...taxGuidesFor("es").map((page) => `- [${page.label}](${abs(page.path)}): ${page.description}`),
+    "",
     "## Cómo funciona",
     "",
     ...steps.map((s, i) => `${i + 1}. **${s.title}**: ${s.body}`),
@@ -73,8 +95,16 @@ export function buildLlmsTxt(): string {
   ].join("\n");
 }
 
-/** Texto completo de una guía o una calculadora. `extra` va detrás de la introducción. */
-function pageMd(page: Guide, extra: readonly string[] = []): string[] {
+const consultedMd = ({ sources }: Pick<Article, "sources">) => (sources.length > 0 ? [`Fuentes consultadas: ${sources.map((source) => source.label).join("; ")}.`, ""] : []);
+
+const tableMd = ({ options: [first, second], rows }: ComparisonTable) => [
+  `| Criterio | ${first} | ${second} |`,
+  "| --- | --- | --- |",
+  ...rows.map((row) => `| ${row.join(" | ")} |`),
+];
+
+/** Texto completo de una página pública. `extra` va detrás de la introducción. */
+function pageMd(page: Pick<Article, "path" | "heading" | "intro" | "updated" | "sections" | "faq">, extra: readonly string[] = []): string[] {
   return [
     `### ${page.heading}`,
     "",
@@ -89,6 +119,8 @@ function pageMd(page: Guide, extra: readonly string[] = []): string[] {
       ...(section.paragraphs ?? []).flatMap((text) => [text, ""]),
       ...(section.steps ? [...section.steps.map((text, i) => `${i + 1}. ${text}`), ""] : []),
       ...(section.list ? [...section.list.map((text) => `- ${text}`), ""] : []),
+      ...(section.table ? [...tableMd(section.table), ""] : []),
+      ...(section.after ?? []).flatMap((text) => [text, ""]),
     ]),
     ...page.faq.flatMap((item) => [`#### ${item.question}`, "", item.answer, ""]),
   ];
@@ -199,7 +231,21 @@ export function buildLlmsFullTxt(): string {
     "",
     "Se usan sin cuenta. Todo se calcula en el navegador: lo que se escribe no se envía ni se guarda. El resultado es orientativo y no es asesoramiento.",
     "",
-    ...calculators.flatMap((page) => pageMd(page, [`Fuentes consultadas: ${page.sources.map((source) => source.label).join("; ")}.`, ""])),
+    ...calculators.flatMap((page) => pageMd(page, consultedMd(page))),
+    "## Bancos compatibles",
+    "",
+    ...pageMd({ ...bankIndex.es, path: routes.banks }, [...banks.map(({ name, page, note }) => `- ${name}: ${page?.summary ?? note ?? "se reconoce su archivo."}`), ""]),
+    ...banks.flatMap(({ page, headers }) => (page ? pageMd(page, [...headers.map((titles) => `Títulos que se reconocen: ${titles.join(", ")}.`), "", ...consultedMd(page)]) : [])),
+    "## Comparativas",
+    "",
+    comparisonIndex.es.intro,
+    "",
+    ...comparisonsFor("es").flatMap((page) => pageMd(page, consultedMd(page))),
+    "## Modelos 720 y 721",
+    "",
+    "Es información general, no asesoramiento fiscal. Las normas cambian: antes de presentar nada hay que comprobarlo en la Agencia Tributaria o con un asesor.",
+    "",
+    ...taxGuidesFor("es").flatMap((page) => pageMd(page, consultedMd(page))),
     "## Preguntas frecuentes",
     "",
     ...faq.flatMap((f) => [`### ${f.question}`, "", f.answer, ""]),

@@ -1,5 +1,7 @@
 import { LOCALES, type Lang } from "@/lib/i18n";
 import { legal, ownerDescriptionFor, routes, site, siteText, social } from "@/lib/site";
+import { articleAuthors } from "./article-authors";
+import type { Article } from "./article-types";
 import type { CalculatorPage } from "./calculators";
 import type { FaqItem } from "./content";
 import type { Guide } from "./guides";
@@ -144,9 +146,34 @@ export function calculatorJsonLd(page: CalculatorPage, lang: Lang = "es") {
   ];
 }
 
+/** Página informativa firmada, con las fuentes que cita. */
+export function articleJsonLd(page: Article, lang: Lang = "es") {
+  const url = `${site.url}${page.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    url,
+    mainEntityOfPage: url,
+    headline: page.heading,
+    description: page.description,
+    image: `${site.url}/opengraph-image`,
+    inLanguage: LOCALES[lang],
+    dateModified: page.updated,
+    author: articleAuthors.map((author) => ({ "@type": "Person", name: author.name, jobTitle: author.role[lang] })),
+    isPartOf: { "@id": siteId },
+    publisher: { "@id": publisherId },
+    ...(page.sources.length > 0 && { citation: page.sources.map((source) => ({ "@type": "CreativeWork", name: source.label, url: source.url })) }),
+  };
+}
+
 /** Índice de calculadoras, con una entrada por página. */
-export function calculatorIndexJsonLd(index: Pick<Guide, "title" | "description">, pages: readonly CalculatorPage[], updated: string, lang: Lang = "es") {
-  const url = `${site.url}${routes.calculators.index}`;
+export const calculatorIndexJsonLd = (index: Pick<Guide, "title" | "description">, pages: readonly CalculatorPage[], updated: string, lang: Lang = "es") =>
+  collectionJsonLd({ ...index, path: routes.calculators.index, updated }, pages, lang);
+
+/** Índice de páginas públicas, con una entrada por página. */
+export function collectionJsonLd(index: Pick<Guide, "title" | "description" | "path" | "updated">, pages: readonly Pick<Guide, "label" | "path">[], lang: Lang = "es") {
+  const url = `${site.url}${index.path}`;
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -155,7 +182,7 @@ export function calculatorIndexJsonLd(index: Pick<Guide, "title" | "description"
     name: index.title,
     description: index.description,
     inLanguage: LOCALES[lang],
-    dateModified: updated,
+    dateModified: index.updated,
     isPartOf: { "@id": siteId },
     publisher: { "@id": publisherId },
     mainEntity: {

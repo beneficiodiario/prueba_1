@@ -158,6 +158,20 @@ export const routes = {
     form721: "/calculadoras/modelo-721",
     fifo: "/calculadoras/ganancias-fifo",
   },
+  /** Entidades cuyo extracto reconoce el importador (contenido en `marketing/banks.ts`). Cada una cuelga del índice. */
+  banks: "/bancos",
+  /** Formas de llevar las cuentas, comparadas (contenido en `marketing/comparisons.ts`). */
+  comparisons: {
+    index: "/comparativas",
+    spreadsheet: "/comparativas/hoja-de-calculo-o-aplicacion",
+    connection: "/comparativas/conectar-el-banco-o-importar-el-extracto",
+    manual: "/comparativas/apuntar-a-mano-o-importar",
+  },
+  /** Guías de los modelos informativos (contenido en `marketing/tax-guides.ts`). */
+  taxGuides: {
+    form720: "/modelo-720",
+    form721: "/modelo-721",
+  },
   legal: {
     privacy: "/legal/privacidad",
     terms: "/legal/terminos",
