@@ -48,6 +48,9 @@ export interface RecurringViewProps {
   today: ISODate;
 }
 
+/** Con menos días que estos, lo próximo se resalta. */
+const SOON_DAYS = 5;
+
 const draftOf = ({ name, kind, amountCents, currency, frequency, chargeDay, nextDate, categoryId, accountId }: Suggestion): RecurringDraft => ({
   name, kind, amountCents, currency, frequency, chargeDay, startDate: nextDate, categoryId, accountId,
 });
@@ -190,11 +193,13 @@ function RecurringRow({ row, category, today, onEdit, onCharge }: { row: Recurri
   const next = nextCharge(row, today);
   const overdue = overdueCharges(row, today);
   const left = remainingPayments(row, today);
-  const total = income ? null : remainingTotal(row, today);
+  // En pausa o terminado, sin saldo que enseñar, un «0,00 €» solo confunde.
+  const total = income || (row.pendingCents === null && !next) ? null : remainingTotal(row, today);
   const count = row.endDate ? totalPayments(row) : null;
   const progress = count && left !== null && Number.isFinite(left) ? 1 - Math.min(1, left / count) : null;
   const nextSplit = next && row.annualRate ? splitCharge(row, dueAmount(row)) : null;
   const date = (iso: ISODate) => formatDate(iso, "medium", locale);
+  const label = recurringKind(row.kind).label[lang];
 
   return (
     <Card padding="none" className="overflow-hidden">
@@ -203,7 +208,7 @@ function RecurringRow({ row, category, today, onEdit, onCharge }: { row: Recurri
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="min-w-0 break-words text-base font-semibold leading-snug text-fg">{row.name}</span>
-            <Badge size="sm">{recurringKind(row.kind).label[lang]}</Badge>
+            {label.toLowerCase() !== row.name.trim().toLowerCase() && <Badge size="sm">{label}</Badge>}
             {row.mode === "auto" && (
               <Badge size="sm" tone="brand" icon={<Zap />}>
                 {t("Automático", "Automatic")}
@@ -219,7 +224,7 @@ function RecurringRow({ row, category, today, onEdit, onCharge }: { row: Recurri
               t(`En pausa desde el ${date(row.pausedOn)}`, `Paused since ${date(row.pausedOn)}`)
             ) : next ? (
               <>
-                {income ? t("Próximo cobro", "Next due in") : t("Próximo cargo", "Next payment")}: <span className={daysBetween(today, next) <= 5 ? "font-semibold text-warning-fg" : undefined}>{date(next)}</span>
+                {income ? t("Próximo cobro", "Next income") : t("Próximo cargo", "Next payment")}: <span className={daysBetween(today, next) <= SOON_DAYS ? "font-semibold text-warning-fg" : undefined}>{date(next)}</span>
               </>
             ) : (
               t("Sin nada por venir", "Nothing left to come")
@@ -240,7 +245,7 @@ function RecurringRow({ row, category, today, onEdit, onCharge }: { row: Recurri
         </span>
       </button>
 
-      {(progress !== null || total !== null || next || row.pausedOn) && (
+      {(total !== null || next || row.pausedOn) && (
         <div className="flex flex-col gap-3 border-t border-line px-4 pb-4 pt-3 sm:px-5">
           {progress !== null && <ProgressBar value={progress} size="sm" ariaLabel={t(`${row.name}: lo que va hecho`, `${row.name}: done so far`)} />}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -265,6 +270,7 @@ function RecurringRow({ row, category, today, onEdit, onCharge }: { row: Recurri
                 <NextButton
                   row={row}
                   automatic={isAutomatic(row, next)}
+                  soon={daysBetween(today, next) <= SOON_DAYS}
                   onClick={() => onCharge({ recurringId: row.id, name: row.name, flow: income ? "income" : "expense", date: next, amountCents: dueAmount(row), currency: row.currency, status: "open" })}
                 />
               )
@@ -276,7 +282,7 @@ function RecurringRow({ row, category, today, onEdit, onCharge }: { row: Recurri
   );
 }
 
-function NextButton({ row, automatic, onClick }: { row: RecurringExpense; automatic: boolean; onClick: () => void }) {
+function NextButton({ row, automatic, soon, onClick }: { row: RecurringExpense; automatic: boolean; soon: boolean; onClick: () => void }) {
   const { t } = useI18n();
   // El que se apunta solo no pide nada: el botón es para cambiarlo o saltárselo antes.
   if (automatic) {
@@ -287,7 +293,7 @@ function NextButton({ row, automatic, onClick }: { row: RecurringExpense; automa
     );
   }
   return (
-    <Button size="sm" variant="soft" leftIcon={<Check />} onClick={onClick} className="ml-auto">
+    <Button size="sm" variant={soon ? "soft" : "ghost"} leftIcon={<Check />} onClick={onClick} className="ml-auto">
       {isIncome(row) ? t("Apuntar cobro", "Record income") : t("Apuntar cargo", "Record payment")}
     </Button>
   );

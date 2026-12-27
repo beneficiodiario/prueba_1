@@ -17,17 +17,17 @@ const LOOKS = {
 export interface EventRowProps {
   event: AgendaEvent;
   accountName?: string;
-  /** Añade la fecha: para listas que no se agrupan por día. */
-  showDate?: boolean;
+  /** En la lista de lo que está por confirmar: lleva la fecha, y el estado ya lo dice el título. */
+  inPendingList?: boolean;
   onSelect: (event: AgendaEvent) => void;
 }
 
-export function EventRow({ event, accountName, showDate = false, onSelect }: EventRowProps) {
+export function EventRow({ event, accountName, inPendingList = false, onSelect }: EventRowProps) {
   const { t, locale } = useI18n();
   const { icon, color } = LOOKS[event.kind];
   const skipped = event.status === "skipped";
   const statusText = { planned: null, pending: null, done: t("Apuntado", "Recorded"), skipped: t("Saltado", "Skipped") }[event.status];
-  const subtitle = [showDate ? formatDate(event.date, "medium", locale) : null, statusText, accountName].filter(Boolean).join(" · ");
+  const subtitle = [inPendingList ? formatDate(event.date, "medium", locale) : null, statusText, accountName].filter(Boolean).join(" · ");
 
   return (
     <ListRow
@@ -44,7 +44,7 @@ export function EventRow({ event, accountName, showDate = false, onSelect }: Eve
               {formatMoney(event.amountCents, event.currency, { locale })}
             </span>
           )}
-          {event.status === "pending" && (
+          {event.status === "pending" && !inPendingList && (
             <Badge size="sm" tone="warning">
               {t("Por confirmar", "To confirm")}
             </Badge>

@@ -50,7 +50,7 @@ export function AgendaView({ agenda, month, minMonth, maxMonth, mode, accountNam
     if (event.charge) setCharge({ open: true, ref: event.charge });
   };
   const nameOf = (event: AgendaEvent) => (event.accountId ? accountNames[event.accountId] : undefined);
-  const row = (event: AgendaEvent, showDate = false) => <EventRow key={event.id} event={event} accountName={nameOf(event)} showDate={showDate} onSelect={select} />;
+  const row = (event: AgendaEvent, inPendingList = false) => <EventRow key={event.id} event={event} accountName={nameOf(event)} inPendingList={inPendingList} onSelect={select} />;
   const monthName = formatMonthLabel(month, locale);
 
   return (
@@ -97,7 +97,11 @@ export function AgendaView({ agenda, month, minMonth, maxMonth, mode, accountNam
 
       <div aria-busy={isPending} className={cn("mt-5 flex flex-col gap-6 transition-opacity duration-150 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8", isPending && "opacity-60")}>
         <div className="flex min-w-0 flex-col gap-6">
-          {isCurrent && agenda.pending.length > 0 && <ListGroup label={t("Por confirmar", "To confirm")}>{agenda.pending.map((e) => row(e, true))}</ListGroup>}
+          {isCurrent && agenda.pending.length > 0 && (
+            <section aria-label={t("Por confirmar", "To confirm")}>
+              <ListGroup label={t("Por confirmar", "To confirm")}>{agenda.pending.map((e) => row(e, true))}</ListGroup>
+            </section>
+          )}
           {mode === "mes" ? (
             <MonthPanel key={month} agenda={agenda} month={month} today={today} row={row} />
           ) : (
@@ -119,7 +123,7 @@ export function AgendaView({ agenda, month, minMonth, maxMonth, mode, accountNam
             <Stat label={t("Sale", "Going out")} value={formatMoney(agenda.totals.expenseCents, currency, { locale })} tone="text-fg" />
           </dl>
           <p className="-mt-1 px-1 text-xs text-fg-subtle">
-            {t(`Lo recurrente de ${monthName}, apuntado o por venir.`, `Recurring items in ${monthName}, recorded or still to come.`)}
+            {t(`Lo que hay en la agenda de ${monthName}, apuntado o por venir.`, `What’s in the calendar for ${monthName}, recorded or still to come.`)}
             {agenda.totals.approximate && ` ${t("Falta algún tipo de cambio: es aproximado.", "An exchange rate is missing, so it’s approximate.")}`}
           </p>
           <Forecast agenda={agenda} today={today} />
@@ -162,7 +166,7 @@ function DayList({ events, nothing, isCurrent, monthName, today, row }: { events
   const days = (list: AgendaEvent[]) =>
     [...groupByDay(list)].map(([date, items]) => (
       <ListGroup key={date} label={<span className="inline-block first-letter:uppercase">{formatRelativeDay(date, today, locale)}</span>}>
-        {items.map(row)}
+        {items.map((e) => row(e))}
       </ListGroup>
     ));
   if (!isCurrent) return <div className="flex flex-col gap-4">{days(events)}</div>;
@@ -201,7 +205,7 @@ function MonthPanel({ agenda, month, today, row }: { agenda: Agenda; month: stri
       </Card>
       <section aria-live="polite">
         {events.length > 0 ? (
-          <ListGroup label={<span className="inline-block first-letter:uppercase">{formatDate(selected, "long", locale)}</span>}>{events.map(row)}</ListGroup>
+          <ListGroup label={<span className="inline-block first-letter:uppercase">{formatDate(selected, "long", locale)}</span>}>{events.map((e) => row(e))}</ListGroup>
         ) : (
           <p className="px-1 text-sm text-fg-muted">{t(`Nada el ${formatDate(selected, "long", locale)}.`, `Nothing on ${formatDate(selected, "long", locale)}.`)}</p>
         )}

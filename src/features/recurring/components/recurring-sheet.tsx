@@ -7,6 +7,7 @@ import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, ConfirmDialog, Field, Input, Label, Select, SegmentedControl, Sheet, Textarea, toast } from "@/components/ui";
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
+import { capitalize } from "@/features/transactions/period";
 import { cn } from "@/lib/cn";
 import type { RecurringExpense, RecurringFrequency, RecurringKind, TransactionKind } from "@/lib/db/schema";
 import { categoryName, type Category } from "@/lib/categories";
@@ -230,10 +231,10 @@ export function RecurringSheet({ open, row, current, draft, categories, accounts
               >
                 {PRESETS.map((p) => (
                   <option key={presetKey(p)} value={presetKey(p)}>
-                    {everyLabel(p, t)}
+                    {capitalize(everyLabel(p, t))}
                   </option>
                 ))}
-                <option value={CUSTOM}>{t("otra frecuencia…", "another interval…")}</option>
+                <option value={CUSTOM}>{t("Otra frecuencia…", "Another interval…")}</option>
               </Select>
             </Field>
             {custom && <CustomFrequency value={frequency} onChange={setFrequency} error={errors["frequency.every"] ?? errors.frequency} />}
@@ -409,7 +410,7 @@ function History({ row, locale }: { row: RecurringExpense; locale: string }) {
             <span className="min-w-0 flex-1 text-sm">
               <span className="font-medium text-fg">{formatDate(e.date, "medium", locale)}</span>{" "}
               <span className="text-fg-muted">
-                {e.status === "skipped" ? t("· saltado", "· skipped") : `· ${formatMoney(e.amountCents ?? chargeAmount(row), row.currency, { locale })}${e.auto ? t(" · solo", " · automatic") : ""}`}
+                {e.status === "skipped" ? t("· saltado", "· skipped") : `· ${formatMoney(e.amountCents ?? chargeAmount(row), row.currency, { locale })}${e.auto ? t(" · automático", " · automatic") : ""}`}
               </span>
             </span>
             <Button

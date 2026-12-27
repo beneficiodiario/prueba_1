@@ -12,7 +12,7 @@ async function addRecurring(page: Page, { name, amount, income = false, auto = f
   const form = page.getByRole("dialog");
   if (income) await form.getByRole("radio", { name: "Ingreso" }).click();
   await form.getByLabel("Nombre").fill(name);
-  await form.getByLabel("Se repite").selectOption({ label: "cada semana" });
+  await form.getByLabel("Se repite").selectOption({ label: "Cada semana" });
   await form.getByLabel("Importe de cada vez").fill(amount);
   await expect(form.getByLabel("Primera vez")).toHaveValue(today());
   await expect(form.getByText(/^Próximas:/)).toBeVisible();
@@ -77,13 +77,14 @@ test("un recurrente se apunta solo, otro se confirma, se deshace y se salta, y l
   // Deshacer lo deja otra vez pendiente, y saltarlo no mueve dinero.
   await classes.filter({ hasText: "Apuntado" }).click();
   await page.getByRole("dialog", { name: "Clases" }).getByRole("button", { name: "Deshacer" }).click();
-  await expect(classes.filter({ hasText: "Por confirmar" })).toBeVisible();
+  const pending = main.getByRole("region", { name: "Por confirmar" }).getByRole("button", { name: /Clases/ });
+  await expect(pending).toBeVisible();
   await expect(forecast).toContainText(/Hoy: 980,00/);
-  await classes.filter({ hasText: "Por confirmar" }).click();
+  await pending.click();
   await sheet.getByRole("button", { name: "Saltar esta vez" }).click();
   await expect(sheet).toBeHidden();
   await expect(classes.filter({ hasText: "Saltado" })).toBeVisible();
-  await expect(classes.filter({ hasText: "Por confirmar" })).toHaveCount(0);
+  await expect(pending).toHaveCount(0);
 
   await page.goto("/app/movimientos");
   await expect(main.getByRole("button", { name: /Piscina/ })).toHaveCount(1);
