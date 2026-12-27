@@ -96,13 +96,13 @@ describe("páginas de funciones", () => {
     }
   });
 
-  it("explican la importación de CSV sin prometer conexión con el banco, PDF, Excel ni Norma 43", () => {
+  it("explican la importación de extractos sin prometer conexión con el banco, Norma 43 ni documentos escaneados", () => {
     for (const lang of ["es", "en"] as const) {
       const text = JSON.stringify(guidesFor(lang)[0]);
-      expect(text).toMatch(lang === "es" ? /Importar CSV/ : /Import CSV/);
+      expect(text).toMatch(lang === "es" ? /pulsa Importar movimientos/ : /press Import transactions/);
       expect(text).toContain(MAX_IMPORT_ROWS.toLocaleString(lang === "es" ? "de" : "en"));
       expect(text).toMatch(lang === "es" ? /no se conecta a tu banco/ : /doesn't connect to your bank/);
-      expect(text).toMatch(lang === "es" ? /No lee extractos en PDF, Excel ni Norma 43/ : /doesn't read PDF, Excel or Norma 43/);
+      expect(text).toMatch(lang === "es" ? /No lee Norma 43 ni documentos escaneados/ : /doesn't read Norma 43 files or scanned documents/);
       expect(text).not.toMatch(/ni lee archivos CSV|or read CSV files/);
     }
   });
