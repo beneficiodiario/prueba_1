@@ -148,6 +148,8 @@ export function CookieConsent({ withAds = false }: { withAds?: boolean }) {
 
   // El aviso es informativo (solo hay cookies necesarias): se muestra en las páginas
   // públicas —por las que se pasa siempre antes de entrar— y no tapa la app en uso.
+  // En móvil es una sola fila, para no tapar los botones de entrar y crear cuenta: el detalle está en
+  // la política y las preferencias, en el pie.
   const inPrivateZone = pathname === routes.app || pathname.startsWith(`${routes.app}/`);
   const showNotice = ready && consent === null && !prefsOpen && !inPrivateZone && !withAds;
 
@@ -163,24 +165,26 @@ export function CookieConsent({ withAds = false }: { withAds?: boolean }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16, transition: { duration: 0.2 } }}
             transition={{ duration: 0.5, delay: reduced ? 0 : 0.8, ease: EXPO }}
-            className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+12px)] z-[45] rounded-blob p-4 shadow-e4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[400px] sm:p-5"
+            className="glass fixed inset-x-3 bottom-[calc(var(--safe-bottom)+8px)] z-[45] flex items-center gap-3 rounded-card py-2 pl-4 pr-2 shadow-e4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:block sm:w-[400px] sm:rounded-blob sm:p-5"
           >
-            <div className="flex items-start gap-3">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
               <span
                 aria-hidden
-                className="squircle inline-flex size-10 shrink-0 items-center justify-center bg-brand-500/14 text-brand-fg"
+                className="squircle hidden size-10 shrink-0 items-center justify-center bg-brand-500/14 text-brand-fg sm:inline-flex"
               >
                 <Cookie className="size-5" strokeWidth={2.1} />
               </span>
               <div className="min-w-0">
-                <h2 id={noticeTitleId} className="font-display text-base font-bold leading-snug text-fg">
+                <h2 id={noticeTitleId} className="font-display text-sm font-bold leading-snug text-fg sm:text-base">
                   {t("Solo cookies necesarias", "Only necessary cookies")}
                 </h2>
-                <p className="mt-1 text-sm leading-relaxed text-fg-muted">
-                  {t(
-                    "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Dentro de la app no hay cookies de publicidad ni analítica de terceros.",
-                    "We only use the ones needed to keep you signed in and remember your settings, such as your language. There are no advertising cookies or third-party analytics inside the app.",
-                  )}{" "}
+                <p className="text-sm leading-relaxed text-fg-muted sm:mt-1">
+                  <span className="hidden sm:inline">
+                    {t(
+                      "Usamos únicamente las imprescindibles para mantener tu sesión iniciada y recordar tus ajustes, como el idioma. Dentro de la app no hay cookies de publicidad ni analítica de terceros.",
+                      "We only use the ones needed to keep you signed in and remember your settings, such as your language. There are no advertising cookies or third-party analytics inside the app.",
+                    )}{" "}
+                  </span>
                   <Link
                     href={routes.legal.cookies}
                     className="font-medium text-brand-fg underline decoration-brand-500/40 underline-offset-2 hover:decoration-brand-500"
@@ -190,8 +194,8 @@ export function CookieConsent({ withAds = false }: { withAds?: boolean }) {
                 </p>
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button variant="secondary" size="sm" onClick={openPrefs}>
+            <div className="shrink-0 sm:mt-4 sm:grid sm:grid-cols-2 sm:gap-2">
+              <Button variant="secondary" size="sm" className="max-sm:hidden" onClick={openPrefs}>
                 {t("Configurar", "Manage")}
               </Button>
               <Button variant="secondary" size="sm" onClick={() => save(false)}>
