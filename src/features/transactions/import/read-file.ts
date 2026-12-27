@@ -17,7 +17,7 @@ export interface ReaderRequest {
   kind: FileKind;
 }
 
-export type ReaderReply = { tables: NamedTable[] } | { problem: FileProblem };
+export type ReaderReply<T extends object = { tables: NamedTable[] }> = T | { problem: FileProblem };
 
 /** Lanza `FileError` con el motivo si no se puede leer. */
 export async function readFile(file: File): Promise<ReadFile> {
@@ -26,7 +26,11 @@ export async function readFile(file: File): Promise<ReadFile> {
   const problem = sizeProblem(bytes);
   if (problem) throw new FileError(problem);
   const kind = fileKind(bytes);
-  if (kind !== "csv") return { source: kind === "pdf" ? "pdf" : "sheet", tables: await readInWorker({ bytes, kind }) };
+  if (kind !== "csv") {
+    const worker = new Worker(new URL("./reader.worker.ts", import.meta.url), { type: "module" });
+    const { tables } = await runReader<{ tables: NamedTable[] }>(worker, { bytes, kind });
+    return { source: kind === "pdf" ? "pdf" : "sheet", tables };
+  }
   const read = readCsv(decodeCsv(bytes).text);
   if (!read) throw new FileError("no-movements");
   return { source: "csv", tables: [{ ...read, name: null }] };
@@ -37,9 +41,8 @@ export async function readFile(file: File): Promise<ReadFile> {
  * atascar la lectura, se corta el hilo entero y su memoria con él. La respuesta llega por un canal
  * propio porque pdf.js, al cargarse dentro de un hilo, manda sus mensajes por el común.
  */
-function readInWorker(request: ReaderRequest): Promise<NamedTable[]> {
+export function runReader<T extends object>(worker: Worker, request: ReaderRequest): Promise<T> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./reader.worker.ts", import.meta.url), { type: "module" });
     const { port1: answer, port2: port } = new MessageChannel();
     const fail = (problem: FileProblem) => {
       stop();
@@ -51,10 +54,10 @@ function readInWorker(request: ReaderRequest): Promise<NamedTable[]> {
       answer.close();
       worker.terminate();
     };
-    answer.onmessage = ({ data }: MessageEvent<ReaderReply>) => {
+    answer.onmessage = ({ data }: MessageEvent<ReaderReply<T>>) => {
       if ("problem" in data) return fail(data.problem);
       stop();
-      resolve(data.tables);
+      resolve(data);
     };
     worker.onerror = () => fail("no-reader");
     worker.postMessage(request, [request.bytes.buffer, port]);

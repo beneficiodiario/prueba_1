@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/server/i18n";
 import { PageHeader } from "@/components/ui";
+import { ConnectionsSettingsSection } from "@/features/connections/components/connections-settings-section";
 import { getSecurityOverview } from "@/features/settings/account-data";
 import { isAiOcrAvailable } from "@/features/settings/ai";
 import { NotificationsSection } from "@/features/notifications/components/notifications-section";
@@ -46,6 +47,7 @@ export default async function SettingsPage() {
         <PlanSection plan={access.plan} until={access.until} onSale={plansOnSale()} from="ajustes" />
         <PreferencesSection baseCurrency={settings.baseCurrency} />
         <RulesSettingsSection />
+        <ConnectionsSettingsSection />
         {push && (
           <NotificationsSection
             channels={pushChannels()}

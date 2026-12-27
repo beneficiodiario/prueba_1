@@ -209,11 +209,15 @@ export async function deletePayment(userId: string, id: string): Promise<{ asset
 const removalOps = (userId: string, payments: readonly DividendPayment[]): KVOp[] =>
   payments.flatMap((p) => [tables.dividends.deleteOp(userId, p.id), ...(p.transactionId ? [tables.transactions.deleteOp(userId, p.transactionId)] : [])]);
 
-/** Hace `ops` (el borrado de un activo) y quita a la vez sus cobros y sus ingresos. Dentro del cerrojo de inversiones. */
-export async function removeWithPayments(userId: string, assetId: string, ops: KVOp[]): Promise<void> {
-  const payments = (await tables.dividends.all(userId)).filter((p) => p.assetId === assetId);
+/** Hace `ops` y quita a la vez esos cobros y sus ingresos. Dentro del cerrojo de inversiones. */
+export async function removePayments(userId: string, payments: readonly DividendPayment[], ops: KVOp[]): Promise<void> {
   const write = () => kv.atomic([...ops, ...removalOps(userId, payments)]);
   await (payments.some((p) => p.transactionId) ? withUserLock(userId, MOVEMENTS_LOCK_SCOPE, write) : write());
+}
+
+/** Hace `ops` (el borrado de un activo) y quita a la vez sus cobros y sus ingresos. Dentro del cerrojo de inversiones. */
+export async function removeWithPayments(userId: string, assetId: string, ops: KVOp[]): Promise<void> {
+  await removePayments(userId, (await tables.dividends.all(userId)).filter((p) => p.assetId === assetId), ops);
 }
 
 // ───────────────────────── Lectura ─────────────────────────

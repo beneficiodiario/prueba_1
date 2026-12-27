@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { kv, setupTestDb } from "@/test/db";
 
-const { runDailyNotifications, runPlanTasks, runRecurringTasks, pushEnabled } = vi.hoisted(() => ({
+const { runConnectionTasks, runDailyNotifications, runPlanTasks, runRecurringTasks, pushEnabled } = vi.hoisted(() => ({
+  runConnectionTasks: vi.fn(),
   runDailyNotifications: vi.fn(),
   runPlanTasks: vi.fn(),
   runRecurringTasks: vi.fn(),
   pushEnabled: vi.fn(),
 }));
+vi.mock("@/features/connections/server/daily", () => ({ runConnectionTasks }));
 vi.mock("@/features/notifications/daily", () => ({ runDailyNotifications }));
 vi.mock("@/features/investor/daily", () => ({ runPlanTasks }));
 vi.mock("@/features/recurring/daily", () => ({ runRecurringTasks }));
@@ -22,6 +24,7 @@ beforeEach(async () => {
   vi.stubEnv("CRON_SECRET", SECRET);
   vi.spyOn(console, "info").mockImplementation(() => undefined);
   pushEnabled.mockReturnValue(true);
+  runConnectionTasks.mockReset().mockResolvedValue(null);
   runPlanTasks.mockReset().mockResolvedValue({ investors: 0, ending: 0, pending: 0 });
   runRecurringTasks.mockReset().mockResolvedValue({ users: 0, posted: 0, pending: 0 });
   runDailyNotifications.mockReset().mockResolvedValue({ users: 1, sent: 1, failed: 0, pending: 0 });
@@ -49,7 +52,7 @@ describe("GET /api/cron/avisos", () => {
     expect(runRecurringTasks).not.toHaveBeenCalled();
     await kv.del("lock:push-daily");
     pushEnabled.mockReturnValue(false);
-    expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ skipped: "sin claves", recurring: { users: 0, posted: 0, pending: 0 }, plans: { investors: 0, ending: 0, pending: 0 } });
+    expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ skipped: "sin claves", recurring: { users: 0, posted: 0, pending: 0 }, plans: { investors: 0, ending: 0, pending: 0 }, connections: null });
     expect(runDailyNotifications).not.toHaveBeenCalled();
   });
 
@@ -78,5 +81,11 @@ describe("GET /api/cron/avisos", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     runPlanTasks.mockRejectedValueOnce(new Error("caído"));
     expect(await (await call(`Bearer ${SECRET}`)).json()).toMatchObject({ sent: 1, plans: null });
+  });
+
+  it("si fallan las conexiones con brókers, también", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    runConnectionTasks.mockRejectedValueOnce(new Error("caído"));
+    expect(await (await call(`Bearer ${SECRET}`)).json()).toMatchObject({ sent: 1, connections: null });
   });
 });

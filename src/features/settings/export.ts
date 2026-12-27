@@ -40,6 +40,7 @@ import { categoryName, findCategory, mergeCategories, paymentMethodName } from "
 import { translator, type Lang } from "@/lib/i18n";
 import { fromCents, minorUnitDigits } from "@/lib/money";
 import { permissionOf } from "@/features/accounts/permissions";
+import type { BrokerImportExport, ConnectionExport } from "@/features/connections/export";
 import { exportDaily } from "@/features/daily/export";
 import { exportGoal } from "@/features/goals/export";
 import type { ProfileExport } from "@/features/profile/server/lifecycle";
@@ -93,6 +94,9 @@ export interface ExportSource {
   investmentOps: InvestmentOp[];
   /** Dividendos e intereses cobrados. */
   dividends?: DividendPayment[];
+  /** Conexiones con brókers, sin sus claves, y la última importación de uno de sus archivos. */
+  connections?: ConnectionExport[];
+  lastBrokerImport?: BrokerImportExport | null;
   wallets: Wallet[];
   walletBalances: WalletBalance[];
   /** Herramientas (opcionales: las exportaciones antiguas de los tests no las traen). */
@@ -308,6 +312,8 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
         createdAt: iso(o.createdAt),
       })),
       income: (source.dividends ?? []).map(exportToolRow),
+      connections: source.connections ?? [],
+      lastBrokerImport: source.lastBrokerImport ?? null,
     },
     wallets: source.wallets.map((w) => ({
       id: w.id,
