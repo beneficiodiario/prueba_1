@@ -1,12 +1,12 @@
 import "server-only";
 import { z } from "zod";
 import { invertSeries } from "@/features/investments/calc";
+import { openingSide } from "@/features/investments/products";
 import { fxSeriesRef, getPortfolioSafe, getValueSeries, loadLedger, marketRangeFor, type Ledger } from "@/features/investments/service";
-import { ASSET_KINDS } from "@/features/investments/types";
 import { newId, tables, withUserLock } from "@/lib/db";
-import type { Asset, AssetKind, InvestorSettings, PriceAlert } from "@/lib/db/schema";
+import type { Asset, AssetKind, DividendPayment, InvestorSettings, PriceAlert } from "@/lib/db/schema";
 import { addDays, todayISO, type ISODate } from "@/lib/dates";
-import { toCents } from "@/lib/money";
+import { fromCents, toCents } from "@/lib/money";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { getHistoricalPrice, getMarketData, getQuotes, type AssetRef, type MarketData, type PricePoint, type SeriesRange } from "@/server/market";
@@ -17,7 +17,7 @@ import { simulateBenchmark, type Benchmark, type Flow } from "./benchmark";
 import { expectedDividends, receivedDividends, sumBase, unitsAt, type DividendEntry } from "./dividends";
 import { checkRebuy, runFifo, type FifoSale, type RebuyCheck } from "./fifo";
 import { model721Period, model721Status, type Model721Period, type Model721Status } from "./model721";
-import { rebalance, targetsTotal, type Rebalance } from "./rebalance";
+import { REBALANCE_KINDS, rebalance, targetsTotal, type Rebalance } from "./rebalance";
 import { readInvestorSettings, updateInvestorSettings } from "./settings";
 
 /** Datos de las herramientas de Investor. Cada función lee solo lo de su `userId`; quién puede llamarlas se comprueba en `access.ts`. */
@@ -54,8 +54,11 @@ function dividendRequests(assets: Asset[], base: string, range: SeriesRange) {
   };
 }
 
-/** Dividendos de cada valor, al cambio de cada día. `unknown`: los valores de los que no hay respuesta. */
-function readDividends(ledger: Ledger, range: SeriesRange, today: ISODate) {
+/**
+ * Dividendos de cada valor, al cambio de cada día. `unknown`: los valores de los que no hay respuesta.
+ * `payments`: lo que ya se ha apuntado como cobrado, que se descuenta de lo previsto.
+ */
+function readDividends(ledger: Ledger, range: SeriesRange, today: ISODate, payments: readonly DividendPayment[] = []) {
   const base = ledger.baseCurrency;
   const known: { asset: Asset; received: DividendEntry[]; expected: DividendEntry[] }[] = [];
   const unknown: Asset[] = [];
@@ -75,7 +78,7 @@ function readDividends(ledger: Ledger, range: SeriesRange, today: ISODate) {
     known.push({
       asset,
       received: receivedDividends(ops, history.events, today).map(complete),
-      expected: expectedDividends(ops, history.events, today).map(complete),
+      expected: expectedDividends(ops, history.events, today, payments.filter((p) => p.assetId === asset.id && p.type === "dividend").map((p) => p.date)).map(complete),
     });
   }
   return { known, unknown };
@@ -91,7 +94,7 @@ export interface BenchmarkView {
   points: { date: ISODate; portfolioCents: number; benchmarkCents: number }[];
   /** Dinero puesto menos dinero sacado en el periodo, contando lo que valía al empezar. */
   netContributedCents: number;
-  /** Dividendos brutos cobrados en el periodo: salen de la cartera y, para comparar lo mismo, también del índice. */
+  /** Dividendos e intereses brutos cobrados en el periodo: salen de la cartera y, para comparar lo mismo, también del índice. */
   dividendsCents: number;
   /** De algún valor no sabemos si ha pagado dividendos. */
   dividendsMissing: boolean;
@@ -109,10 +112,13 @@ export async function getBenchmarkView(userId: string, baseCurrency: string, ben
   const marketRange = rangeSince(start);
   // Con más de cinco años, la serie normal es semanal: aquí hace falta el precio del día de cada aportación.
   const exact = marketRange === "MAX" ? "DAILY" : marketRange;
-  const ledger = await loadLedger(userId, base, (assets) => {
-    const wanted = benchmark.priceOnly ? { dividends: [], series: [] } : dividendRequests(assets, base, marketRange);
-    return { ...wanted, series: [{ ref: benchmark.ref, range: exact }, ...fxSeriesRequests(benchmark.currency, base, exact), ...wanted.series] };
-  });
+  const [ledger, payments] = await Promise.all([
+    loadLedger(userId, base, (assets) => {
+      const wanted = benchmark.priceOnly ? { dividends: [], series: [] } : dividendRequests(assets, base, marketRange);
+      return { ...wanted, series: [{ ref: benchmark.ref, range: exact }, ...fxSeriesRequests(benchmark.currency, base, exact), ...wanted.series] };
+    }),
+    benchmark.priceOnly ? [] : tables.dividends.all(userId),
+  ]);
   const index = ledger.market.series[seriesKey(benchmark.ref, exact)];
   const fx = fxPoints(ledger.market, benchmark.currency, base, exact);
   if (!index || index.currency !== benchmark.currency || fx === null) return "sin-datos";
@@ -129,7 +135,10 @@ export async function getBenchmarkView(userId: string, baseCurrency: string, ben
   // El precio del índice lleva dentro sus dividendos y el de las acciones no: los cobrados cuentan como dinero
   // que sale, igual en los dos lados. Si se reinvirtieron, vuelven a entrar con esa compra.
   const { known, unknown } = benchmark.priceOnly ? { known: [], unknown: [] } : readDividends(ledger, marketRange, todayISO());
-  const dividends: Flow[] = known.flatMap((d) => d.received).flatMap((d) => (d.date > start && d.baseCents !== null ? [{ date: d.date, cents: -d.baseCents }] : []));
+  // De un depósito o un préstamo solo se sabe lo que se ha apuntado. Los demás ya salen de la fuente de precios.
+  const fromMarket = new Set(known.map((d) => d.asset.id));
+  const recorded = payments.filter((p) => !fromMarket.has(p.assetId)).map((p) => ({ date: p.date, baseCents: paymentIn(p, base) }));
+  const dividends: Flow[] = [...known.flatMap((d) => d.received), ...recorded].flatMap((d) => (d.date > start && d.baseCents !== null ? [{ date: d.date, cents: -d.baseCents }] : []));
   const result = simulateBenchmark(series.points.map((p) => p.date), initialCents, [...inPeriod, ...dividends], prices, base);
   if (!result) return "sin-datos";
   return {
@@ -141,6 +150,12 @@ export async function getBenchmarkView(userId: string, baseCurrency: string, ben
     exhaustedOn: result.exhaustedOn,
     stale: series.stale || index.stale,
   };
+}
+
+/** Bruto de un cobro en la moneda pedida, o null si se apuntó con otra moneda base. */
+function paymentIn(p: DividendPayment, base: string): number | null {
+  if (p.currency === base) return p.grossCents;
+  return p.baseCurrency === base ? toCents(fromCents(p.grossCents, p.currency) * p.baseRate, base) : null;
 }
 
 // ───────────────────────── Dividendos ─────────────────────────
@@ -172,12 +187,15 @@ export async function getDividendsView(userId: string, baseCurrency: string): Pr
   const base = baseCurrency.toUpperCase();
   const today = todayISO();
   let range: SeriesRange = "1Y";
-  const ledger = await loadLedger(userId, base, (assets, first) => {
-    range = rangeSince(first ?? today);
-    return dividendRequests(assets, base, range);
-  });
+  const [ledger, payments] = await Promise.all([
+    loadLedger(userId, base, (assets, first) => {
+      range = rangeSince(first ?? today);
+      return dividendRequests(assets, base, range);
+    }),
+    tables.dividends.all(userId),
+  ]);
 
-  const { known, unknown } = readDividends(ledger, range, today);
+  const { known, unknown } = readDividends(ledger, range, today, payments);
   const assets: DividendsView["assets"] = {};
   for (const { asset, ...entries } of known) {
     if (entries.received.length + entries.expected.length > 0) assets[asset.id] = { name: asset.name, symbol: asset.symbol, kind: asset.kind, logoUrl: asset.logoUrl };
@@ -210,25 +228,29 @@ export interface RebalanceView {
   /** null mientras no se haya definido un objetivo. */
   result: Rebalance | null;
   stale: boolean;
+  /** Tiene opciones, que no cuentan aquí. */
+  hasOptions: boolean;
 }
 
 export async function getRebalanceView(userId: string, baseCurrency: string, settings?: InvestorSettings): Promise<RebalanceView> {
   const [portfolio, { targets, bandPoints }] = await Promise.all([getPortfolioSafe(userId, baseCurrency, { sparklines: false }), settings ?? readInvestorSettings(userId)]);
   const values: RebalanceView["values"] = {};
-  for (const p of portfolio.positions) if (p.valueCents > 0) values[p.kind] = (values[p.kind] ?? 0) + p.valueCents;
+  const counted = portfolio.positions.filter((p) => p.kind !== "option");
+  for (const p of counted) if (p.valueCents > 0) values[p.kind] = (values[p.kind] ?? 0) + p.valueCents;
   return {
     baseCurrency: portfolio.baseCurrency,
     settings: { targets, bandPoints },
     values,
     result: targets ? rebalance(values, targets, bandPoints) : null,
     // Lo ya vendido no pesa en el reparto: que falte su precio da igual.
-    stale: portfolio.positions.some((p) => p.units > 0 && p.stale),
+    stale: counted.some((p) => p.units > 0 && p.stale),
+    hasOptions: portfolio.positions.some((p) => p.kind === "option" && p.units !== 0),
   };
 }
 
 const targetsSchema = z.object({
   targets: z
-    .partialRecord(z.enum(ASSET_KINDS), z.number().int().min(0).max(100))
+    .partialRecord(z.enum(REBALANCE_KINDS), z.number().int().min(0).max(100))
     .refine((t) => targetsTotal(t) === 100, { error: () => tr("El reparto tiene que sumar 100 %.", "Your allocation has to add up to 100%.") }),
   bandPoints: z.number().int().min(1).max(25),
 });
@@ -385,6 +407,13 @@ export async function rearmAlert(userId: string, id: string): Promise<void> {
 /** Hacienda pide los importes en euros, sea cual sea la moneda de la app. */
 const TAX_CURRENCY = "EUR";
 
+/**
+ * Tipos que entran en el informe. Los demás tienen reglas propias que aquí no se aplican (un plan de pensiones
+ * se rescata como rendimiento del trabajo, un bono o un préstamo dan rendimientos del capital, una opción
+ * ejercida se suma a las acciones…): se dejan fuera y se dice.
+ */
+const TAX_KINDS: readonly AssetKind[] = ["crypto", "stock", "etf", "fund", "commodity", "custom"];
+
 export type TaxGroupId = "crypto" | "listed" | "other";
 const taxGroupOf = (kind: AssetKind): TaxGroupId => (kind === "crypto" ? "crypto" : kind === "stock" || kind === "etf" || kind === "fund" ? "listed" : "other");
 
@@ -413,6 +442,8 @@ export interface TaxReport {
   totals: TaxTotals;
   /** Ventas que hay que mirar a mano: recompras, unidades sin compra o cambios que faltan. */
   toReview: number;
+  /** Tipos con cierres ese año que no están en el informe. */
+  excluded: AssetKind[];
   /** El año aún no ha acabado. */
   provisional: boolean;
 }
@@ -432,7 +463,7 @@ function totalsOf(sales: readonly TaxSale[]): TaxTotals {
 export async function getTaxReport(userId: string, year: number): Promise<TaxReport> {
   const today = todayISO();
   const ledger = await loadLedger(userId, TAX_CURRENCY, undefined, { dayRates: true });
-  const sales = ledger.assets.flatMap((asset): TaxSale[] => {
+  const sales = ledger.assets.filter((asset) => TAX_KINDS.includes(asset.kind)).flatMap((asset): TaxSale[] => {
     const ops = ledger.ops.get(asset.id) ?? [];
     return runFifo(ops).sales.map((sale) => ({
       ...sale,
@@ -449,8 +480,10 @@ export async function getTaxReport(userId: string, year: number): Promise<TaxRep
     const own = ofYear.filter((s) => taxGroupOf(s.kind) === id);
     return own.length > 0 ? [{ id, totals: totalsOf(own), sales: own }] : [];
   });
+  const closedThatYear = (asset: Asset) => (ledger.ops.get(asset.id) ?? []).some((op) => op.side !== openingSide(asset.details) && op.date.startsWith(`${year}-`));
   return {
     year,
+    excluded: [...new Set(ledger.assets.filter((a) => !TAX_KINDS.includes(a.kind) && closedThatYear(a)).map((a) => a.kind))],
     years: [...new Set(sales.map((s) => Number(s.date.slice(0, 4))))].sort((a, b) => b - a),
     groups,
     totals: totalsOf(ofYear),
