@@ -27,7 +27,7 @@ vi.mock("@/server/market", async () => {
 
 const { addOperation, deleteAsset, deleteOperation, getAssetDetail } = await import("../service");
 const { addProduct } = await import("../products-service");
-const { addPayment, deletePayment, getIncomeSummary, listPayingAssets, listPayments, updatePayment } = await import("./service");
+const { MAX_PAYMENTS, addPayment, deletePayment, getIncomeSummary, listPayingAssets, listPayments, updatePayment } = await import("./service");
 const { deleteAccount, getAccountsOverview, saveAccount } = await import("@/features/accounts/service");
 const { deleteTransaction, updateTransaction } = await import("@/server/transactions");
 
@@ -97,6 +97,14 @@ describe("el ingreso en la cuenta", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ kind: "income", amountCents: 68_85, currency: "USD", accountId, date: "2026-05-04", categoryId: "rendimientos", merchant: "Apple" });
     expect((await getAccountsOverview(ana, "EUR")).accounts[0].balanceCents).toBe(68_85);
+  });
+
+  it("tiene un tope, y repetir el envío de uno ya guardado sigue valiendo", async () => {
+    const id = randomUUID();
+    const first = await add({}, id);
+    await tables.dividends.putMany(ana, Array.from({ length: MAX_PAYMENTS - 1 }, (_, i) => ({ ...first, id: `p${i}` })));
+    await expect(add()).rejects.toMatchObject({ status: 409 });
+    expect((await add({}, id)).id).toBe(id);
   });
 
   it("en una cuenta con otra moneda: lo que llegó, o el neto al cambio del día", async () => {

@@ -178,6 +178,26 @@ describe("archivos rotos o malintencionados", () => {
     expect(await problemOf(many)).toBe("too-heavy");
   });
 
+  it("ni con muchas entradas sin comprimir que apuntan a lo mismo y dicen ocupar cero", async () => {
+    const zip = zipSync({ "000.xml": new Uint8Array(1024 * 1024) }, { level: 0 });
+    const at = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const end = zip.length - 22;
+    const start = at(zip).getUint32(end + 16, true);
+    const entries = Array.from({ length: 100 }, (_, i) => {
+      const entry = zip.slice(start, end);
+      entry.set(text(String(i).padStart(3, "0")), 46);
+      at(entry).setUint32(24, 0, true);
+      return entry;
+    });
+    const tail = zip.slice(end);
+    at(tail).setUint16(8, entries.length, true);
+    at(tail).setUint16(10, entries.length, true);
+    at(tail).setUint32(12, entries.length * (end - start), true);
+    const bomb = new Uint8Array(await new Blob([zip.slice(0, start), ...entries, tail]).arrayBuffer());
+    expect(bomb.length).toBeLessThan(MAX_FILE_BYTES);
+    expect(await problemOf(bomb)).toBe("too-heavy");
+  });
+
   it("tampoco cuela si miente sobre lo que ocupa", async () => {
     const real = 70 * 1024 * 1024;
     const bomb = zipSync({ "[Content_Types].xml": new Uint8Array(10), "xl/worksheets/sheet1.xml": new Uint8Array(real) }, { level: 9 });

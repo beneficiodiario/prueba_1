@@ -42,7 +42,7 @@ import {
   type OpSide,
   type SeriesAssetInput,
 } from "./calc";
-import { paymentRemovalOps } from "./dividends/service";
+import { removeWithPayments } from "./dividends/service";
 import { isShort, openingSide } from "./products";
 import { baseCurrencyOf, cannotConvert, currencyCode, fee, getOwnedAsset, isoDate, locked, money, notFoundAsset, positive, toBaseCents } from "./store";
 import {
@@ -578,8 +578,7 @@ export async function deleteOperation(userId: string, opId: string): Promise<{ a
       await tables.investmentOps.delete(userId, opId);
       return { assetDeleted: false, assetId: found.assetId };
     }
-    const payments = await paymentRemovalOps(userId, found.assetId);
-    await kv.atomic([tables.investmentOps.deleteOp(userId, opId), ...payments, tables.assets.deleteOp(userId, found.assetId)]);
+    await removeWithPayments(userId, found.assetId, [tables.investmentOps.deleteOp(userId, opId), tables.assets.deleteOp(userId, found.assetId)]);
     return { assetDeleted: true, assetId: found.assetId };
   });
 }
@@ -589,9 +588,8 @@ export async function deleteAsset(userId: string, assetId: string): Promise<void
   await locked(userId, async () => {
     const [asset, ops] = await Promise.all([tables.assets.get(userId, assetId), tables.investmentOps.all(userId)]);
     if (!asset) throw notFoundAsset();
-    await kv.atomic([
+    await removeWithPayments(userId, assetId, [
       ...opsOfAsset(ops, assetId).map((o) => tables.investmentOps.deleteOp(userId, o.id)),
-      ...(await paymentRemovalOps(userId, assetId)),
       tables.assets.deleteOp(userId, assetId),
     ]);
   });

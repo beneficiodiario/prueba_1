@@ -138,14 +138,8 @@ export async function updateTransactionForUser(userId: string, id: unknown, inpu
     return toTransactionDTO(await updateTransaction(userId, parsed.id, patch));
   };
 
-  const existing = await getTransaction(userId, parsed.id);
-  if (!existing) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
-  const touchesDeletable =
-    Boolean(existing.accountId || data.accountId || existing.tagIds?.length || data.tagIds?.length) ||
-    !isDefaultCategoryId(existing.categoryId) || (data.categoryId !== undefined && !isDefaultCategoryId(data.categoryId));
-  if (!touchesDeletable) return apply(existing);
-  // Con una categoría propia, una cuenta o etiquetas de por medio, se vuelve a leer bajo el cerrojo: si se
-  // ha borrado entretanto, el movimiento ya está reasignado y no se debe deshacer eso.
+  // Bajo el cerrojo siempre: aplicar una regla o borrar una etiqueta reescribe filas enteras y pisaría este cambio;
+  // y si se está borrando su categoría o su cuenta, el movimiento ya está reasignado y no se debe deshacer eso.
   return withUserLock(userId, MOVEMENTS_LOCK, async () => {
     const fresh = await getTransaction(userId, parsed.id);
     if (!fresh) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
@@ -156,9 +150,13 @@ export async function updateTransactionForUser(userId: string, id: unknown, inpu
 /** Borra y devuelve una copia para poder deshacer. */
 export async function deleteTransactionForUser(userId: string, id: unknown): Promise<TransactionDTO> {
   const txId = parseOrThrow(idSchema, id);
-  const existing = await getTransaction(userId, txId);
-  if (!existing) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
-  await deleteTransaction(userId, txId);
+  // Con el cerrojo: una regla que se esté aplicando a la vez lo volvería a escribir después de borrarlo.
+  const existing = await withUserLock(userId, MOVEMENTS_LOCK, async () => {
+    const found = await getTransaction(userId, txId);
+    if (!found) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
+    await deleteTransaction(userId, txId);
+    return found;
+  });
   // El ticket fotografiado va con su gasto: al borrarlo se elimina también la foto guardada.
   await deleteReceiptsForTransaction(userId, txId);
   return toTransactionDTO(existing);

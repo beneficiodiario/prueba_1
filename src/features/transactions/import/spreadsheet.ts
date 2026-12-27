@@ -20,15 +20,16 @@ export interface Sheet {
 
 /**
  * Descomprime con topes de verdad y lo vuelve a empaquetar sin comprimir. El tamaño que declara un ZIP
- * puede ser mentira y SheetJS se fía de él; fflate no escribe más de lo declarado, que aquí se suma.
+ * puede ser mentira y SheetJS se fía de él. fflate no escribe más de lo declarado en lo comprimido; lo que va
+ * sin comprimir lo copia tal cual, así que de cada archivo cuenta el mayor de los dos tamaños.
  */
 function safeZip(bytes: Uint8Array): Uint8Array {
   let entries = 0;
   let total = 0;
   const files = unzipSync(bytes, {
-    filter: ({ originalSize }) => {
+    filter: ({ size, originalSize }) => {
       entries += 1;
-      total += originalSize;
+      total += Math.max(size, originalSize);
       if (entries > MAX_ZIP_ENTRIES || total > MAX_UNZIPPED_BYTES) throw new FileError("too-heavy");
       return true;
     },

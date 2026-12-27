@@ -13,6 +13,7 @@ import {
   restoreTransactionForUser,
   updateTransactionForUser,
 } from "@/features/transactions/service";
+import { withUserLock } from "@/lib/db";
 import { purgeUserData } from "@/server/purge";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
 
@@ -253,6 +254,23 @@ describe("aplicar a lo que ya hay y deshacer", () => {
     await expect(undoRuleRunForUser(u, run.id)).rejects.toMatchObject({ status: 404 });
     // La regla sigue ahí para lo nuevo.
     expect((await listRules(u))[0].enabled).toBe(true);
+  });
+
+  it("lo que se borra o se edita mientras se aplica espera a que termine: ni vuelve ni se pierde", async () => {
+    const u = await createTestUser();
+    const gone = await createTransactionForUser(u, expense("Bar", other));
+    const edited = await createTransactionForUser(u, expense("Bar", other));
+    let pending: Promise<unknown>[] = [];
+    await withUserLock(u, "movimientos", async () => {
+      // Lo mismo que hace una regla: lee todo y reescribe las filas enteras.
+      const rows = await tables.transactions.all(u);
+      pending = [deleteTransactionForUser(u, gone.id), updateTransactionForUser(u, edited.id, { amountCents: 5 })];
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      await tables.transactions.putMany(u, rows);
+    });
+    await Promise.all(pending);
+    expect(await tables.transactions.get(u, gone.id)).toBeNull();
+    expect((await get(u, edited.id)).amountCents).toBe(5);
   });
 
   it("al deshacer respeta lo que se haya cambiado, borrado o quitado después", async () => {

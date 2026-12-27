@@ -24,6 +24,8 @@ import type { PayingAsset } from "./components/payment-form";
  * cobro. Los dos cerrojos se toman en el mismo orden: inversiones y, dentro, movimientos.
  */
 
+/** Los mismos que movimientos: de sobra para una persona y evita llenar la base común. */
+export const MAX_PAYMENTS = 5_000;
 const INCOME_CATEGORY = "rendimientos";
 const incomeId = (paymentId: string) => `cobro-${paymentId}`;
 
@@ -156,6 +158,9 @@ async function save(userId: string, id: string, data: PaymentData, editing: bool
     if (!current) throw notFoundAsset();
     if (editing && !previous) throw notFoundPayment();
     if (!editing && previous) return previous;
+    if (!editing && (await tables.dividends.count(userId)) >= MAX_PAYMENTS) {
+      throw new ApiError(409, tr("Has llegado al máximo de cobros. Borra los que ya no necesites para añadir más.", "You've reached the maximum number of payments. Delete any you no longer need to add more."));
+    }
     const now = Date.now();
     const payment: DividendPayment = { id, userId, ...fields, transactionId: null, createdAt: previous?.createdAt ?? now, updatedAt: now };
     if (!payment.accountId && !previous?.transactionId) {
@@ -204,9 +209,11 @@ export async function deletePayment(userId: string, id: string): Promise<{ asset
 const removalOps = (userId: string, payments: readonly DividendPayment[]): KVOp[] =>
   payments.flatMap((p) => [tables.dividends.deleteOp(userId, p.id), ...(p.transactionId ? [tables.transactions.deleteOp(userId, p.transactionId)] : [])]);
 
-/** Escrituras que quitan los cobros de un activo y sus ingresos. Para el borrado del activo, dentro de su cerrojo. */
-export async function paymentRemovalOps(userId: string, assetId: string): Promise<KVOp[]> {
-  return removalOps(userId, (await tables.dividends.all(userId)).filter((p) => p.assetId === assetId));
+/** Hace `ops` (el borrado de un activo) y quita a la vez sus cobros y sus ingresos. Dentro del cerrojo de inversiones. */
+export async function removeWithPayments(userId: string, assetId: string, ops: KVOp[]): Promise<void> {
+  const payments = (await tables.dividends.all(userId)).filter((p) => p.assetId === assetId);
+  const write = () => kv.atomic([...ops, ...removalOps(userId, payments)]);
+  await (payments.some((p) => p.transactionId) ? withUserLock(userId, MOVEMENTS_LOCK_SCOPE, write) : write());
 }
 
 // ───────────────────────── Lectura ─────────────────────────

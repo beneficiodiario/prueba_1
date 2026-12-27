@@ -46,7 +46,7 @@ import {
   updateSharedTransaction,
 } from "./sharing";
 import * as actions from "./sharing-actions";
-import { getOwnBalance, setBalanceSince, settleDebt, undoSettlement } from "./sharing-balance";
+import { MAX_SETTLEMENTS, getOwnBalance, setBalanceSince, settleDebt, undoSettlement } from "./sharing-balance";
 import { OWNER } from "./shares";
 
 beforeAll(async () => {
@@ -405,6 +405,19 @@ describe("balance y pagos", () => {
     const twice = await Promise.allSettled([settleDebt(ana, casa.id, debt), settleDebt(ana, casa.id, debt)]);
     expect(twice.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
     expect((await tables.accountSplits.get(ana, casa.id))?.settlements).toMatchObject([{ fromId: shareId, amountCents: 1_500 }]);
+  });
+
+  it("los pagos marcados tienen un tope: van todos en una fila", async () => {
+    const { ana, casa } = await joined("add", 5_000);
+    await settleDebt(ana, casa.id, ((await view(ana, casa.id))?.debts ?? [])[0]);
+    const split = await tables.accountSplits.get(ana, casa.id);
+    if (!split) throw new Error("Falta el reparto");
+    // Un pago y su contrario no cambian el balance.
+    const [one] = split.settlements;
+    const settlements = Array.from({ length: MAX_SETTLEMENTS }, (_, i) => ({ ...one, id: `p${i}`, ...(i % 2 ? { fromId: one.toId, toId: one.fromId } : {}) }));
+    await tables.accountSplits.put(ana, { ...split, settlements });
+    const [debt] = (await view(ana, casa.id))?.debts ?? [];
+    await expect(settleDebt(ana, casa.id, debt)).rejects.toMatchObject({ status: 409, message: expect.stringContaining("demasiados") });
   });
 
   it("quien solo ve no marca ni deshace; quien apunta, solo lo suyo; quien gestiona, todo", async () => {

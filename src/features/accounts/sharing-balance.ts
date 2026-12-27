@@ -106,6 +106,9 @@ async function withSplit(userId: string, id: string, change: (split: AccountSpli
   return writeShared(userId, id, (access) => write(access.ownerId, access.account.id, access));
 }
 
+/** Pagos marcados que cuentan a la vez. Van todos en una sola fila, que se lee al abrir la cuenta. */
+export const MAX_SETTLEMENTS = 500;
+
 const debtSchema = z.object({ fromId: z.string().max(64), toId: z.string().max(64), amountCents: z.number().int().positive() });
 
 const storedId = (id: string) => (id === OWNER ? null : id);
@@ -121,6 +124,9 @@ export async function settleDebt(userId: string, id: string, input: unknown): Pr
     const { debts } = calculate(split, transactions, membersOf(members, split.id));
     if (!debts.some((d) => d.fromId === debt.fromId && d.toId === debt.toId && d.amountCents === debt.amountCents)) {
       throw new ApiError(409, tr("El balance ha cambiado. Míralo otra vez antes de marcarlo.", "The balance has changed. Check it again before marking it."));
+    }
+    if (split.settlements.filter((s) => s.date >= split.since).length >= MAX_SETTLEMENTS) {
+      throw new ApiError(409, tr("Esta cuenta ya tiene demasiados pagos marcados. Quien la creó puede empezar a contar desde otro día.", "This account already has too many payments marked. Its owner can start counting from another day."));
     }
     const settlement = {
       id: newId(),
