@@ -150,8 +150,9 @@ export function CookieConsent({ withAds = false }: { withAds?: boolean }) {
   // públicas —por las que se pasa siempre antes de entrar— y no tapa la app en uso.
   // En móvil es una sola fila, para no tapar los botones de entrar y crear cuenta: el detalle está en
   // la política y las preferencias, en el pie.
-  const inPrivateZone = pathname === routes.app || pathname.startsWith(`${routes.app}/`);
-  const showNotice = ready && consent === null && !prefsOpen && !inPrivateZone && !withAds;
+  // En la demo tampoco: es la aplicación, no usa ninguna cookie y taparía su barra de abajo.
+  const inUse = pathname === routes.demo || pathname === routes.app || pathname.startsWith(`${routes.app}/`);
+  const showNotice = ready && consent === null && !prefsOpen && !inUse && !withAds;
 
   return (
     <>
