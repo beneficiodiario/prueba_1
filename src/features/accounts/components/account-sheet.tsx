@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Trash2 } from "lucide-react";
 import { CurrencyOptions } from "@/components/currency-options";
 import { rescaleCents } from "@/lib/money";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { CHART_COLORS } from "@/components/charts";
 import { AmountInput, Button, ConfirmDialog, Field, Input, SegmentedControl, Select, Sheet, Switch, toast } from "@/components/ui";
@@ -29,6 +30,8 @@ export interface AccountSheetProps {
 
 /** Hoja para crear o editar una cuenta. Móntala con una `key` nueva en cada apertura. */
 export function AccountSheet({ open, onClose, account, baseCurrency, count, sharedWith = 0, onDeleted }: AccountSheetProps) {
+  const saveAccount = useAction(saveAccountAction);
+  const deleteAccount = useAction(deleteAccountAction);
   const { t, lang } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -49,7 +52,7 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, shar
   function submit() {
     const balanceCents = (sign === "owe" ? -1 : 1) * (absCents ?? 0) || 0;
     startTransition(async () => {
-      const result = await saveAccountAction(account?.id ?? null, {
+      const result = await saveAccount(account?.id ?? null, {
         name,
         kind,
         currency,
@@ -72,7 +75,7 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, shar
   async function remove() {
     if (!account) return;
     setDeleting(true);
-    const result = await deleteAccountAction(account.id);
+    const result = await deleteAccount(account.id);
     setDeleting(false);
     if (!result.ok) {
       toast.error(result.error);

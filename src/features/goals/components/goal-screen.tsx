@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useRouter } from "@/components/host/navigation";
 import { Archive, ArchiveRestore, ChevronRight, Minus, Pencil, Plus, Trash2 } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, ConfirmDialog, IconTile, PageHeader, ProgressBar, ProgressRing, toast } from "@/components/ui";
 import { AccountTile } from "@/features/accounts/components/account-tile";
@@ -34,6 +35,9 @@ export interface GoalScreenProps extends GoalDetail {
 type OpenSheet = "edit" | ContributionKind | null;
 
 export function GoalScreen({ goal, accountId, contributions, queue, accounts, baseCurrency, today }: GoalScreenProps) {
+  const restoreGoal = useAction(restoreGoalAction);
+  const archiveGoal = useAction(archiveGoalAction);
+  const deleteGoal = useAction(deleteGoalAction);
   const { t, locale } = useI18n();
   const router = useRouter();
   const [sheet, setSheet] = useState<{ open: OpenSheet; key: number }>({ open: null, key: 0 });
@@ -76,7 +80,7 @@ export function GoalScreen({ goal, accountId, contributions, queue, accounts, ba
         actions={
           archived ? (
             <>
-              <Button size="sm" variant="secondary" leftIcon={<ArchiveRestore />} loading={busy} onClick={() => run(restoreGoalAction(goal.id), t("Objetivo recuperado", "Goal restored"))}>
+              <Button size="sm" variant="secondary" leftIcon={<ArchiveRestore />} loading={busy} onClick={() => run(restoreGoal(goal.id), t("Objetivo recuperado", "Goal restored"))}>
                 {t("Recuperar", "Restore")}
               </Button>
               <Button size="sm" variant="ghost-danger" leftIcon={<Trash2 />} onClick={() => setConfirmDelete(true)}>
@@ -85,7 +89,7 @@ export function GoalScreen({ goal, accountId, contributions, queue, accounts, ba
             </>
           ) : (
             <>
-              <Button size="sm" variant="secondary" leftIcon={<Archive />} loading={busy} onClick={() => run(archiveGoalAction(goal.id), t("Objetivo archivado", "Goal archived"), toList)}>
+              <Button size="sm" variant="secondary" leftIcon={<Archive />} loading={busy} onClick={() => run(archiveGoal(goal.id), t("Objetivo archivado", "Goal archived"), toList)}>
                 {t("Archivar", "Archive")}
               </Button>
               <Button size="sm" variant="secondary" leftIcon={<Pencil />} onClick={() => show("edit")}>
@@ -193,7 +197,7 @@ export function GoalScreen({ goal, accountId, contributions, queue, accounts, ba
           today={today}
         />
       )}
-      <DeleteGoalDialog open={confirmDelete} onClose={() => setConfirmDelete(false)} loading={busy} onConfirm={() => run(deleteGoalAction(goal.id), t("Objetivo eliminado", "Goal deleted"), toList)} />
+      <DeleteGoalDialog open={confirmDelete} onClose={() => setConfirmDelete(false)} loading={busy} onConfirm={() => run(deleteGoal(goal.id), t("Objetivo eliminado", "Goal deleted"), toList)} />
       {goal.celebrate && <GoalCelebration key={goal.id} goal={goal} />}
     </>
   );
@@ -356,6 +360,7 @@ function AccountShareCard({ account, goal, queue }: { account: GoalAccount; goal
 // ───────────────────────── A mano ─────────────────────────
 
 function History({ goalId, contributions, currency, editable }: { goalId: string; contributions: GoalContribution[]; currency: string; editable: boolean }) {
+  const deleteContribution = useAction(deleteContributionAction);
   const { t, locale } = useI18n();
   const router = useRouter();
   const [all, setAll] = useState(false);
@@ -366,7 +371,7 @@ function History({ goalId, contributions, currency, editable }: { goalId: string
   async function remove() {
     if (!removing) return;
     setDeleting(true);
-    const result = await deleteContributionAction(goalId, removing.id);
+    const result = await deleteContribution(goalId, removing.id);
     setDeleting(false);
     setRemoving(null);
     if (!result.ok) {

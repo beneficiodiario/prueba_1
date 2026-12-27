@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { CurrencyOptions } from "@/components/currency-options";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Field, Input, SegmentedControl, Select, toast } from "@/components/ui";
 import type { AccountOption } from "@/features/accounts/calc";
@@ -33,6 +34,8 @@ const isLoanKind = (kind: AssetKind | undefined) => kind === "crowdfunding" || k
 
 /** Apuntar un dividendo o unos intereses: bruto, lo retenido fuera y en España y, si se quiere, la cuenta a la que llegó. */
 export function PaymentForm({ formId, assets, accounts, editing, onSubmittingChange, onDone }: PaymentFormProps) {
+  const addPayment = useAction(addPaymentAction);
+  const updatePayment = useAction(updatePaymentAction);
   const { t, locale } = useI18n();
   // Un id por formulario abierto: reintentar el envío no apunta el cobro dos veces.
   const [id] = useState(() => editing?.id ?? crypto.randomUUID());
@@ -87,7 +90,7 @@ export function PaymentForm({ formId, assets, accounts, editing, onSubmittingCha
         spainTaxCents: netCents < 0 ? t("Las retenciones no pueden pasar del importe bruto.", "Tax withheld can’t be more than the gross amount.") : undefined,
         date: !date || date > todayISO() ? t("Elige una fecha de hoy o anterior.", "Choose today’s date or earlier.") : undefined,
       },
-      () => (editing ? updatePaymentAction(id, payment) : addPaymentAction(id, payment)),
+      () => (editing ? updatePayment(id, payment) : addPayment(id, payment)),
     );
     if (!saved) return;
     toast.success(editing ? t("Cobro actualizado", "Payment updated") : t("Cobro guardado", "Payment saved"), {

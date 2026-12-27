@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Sheet, toast } from "@/components/ui";
 import type { AccountSharing } from "../sharing";
@@ -18,6 +19,7 @@ export interface MemberSheetProps {
 
 /** El titular cambia lo que puede hacer una persona y su parte. Vale al momento. */
 export function MemberSheet({ open, onClose, member, freeBps }: MemberSheetProps) {
+  const updateMember = useAction(updateMemberAction);
   const { t, locale } = useI18n();
   const router = useRouter();
   const [draft, setDraft] = useState(() => draftOf(member, locale));
@@ -27,7 +29,7 @@ export function MemberSheet({ open, onClose, member, freeBps }: MemberSheetProps
   async function save(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
-    const result = await updateMemberAction(member.id, termsOfDraft(draft));
+    const result = await updateMember(member.id, termsOfDraft(draft));
     setSaving(false);
     if (!result.ok) {
       setError(result.fieldErrors?.shareBps);

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bitcoin, Building2, CalendarClock, ChartCandlestick, Coins, Gem, HandCoins, Landmark, PiggyBank, Split, Umbrella, type LucideIcon } from "lucide-react";
+import { useHost } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { IconTile } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -79,11 +80,13 @@ export function AssetLogo({
 /** Punto en directo + "Actualizado hace …" (se actualiza solo). */
 export function LiveIndicator({ asOf, stale, validating }: { asOf: number; stale: boolean; validating?: boolean }) {
   const { t, locale } = useI18n();
+  const hosted = useHost() !== null;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(timer);
   }, []);
+  if (hosted) return <span className="text-[13px] text-fg-muted">{t("Precios inventados, que no cambian", "Made-up prices that don’t change")}</span>;
   return (
     <span className="inline-flex items-center gap-2 text-[13px] text-fg-muted" aria-live="polite" suppressHydrationWarning>
       <span aria-hidden className={cn("live-dot", stale && "bg-warning! before:hidden")} />
@@ -99,12 +102,18 @@ export function LiveIndicator({ asOf, stale, validating }: { asOf: number; stale
 /** Nota discreta sobre la fuente de los precios. */
 export function MarketDisclaimer({ className }: { className?: string }) {
   const { t } = useI18n();
+  const hosted = useHost() !== null;
   return (
     <p className={cn("px-1 text-xs leading-relaxed text-fg-subtle", className)}>
-      {t(
-        "Precios de fuentes públicas de mercado (CoinGecko, Yahoo Finance, BCE); pueden llevar retraso. Esta información no es asesoramiento financiero.",
-        "Prices come from public market sources (CoinGecko, Yahoo Finance, ECB) and may be delayed. This information is not financial advice.",
-      )}
+      {hosted
+        ? t(
+            "Aquí los precios son inventados y no salen de ningún mercado. Esta información no es asesoramiento financiero.",
+            "The prices here are made up and don’t come from any market. This information is not financial advice.",
+          )
+        : t(
+            "Precios de fuentes públicas de mercado (CoinGecko, Yahoo Finance, BCE); pueden llevar retraso. Esta información no es asesoramiento financiero.",
+            "Prices come from public market sources (CoinGecko, Yahoo Finance, ECB) and may be delayed. This information is not financial advice.",
+          )}
     </p>
   );
 }

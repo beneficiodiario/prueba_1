@@ -1,6 +1,7 @@
 "use client";
 
 import useSWR, { type SWRConfiguration } from "swr";
+import { useReader } from "@/components/host/host";
 import type { AssetSearchResult } from "@/server/market/types";
 import type { ChartRange, Portfolio, PricePreview, SeriesResponse } from "../types";
 
@@ -42,7 +43,7 @@ export const PORTFOLIO_REFRESH_MS = 120_000;
 
 /** Cartera en vivo: se refresca cada 2 minutos y se pausa con la pestaña oculta. */
 export function usePortfolio(initial: Portfolio) {
-  return useSWR<Portfolio>(SUMMARY_URL, fetchJson, {
+  return useSWR<Portfolio>(SUMMARY_URL, useReader(fetchJson), {
     fallbackData: initial,
     refreshInterval: PORTFOLIO_REFRESH_MS,
     dedupingInterval: 10_000,
@@ -55,7 +56,7 @@ export function usePortfolio(initial: Portfolio) {
 
 export function useValueSeries(range: ChartRange, assetId?: string, config?: SWRConfiguration<SeriesResponse>) {
   const url = `/api/investments/series?range=${range}${assetId ? `&assetId=${encodeURIComponent(assetId)}` : ""}`;
-  return useSWR<SeriesResponse>(url, fetchJson, {
+  return useSWR<SeriesResponse>(url, useReader(fetchJson), {
     keepPreviousData: true,
     revalidateOnFocus: false,
     refreshInterval: 10 * 60_000,
@@ -72,7 +73,7 @@ export function searchUrl(group: Exclude<SearchGroup, "other">, q: string): stri
 
 export function useAssetSearch(group: SearchGroup, q: string) {
   const key = group === "other" ? null : searchUrl(group, q);
-  return useSWR<AssetSearchResult[]>(key, fetchJson, { keepPreviousData: true, revalidateOnFocus: false, dedupingInterval: 60_000 });
+  return useSWR<AssetSearchResult[]>(key, useReader(fetchJson), { keepPreviousData: true, revalidateOnFocus: false, dedupingInterval: 60_000 });
 }
 
 export function pricePreviewUrl(p: {
@@ -93,5 +94,5 @@ export function pricePreviewUrl(p: {
 }
 
 export function usePricePreview(url: string | null) {
-  return useSWR<PricePreview, FetchError>(url, fetchJson, { keepPreviousData: true, revalidateOnFocus: false, shouldRetryOnError: false });
+  return useSWR<PricePreview, FetchError>(url, useReader(fetchJson), { keepPreviousData: true, revalidateOnFocus: false, shouldRetryOnError: false });
 }

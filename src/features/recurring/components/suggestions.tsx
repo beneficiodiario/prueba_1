@@ -2,6 +2,7 @@
 
 import { use, useState } from "react";
 import { Plus, Sparkles, X } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, IconButton, toast } from "@/components/ui";
 import { formatMoney } from "@/lib/money";
@@ -11,6 +12,7 @@ import { everyLabel } from "../labels";
 
 /** Lo que parece repetirse en Movimientos. No crea nada: abre el formulario ya relleno. */
 export function Suggestions({ suggestions, onAdd }: { suggestions: Promise<Suggestion[]>; onAdd: (suggestion: Suggestion) => void }) {
+  const dismissSuggestion = useAction(dismissSuggestionAction);
   const { t, locale } = useI18n();
   const found = use(suggestions);
   const [hidden, setHidden] = useState<readonly string[]>([]);
@@ -19,7 +21,7 @@ export function Suggestions({ suggestions, onAdd }: { suggestions: Promise<Sugge
 
   async function dismiss(key: string) {
     setHidden((keys) => [...keys, key]);
-    const result = await dismissSuggestionAction(key);
+    const result = await dismissSuggestion(key);
     if (result.ok) return;
     setHidden((keys) => keys.filter((k) => k !== key));
     toast.error(result.error);

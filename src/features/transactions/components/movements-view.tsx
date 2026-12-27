@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useReplaceUrl, useRouter } from "@/components/host/navigation";
 import { FileUp, FilterX, ListChecks, PiggyBank, Plus, ReceiptText, Search, Wallet, Wand2, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import {
@@ -86,6 +86,7 @@ export function MovementsView(props: MovementsViewProps) {
   const { baseCurrency, categories, accounts, tags, period, filters, transactions, total, page, pageSize } = props;
   const { t, locale, lang } = useI18n();
   const router = useRouter();
+  const replaceUrl = useReplaceUrl();
   const { update, hrefWith, isPending } = useUrlParams();
 
   // ── Hoja de alta/edición (sincronizada con ?nuevo= / ?editar=) ──
@@ -98,11 +99,11 @@ export function MovementsView(props: MovementsViewProps) {
 
   const openNew = (kind: TransactionKind = "expense") => {
     setSheet({ open: true, kind, transaction: null });
-    window.history.replaceState(null, "", hrefWith({ nuevo: kind === "income" ? "ingreso" : "gasto", editar: null, pagina: page > 1 ? String(page) : null }));
+    replaceUrl(hrefWith({ nuevo: kind === "income" ? "ingreso" : "gasto", editar: null, pagina: page > 1 ? String(page) : null }));
   };
   const openEdit = (tx: TransactionDTO) => {
     setSheet({ open: true, kind: tx.kind, transaction: tx });
-    window.history.replaceState(null, "", hrefWith({ editar: tx.id, nuevo: null, pagina: page > 1 ? String(page) : null }));
+    replaceUrl(hrefWith({ editar: tx.id, nuevo: null, pagina: page > 1 ? String(page) : null }));
   };
   const closeSheet = () => {
     setSheet((s) => ({ ...s, open: false }));
@@ -251,7 +252,7 @@ export function MovementsView(props: MovementsViewProps) {
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
         {/* Resumen (columna derecha en escritorio) */}
-        <aside aria-label={t("Resumen", "Summary")} className="flex flex-col gap-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
+        <aside aria-label={t("Resumen", "Summary")} className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--notice-h,0px)+1.5rem)] lg:col-start-2 lg:row-start-1">
           <SummaryTiles summary={props.summary} currency={baseCurrency} periodLabel={period.label} />
           <CategoryBreakdown
             items={props.breakdown}

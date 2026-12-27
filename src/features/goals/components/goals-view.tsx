@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useRouter } from "@/components/host/navigation";
 import { Plus, Target } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, EmptyState, PageHeader } from "@/components/ui";

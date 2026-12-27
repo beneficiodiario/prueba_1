@@ -1,12 +1,13 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useRouter } from "@/components/host/navigation";
 import { Trash2 } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { CHART_COLORS } from "@/components/charts";
 import { CurrencyOptions } from "@/components/currency-options";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, ConfirmDialog, Field, Input, SegmentedControl, Select, Sheet, toast } from "@/components/ui";
 import { AccountSelect } from "@/features/accounts/components/account-select";
@@ -37,6 +38,8 @@ export interface GoalSheetProps {
 
 /** Hoja para crear o editar un objetivo. Móntala con una `key` nueva en cada apertura. */
 export function GoalSheet({ open, onClose, goal, accounts, baseCurrency, today, count, onCreated, onDeleted }: GoalSheetProps) {
+  const saveGoal = useAction(saveGoalAction);
+  const deleteGoal = useAction(deleteGoalAction);
   const { t, lang, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -82,7 +85,7 @@ export function GoalSheet({ open, onClose, goal, accounts, baseCurrency, today, 
     setErrors(problems);
     if (Object.keys(problems).length > 0) return;
     startTransition(async () => {
-      const result = await saveGoalAction(goal?.id ?? null, { name, icon, color, targetCents, currency, deadline: deadline || null, accountId: account?.id ?? null });
+      const result = await saveGoal(goal?.id ?? null, { name, icon, color, targetCents, currency, deadline: deadline || null, accountId: account?.id ?? null });
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         toast.error(result.error);
@@ -98,7 +101,7 @@ export function GoalSheet({ open, onClose, goal, accounts, baseCurrency, today, 
   async function remove() {
     if (!goal) return;
     setDeleting(true);
-    const result = await deleteGoalAction(goal.id);
+    const result = await deleteGoal(goal.id);
     setDeleting(false);
     if (!result.ok) {
       toast.error(result.error);

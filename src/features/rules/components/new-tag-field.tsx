@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { Plus } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { FieldError, IconButton, Input } from "@/components/ui";
 import { createTagAction } from "../actions";
@@ -9,6 +10,7 @@ import { toTagOption, type TagOption } from "../types";
 
 /** Crea una etiqueta escribiendo solo su nombre: el color se le asigna solo y se cambia en «Etiquetas». */
 export function NewTagField({ onCreated, autoFocus = false }: { onCreated: (tag: TagOption) => void; autoFocus?: boolean }) {
+  const createTag = useAction(createTagAction);
   const { t } = useI18n();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +20,7 @@ export function NewTagField({ onCreated, autoFocus = false }: { onCreated: (tag:
   function create() {
     if (pending || !name.trim()) return;
     startTransition(async () => {
-      const result = await createTagAction({ name });
+      const result = await createTag({ name });
       if (!result.ok) {
         setError(result.fieldErrors?.name ?? result.error);
         return;

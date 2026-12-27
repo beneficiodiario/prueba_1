@@ -1,20 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useRouter } from "@/components/host/navigation";
 import { ArrowLeftRight, Pencil, Plus, Users } from "lucide-react";
+import { useAction, useAllows } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Card, ConfirmDialog, PageHeader, buttonClasses, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
 import { routes } from "@/lib/site";
-import { deleteTransferAction } from "../actions";
+import { createTransferAction, deleteTransferAction, saveAccountAction } from "../actions";
 import { accountKind, type AccountOption } from "../calc";
 import type { LedgerRow } from "../ledger-rows";
 import type { AccountWithBalance } from "../service";
 import { OWNER } from "../shares";
 import type { AccountSharing } from "../sharing";
+import { createInviteAction } from "../sharing-actions";
 import type { BalanceView } from "../sharing-balance";
 import { AccountSheet } from "./account-sheet";
 import { BalanceCard } from "./balance-card";
@@ -36,20 +38,26 @@ export interface AccountScreenProps {
   balance: BalanceView | null;
 }
 
+/** Las hojas y la acción con la que guarda cada una. */
+const SHEETS = { account: saveAccountAction, transfer: createTransferAction, share: createInviteAction };
+type SheetId = keyof typeof SHEETS;
+
 export function AccountScreen({ account, accounts, baseCurrency, rows, total, sharing, canInvite, balance }: AccountScreenProps) {
+  const deleteTransfer = useAction(deleteTransferAction);
   const { t, locale, lang } = useI18n();
   const router = useRouter();
-  const [sheet, setSheet] = useState<{ open: "account" | "transfer" | "share" | null; key: number }>({ open: null, key: 0 });
+  const [sheet, setSheet] = useState<{ open: SheetId | null; key: number }>({ open: null, key: 0 });
   const [removing, setRemoving] = useState<LedgerRow | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const show = (open: "account" | "transfer" | "share") => setSheet((s) => ({ open, key: s.key + 1 }));
+  const allows = useAllows();
+  const show = (open: SheetId) => allows(SHEETS[open]) && setSheet((s) => ({ open, key: s.key + 1 }));
   const close = () => setSheet((s) => ({ ...s, open: null }));
   const ownBps = account.shares?.find((s) => s.id === OWNER)?.bps ?? 0;
 
   async function removeTransfer() {
     if (!removing) return;
     setDeleting(true);
-    const result = await deleteTransferAction(removing.id);
+    const result = await deleteTransfer(removing.id);
     setDeleting(false);
     if (!result.ok) {
       toast.error(result.error);

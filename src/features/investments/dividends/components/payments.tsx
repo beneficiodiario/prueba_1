@@ -1,14 +1,15 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Coins, Ellipsis, Pencil, Trash2 } from "lucide-react";
+import { useAction, useAllows } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, ConfirmDialog, IconButton, IconTile, Menu, Sheet, toast } from "@/components/ui";
 import type { AccountOption } from "@/features/accounts/calc";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { deletePaymentAction } from "../../actions";
+import { deletePaymentAction, updatePaymentAction } from "../../actions";
 import type { PaymentView } from "../calc";
 import { PaymentForm, type PayingAsset } from "./payment-form";
 
@@ -31,6 +32,8 @@ export function Payments({
   onAddingChange: (adding: boolean) => void;
   showAsset?: boolean;
 }) {
+  const deletePayment = useAction(deletePaymentAction);
+  const allows = useAllows();
   const { t, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -49,7 +52,7 @@ export function Payments({
   async function confirmDelete() {
     if (!toDelete) return;
     setDeleting(true);
-    const res = await deletePaymentAction(toDelete.id);
+    const res = await deletePayment(toDelete.id);
     setDeleting(false);
     if (!res.ok) {
       toast.error(res.error);
@@ -88,8 +91,8 @@ export function Payments({
                     </IconButton>
                   )}
                   items={[
-                    { label: t("Editar", "Edit"), icon: <Pencil />, onSelect: () => setEditing(p) },
-                    { label: t("Borrar", "Delete"), icon: <Trash2 />, tone: "danger", onSelect: () => setToDelete(p) },
+                    { label: t("Editar", "Edit"), icon: <Pencil />, onSelect: () => allows(updatePaymentAction) && setEditing(p) },
+                    { label: t("Borrar", "Delete"), icon: <Trash2 />, tone: "danger", onSelect: () => allows(deletePaymentAction) && setToDelete(p) },
                   ]}
                 />
               </li>

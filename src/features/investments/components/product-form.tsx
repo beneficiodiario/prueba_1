@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Search } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Field, Input, SegmentedControl, Select, Switch, toast } from "@/components/ui";
 import type { Metal } from "@/lib/db/schema/investments";
@@ -40,6 +41,7 @@ export function ProductForm({ kind, onPickFund, ...props }: ProductFormProps & {
 
 /** Lo que comparten todos: importe, moneda, fecha y el envío. */
 function useProduct({ baseCurrency, onSubmittingChange, onSaved }: ProductFormProps) {
+  const addProduct = useAction(addProductAction);
   const { t } = useI18n();
   const [amountCents, setAmountCents] = useState<number | null>(null);
   const [currency, setCurrency] = useState(baseCurrency);
@@ -47,7 +49,7 @@ function useProduct({ baseCurrency, onSubmittingChange, onSaved }: ProductFormPr
   const { errors, submit } = useSubmit(onSubmittingChange);
   const save = async (e: FormEvent, missing: FieldErrors, build: () => ProductInput) => {
     e.preventDefault();
-    const saved = await submit({ date: !date || date > todayISO() ? t("Elige una fecha de hoy o anterior.", "Choose today’s date or earlier.") : undefined, ...missing }, () => addProductAction(build()));
+    const saved = await submit({ date: !date || date > todayISO() ? t("Elige una fecha de hoy o anterior.", "Choose today’s date or earlier.") : undefined, ...missing }, () => addProduct(build()));
     if (!saved) return;
     toast.success(t("Inversión guardada", "Investment saved"));
     onSaved(saved.data.assetId);

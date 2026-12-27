@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Link2 } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, Input, Sheet, Textarea, toast } from "@/components/ui";
 import { ShareLink } from "@/features/profile/components/share-links";
@@ -13,6 +14,8 @@ import { LINK_NOTE_MAX, PAYER_NAME_MAX, type SplitView } from "../calc";
 
 /** Crear, volver a crear o anular el enlace con el que cada persona ve su parte. */
 export function SplitLinkSheet({ open, onClose, split, defaultPayerName }: { open: boolean; onClose: () => void; split: SplitView; defaultPayerName: string }) {
+  const createSplitLink = useAction(createSplitLinkAction);
+  const revokeSplitLink = useAction(revokeSplitLinkAction);
   const { t, locale } = useI18n();
   const router = useRouter();
   const [created, setCreated] = useState<{ url: string; expiresAt: number } | null>(null);
@@ -28,7 +31,7 @@ export function SplitLinkSheet({ open, onClose, split, defaultPayerName }: { ope
 
   async function create() {
     setBusy("create");
-    const result = await createSplitLinkAction({ splitId: split.id, payerName, note });
+    const result = await createSplitLink({ splitId: split.id, payerName, note });
     setBusy(null);
     if (!result.ok) {
       setErrors(result.fieldErrors ?? {});
@@ -43,7 +46,7 @@ export function SplitLinkSheet({ open, onClose, split, defaultPayerName }: { ope
 
   async function revoke() {
     setBusy("revoke");
-    const result = await revokeSplitLinkAction(split.id);
+    const result = await revokeSplitLink(split.id);
     setBusy(null);
     if (!result.ok) {
       toast.error(result.error);

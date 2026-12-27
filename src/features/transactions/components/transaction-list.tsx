@@ -81,7 +81,7 @@ export function TransactionList({
           <div
             className={cn(
               "z-10 -mx-1 mb-1.5 flex items-baseline justify-between gap-3 rounded-pill px-3 py-1.5",
-              stickyHeaders && "glass sticky top-[calc(3.5rem+var(--safe-top)+6px)] border-transparent lg:top-3",
+              stickyHeaders && "glass sticky top-[calc(3.5rem+var(--safe-top)+var(--notice-h,0px)+6px)] border-transparent lg:top-[calc(var(--notice-h,0px)+0.75rem)]",
             )}
           >
             <h3 className="truncate text-sm font-semibold text-fg">{capitalize(formatRelativeDay(g.date, ref, locale))}</h3>

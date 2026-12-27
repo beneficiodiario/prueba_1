@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useAllows } from "@/components/host/host";
+import { usePathname, useRouter, useSearchParams } from "@/components/host/navigation";
 import useSWR from "swr";
 import { AnimatePresence, motion } from "motion/react";
 import { Eye, EyeOff, Lock, Plus, RefreshCw, ShieldCheck, Trash2, Wallet } from "lucide-react";
@@ -13,7 +14,7 @@ import { formatMoney } from "@/lib/money";
 import { formatTimeAgo } from "@/lib/dates";
 import { detectSecret } from "@/server/chains/secrets";
 import { AddWalletSheet } from "./add-wallet-sheet";
-import { ClientApiError, WALLETS_KEY, walletsApi } from "./client-api";
+import { ClientApiError, WALLETS_KEY, useWalletsApi } from "./client-api";
 import { STALE_MS } from "./constants";
 import { WalletCard } from "./wallet-card";
 import type { AddWalletResponse, WalletView, WalletsOverview } from "./types";
@@ -38,7 +39,8 @@ const safetyPoints = (t: Translate) => [
 
 export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
   const { t, lang, locale } = useI18n();
-  const api = walletsApi(lang);
+  const api = useWalletsApi();
+  const allows = useAllows();
   const reduced = useReducedMotion();
   const router = useRouter();
   const pathname = usePathname();
@@ -219,7 +221,7 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
           <div className="mt-6 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setLocalAddOpen(true)}
+              onClick={() => allows(api.add) && setLocalAddOpen(true)}
               className="inline-flex h-12 items-center gap-2 rounded-btn bg-white px-5 font-display text-[15px] font-semibold text-brand-700 shadow-e3 transition-[transform,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-e4 active:scale-[0.97] [&_svg]:size-[18px]"
             >
               <Plus aria-hidden />
@@ -227,7 +229,7 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
             </button>
             <button
               type="button"
-              onClick={() => void syncMany(false, wallets.map((w) => w.id))}
+              onClick={() => allows(api.syncAll) && void syncMany(false, wallets.map((w) => w.id))}
               disabled={syncingAll}
               // Etiqueta corta y fija: con «Actualizar todo» o «Actualizando…» los dos botones no cabían juntos en un móvil.
               aria-label={t("Actualizar todas las wallets", "Refresh all wallets")}
@@ -251,7 +253,7 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
               "Paste the public address of your Ledger, MetaMask or Phantom to see its balance here. We’ll never ask for your seed phrase, so nobody can move your funds from Velora.",
             )}
             action={
-              <Button size="lg" leftIcon={<Plus />} onClick={() => setLocalAddOpen(true)}>
+              <Button size="lg" leftIcon={<Plus />} onClick={() => allows(api.add) && setLocalAddOpen(true)}>
                 {t("Conectar wallet", "Connect wallet")}
               </Button>
             }
@@ -271,13 +273,14 @@ export function WalletsScreen({ initial }: { initial: WalletsOverview }) {
                   currency={currency}
                   now={now}
                   syncing={syncing.has(w.id)}
-                  onSync={() => void syncOne(w)}
+                  onSync={() => allows(api.sync) && void syncOne(w)}
                   onRename={() => {
+                    if (!allows(api.rename)) return;
                     setRenameValue(w.label);
                     setRenameError(null);
                     setRenaming(w);
                   }}
-                  onRemove={() => setRemoving(w)}
+                  onRemove={() => allows(api.remove) && setRemoving(w)}
                 />
               ))}
             </AnimatePresence>

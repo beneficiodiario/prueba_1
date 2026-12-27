@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useAllows } from "@/components/host/host";
+import Link from "@/components/host/link";
 import { ChevronRight, Coins, Plus } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, IconTile } from "@/components/ui";
 import type { AccountOption } from "@/features/accounts/calc";
 import { formatMoney } from "@/lib/money";
+import { addPaymentAction } from "../../actions";
 import { INCOME_PATH } from "../../types";
 import type { PaymentView } from "../calc";
 import type { PayingAsset } from "./payment-form";
@@ -15,6 +17,7 @@ import { Payments } from "./payments";
 /** Cobros de una inversión, en su ficha. */
 export function IncomeSection({ asset, payments, accounts }: { asset: PayingAsset; payments: PaymentView[]; accounts: AccountOption[] }) {
   const { t } = useI18n();
+  const allows = useAllows();
   const [adding, setAdding] = useState(false);
   return (
     <section aria-labelledby="income-title" className="flex flex-col gap-3">
@@ -22,7 +25,7 @@ export function IncomeSection({ asset, payments, accounts }: { asset: PayingAsse
         <h2 id="income-title" className="font-display text-xl font-bold tracking-tight text-fg">
           {t("Dividendos e intereses", "Dividends and interest")}
         </h2>
-        <Button variant="secondary" size="sm" onClick={() => setAdding(true)} leftIcon={<Plus />}>
+        <Button variant="secondary" size="sm" onClick={() => allows(addPaymentAction) && setAdding(true)} leftIcon={<Plus />}>
           {t("Apuntar cobro", "Record payment")}
         </Button>
       </div>

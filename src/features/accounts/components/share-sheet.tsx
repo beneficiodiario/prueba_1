@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Flag, Link2, SlidersHorizontal, UserMinus } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Avatar, Button, ConfirmDialog, IconButton, ListGroup, ListRow, Sheet, toast } from "@/components/ui";
 import { ReportSheet } from "@/features/profile/components/profile-safety";
@@ -27,6 +28,9 @@ export interface ShareSheetProps {
 
 /** Hoja del titular: crear el enlace de invitación, y decidir quién sigue dentro y con qué condiciones. */
 export function ShareSheet({ open, onClose, account, sharing, canInvite }: ShareSheetProps) {
+  const createInvite = useAction(createInviteAction);
+  const revokeInvite = useAction(revokeInviteAction);
+  const removeMember = useAction(removeMemberAction);
   const { t, locale, lang } = useI18n();
   const router = useRouter();
   const [invite, setInvite] = useState<{ url: string; expiresAt: number } | null>(null);
@@ -55,16 +59,16 @@ export function ShareSheet({ open, onClose, account, sharing, canInvite }: Share
     router.refresh();
   }
 
-  const create = () => run("create", createInviteAction(account.id, termsOfDraft(terms)), setInvite);
+  const create = () => run("create", createInvite(account.id, termsOfDraft(terms)), setInvite);
 
   const revoke = () =>
-    run("revoke", revokeInviteAction(account.id), () => {
+    run("revoke", revokeInvite(account.id), () => {
       setInvite(null);
       toast.success(t("Enlace anulado", "Link cancelled"));
     });
 
   const remove = (member: AccountSharing["members"][number]) =>
-    run("remove", removeMemberAction(member.id), () => {
+    run("remove", removeMember(member.id), () => {
       setRemoving(null);
       toast.success(t(`${member.name} ya no ve esta cuenta`, `${member.name} can no longer see this account`));
     });

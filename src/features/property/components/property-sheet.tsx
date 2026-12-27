@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Trash2 } from "lucide-react";
 import { CurrencyOptions } from "@/components/currency-options";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, ConfirmDialog, Field, Input, Select, Sheet, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
@@ -36,6 +37,8 @@ const PLACEHOLDERS: Record<PropertyKind, { es: string; en: string }> = {
 
 /** Hoja para crear o editar los datos de un inmueble. Móntala con una `key` nueva en cada apertura. */
 export function PropertySheet({ open, onClose, property, baseCurrency, replaceOnCreate = false }: PropertySheetProps) {
+  const saveProperty = useAction(savePropertyAction);
+  const deleteProperty = useAction(deletePropertyAction);
   const { t, lang } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -57,7 +60,7 @@ export function PropertySheet({ open, onClose, property, baseCurrency, replaceOn
 
   function submit() {
     startTransition(async () => {
-      const result = await savePropertyAction(property?.id ?? null, {
+      const result = await saveProperty(property?.id ?? null, {
         name,
         kind,
         region: region || null,
@@ -89,7 +92,7 @@ export function PropertySheet({ open, onClose, property, baseCurrency, replaceOn
   async function remove() {
     if (!property) return;
     setDeleting(true);
-    const result = await deletePropertyAction(property.id);
+    const result = await deleteProperty(property.id);
     setDeleting(false);
     if (!result.ok) {
       toast.error(result.error);

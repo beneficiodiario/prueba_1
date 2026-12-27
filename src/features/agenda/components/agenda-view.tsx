@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/host/link";
 import { CalendarDays, List, Repeat, TriangleAlert } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, EmptyState, ListGroup, PageHeader, SegmentedControl, buttonClasses } from "@/components/ui";

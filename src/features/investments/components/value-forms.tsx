@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Field, Input, Select, toast } from "@/components/ui";
 import type { AssetDetails, LoanStatus } from "@/lib/db/schema/investments";
@@ -21,6 +22,7 @@ interface ValueFormProps extends SheetFormProps {
 
 /** Poner al día lo que vale algo sin precio de mercado: en total o, si se sigue por unidades, por unidad. */
 export function ValueForm({ formId, assetId, currency, details, onSubmittingChange, onDone }: ValueFormProps) {
+  const updateManualPrice = useAction(updateManualPriceAction);
   const { t, lang } = useI18n();
   const perUnit = details?.kind === "option" || (details?.kind === "pension" && details.byUnits);
   const [valueCents, setValueCents] = useState<number | null>(null);
@@ -33,7 +35,7 @@ export function ValueForm({ formId, assetId, currency, details, onSubmittingChan
     e.preventDefault();
     const missing = t("Indica el valor actual.", "Enter the current value.");
     const saved = await submit(perUnit ? { unitPrice: price === null ? missing : undefined } : { currentValueCents: valueCents === null ? missing : undefined }, () =>
-      updateManualPriceAction(assetId, perUnit ? { unitPrice: price ?? 0 } : { currentValueCents: valueCents ?? 0 }),
+      updateManualPrice(assetId, perUnit ? { unitPrice: price ?? 0 } : { currentValueCents: valueCents ?? 0 }),
     );
     if (!saved) return;
     toast.success(t("Valor actualizado", "Value updated"));
@@ -69,6 +71,7 @@ export function TermsForm({
   onSubmittingChange,
   onDone,
 }: SheetFormProps & { asset: { id: string; name: string; quoteCurrency: string; details: LoanDetails }; units: number; price: number; onDone: () => void }) {
+  const updateTerms = useAction(updateTermsAction);
   const { t } = useI18n();
   const { details, quoteCurrency } = asset;
   const crowdfunding = details.kind === "crowdfunding" ? details : null;
@@ -83,7 +86,7 @@ export function TermsForm({
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const saved = await submit({ name: name.trim() ? undefined : t("Ponle un nombre.", "Give it a name.") }, () =>
-      updateTermsAction(asset.id, { name, platform, status: crowdfunding ? status : undefined, ...terms.values, currentValueCents: valueCents }),
+      updateTerms(asset.id, { name, platform, status: crowdfunding ? status : undefined, ...terms.values, currentValueCents: valueCents }),
     );
     if (!saved) return;
     toast.success(t("Cambios guardados", "Changes saved"));

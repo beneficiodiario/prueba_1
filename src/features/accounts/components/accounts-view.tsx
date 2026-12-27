@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useAllows } from "@/components/host/host";
+import Link from "@/components/host/link";
 import { ArrowLeftRight, ChevronRight, Landmark, Plus, Users } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
 import { routes } from "@/lib/site";
+import { createTransferAction, saveAccountAction } from "../actions";
 import { accountKind } from "../calc";
 import type { AccountWithBalance } from "../service";
 import type { SharedAccountSummary } from "../sharing";
@@ -31,7 +33,8 @@ export interface AccountsViewProps {
 export function AccountsView({ accounts, totalCents, approximate, baseCurrency, sharedIds, shared }: AccountsViewProps) {
   const { t, locale, lang } = useI18n();
   const [sheet, setSheet] = useState<{ open: "account" | "transfer" | null; key: number }>({ open: null, key: 0 });
-  const show = (open: "account" | "transfer") => setSheet((s) => ({ open, key: s.key + 1 }));
+  const allows = useAllows();
+  const show = (open: "account" | "transfer") => allows(open === "account" ? saveAccountAction : createTransferAction) && setSheet((s) => ({ open, key: s.key + 1 }));
   const close = () => setSheet((s) => ({ ...s, open: null }));
   const joined = shared.filter((a) => a.inTotal).length;
   const totalNotes = [

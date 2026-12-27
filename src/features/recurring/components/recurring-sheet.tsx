@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { CalendarCheck, Pause, Play, Trash2, Undo2, Zap } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, ConfirmDialog, Field, Input, Label, Select, SegmentedControl, Sheet, Textarea, toast } from "@/components/ui";
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
@@ -51,6 +52,9 @@ export interface RecurringSheetProps {
 }
 
 export function RecurringSheet({ open, row, current, draft, categories, accounts: allAccounts, baseCurrency, today, onClose }: RecurringSheetProps) {
+  const saveRecurring = useAction(saveRecurringAction);
+  const pauseRecurring = useAction(pauseRecurringAction);
+  const deleteRecurring = useAction(deleteRecurringAction);
   const { t, lang, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -101,7 +105,7 @@ export function RecurringSheet({ open, row, current, draft, categories, accounts
       return;
     }
     startTransition(async () => {
-      const result = await saveRecurringAction(
+      const result = await saveRecurring(
         row?.id ?? null,
         {
           name,
@@ -139,7 +143,7 @@ export function RecurringSheet({ open, row, current, draft, categories, accounts
   function pause(paused: boolean) {
     if (!row) return;
     startTransition(async () => {
-      const result = await pauseRecurringAction(row.id, paused);
+      const result = await pauseRecurring(row.id, paused);
       if (!result.ok) {
         toast.error(result.error);
         return;
@@ -154,7 +158,7 @@ export function RecurringSheet({ open, row, current, draft, categories, accounts
 
   async function remove() {
     if (!row) return;
-    const result = await deleteRecurringAction(row.id);
+    const result = await deleteRecurring(row.id);
     if (!result.ok) {
       toast.error(result.error);
       return;

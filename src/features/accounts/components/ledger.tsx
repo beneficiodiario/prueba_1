@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/host/link";
 import { ArrowLeftRight, ReceiptText, Trash2 } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { useI18n } from "@/components/i18n/provider";

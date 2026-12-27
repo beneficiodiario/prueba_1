@@ -1,9 +1,10 @@
 "use client";
 
 import { Suspense, useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useRouter } from "@/components/host/navigation";
 import { CalendarDays, Check, Play, Plus, Repeat, Zap } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { CategoryIcon } from "@/components/category-icon";
 import { Badge, Button, Card, EmptyState, IconTile, PageHeader, ProgressBar, buttonClasses, toast } from "@/components/ui";
@@ -300,6 +301,7 @@ function NextButton({ row, automatic, soon, onClick }: { row: RecurringExpense; 
 }
 
 function ResumeButton({ row }: { row: RecurringExpense }) {
+  const pauseRecurring = useAction(pauseRecurringAction);
   const { t } = useI18n();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -312,7 +314,7 @@ function ResumeButton({ row }: { row: RecurringExpense }) {
       className="ml-auto"
       onClick={() =>
         startTransition(async () => {
-          const result = await pauseRecurringAction(row.id, false);
+          const result = await pauseRecurring(row.id, false);
           if (!result.ok) {
             toast.error(result.error);
             return;

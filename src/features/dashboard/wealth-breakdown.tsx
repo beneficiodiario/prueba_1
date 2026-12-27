@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/host/link";
 import { ChevronDown, ChevronRight, House } from "lucide-react";
 import { formatMoney } from "@/lib/money";
 import { i18nFor, type Lang } from "@/lib/i18n";
@@ -6,14 +6,19 @@ import { cn } from "@/lib/cn";
 import { routes } from "@/lib/site";
 import type { Wealth } from "./wealth";
 
+/** Las cifras que se enseñan. */
+export type WealthFigures = Pick<Wealth, "propertiesCents" | "propertiesCount" | "mortgagesCents" | "loansCents" | "overdrawnCents" | "mortgageWithoutProperty">;
+
 export interface WealthBreakdownProps {
-  wealth: Wealth;
+  wealth: WealthFigures;
   /** Total de las cuentas, con las que están en negativo ya restadas. */
   accountsCents: number;
   investmentsCents: number;
   walletsCents: number;
   currency: string;
   lang: Lang;
+  /** Sin enlaces, para enseñarlo con datos inventados. */
+  links?: boolean;
   className?: string;
 }
 
@@ -24,12 +29,12 @@ interface Row {
 }
 
 /** Solo con inmuebles o deudas: sin ellos el Inicio enseña lo de siempre. */
-export function hasBreakdown(wealth: Wealth): boolean {
+export function hasBreakdown(wealth: WealthFigures): boolean {
   return wealth.propertiesCount > 0 || wealth.mortgagesCents + wealth.loansCents > 0;
 }
 
 /** Lo que tienes y lo que debes: una línea que se despliega con el detalle. */
-export function WealthBreakdown({ wealth, accountsCents, investmentsCents, walletsCents, currency, lang, className }: WealthBreakdownProps) {
+export function WealthBreakdown({ wealth, accountsCents, investmentsCents, walletsCents, currency, lang, links = true, className }: WealthBreakdownProps) {
   const { t, locale } = i18nFor(lang);
   const money = (cents: number) => formatMoney(cents, currency, { locale, trimZeros: true });
   const filled = (rows: Row[]) => rows.filter((row) => row.cents !== 0);
@@ -58,8 +63,8 @@ export function WealthBreakdown({ wealth, accountsCents, investmentsCents, walle
           <ChevronDown aria-hidden className="size-5 shrink-0 text-fg-subtle transition-transform duration-200 ease-out-quart group-open:rotate-180" />
         </summary>
         <div className="grid gap-x-8 gap-y-4 border-t border-line px-4 py-3 sm:grid-cols-2">
-          <Column title={t("Lo que tienes", "What you own")} rows={assets} empty={t("Nada apuntado todavía", "Nothing added yet")} money={money} />
-          <Column title={t("Lo que debes", "What you owe")} rows={debts} empty={t("No debes nada", "You don't owe anything")} money={money} />
+          <Column title={t("Lo que tienes", "What you own")} rows={assets} empty={t("Nada apuntado todavía", "Nothing added yet")} money={money} links={links} />
+          <Column title={t("Lo que debes", "What you owe")} rows={debts} empty={t("No debes nada", "You don't owe anything")} money={money} links={links} />
           <p className="flex items-baseline justify-between gap-3 border-t border-line pt-3 text-[15px] font-semibold text-fg sm:col-span-2">
             {t("Patrimonio neto", "Net worth")}
             <span className="money font-bold">{money(total(assets) - total(debts))}</span>
@@ -92,7 +97,8 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Column({ title, rows, empty, money }: { title: string; rows: Row[]; empty: string; money: (cents: number) => string }) {
+function Column({ title, rows, empty, money, links }: { title: string; rows: Row[]; empty: string; money: (cents: number) => string; links: boolean }) {
+  const classes = "flex min-h-11 items-center justify-between gap-3 py-2 text-[15px] text-fg";
   return (
     <div className="min-w-0">
       <p className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">{title}</p>
@@ -100,14 +106,25 @@ function Column({ title, rows, empty, money }: { title: string; rows: Row[]; emp
         <p className="py-2.5 text-sm text-fg-muted">{empty}</p>
       ) : (
         <ul className="divide-y divide-line">
-          {rows.map((row) => (
-            <li key={row.label}>
-              <Link href={row.href} className="flex min-h-11 items-center justify-between gap-3 py-2 text-[15px] text-fg transition-colors hover:text-brand-fg">
+          {rows.map((row) => {
+            const content = (
+              <>
                 <span className="min-w-0">{row.label}</span>
                 <span className="money shrink-0 font-semibold">{money(row.cents)}</span>
-              </Link>
-            </li>
-          ))}
+              </>
+            );
+            return (
+              <li key={row.label}>
+                {links ? (
+                  <Link href={row.href} className={cn(classes, "transition-colors hover:text-brand-fg")}>
+                    {content}
+                  </Link>
+                ) : (
+                  <span className={classes}>{content}</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

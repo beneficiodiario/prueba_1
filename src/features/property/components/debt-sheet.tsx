@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Trash2 } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, SegmentedControl, Select, Sheet, Switch, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
@@ -22,6 +23,7 @@ export interface DebtSheetProps {
 
 /** Hoja para vincular una hipoteca de Recurrentes o apuntar la deuda aquí. Móntala con una `key` nueva en cada apertura. */
 export function DebtSheet({ open, onClose, property, linkable }: DebtSheetProps) {
+  const saveDebt = useAction(saveDebtAction);
   const { t, lang, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -45,7 +47,7 @@ export function DebtSheet({ open, onClose, property, linkable }: DebtSheetProps)
 
   function save(input: unknown, message: string, start: typeof startTransition) {
     start(async () => {
-      const result = await saveDebtAction(property.id, input);
+      const result = await saveDebt(property.id, input);
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         toast.error(result.error);

@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useAllows } from "@/components/host/host";
+import { useRouter } from "@/components/host/navigation";
 import { motion } from "motion/react";
 import { Plus, Sprout } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
@@ -15,6 +16,7 @@ import type { Translate } from "@/lib/i18n";
 import { formatMoney, formatPercent, formatPrice, formatUnits } from "@/lib/money";
 import { routes } from "@/lib/site";
 import type { AssetKind } from "@/lib/db/schema/investments";
+import { addOperationAction } from "../actions";
 import { IncomeCard, type IncomeSummary } from "../dividends/components/income-section";
 import { positionText } from "../product-text";
 import { kindLabel, type Portfolio, type PositionView } from "../types";
@@ -36,6 +38,7 @@ export function PortfolioScreen({ initial, income, openAdd, tools }: { initial: 
   const router = useRouter();
   const { data, isValidating, mutate } = usePortfolio(initial);
   const p = data ?? initial;
+  const allows = useAllows();
   const [sheetOpen, setSheetOpen] = useState(openAdd);
   const [prevOpenAdd, setPrevOpenAdd] = useState(openAdd);
   // `?nueva=1` puede llegar estando ya en la pantalla (navegación de cliente).
@@ -43,6 +46,10 @@ export function PortfolioScreen({ initial, income, openAdd, tools }: { initial: 
     setPrevOpenAdd(openAdd);
     if (openAdd) setSheetOpen(true);
   }
+
+  const openSheet = () => {
+    if (allows(addOperationAction)) setSheetOpen(true);
+  };
 
   const closeSheet = () => {
     setSheetOpen(false);
@@ -65,7 +72,7 @@ export function PortfolioScreen({ initial, income, openAdd, tools }: { initial: 
         subtitle={empty ? undefined : <LiveIndicator asOf={p.asOf} stale={p.stale} validating={isValidating} />}
         actions={
           empty ? undefined : (
-            <Button onClick={() => setSheetOpen(true)} leftIcon={<Plus />} className="max-sm:hidden">
+            <Button onClick={openSheet} leftIcon={<Plus />} className="max-sm:hidden">
               {t("Añadir inversión", "Add investment")}
             </Button>
           )
@@ -84,7 +91,7 @@ export function PortfolioScreen({ initial, income, openAdd, tools }: { initial: 
               "Tell us how much you put in and when, and we’ll show you what it’s worth today: crypto, stocks, ETFs or anything else.",
             )}
             action={
-              <Button size="lg" onClick={() => setSheetOpen(true)} leftIcon={<Plus />}>
+              <Button size="lg" onClick={openSheet} leftIcon={<Plus />}>
                 {t("Añadir inversión", "Add investment")}
               </Button>
             }
@@ -98,7 +105,7 @@ export function PortfolioScreen({ initial, income, openAdd, tools }: { initial: 
             <PositionsCard positions={p.positions} base={base} />
             <AllocationCard portfolio={p} />
           </div>
-          <Button size="lg" fullWidth onClick={() => setSheetOpen(true)} leftIcon={<Plus />} className="sm:hidden">
+          <Button size="lg" fullWidth onClick={openSheet} leftIcon={<Plus />} className="sm:hidden">
             {t("Añadir inversión", "Add investment")}
           </Button>
         </>

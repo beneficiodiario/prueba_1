@@ -6,6 +6,7 @@ import { ArrowLeft, Search } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
 import { CurrencyOptions } from "@/components/currency-options";
 import { rescaleCents } from "@/lib/money";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Chip, Field, Input, SegmentedControl, Select, Sheet, Skeleton, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
@@ -304,6 +305,7 @@ function ManualAssetForm({
   onSubmittingChange: (v: boolean) => void;
   onSaved: (assetId: string) => void;
 }) {
+  const addManualAsset = useAction(addManualAssetAction);
   const { t } = useI18n();
   const today = todayISO();
   const [name, setName] = useState("");
@@ -322,7 +324,7 @@ function ManualAssetForm({
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     onSubmittingChange(true);
-    const res = await addManualAssetAction({ name, currency, investedCents: invested ?? 0, currentValueCents: current ?? 0, date });
+    const res = await addManualAsset({ name, currency, investedCents: invested ?? 0, currentValueCents: current ?? 0, date });
     onSubmittingChange(false);
     if (!res.ok) {
       setErrors(res.fieldErrors ?? {});

@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Check, Minus, Tags, X } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, IconButton, Sheet, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -83,6 +84,7 @@ function BulkTagSheet({
   selected: readonly SelectedTransaction[];
   tags: readonly TagOption[];
 }) {
+  const tagTransactions = useAction(tagTransactionsAction);
   const { t } = useI18n();
   const router = useRouter();
   const titleId = useId();
@@ -102,7 +104,7 @@ function BulkTagSheet({
   function save() {
     const entries = Object.entries(changes);
     startTransition(async () => {
-      const result = await tagTransactionsAction({
+      const result = await tagTransactions({
         ids: selected.map((tx) => tx.id),
         add: entries.filter(([, on]) => on).map(([id]) => id),
         remove: entries.filter(([, on]) => !on).map(([id]) => id),

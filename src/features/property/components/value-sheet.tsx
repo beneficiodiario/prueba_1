@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, Sheet, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
@@ -10,6 +11,7 @@ import { saveValuationAction } from "../actions";
 
 /** Hoja para apuntar lo que vale un inmueble en una fecha. Móntala con una `key` nueva en cada apertura. */
 export function ValueSheet({ open, onClose, property }: { open: boolean; onClose: () => void; property: Property }) {
+  const saveValuation = useAction(saveValuationAction);
   const { t } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -21,7 +23,7 @@ export function ValueSheet({ open, onClose, property }: { open: boolean; onClose
 
   function submit() {
     startTransition(async () => {
-      const result = await saveValuationAction(property.id, { date, cents });
+      const result = await saveValuation(property.id, { date, cents });
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         toast.error(result.error);

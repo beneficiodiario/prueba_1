@@ -1,3 +1,6 @@
+import { useMemo } from "react";
+import { useHost, type AppHost } from "@/components/host/host";
+import { useI18n } from "@/components/i18n/provider";
 import { translator, type Lang } from "@/lib/i18n";
 import type { AddWalletResponse, WalletsOverview } from "./types";
 
@@ -54,5 +57,17 @@ const build = (lang: Lang) => ({
 
 const APIS = { es: build("es"), en: build("en") };
 
+type WalletsApi = (typeof APIS)[Lang];
+
+/** Si alguien aloja la pantalla (`src/components/host`), se pueden ver, pero no leer la cadena ni cambiarlas. */
+function hostedApi(host: AppHost): WalletsApi {
+  const refuse = () => Promise.reject(new ClientApiError(host.unavailable, 0));
+  return { list: () => host.read(WALLETS_KEY) as Promise<WalletsOverview>, add: refuse, sync: refuse, syncAll: refuse, rename: refuse, remove: refuse };
+}
+
 /** Cliente de /api/wallets con los errores en el idioma activo (misma instancia por idioma). */
-export const walletsApi = (lang: Lang) => APIS[lang];
+export function useWalletsApi(): WalletsApi {
+  const { lang } = useI18n();
+  const host = useHost();
+  return useMemo(() => (host ? hostedApi(host) : APIS[lang]), [host, lang]);
+}

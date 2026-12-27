@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, Sheet, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
@@ -20,6 +21,7 @@ export interface TransferSheetProps {
 
 /** Hoja para pasar dinero de una cuenta a otra. Móntala con una `key` nueva en cada apertura. */
 export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheetProps) {
+  const createTransfer = useAction(createTransferAction);
   const { t, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -53,7 +55,7 @@ export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheet
     setErrors(local);
     if (Object.keys(local).length > 0) return;
     startTransition(async () => {
-      const result = await createTransferAction({
+      const result = await createTransfer({
         fromAccountId: from?.id,
         toAccountId: to?.id,
         amountCents,

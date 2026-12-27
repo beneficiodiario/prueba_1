@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useAllows } from "@/components/host/host";
+import Link from "@/components/host/link";
 import { Coins, Plus } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, Chip, EmptyState, PageHeader } from "@/components/ui";
 import type { AccountOption } from "@/features/accounts/calc";
 import { formatMoney } from "@/lib/money";
 import { routes } from "@/lib/site";
+import { addPaymentAction } from "../../actions";
 import { AssetLogo } from "../../components/bits";
 import { Stat } from "../../components/stat";
 import { incomeByAsset, incomeTotals, incomeYears, yearOf, type PaymentView } from "../calc";
@@ -29,6 +31,7 @@ export function IncomeScreen({
   openAdd: boolean;
 }) {
   const { t, locale } = useI18n();
+  const allows = useAllows();
   const [adding, setAdding] = useState(openAdd && assets.length > 0);
   const years = incomeYears(payments);
   const [picked, setPicked] = useState<string | null>(years[0] ?? null);
@@ -41,7 +44,7 @@ export function IncomeScreen({
   const money = (cents: number) => formatMoney(cents, baseCurrency, { locale });
 
   const addButton = (
-    <Button onClick={() => setAdding(true)} leftIcon={<Plus />}>
+    <Button onClick={() => allows(addPaymentAction) && setAdding(true)} leftIcon={<Plus />}>
       {t("Apuntar cobro", "Record payment")}
     </Button>
   );
