@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { readProfile } from "@/features/profile/server/store";
 import { auth } from "@/lib/auth";
 import { routes } from "@/lib/site";
 import { ApiError } from "./api";
@@ -31,11 +32,20 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   return { id, name, email, image: image ?? null, emailVerified };
 }
 
-/** Para páginas y Server Actions: redirige al login si no hay sesión. */
+/** Nombre que la persona ha escrito en "Mi perfil" ("" si ninguno). El que se puso solo al publicarlo no cuenta. */
+const chosenName = cache(async (userId: string): Promise<string> => {
+  const profile = await readProfile(userId).catch(() => null);
+  return (profile?.nameChosen && profile.displayName?.trim()) || "";
+});
+
+/**
+ * Para páginas y Server Actions: redirige al login si no hay sesión. Una cuenta creada al entrar con
+ * un código puede no tener nombre: entonces es el que haya elegido en su perfil (una orden más).
+ */
 export async function requireUser(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) redirect(routes.login);
-  return user;
+  return user.name.trim() ? user : { ...user, name: await chosenName(user.id) };
 }
 
 /** Para Route Handlers: lanza ApiError(401) si no hay sesión (úsalo dentro de `handleApi`). */
