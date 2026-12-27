@@ -60,6 +60,7 @@ import type {
  *   u:<userId>:div       hash  id → dividendo cobrado    (tables.dividends)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:imp       valor     última importación de un CSV, para deshacerla (src/features/transactions/import)
+ *   u:<userId>:rulrun    hash      última regla aplicada a movimientos ya apuntados, para deshacerla (src/features/rules)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
  *   u:<userId>:imgs      hash      fichero → bytes que ocupa la foto guardada (base64)
  *   u:<userId>:profile   valor     perfil (nombre público, dirección, marco, marcos conseguidos…)
@@ -206,6 +207,8 @@ export const tables = {
 export const SETTINGS_KEY = "settings";
 /** Última importación de un CSV (`ImportBatch`). */
 export const LAST_IMPORT_KEY = "imp";
+/** Última regla aplicada a movimientos ya apuntados (`RuleRun` y sus cambios). */
+export const LAST_RULE_RUN_KEY = "rulrun";
 /** Prefijo de las fotos (una clave por foto: `u:<userId>:img:<fichero>`). */
 export const IMAGES_KEY = "img";
 /** Índice (hash fichero → bytes guardados) de las fotos del usuario. */
@@ -236,6 +239,7 @@ export const USER_KEY_NAMES: readonly string[] = [
   ...Object.values(tables).map((t) => t.name),
   SETTINGS_KEY,
   LAST_IMPORT_KEY,
+  LAST_RULE_RUN_KEY,
   IMAGES_KEY,
   IMAGE_INDEX_KEY,
   PROFILE_KEY,
