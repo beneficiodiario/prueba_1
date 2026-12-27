@@ -235,7 +235,7 @@ export function AppShell({ user, profile, notice, children }: AppShellProps) {
               </Link>
               <div className="flex items-center gap-1">
                 {/* En pantallas de menos de 360 px no cabe; el idioma sigue en Ajustes. */}
-                <LanguageToggle className="max-[359px]:hidden" />
+                <LanguageToggle className={cn(hasSettings && "max-[359px]:hidden")} />
                 <ThemeToggle className="size-10" />
                 {hasSettings && (
                   <Link
