@@ -36,7 +36,7 @@ export async function removeCaptureDeviceAction(id: string): Promise<ActionResul
   return run(false, (userId) => removeCaptureDevice(userId, id));
 }
 
-export async function confirmPaymentsAction(items: { id: string; data: unknown }[]): Promise<ActionResult<TransactionDTO[]>> {
+export async function confirmPaymentsAction(items: { id: string; notices: number; data: unknown }[]): Promise<ActionResult<TransactionDTO[]>> {
   return run(true, (userId) => confirmPayments(userId, items));
 }
 

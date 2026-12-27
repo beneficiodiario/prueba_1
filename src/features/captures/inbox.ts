@@ -12,7 +12,7 @@ import { assertCategories } from "@/features/transactions/import/service";
 import { toTransactionDTO, type TransactionDTO } from "@/features/transactions/types";
 import { FALLBACK_CATEGORY, isDefaultCategoryId, mergeCategories, type Category } from "@/lib/categories";
 import { kv, tables, withUserLock } from "@/lib/db";
-import type { CaptureStatus, MoneyAccount, Tag, Transaction } from "@/lib/db/schema";
+import type { CapturedPayment, CaptureStatus, MoneyAccount, Tag, Transaction } from "@/lib/db/schema";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { getUserSettings } from "@/server/settings";
@@ -20,7 +20,7 @@ import { MAX_TRANSACTIONS_PER_USER, MOVEMENTS_LOCK_SCOPE, loadTransactions, tran
 import { toDeviceDTO } from "./devices";
 import { capturedTxId, isCardCaptureTx } from "./ids";
 import { MAX_PENDING_PAYMENTS } from "./limits";
-import { expiredOps } from "./receive";
+import { expiredOps, looksLikeSame } from "./receive";
 import { paymentMethodOf, type CaptureDeviceDTO, type PendingPayment } from "./types";
 
 /** La bandeja: pagos por confirmar con lo que se propone para cada uno, y lo que la persona decide sobre ellos. */
@@ -56,6 +56,8 @@ export async function loadCapturePage(userId: string, now: number = Date.now()):
     listRules(userId),
     listTags(userId),
   ]);
+  /** Salvo que uno llegara justo detrás del otro: puede ser el mismo aviso dos veces, y lo decide la persona. */
+  const justConfirmed = (row: CapturedPayment) => rows.find((other) => other.status === "confirmed" && looksLikeSame(other, row))?.date;
   const names = new Map(devices.map((device) => [device.id, device.name]));
   const categories = mergeCategories(custom);
   // Lo que ya salió de esta bandeja no cuenta: dos billetes de metro iguales son dos pagos.
@@ -87,7 +89,7 @@ export async function loadCapturePage(userId: string, now: number = Date.now()):
       suggestedBy: !known ? null : changes.categoryId ? "rule" : "history",
       accountId,
       tagIds: changes.tagIds ?? [],
-      repeatedOn: repeated.get(index) ?? null,
+      repeatedOn: repeated.get(index) ?? justConfirmed(row) ?? null,
     };
   });
   return { ...page, payments, categories, accounts, tags };
@@ -106,6 +108,8 @@ const confirmSchema = z
   .array(
     z.object({
       id: idSchema,
+      /** Los avisos que decía la pantalla. */
+      notices: z.number().int().min(1),
       /** El movimiento tal como lo ha visto la persona, con sus correcciones. */
       data: transactionInputSchema.omit({ receiptId: true }).refine((row) => row.taxCents == null || row.taxCents <= row.amountCents, {
         error: () => tr("El IVA no puede ser mayor que el importe.", "VAT can't be more than the amount."),
@@ -138,11 +142,14 @@ export async function confirmPayments(userId: string, input: unknown): Promise<T
       ownTagIds(userId, items.flatMap(({ data }) => data.tagIds ?? [])),
     ]);
     const pending = new Map(found.filter((row) => row.status === "pending").map((row) => [row.id, row]));
-    const todo = items.flatMap(({ id, data }) => {
+    const todo = items.flatMap(({ id, notices, data }) => {
       const payment = pending.get(id);
-      return payment ? [{ payment, data }] : [];
+      return payment ? [{ payment, notices, data }] : [];
     });
     if (todo.length === 0) throw alreadyDone();
+    if (todo.some(({ payment, notices }) => payment.notices !== notices)) {
+      throw new ApiError(409, tr("Acaba de llegar otro aviso igual a uno de estos pagos. Revísalo y confirma otra vez.", "Another notice just arrived that matches one of these payments. Check it and confirm again."));
+    }
 
     assertCategories(todo.map(({ data }) => data), mergeCategories(custom));
     const currencies = new Map(accounts.map((account) => [account.id, account.currency]));

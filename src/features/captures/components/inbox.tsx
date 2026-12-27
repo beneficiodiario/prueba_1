@@ -61,7 +61,7 @@ export function Inbox({ payments, categories, accounts, tags, baseCurrency }: In
 
   const confirm = () =>
     run("confirm", async () => {
-      const result = await confirmPaymentsAction(selected.map((p) => ({ id: p.id, data: proposedMovement(p, categoryOf(p)) })));
+      const result = await confirmPaymentsAction(selected.map((p) => ({ id: p.id, notices: p.notices, data: proposedMovement(p, categoryOf(p)) })));
       if (!result.ok) toast.error(result.error);
       else toast.success(result.data.length === 1 ? t("Gasto apuntado", "Expense added") : t(`${result.data.length} gastos apuntados`, `${result.data.length} expenses added`));
     });
@@ -89,8 +89,8 @@ export function Inbox({ payments, categories, accounts, tags, baseCurrency }: In
       });
     });
 
-  async function saveFixed(id: string, data: unknown): Promise<ActionResult<TransactionDTO>> {
-    const result = await confirmPaymentsAction([{ id, data }]);
+  async function saveFixed({ id, notices }: PendingPayment, data: unknown): Promise<ActionResult<TransactionDTO>> {
+    const result = await confirmPaymentsAction([{ id, notices, data }]);
     return result.ok ? { ...result, data: result.data[0] } : result;
   }
 
@@ -162,7 +162,7 @@ export function Inbox({ payments, categories, accounts, tags, baseCurrency }: In
       <TransactionFormSheet
         open={fixing.open}
         onClose={() => setFixing((s) => ({ ...s, open: false }))}
-        draft={fixed && { values: proposedMovement(fixed, categoryOf(fixed)), save: (data) => saveFixed(fixed.id, data) }}
+        draft={fixed && { values: proposedMovement(fixed, categoryOf(fixed)), save: (data) => saveFixed(fixed, data) }}
         categories={categories}
         accounts={accounts}
         tags={tags}

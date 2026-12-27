@@ -7,7 +7,7 @@ import { purgeUserData } from "@/server/purge";
 import { updateUserSettings } from "@/server/settings";
 import { createTransaction } from "@/server/transactions";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
-import { createCaptureDevice, removeCaptureDevice } from "./devices";
+import { createCaptureDevice, removeAllCaptureDevices, removeCaptureDevice } from "./devices";
 import { confirmPayments, countPending, discardPayments, loadCapturePage, restorePayments } from "./inbox";
 import { MAX_CAPTURE_DEVICES, MAX_PENDING_PAYMENTS } from "./limits";
 import { proposedMovement, type PendingPayment } from "./types";
@@ -55,7 +55,7 @@ async function phone(input: object = {}) {
 }
 
 /** Lo que manda la pantalla al confirmar un pago tal como se propone. */
-const asProposed = (p: PendingPayment, over: object = {}) => ({ id: p.id, data: { ...proposedMovement(p), ...over } });
+const asProposed = (p: PendingPayment, over: object = {}) => ({ id: p.id, notices: p.notices, data: { ...proposedMovement(p), ...over } });
 
 describe("código de cada móvil", () => {
   it("tiene 256 bits, solo se guarda su hash y no sale al leer los móviles", async () => {
@@ -231,6 +231,34 @@ describe("avisos repetidos", () => {
     expect(await inbox()).toEqual([expect.objectContaining({ merchant: "Café Inventado", time: "11:29", notices: 2 })]);
   });
 
+  it("una segunda compra igual no se pierde aunque la primera ya esté confirmada, y avisa del parecido", async () => {
+    at(NOW);
+    const { userId, pay, inbox } = await phone();
+    await pay({ id: "n1" });
+    const [first] = await inbox();
+    await confirmPayments(userId, [asProposed(first)]);
+    at(NOW + MINUTE);
+    await pay({ id: "n2" });
+    const [second] = await inbox();
+    expect(second).toMatchObject({ amountCents: 1250, repeatedOn: "2026-12-27" });
+    await confirmPayments(userId, [asProposed(second)]);
+    expect(await tables.transactions.count(userId)).toBe(2);
+  });
+
+  it("si llega otro aviso igual con la bandeja abierta, no se confirma sin verlo", async () => {
+    at(NOW);
+    const { userId, pay, inbox } = await phone();
+    await pay({ id: "n1" });
+    const [seen] = await inbox();
+    await pay({ id: "n2" });
+    await expect(confirmPayments(userId, [asProposed(seen)])).rejects.toMatchObject({ status: 409 });
+    expect(await tables.transactions.count(userId)).toBe(0);
+    const [now] = await inbox();
+    expect(now.notices).toBe(2);
+    await confirmPayments(userId, [asProposed(now)]);
+    expect(await tables.transactions.count(userId)).toBe(1);
+  });
+
   it("otro importe, otro comercio, otra moneda o más tarde es otro pago", async () => {
     at(NOW);
     const { pay, rows } = await phone();
@@ -356,6 +384,17 @@ describe("la bandeja", () => {
     await confirmPayments(userId, [asProposed((await inbox())[0])]);
     await pay({ merchant: "Metro", amount: "1,50 €", at: "2026-12-27T10:00:00+01:00" });
     expect((await inbox())[0].repeatedOn).toBeNull();
+  });
+
+  it("al restablecer la contraseña dejan de valer los códigos, y los pagos siguen en la bandeja", async () => {
+    const { userId, token, pay, inbox } = await phone();
+    const other = await phone();
+    await pay({ id: "n1" });
+    await removeAllCaptureDevices(userId);
+    expect((await send(token, { amount: "1 €" })).status).toBe(401);
+    expect(await tables.captureDevices.all(userId)).toEqual([]);
+    expect(await inbox()).toHaveLength(1);
+    expect((await other.pay({ id: "n1" })).ok).toBe(true);
   });
 
   it("un móvil retirado deja sus pagos en la bandeja", async () => {

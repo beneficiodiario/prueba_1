@@ -17,6 +17,7 @@ import { cleanMerchant, compatibleMerchants, readAmount } from "./parse";
  *  - un reintento del móvil lleva el mismo `id`;
  *  - dos avisos del mismo importe y comercio con menos de `SAME_PAYMENT_MS` de diferencia son el mismo
  *    pago. Si en realidad fueron dos compras iguales seguidas, la bandeja dice cuántos avisos llegaron.
+ *    Con el primero ya confirmado o descartado eso no lo vería nadie: entra como otro pago.
  */
 
 const DAY_MS = 86_400_000;
@@ -62,6 +63,10 @@ function momentOf(at: string | undefined, timeZone: string, now: number): Pick<C
 export const expiredOps = (userId: string, rows: readonly CapturedPayment[], now: number): KVOp[] =>
   rows.filter((row) => row.status !== "pending" && row.updatedAt < now - RESOLVED_DAYS * DAY_MS).map((row) => tables.capturedPayments.deleteOp(userId, row.id));
 
+/** ¿Pueden ser dos avisos del mismo pago? */
+export const looksLikeSame = (a: Pick<CapturedPayment, "amountCents" | "currency" | "merchant" | "paidAt">, b: typeof a): boolean =>
+  a.amountCents === b.amountCents && a.currency === b.currency && Math.abs(a.paidAt - b.paidAt) <= SAME_PAYMENT_MS && compatibleMerchants(a.merchant, b.merchant);
+
 export async function receivePayment({ id: deviceId, userId }: CaptureDevice, body: unknown, now: number = Date.now()): Promise<void> {
   const notice = parseOrThrow(noticeSchema, body);
   const { baseCurrency } = await getUserSettings(userId);
@@ -87,13 +92,7 @@ export async function receivePayment({ id: deviceId, userId }: CaptureDevice, bo
     if (notice.id && rows.some((row) => row.deviceId === deviceId && row.noticeIds.includes(notice.id!))) return save();
 
     const noticeIds = notice.id ? [notice.id] : [];
-    const same = rows.find(
-      (row) =>
-        row.amountCents === amount.amountCents &&
-        row.currency === amount.currency &&
-        Math.abs(row.paidAt - moment.paidAt) <= SAME_PAYMENT_MS &&
-        compatibleMerchants(row.merchant, merchant),
-    );
+    const same = rows.find((row) => row.status === "pending" && looksLikeSame(row, { ...amount, merchant, paidAt: moment.paidAt }));
     if (same) {
       return save({ ...same, merchant: same.merchant ?? merchant, noticeIds: [...same.noticeIds, ...noticeIds].slice(-MAX_NOTICE_IDS), notices: same.notices + 1 });
     }
