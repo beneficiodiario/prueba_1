@@ -36,12 +36,12 @@ const account = (name: string, balanceCents = 0, extra: object = {}) => ({ name,
 const expense = (amountCents: number, extra: object = {}) => ({ kind: "expense", amountCents, currency: "EUR", date: today, categoryId: "supermercado", ...extra });
 
 /** Ana comparte «Casa» con Luis y se guarda «Secreta» para ella. */
-async function shared() {
+async function shared(terms?: object) {
   const ana = await createTestUser({ name: "Ana" });
   const luis = await createTestUser({ name: "Luis" });
   const casa = await saveAccount(ana, null, account("Casa", 100_000));
   const secret = await saveAccount(ana, null, account("Secreta", 777_777));
-  const { token } = await createInvite(ana, "Ana", casa.id);
+  const { token } = await createInvite(ana, "Ana", casa.id, terms);
   const shareId = await acceptInvite(luis, token, "Luis");
   return { ana, luis, casa, secret, token, shareId };
 }
@@ -59,10 +59,15 @@ describe("invitación", () => {
         account: { name: "Casa", kind: "bank", color: CHART_COLORS[0] },
         isOwner: false,
         joinedId: null,
+        permission: "add",
+        shareBps: null,
       });
     }
     const id = await acceptInvite(luis, token, " Luis ");
-    expect((await loadSharing(ana)).get(casa.id)).toEqual({ members: [{ id, name: "Luis", createdAt: expect.any(Number) }], inviteExpiresAt: null });
+    expect((await loadSharing(ana)).get(casa.id)).toEqual({
+      members: [{ id, name: "Luis", createdAt: expect.any(Number), permission: "add", shareBps: null }],
+      invite: null,
+    });
     expect(await previewInvite(token, eva)).toBeNull();
     await expect(acceptInvite(eva, token, "Eva")).rejects.toMatchObject({ status: 404 });
     expect(await kv.keys("share:*")).toEqual([]);
@@ -144,8 +149,8 @@ describe("cuenta conjunta", () => {
     expect((await getAccountsOverview(luis, "EUR")).totalCents).toBe(0);
   });
 
-  it("quien se une puede editar y borrar cualquier movimiento de la cuenta", async () => {
-    const { ana, luis, casa, shareId } = await shared();
+  it("quien gestiona puede editar y borrar cualquier movimiento de la cuenta", async () => {
+    const { ana, luis, casa, shareId } = await shared({ permission: "manage", shareBps: null });
     const tx = await createTransactionForUser(ana, expense(1_000, { accountId: casa.id }));
     await updateSharedTransaction(luis, shareId, tx.id, expense(3_000, { merchant: "Lidl", time: "11:20" }));
     expect(await tables.transactions.get(ana, tx.id)).toMatchObject({ amountCents: 3_000, merchant: "Lidl", time: "11:20", accountId: casa.id, userId: ana });

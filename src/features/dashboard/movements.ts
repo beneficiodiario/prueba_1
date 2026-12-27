@@ -73,7 +73,10 @@ export function startDashboardMovements(userId: string): (currency: string, toda
         withData((d) => {
           const ids = new Set(overview.accounts.map((a) => a.id));
           const linked = d.transactions.filter((tx) => tx.accountId && ids.has(tx.accountId));
-          const dates = historyDates([...firstDates, ...linked.map((tx) => tx.date), ...overview.transfers.map((x) => x.date)], today);
+          const dates = historyDates(
+            [...firstDates, ...linked.map((tx) => tx.date), ...overview.transfers.map((x) => x.date), ...overview.joined.map((j) => j.firstDate)],
+            today,
+          );
           return getAccountsHistory(overview, linked, currency, dates);
         }),
     };

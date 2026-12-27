@@ -131,7 +131,9 @@ export default async function DashboardPage() {
   const accountsFailed = accountsOrNull === null;
   const accounts = accountsOrNull?.accounts ?? [];
   const accountsTotalCents = accountsOrNull?.totalCents ?? 0;
-  const hasAccounts = accounts.length > 0;
+  // Con las de otras personas de las que suma su parte.
+  const accountCount = accounts.length + (accountsOrNull?.joined.length ?? 0);
+  const hasAccounts = accountCount > 0;
   const hasAssets = hasInvestments || hasWallets;
   const hasWealth = hasAssets || hasAccounts;
   const loadFailed = portfolioFailed || walletsFailed || accountsFailed;
@@ -229,7 +231,7 @@ export default async function DashboardPage() {
       color: "var(--warning)",
       title: t("Cuentas", "Accounts"),
       text: hasAccounts
-        ? `${accounts.length} ${accounts.length === 1 ? t("cuenta", "account") : t("cuentas", "accounts")} · ${formatMoney(accountsTotalCents, currency, { locale, trimZeros: true })}`
+        ? `${accountCount} ${accountCount === 1 ? t("cuenta", "account") : t("cuentas", "accounts")} · ${formatMoney(accountsTotalCents, currency, { locale, trimZeros: true })}`
         : t("Banco, ahorro, efectivo… cada una con su saldo", "Bank, savings, cash… each with its own balance"),
     },
     {

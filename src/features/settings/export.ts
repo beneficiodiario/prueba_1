@@ -5,6 +5,8 @@
 import type {
   AccountInvite,
   AccountMember,
+  AccountSplit,
+  AccountTerms,
   Asset,
   Budget,
   CollectionCard,
@@ -30,6 +32,7 @@ import type {
 import { categoryName, findCategory, mergeCategories, paymentMethodName } from "@/lib/categories";
 import { translator, type Lang } from "@/lib/i18n";
 import { fromCents, minorUnitDigits } from "@/lib/money";
+import { permissionOf } from "@/features/accounts/permissions";
 import { exportDaily } from "@/features/daily/export";
 import type { ProfileExport } from "@/features/profile/server/lifecycle";
 
@@ -88,6 +91,7 @@ export interface ExportSource {
   accountMembers?: AccountMember[];
   accountInvites?: AccountInvite[];
   sharedWithMe?: SharedAccountLink[];
+  accountSplits?: AccountSplit[];
   /** Alertas de precio, ajustes de las herramientas de Investor y lo que se ha comprado. */
   priceAlerts?: PriceAlert[];
   investorSettings?: InvestorSettings | null;
@@ -314,12 +318,22 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     },
     // Sin ids de otras personas ni el hash del enlace. Los datos de las cuentas ajenas son de su titular.
     sharedAccounts: {
-      members: (source.accountMembers ?? []).map((m) => ({ id: m.id, accountId: m.accountId, name: m.name, joinedAt: iso(m.createdAt) })),
-      pendingInvites: (source.accountInvites ?? []).map((i) => ({ accountId: i.accountId, createdAt: iso(i.createdAt), expiresAt: iso(i.expiresAt) })),
-      joined: (source.sharedWithMe ?? []).map((l) => ({ id: l.id, ownerName: l.ownerName, joinedAt: iso(l.createdAt) })),
+      members: (source.accountMembers ?? []).map((m) => ({ id: m.id, accountId: m.accountId, name: m.name, ...exportTerms(m), joinedAt: iso(m.createdAt) })),
+      pendingInvites: (source.accountInvites ?? []).map((i) => ({ accountId: i.accountId, ...exportTerms(i), createdAt: iso(i.createdAt), expiresAt: iso(i.expiresAt) })),
+      joined: (source.sharedWithMe ?? []).map((l) => ({ id: l.id, ownerName: l.ownerName, countsInMyTotal: l.inTotal === true, joinedAt: iso(l.createdAt) })),
+      // Las personas van por el id de `members`; null = tú. Quien salió conserva el suyo, ya sin nombre.
+      splits: (source.accountSplits ?? []).map(({ id, since, periods, settlements }) => ({
+        accountId: id,
+        since,
+        percentages: periods.map((p) => ({ from: p.from, shares: Object.entries(p.shares).map(([memberId, bps]) => ({ memberId, percent: bps / 100 })) })),
+        settlements: settlements.map((s) => ({ id: s.id, from: s.fromId, to: s.toId, amountCents: s.amountCents, date: s.date, countedSince: s.since, markedBy: s.createdBy, createdAt: iso(s.createdAt) })),
+      })),
     },
   };
 }
+
+/** Permiso y porcentaje (0-100, null si no tiene) de una persona o de una invitación. */
+const exportTerms = (row: AccountTerms) => ({ permission: permissionOf(row), percent: row.shareBps ? row.shareBps / 100 : null });
 
 /** Fila de herramienta sin el id de usuario y con las fechas en ISO. */
 function exportToolRow<T extends { userId: string; createdAt: number; updatedAt: number }>(row: T) {

@@ -13,9 +13,13 @@ import { deleteTransferAction } from "../actions";
 import { accountKind, type AccountOption } from "../calc";
 import type { LedgerRow } from "../ledger-rows";
 import type { AccountWithBalance } from "../service";
+import { OWNER } from "../shares";
 import type { AccountSharing } from "../sharing";
+import type { BalanceView } from "../sharing-balance";
 import { AccountSheet } from "./account-sheet";
+import { BalanceCard } from "./balance-card";
 import { Ledger } from "./ledger";
+import { PartLine } from "./part-line";
 import { ShareSheet } from "./share-sheet";
 import { TransferSheet } from "./transfer-sheet";
 
@@ -28,9 +32,11 @@ export interface AccountScreenProps {
   total: number;
   sharing: AccountSharing;
   canInvite: boolean;
+  /** Quién debe a quién; null si la cuenta no se reparte. */
+  balance: BalanceView | null;
 }
 
-export function AccountScreen({ account, accounts, baseCurrency, rows, total, sharing, canInvite }: AccountScreenProps) {
+export function AccountScreen({ account, accounts, baseCurrency, rows, total, sharing, canInvite, balance }: AccountScreenProps) {
   const { t, locale, lang } = useI18n();
   const router = useRouter();
   const [sheet, setSheet] = useState<{ open: "account" | "transfer" | "share" | null; key: number }>({ open: null, key: 0 });
@@ -38,6 +44,7 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total, sh
   const [deleting, setDeleting] = useState(false);
   const show = (open: "account" | "transfer" | "share") => setSheet((s) => ({ open, key: s.key + 1 }));
   const close = () => setSheet((s) => ({ ...s, open: null }));
+  const ownBps = account.shares?.find((s) => s.id === OWNER)?.bps ?? 0;
 
   async function removeTransfer() {
     if (!removing) return;
@@ -98,6 +105,11 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total, sh
             >
               {formatMoney(account.balanceCents, account.currency, { locale })}
             </p>
+            {account.shares && (
+              <p className="font-medium text-fg">
+                <PartLine bps={ownBps} cents={account.partCents} currency={account.currency} />
+              </p>
+            )}
             {account.upcomingCents !== 0 && (
               <p className="text-sm text-fg-muted">
                 {t("Con lo previsto", "Including upcoming")}: {formatMoney(account.balanceCents + account.upcomingCents, account.currency, { locale })}
@@ -117,6 +129,20 @@ export function AccountScreen({ account, accounts, baseCurrency, rows, total, sh
             </Link>
           </div>
         </Card>
+
+        {balance && (
+          <BalanceCard
+            id={account.id}
+            balance={balance}
+            people={[
+              { id: OWNER, name: t("Tú", "You"), bps: ownBps },
+              ...sharing.members.map((m) => ({ id: m.id, name: m.name, bps: m.shareBps ?? 0 })),
+            ]}
+            selfId={OWNER}
+            currency={account.currency}
+            canSetSince
+          />
+        )}
 
         <Ledger
           rows={rows}

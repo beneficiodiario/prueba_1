@@ -143,6 +143,8 @@ export async function updateTransaction(
     patch.amountCents ?? current.amountCents,
     patch.taxCents !== undefined ? patch.taxCents : current.taxCents,
   );
+  // Quien lo apuntó lo hizo en la otra cuenta: en la nueva no está, o es otra persona a efectos del balance.
+  if (patch.accountId !== undefined && patch.accountId !== (current.accountId ?? null) && current.createdBy) patch.createdBy = null;
   const next: Transaction = { ...current, ...patch, id: current.id, userId, updatedAt: Date.now() };
   // Solo si sigue existiendo: si otra petición lo borró entre la lectura y aquí, 404 (no se resucita).
   if (!(await tables.transactions.replaceIfExists(userId, next))) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SharedAccountScreen } from "@/features/accounts/components/shared-account-screen";
 import { toLedgerRows } from "@/features/accounts/ledger-rows";
+import { FULL_SHARE, OWNER, takenBps } from "@/features/accounts/shares";
 import { getSharedAccount } from "@/features/accounts/sharing";
 import { todayISO } from "@/lib/dates";
 import { getI18n } from "@/server/i18n";
@@ -19,7 +20,7 @@ export default async function SharedAccountPage({ params }: PageProps<"/app/cuen
   const detail = await getSharedAccount(user.id, id);
   if (!detail) notFound();
 
-  const { account, ledger, categories, members } = detail;
+  const { account, ledger, categories, members, balance } = detail;
   const owner = account.ownerName || t("Titular", "Owner");
   const names = new Map(members.map((m) => [m.id, m.id === account.id ? t("Tú", "You") : m.name]));
   const rows = toLedgerRows(ledger, {
@@ -38,11 +39,16 @@ export default async function SharedAccountPage({ params }: PageProps<"/app/cuen
   return (
     <SharedAccountScreen
       account={account}
-      people={t(`Compartida con ${others}`, `Shared with ${others}`)}
+      sharedWith={t(`Compartida con ${others}`, `Shared with ${others}`)}
       rows={rows}
       total={ledger.length}
       transactions={ledger.flatMap((item) => (item.type === "transaction" && shown.has(item.id) ? [item.transaction] : []))}
       categories={categories}
+      balance={balance}
+      people={[
+        { id: OWNER, name: owner, bps: FULL_SHARE - takenBps(members) },
+        ...members.map((m) => ({ id: m.id, name: names.get(m.id) ?? m.name, bps: m.shareBps ?? 0 })),
+      ]}
     />
   );
 }

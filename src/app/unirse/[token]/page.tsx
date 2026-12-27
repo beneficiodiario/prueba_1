@@ -30,7 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PublicInvitePage({ params }: PageProps<"/unirse/[token]">) {
-  const { t } = await getI18n();
+  const i18n = await getI18n();
+  const { t } = i18n;
   const { token } = await params;
   const accept = `${routes.acceptAccountInvite}/${encodeURIComponent(token)}`;
   if (await getCurrentUser()) redirect(accept);
@@ -40,7 +41,7 @@ export default async function PublicInvitePage({ params }: PageProps<"/unirse/[t
   return (
     <PublicShell>
       {preview ? (
-        <InviteCard preview={preview} t={t}>
+        <InviteCard preview={preview} i18n={i18n}>
           <Link href={`${routes.register}${next}`} className={buttonClasses({ size: "lg", fullWidth: true })}>
             {t("Crear mi cuenta gratis y unirme", "Create my free account and join")}
           </Link>
