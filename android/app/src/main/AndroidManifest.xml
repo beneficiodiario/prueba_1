@@ -47,6 +47,30 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
 
+        <!-- Widgets de la pantalla de inicio (docs/movil.md, «Widgets»). -->
+        <receiver
+            android:name=".QuickWidget"
+            android:exported="false"
+            android:label="@string/widget_quick_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick" />
+        </receiver>
+        <receiver
+            android:name=".SummaryWidget"
+            android:exported="false"
+            android:label="@string/widget_summary_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_summary" />
+        </receiver>
+
         <!-- Avisos (Firebase Cloud Messaging): icono de la barra de estado, color y canal. El canal lo
              crea la web al activarlos (src/features/notifications/push-client.ts). -->
         <meta-data
