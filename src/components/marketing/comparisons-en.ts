@@ -39,7 +39,7 @@ export const comparisonsEn: readonly Article[] = [
             ["Mistakes", "A broken formula can go unnoticed for months.", "The sums are done for you. An expense logged wrongly is still wrong."],
             ["Where your data is", "On your computer, or in the cloud where you keep the file.", `On the app's servers. The ones ${site.name} uses are in the European Union.`],
             ["Without a connection", "It works if the file is on your device.", `It depends on each one. ${site.name} needs the internet.`],
-            ["If you stop using it", "The file is still yours.", `Check first whether you can take your data out. ${site.name} exports it as CSV and JSON.`],
+            ["If you stop using it", "The file is still yours.", `Check first whether you can take your data out. ${site.name} exports it as Excel, CSV and JSON.`],
           ],
         },
       },
@@ -63,7 +63,7 @@ export const comparisonsEn: readonly Article[] = [
       {
         title: "You can also use both",
         paragraphs: [
-          `One option is to keep your records in the app and analyse them in the spreadsheet. From Settings, ${site.name} downloads your transactions as a CSV that opens in any spreadsheet.`,
+          `One option is to keep your records in the app and analyse them in the spreadsheet. From Settings, ${site.name} downloads your data as an Excel file with one sheet per topic, or your transactions as CSV.`,
           "It works the other way round too. If your spreadsheet has one row per transaction, with its date, description and amount, you can import it as if it were a bank statement.",
         ],
       },

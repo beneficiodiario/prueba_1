@@ -55,7 +55,7 @@ const FEATURES_ES = [
   "Valor actual de criptomonedas, acciones y ETF",
   "Consulta de wallets en modo solo lectura",
   "Reparto de gastos entre varias personas",
-  "Exportación de datos en JSON y CSV",
+  "Exportación de datos en Excel, CSV y JSON",
 ];
 
 const FEATURES_EN = [
@@ -67,7 +67,7 @@ const FEATURES_EN = [
   "Current value of cryptocurrencies, shares and ETFs",
   "Read-only wallet balances",
   "Bill splitting between several people",
-  "Data export as JSON and CSV",
+  "Data export as Excel, CSV and JSON",
 ];
 
 export function softwareApplicationJsonLd(lang: Lang = "es") {

@@ -758,7 +758,7 @@ const sections: LegalSection[] = [
         <H3>Directamente en la aplicación</H3>
         <P>
           La mayoría de los derechos se ejercen al instante, sin esperar a nadie: en <strong>{settingsPath}</strong>{" "}
-          puedes descargar toda tu información en JSON o CSV (acceso y portabilidad) y borrar tu cuenta (supresión). Para
+          puedes descargar toda tu información en Excel, CSV o JSON (acceso y portabilidad) y borrar tu cuenta (supresión). Para
           borrarla te pediremos tu contraseña o, si no tienes, que hayas entrado hace menos de 24 horas (puedes volver a
           entrar con un código). Cualquier dato puedes corregirlo o borrarlo desde la propia pantalla donde aparece
           (rectificación) y la lectura con IA se activa o desactiva en Ajustes (consentimiento).

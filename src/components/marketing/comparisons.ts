@@ -44,7 +44,7 @@ const comparisonsEs: readonly Article[] = [
             ["Errores", "Una fórmula rota puede pasar meses sin que la veas.", "Las sumas vienen hechas. Un gasto mal apuntado sigue estando mal."],
             ["Dónde están tus datos", "En tu ordenador, o en la nube donde guardes el archivo.", `En los servidores de la aplicación. Los de ${site.name} están en la Unión Europea.`],
             ["Sin conexión", "Funciona si el archivo está en tu equipo.", `Depende de cada una. ${site.name} necesita internet.`],
-            ["Si lo dejas", "El archivo sigue siendo tuyo.", `Mira antes si puedes sacar tus datos. ${site.name} los exporta en CSV y JSON.`],
+            ["Si lo dejas", "El archivo sigue siendo tuyo.", `Mira antes si puedes sacar tus datos. ${site.name} los exporta en Excel, CSV y JSON.`],
           ],
         },
       },
@@ -68,7 +68,7 @@ const comparisonsEs: readonly Article[] = [
       {
         title: "También puedes usar las dos",
         paragraphs: [
-          `Una opción es apuntar en la aplicación y analizar en la hoja. Desde Ajustes, ${site.name} descarga tus movimientos en un CSV que se abre en cualquier hoja de cálculo.`,
+          `Una opción es apuntar en la aplicación y analizar en la hoja. Desde Ajustes, ${site.name} descarga tus datos en un Excel con una hoja por tema, o tus movimientos en CSV.`,
           "Al revés también funciona. Si tu hoja tiene una fila por movimiento, con su fecha, su concepto y su importe, puedes importarla como si fuera el extracto de un banco.",
         ],
       },

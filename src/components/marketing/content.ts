@@ -84,7 +84,7 @@ export const privacyPoints = [
   },
   {
     title: "Tus datos, cuando quieras",
-    body: "Desde Ajustes, Tus datos, descargas todo en JSON o CSV o borras tu cuenta al momento, con fotos de tickets incluidas.",
+    body: "Desde Ajustes, Tus datos, descargas todo en Excel, CSV o JSON, o borras tu cuenta al momento, con fotos de tickets incluidas.",
   },
 ] as const;
 
@@ -147,7 +147,7 @@ export const faq: readonly FaqItem[] = [
   {
     question: "¿Puedo exportar o borrar mis datos?",
     answer:
-      "Sí, cuando quieras y sin pedir permiso a nadie. En Ajustes, Tus datos, puedes descargar toda tu información en JSON o CSV y borrar tu cuenta. El borrado es inmediato y definitivo e incluye las fotos de los tickets.",
+      "Sí, cuando quieras y sin pedir permiso a nadie. En Ajustes, Tus datos, puedes descargar toda tu información en Excel, CSV o JSON y borrar tu cuenta. El borrado es inmediato y definitivo e incluye las fotos de los tickets.",
   },
   {
     question: "¿Es asesoramiento financiero?",
@@ -157,6 +157,6 @@ export const faq: readonly FaqItem[] = [
   {
     question: "¿Quién puede ver mis datos?",
     answer:
-      "Solo tú, con tu sesión iniciada, y las personas a las que invites a una cuenta compartida, que ven esa cuenta y nada más. Los códigos de acceso y las contraseñas (si creas una) se guardan protegidos con un hash, nunca en texto legible. Nosotros no compartimos tus movimientos con nadie.",
+      "Solo tú, con tu sesión iniciada, y las personas a las que invites a una cuenta compartida, que ven esa cuenta y nada más. Si conectas un asistente como ChatGPT o Claude, recibe lo que consultes con los permisos que marques, hasta que lo quites. Los códigos de acceso y las contraseñas (si creas una) se guardan protegidos con un hash, nunca en texto legible. Nosotros no compartimos tus movimientos con nadie más.",
   },
 ] as const;

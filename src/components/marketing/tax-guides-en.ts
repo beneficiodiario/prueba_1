@@ -105,7 +105,7 @@ export const taxGuidesEn: readonly Article[] = [
         list: [
           "The balance of each account after each transaction. If you keep it up to date, the one for 31 December is there.",
           "Your investments and how your net worth changes, to know whether you're getting close to the limit before January.",
-          "All your transactions as a CSV, to work out the average balance or give it to your adviser.",
+          "All your transactions as Excel or CSV, to work out the average balance or give it to your adviser.",
         ],
       },
     ],

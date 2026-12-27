@@ -50,13 +50,13 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         paragraphs: [
-          `${site.name} doesn't connect to your bank: you download the statement and choose it yourself each time. It doesn't read Norma 43 files or scanned documents. Monthly charges aren't logged on their own: it shows you which ones are due and you confirm them. If you're looking for an app that reads your bank account by itself, this isn't the one. In return, you don't have to give anyone access to your bank.`,
+          `${site.name} doesn't connect to your bank: you download the statement and choose it yourself each time. It doesn't read Norma 43 files or scanned documents. You set up your regular charges yourself: after that it shows you which ones are due so you can confirm them, or records them automatically if you choose to. If you're looking for an app that reads your bank account by itself, this isn't the one. In return, you don't have to give anyone access to your bank.`,
         ],
       },
       {
         title: "Your data",
         paragraphs: [
-          "Inside the app there are no third-party trackers and ads are not chosen using your data. From Settings you can download everything as JSON, your transactions as CSV to open in a spreadsheet, or delete your account.",
+          "Inside the app there are no third-party trackers and ads are not chosen using your data. From Settings you can download everything as Excel or JSON, your transactions as CSV, or delete your account.",
         ],
       },
     ],
@@ -79,7 +79,7 @@ export const guidesEn: readonly Guide[] = [
       },
       {
         question: "Can I move my data to Excel?",
-        answer: "Yes. From Settings you can download your transactions as a CSV file that opens in Excel or any spreadsheet.",
+        answer: "Yes. From Settings you can download an Excel file with one sheet per topic, for everything or for the period you choose. In Transactions you can export just what you are looking at, with your filters on. There is also a CSV.",
       },
     ],
   },
@@ -153,15 +153,16 @@ export const guidesEn: readonly Guide[] = [
       "Bring your shares, ETFs, funds and crypto together and see what they're worth and how much you've made or lost. Read-only wallets, no keys needed.",
     heading: "All your investments in a single portfolio",
     intro: `${site.name} brings together your shares, ETFs, funds and cryptocurrencies and tells you what they're worth and how much you've made or lost. You log your purchases, or import the file from your broker, and the app looks up the prices. It can't move your money.`,
-    updated: UPDATED,
+    updated: "2026-12-27",
     sections: [
       {
         title: "How it works",
         steps: [
-          "Search for the asset by name or symbol. For a flat or a deposit, you can create one by hand.",
+          "Search for the asset by name or symbol. A deposit, a bond, a pension plan or a metal is added by hand. Flats go in Property, with their mortgage and rent.",
           "Log the purchase: date, amount and fee. The app works out the units from that day's price, or you enter the ones you hold.",
           "See the portfolio's value, the split by asset type and the performance from one month to the whole period.",
           "When you sell, log the sale to see separately what you've already realised and what is still invested.",
+          "Log the dividends and interest you receive. They're kept apart, with yearly totals, and the gain doesn't include them.",
         ],
       },
       {
@@ -187,7 +188,6 @@ export const guidesEn: readonly Guide[] = [
         title: "What it doesn't do",
         list: [
           "It doesn't buy or sell for you.",
-          "It doesn't record dividends, so the gain doesn't include them.",
           "It doesn't prepare tax reports.",
           "It doesn't recommend investments. Any investment can lose value.",
         ],
@@ -250,7 +250,7 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         list: [
-          "It's designed for expenses you've paid yourself. It doesn't settle balances between several people who pay.",
+          "It's designed for expenses you've paid yourself. If several of you pay from the same account, use a shared account: it splits by percentages and tells you who owes whom.",
           "There are no groups: on a trip, each expense is split separately.",
           "It doesn't send reminders or collect money for you. You settle up by Bizum, bank transfer or in cash.",
         ],
@@ -263,7 +263,7 @@ export const guidesEn: readonly Guide[] = [
       },
       {
         question: "Can I split by percentages?",
-        answer: "No. There are two options: equal parts or amounts entered by hand.",
+        answer: "Not a single expense: there are two options, equal parts or amounts entered by hand. Percentages are for shared accounts, and they apply to everything recorded in them.",
       },
       {
         question: "Can people pay through the app?",

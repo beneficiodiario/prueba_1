@@ -737,7 +737,7 @@ export const sections: LegalSection[] = [
         <H3>Directly in the application</H3>
         <P>
           Most rights can be exercised instantly, without waiting for anyone: in <strong>{settingsPath}</strong> you can download
-          all your information as JSON or CSV (access and portability) and delete your account (erasure). To delete it we will
+          all your information as Excel, CSV or JSON (access and portability) and delete your account (erasure). To delete it we will
           ask for your password or, if you do not have one, that you have signed in within the last 24 hours (you can sign in
           again with a code). You can correct or delete any item of data from the screen where it appears (rectification), and AI
           reading is turned on or off in Settings (consent).

@@ -78,13 +78,13 @@ export const guides: readonly Guide[] = [
       {
         title: "Qué no hace",
         paragraphs: [
-          `${site.name} no se conecta a tu banco: el extracto lo descargas y lo eliges tú cada vez. No lee Norma 43 ni documentos escaneados. Los cargos mensuales no se apuntan solos: te enseña cuáles tocan y los confirmas tú. Si buscas una app que lea tu cuenta bancaria sola, esta no es la tuya. A cambio, no tienes que dar acceso a tu banco a nadie.`,
+          `${site.name} no se conecta a tu banco: el extracto lo descargas y lo eliges tú cada vez. No lee Norma 43 ni documentos escaneados. Los cargos fijos los das de alta tú: después te enseña cuáles tocan para que los confirmes, o se apuntan solos si lo eliges. Si buscas una app que lea tu cuenta bancaria sola, esta no es la tuya. A cambio, no tienes que dar acceso a tu banco a nadie.`,
         ],
       },
       {
         title: "Tus datos",
         paragraphs: [
-          "Dentro de la app no hay rastreadores de terceros y los anuncios no se eligen con tus datos. Desde Ajustes puedes descargar todo en JSON, tus movimientos en CSV para abrirlos en una hoja de cálculo, o borrar la cuenta.",
+          "Dentro de la app no hay rastreadores de terceros y los anuncios no se eligen con tus datos. Desde Ajustes puedes descargar todo en Excel o en JSON, tus movimientos en CSV, o borrar la cuenta.",
         ],
       },
     ],
@@ -107,7 +107,7 @@ export const guides: readonly Guide[] = [
       },
       {
         question: "¿Puedo pasar mis datos a Excel?",
-        answer: "Sí. Desde Ajustes descargas tus movimientos en un archivo CSV que se abre en Excel o en cualquier hoja de cálculo.",
+        answer: "Sí. Desde Ajustes descargas un Excel con una hoja por tema, de todo o del periodo que elijas. En Movimientos puedes exportar solo lo que estás viendo, con los filtros puestos. También hay CSV.",
       },
     ],
   },
@@ -181,15 +181,16 @@ export const guides: readonly Guide[] = [
       "Junta tus acciones, ETF, fondos y criptomonedas y mira cuánto valen y cuánto ganas o pierdes. Con wallets en solo lectura y sin dar claves.",
     heading: "Todas tus inversiones, en una sola cartera",
     intro: `${site.name} reúne tus acciones, ETF, fondos y criptomonedas y te dice cuánto valen y cuánto has ganado o perdido. Apuntas tus compras, o importas el archivo de tu bróker, y la app busca los precios. No puede mover tu dinero.`,
-    updated: UPDATED,
+    updated: "2026-12-27",
     sections: [
       {
         title: "Cómo se usa",
         steps: [
-          "Busca el activo por nombre o símbolo. Para un piso o un depósito puedes crear uno a mano.",
+          "Busca el activo por nombre o símbolo. Un depósito, una letra, un plan de pensiones o un metal se añaden a mano. Los pisos van en Inmuebles, con su hipoteca y su alquiler.",
           "Apunta la compra: fecha, importe y comisión. La app calcula las unidades con el precio de ese día, o pones tú las que tienes.",
           "Mira el valor de la cartera, el reparto por tipo de activo y la evolución desde un mes hasta todo el periodo.",
           "Cuando vendas, registra la venta para ver por separado lo ganado ya cobrado y lo que sigue invertido.",
+          "Apunta los dividendos e intereses que cobres. Van aparte, con sus totales por año, y la ganancia no los incluye.",
         ],
       },
       {
@@ -215,7 +216,6 @@ export const guides: readonly Guide[] = [
         title: "Qué no hace",
         list: [
           "No compra ni vende por ti.",
-          "No registra dividendos, así que la ganancia no los incluye.",
           "No prepara informes fiscales.",
           "No recomienda inversiones. Toda inversión puede perder valor.",
         ],
@@ -278,7 +278,7 @@ export const guides: readonly Guide[] = [
       {
         title: "Qué no hace",
         list: [
-          "Está pensada para gastos que has pagado tú. No lleva cuentas cruzadas entre varias personas que pagan.",
+          "Está pensada para gastos que has pagado tú. Si pagáis varios de una misma cuenta, usa una cuenta compartida: se reparte por porcentajes y dice quién debe a quién.",
           "No hay grupos: en un viaje, cada gasto se reparte por separado.",
           "No envía recordatorios ni cobra por ti. El pago lo hacéis por Bizum, transferencia o en efectivo.",
         ],
@@ -291,7 +291,7 @@ export const guides: readonly Guide[] = [
       },
       {
         question: "¿Puedo dividir por porcentajes?",
-        answer: "No. Hay dos opciones: partes iguales o importes escritos a mano.",
+        answer: "Un gasto suelto, no: hay dos opciones, partes iguales o importes escritos a mano. Los porcentajes están en las cuentas compartidas, y valen para todo lo que se apunta en ellas.",
       },
       {
         question: "¿Se puede pagar desde la app?",

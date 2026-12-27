@@ -96,7 +96,7 @@ SIGUE TUS INVERSIONES
 TUS DATOS SON TUYOS
 • El texto del ticket se lee en tu móvil. La foto se guarda cuando guardas el gasto, sin la ubicación.
 • No vendemos tus datos y no hay analítica de terceros dentro de la app.
-• Descarga todo en JSON o CSV, o elimina tu cuenta, cuando quieras desde Ajustes.
+• Descarga todo en Excel, CSV o JSON, o elimina tu cuenta, cuando quieras desde Ajustes.
 
 GRATIS
 El plan gratis no tiene límites mientras seguimos construyendo Velora y no pide tarjeta. Se mantiene con anuncios y con enlaces de invitación a otros servicios, por los que BeneficioDiario puede recibir una comisión sin coste para ti.
@@ -146,7 +146,7 @@ FOLLOW YOUR INVESTMENTS
 YOUR DATA IS YOURS
 • Receipt text is read on your phone. The photo is stored when you save the expense, without its location.
 • We do not sell your data and there are no third-party analytics inside the app.
-• Download everything as JSON or CSV, or delete your account, at any time from Settings.
+• Download everything as Excel, CSV or JSON, or delete your account, at any time from Settings.
 
 FREE
 The free plan has no limits while we keep building Velora and does not ask for a card. It is supported by ads and by referral links to other services, for which BeneficioDiario may earn a commission at no cost to you.

@@ -76,7 +76,7 @@ const en: LandingContent = {
     },
     {
       title: "Your data, whenever you want",
-      body: "From Settings, Your data, you can download everything as JSON or CSV or delete your account instantly, receipt photos included.",
+      body: "From Settings, Your data, you can download everything as Excel, CSV or JSON, or delete your account instantly, receipt photos included.",
     },
   ],
   faq: [
@@ -130,7 +130,7 @@ const en: LandingContent = {
     {
       question: "Can I export or delete my data?",
       answer:
-        "Yes, whenever you want and without asking anyone for permission. In Settings, Your data, you can download all your information as JSON or CSV and delete your account. Deletion is immediate and permanent, and includes your receipt photos.",
+        "Yes, whenever you want and without asking anyone for permission. In Settings, Your data, you can download all your information as Excel, CSV or JSON and delete your account. Deletion is immediate and permanent, and includes your receipt photos.",
     },
     {
       question: "Is it financial advice?",
@@ -139,7 +139,7 @@ const en: LandingContent = {
     {
       question: "Who can see my data?",
       answer:
-        "Only you, when signed in, and the people you invite to a shared account, who see that account and nothing else. Access codes and passwords (if you create one) are stored protected with a hash, never as readable text. We do not share your transactions with anyone.",
+        "Only you, when signed in, and the people you invite to a shared account, who see that account and nothing else. If you connect an assistant such as ChatGPT or Claude, it receives what you ask about, with the permissions you tick, until you remove it. Access codes and passwords (if you create one) are stored protected with a hash, never as readable text. We do not share your transactions with anyone else.",
     },
   ],
 };

@@ -111,7 +111,7 @@ const taxGuidesEs: readonly Article[] = [
         list: [
           "El saldo de cada cuenta después de cada movimiento. Si la tienes al día, ahí está el del 31 de diciembre.",
           "Tus inversiones y la evolución de tu patrimonio, para saber si te acercas al límite antes de enero.",
-          "Todos los movimientos en un CSV, para calcular el saldo medio o dárselo a tu asesor.",
+          "Todos los movimientos en Excel o CSV, para calcular el saldo medio o dárselo a tu asesor.",
         ],
       },
     ],
