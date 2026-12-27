@@ -32,8 +32,10 @@ final class PaymentSender {
     private PaymentSender() {}
 
     enum Outcome {
-        /** Recibido, o no va a valer nunca (importe o fecha que el servidor no admite): fuera de la cola. */
+        /** Recibido: fuera de la cola. */
         DONE,
+        /** El servidor no lo admite y no lo hará nunca (importe, fecha): fuera de la cola, y se le dice a la persona. */
+        REJECTED,
         /** Sin conexión, servidor caído, demasiados envíos o bandeja llena: se intenta más tarde. */
         RETRY,
         /** El móvil se ha retirado en la web: se apaga y se borra todo. */
@@ -44,7 +46,8 @@ final class PaymentSender {
         if (status == HttpURLConnection.HTTP_UNAUTHORIZED) return Outcome.REVOKED;
         boolean retry = status < 200 || status == HttpURLConnection.HTTP_CLIENT_TIMEOUT || status == 429 || status >= 500;
         // Una redirección no es la dirección de los pagos: nunca se sigue, porque llevaría el código a otro sitio.
-        return retry || (status >= 300 && status < 400) ? Outcome.RETRY : Outcome.DONE;
+        if (retry || (status >= 300 && status < 400)) return Outcome.RETRY;
+        return status < 300 ? Outcome.DONE : Outcome.REJECTED;
     }
 
     /** 1 min, 2, 4… hasta una hora. */
@@ -76,7 +79,7 @@ final class PaymentSender {
                     PaymentCapture.revoked(context, token);
                     return;
                 }
-                PaymentStore.remove(context, payment.getString("id"));
+                PaymentStore.resolve(context, payment.getString("id"), outcome == Outcome.DONE);
             }
         } catch (Exception unexpected) {
             // El almacén de claves ha fallado: se vuelve a intentar con el próximo aviso o al abrir la app.

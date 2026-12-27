@@ -114,7 +114,7 @@ Content-Type: application/json
 | `PaymentListener` | Servicio que recibe las notificaciones. Lista cerrada: solo `com.google.android.apps.walletnfcrel` (Google Wallet); las demás se descartan sin mirar su contenido. |
 | `PaymentNotice` | Lee el aviso. Una devolución, un pago rechazado o una oferta se ignoran; lo que no se entiende entero no se envía, y la pantalla dice cuántos van. |
 | `PaymentStore` | Código y pagos por enviar, cifrados con una clave del almacén de Android (AES-GCM). |
-| `PaymentSender` | Envía y reintenta (de 1 minuto a 1 hora). Con un 401 se apaga y lo borra todo. |
+| `PaymentSender` | Envía y reintenta (de 1 minuto a 1 hora). Lo que el servidor no admite cuenta como no leído. Con un 401 se apaga y lo borra todo. |
 | `PaymentCapture` | Enciende y apaga el servicio, que en el manifiesto viene con `enabled="false"`. |
 | `PhonePaymentsPlugin` | Lo que puede pedir la web: `status`, `enable`, `disable` y `openAccessSettings`. |
 

@@ -45,13 +45,15 @@ export function Inbox({ payments, categories, accounts, tags, baseCurrency }: In
   const selected = payments.filter(isSelected);
   const mark = (rows: readonly PendingPayment[], value: boolean) => setMarks((prev) => ({ ...prev, ...Object.fromEntries(rows.map((p) => [p.id, value])) }));
 
+  const offline = () => t("No sabemos si se ha guardado. Comprueba tu conexión y vuelve a intentarlo: no se duplicará nada.", "We can't tell whether it was saved. Check your connection and try again: nothing will be duplicated.");
+
   function run(kind: "confirm" | "discard", work: () => Promise<void>) {
     setAction(kind);
     startTransition(async () => {
       try {
         await work();
       } catch {
-        toast.error(t("No hemos podido confirmarlo. Comprueba tu conexión y vuelve a intentarlo: no se duplicará nada.", "We couldn't confirm it. Check your connection and try again: nothing will be duplicated."));
+        toast.error(offline());
       }
       router.refresh();
     });
@@ -77,10 +79,12 @@ export function Inbox({ payments, categories, accounts, tags, baseCurrency }: In
         action: {
           label: t("Deshacer", "Undo"),
           onClick: () =>
-            void restorePaymentsAction(ids).then((restored) => {
-              if (!restored.ok) toast.error(restored.error);
-              router.refresh();
-            }),
+            void restorePaymentsAction(ids)
+              .then((restored) => {
+                if (!restored.ok) toast.error(restored.error);
+                router.refresh();
+              })
+              .catch(() => toast.error(offline())),
         },
       });
     });

@@ -19,7 +19,7 @@ export interface PhoneStatus {
   access: boolean;
   /** Pagos que esperan a tener conexión. */
   queued: number;
-  /** Avisos de Google Wallet que no se han sabido leer desde que se activó. */
+  /** Avisos de Google Wallet que no se han sabido leer, o que el servidor no ha admitido, desde que se activó. */
   unread: number;
 }
 

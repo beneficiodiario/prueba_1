@@ -21,7 +21,7 @@ import org.json.JSONObject;
 /**
  * Lo que guarda el móvil: el código de acceso y los pagos que aún no se han podido enviar (importe, comercio y
  * fecha; nunca el texto del aviso). Todo cifrado con una clave que vive en el almacén de claves de Android y no
- * puede salir de él. La copia de seguridad del sistema está apagada en el manifiesto.
+ * puede salir de él: copiado a otro móvil no se puede abrir.
  */
 final class PaymentStore {
 
@@ -93,12 +93,16 @@ final class PaymentStore {
         return true;
     }
 
-    /** Quita de la cola un pago ya resuelto. Entretanto pueden haber entrado otros, o haberse apagado la captura. */
-    static synchronized void remove(Context context, String id) throws GeneralSecurityException, JSONException {
+    /**
+     * Quita de la cola un pago ya resuelto; si el servidor no lo ha admitido, cuenta como aviso no leído. Entretanto
+     * pueden haber entrado otros, o haberse apagado la captura.
+     */
+    static synchronized void resolve(Context context, String id, boolean received) throws GeneralSecurityException, JSONException {
         JSONObject state = read(context);
         if (state == null) return;
         JSONArray queue = state.getJSONArray("queue");
         for (int i = queue.length() - 1; i >= 0; i--) if (queue.getJSONObject(i).getString("id").equals(id)) queue.remove(i);
+        if (!received) state.put("unread", state.getInt("unread") + 1);
         write(context, state);
     }
 

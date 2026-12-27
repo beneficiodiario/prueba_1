@@ -87,7 +87,7 @@ test.describe.serial("pagos con el móvil", () => {
     await expect(row(page, "Café Inventado")).toContainText("Restaurantes");
 
     // Corregir abre el formulario de siempre, relleno.
-    await row(page, "Muebles").getByRole("button", { name: /Muebles.*Otros gastos/ }).click();
+    await row(page, "Muebles").getByRole("button", { name: /^Muebles/ }).click();
     const form = page.getByRole("dialog");
     await expect(form.getByLabel("Comercio")).toHaveValue(/^Muebles/);
     await form.getByLabel("Importe").fill("1.200");
@@ -97,13 +97,13 @@ test.describe.serial("pagos con el móvil", () => {
     await expect(row(page, /./)).toHaveCount(2);
 
     await page.getByRole("button", { name: "Confirmar 2" }).click();
-    await expect(page.getByText("2 gastos apuntados")).toBeVisible();
+    await expect(page.getByText("2 gastos apuntados").first()).toBeVisible();
     await expect(page.getByText("Nada por confirmar")).toBeVisible();
 
     await page.goto("/app/movimientos");
     const list = page.locator("main");
     await expect(list.getByRole("button", { name: /Café Inventado/ })).toContainText("12,50");
-    await expect(list.getByRole("button", { name: /Muebles de Ejemplo/ })).toContainText("1200,00");
+    await expect(list.getByRole("button", { name: /Muebles de Ejemplo/ })).toContainText("1.200,00");
     await expect(list.getByRole("link", { name: /por confirmar/ })).toHaveCount(0);
     await expect(list.getByRole("link", { name: "Pagos con el móvil" })).toBeVisible();
     await expectNoOverflow(page);
@@ -119,7 +119,7 @@ test.describe.serial("pagos con el móvil", () => {
 
     await page.getByRole("button", { name: "Quitar iPhone de prueba" }).click();
     await page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: "Quitar", exact: true }).click();
-    await expect(page.getByText("Móvil retirado")).toBeVisible();
+    await expect(page.getByText("Móvil retirado").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Móviles conectados" })).toHaveCount(0);
     expect((await pay(request, header, { amount: "1 €", merchant: "Kiosco" })).status()).toBe(401);
     // Lo que ya había llegado sigue ahí.

@@ -12,7 +12,8 @@ public class PaymentSenderTest {
 
     @Test
     public void soloSaleDeLaColaLoQueElServidorHaResuelto() {
-        for (int status : new int[] { 200, 202, 400, 413, 422 }) assertEquals(Outcome.DONE, PaymentSender.outcomeOf(status));
+        for (int status : new int[] { 200, 202 }) assertEquals(Outcome.DONE, PaymentSender.outcomeOf(status));
+        for (int status : new int[] { 400, 403, 404, 413, 422 }) assertEquals(Outcome.REJECTED, PaymentSender.outcomeOf(status));
         for (int status : new int[] { -1, 301, 308, 408, 429, 500, 503 }) assertEquals(Outcome.RETRY, PaymentSender.outcomeOf(status));
         assertEquals(Outcome.REVOKED, PaymentSender.outcomeOf(401));
     }
