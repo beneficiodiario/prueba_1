@@ -156,7 +156,8 @@ it("los totales van en la moneda principal y por la parte de la persona", async 
   await saveDebt(ana, home.id, { ...loan, shared: true });
   await saveProperty(ana, null, { ...input, name: "Miami", currency: "USD", region: null });
   const { totals, views } = await getPropertiesOverview(ana, "EUR");
-  expect(views.map((v) => v.property.name)).toEqual(["Mi casa", "Miami"]);
+  // Sin orden: creados en el mismo milisegundo, se desempata por un id al azar.
+  expect(views.map((v) => v.property.name).sort()).toEqual(["Mi casa", "Miami"]);
   // 100.000 € de la casa + 200.000 $ × 0,5; debe la mitad de 90.000.
   expect(totals).toEqual({ valueCents: 200_000_00, debtCents: 45_000_00, equityCents: 155_000_00 });
 });
