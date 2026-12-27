@@ -36,11 +36,19 @@ describe("buildSample", () => {
     expect(s.positions.some((p) => p.pnlCents < 0)).toBe(true);
   });
 
+  it("los objetivos enseñan uno conseguido y otros en marcha, con fecha estimada", () => {
+    const { goals } = buildSample("2026-12-22", "es");
+    expect(goals.map((g) => g.progress?.percent)).toEqual([60, 40, 100]);
+    expect(goals.map((g) => g.progress?.forecast.kind)).toEqual(["date", "date", "reached"]);
+    expect(goals.some((g) => g.celebrate)).toBe(false);
+  });
+
   it("en inglés no quedan textos en español y los importes son los mismos", () => {
     const es = buildSample("2026-12-22", "es");
     const en = buildSample("2026-12-22", "en");
     expect(en.transactions.map((tx) => tx.amountCents)).toEqual(es.transactions.map((tx) => tx.amountCents));
     en.transactions.forEach((tx, i) => expect(tx.merchant).not.toBe(es.transactions[i].merchant));
     expect(en.transactions.map((tx) => tx.merchant)).toContain("Weekly shop");
+    en.goals.forEach((goal, i) => expect(goal.name).not.toBe(es.goals[i].name));
   });
 });

@@ -20,6 +20,7 @@ import type {
   PushDevice,
   RecurringExpense,
   RecurringState,
+  SavingsGoal,
   SharedAccountLink,
   SplitExpense,
   Receipt,
@@ -35,6 +36,7 @@ import { categoryName, findCategory, mergeCategories, paymentMethodName } from "
 import { translator, type Lang } from "@/lib/i18n";
 import { fromCents, minorUnitDigits } from "@/lib/money";
 import { exportDaily } from "@/features/daily/export";
+import { exportGoal } from "@/features/goals/export";
 import type { ProfileExport } from "@/features/profile/server/lifecycle";
 
 /**
@@ -93,6 +95,7 @@ export interface ExportSource {
   cards?: CollectionCard[];
   moneyAccounts?: MoneyAccount[];
   transfers?: MoneyTransfer[];
+  goals?: SavingsGoal[];
   /** Cuentas compartidas: con quién, enlaces pendientes y cuentas ajenas a las que se ha unido. */
   accountMembers?: AccountMember[];
   accountInvites?: AccountInvite[];
@@ -320,6 +323,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     cards: (source.cards ?? []).map(exportToolRow),
     moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),
     transfers: (source.transfers ?? []).map(exportToolRow),
+    goals: (source.goals ?? []).map(exportGoal),
     investor: {
       alerts: (source.priceAlerts ?? []).map((a) => ({ ...exportToolRow(a), triggeredAt: iso(a.triggeredAt) })),
       settings: source.investorSettings ? { ...source.investorSettings, updatedAt: iso(source.investorSettings.updatedAt) } : null,

@@ -1,5 +1,7 @@
 import { SAMPLE_ASSETS, simulateHolding, type SampleAsset } from "@/components/marketing/invest-sample";
+import { CHART_COLORS } from "@/components/charts/palette";
 import type { DonutSegment } from "@/components/charts";
+import { buildGoalViews, type GoalView } from "@/features/goals/calc";
 import type { TransactionDTO } from "@/features/transactions/types";
 import { categoryName, findCategory } from "@/lib/categories";
 import { addDays, addMonths, parseISODate, startOfMonth, type ISODate } from "@/lib/dates";
@@ -45,6 +47,7 @@ export interface SampleData {
   pnlRatio: number;
   wallets: SampleWallet[];
   walletsCents: number;
+  goals: GoalView[];
 }
 
 type Entry = Pick<TransactionDTO, "kind" | "amountCents" | "categoryId" | "paymentMethod"> & { daysAgo: number; merchant: string };
@@ -77,6 +80,13 @@ const HOLDINGS: readonly { id: SampleAsset["id"]; kind: AssetKind; investedCents
 const WALLETS: readonly { id: string; asset: SampleAsset["id"]; chain: string; label: string; amount: number }[] = [
   { id: "ledger", asset: "btc", chain: "bitcoin", label: "Ledger", amount: 0.0125 },
   { id: "metamask", asset: "eth", chain: "ethereum", label: "MetaMask", amount: 0.2 },
+];
+
+/** Lo que se aparta cada mes para cada objetivo y desde hace cuántos meses. */
+const GOALS: readonly { id: string; name: Record<Lang, string>; icon: string; targetCents: number; monthlyCents: number; months: number; dueInMonths: number | null }[] = [
+  { id: "viaje", name: { es: "Viaje de verano", en: "Summer trip" }, icon: "plane", targetCents: 150_000, monthlyCents: 15_000, months: 6, dueInMonths: 5 },
+  { id: "imprevistos", name: { es: "Imprevistos", en: "Emergency fund" }, icon: "shield", targetCents: 300_000, monthlyCents: 10_000, months: 12, dueInMonths: null },
+  { id: "portatil", name: { es: "Portátil", en: "Laptop" }, icon: "laptop", targetCents: 80_000, monthlyCents: 10_000, months: 8, dueInMonths: null },
 ];
 
 const sampleAsset = (id: SampleAsset["id"]): SampleAsset => {
@@ -125,6 +135,27 @@ export function buildSample(today: ISODate, lang: Lang): SampleData {
     return { id, chain, label, symbol: asset.ticker, amount, valueCents: Math.round(amount * asset.nowPriceCents) };
   });
 
+  const goals = buildGoalViews(
+    GOALS.map(({ id, name, icon, targetCents, monthlyCents, months: count, dueInMonths }, i) => ({
+      id,
+      userId: "",
+      name: name[lang],
+      icon,
+      color: CHART_COLORS[i],
+      targetCents,
+      currency: SAMPLE_CURRENCY,
+      deadline: dueInMonths === null ? null : addMonths(today, dueInMonths),
+      accountId: null,
+      contributions: Array.from({ length: count }, (_, n) => ({ id: `${id}-${n}`, amountCents: monthlyCents, date: addMonths(today, n + 1 - count), note: null, createdAt: n })),
+      archived: null,
+      celebratedAt: 0,
+      createdAt: i,
+      updatedAt: i,
+    })),
+    { accounts: [], transactions: [], transfers: [] },
+    today,
+  );
+
   return {
     transactions,
     incomeCents,
@@ -137,5 +168,6 @@ export function buildSample(today: ISODate, lang: Lang): SampleData {
     pnlRatio: pnlCents / (investmentsCents - pnlCents),
     wallets,
     walletsCents: sum(wallets, (w) => w.valueCents),
+    goals,
   };
 }

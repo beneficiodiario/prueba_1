@@ -4,10 +4,12 @@ import { Eye, Plus } from "lucide-react";
 import { Card, Delta, buttonClasses } from "@/components/ui";
 import { CashflowBars, CategoryDonut } from "@/features/dashboard/charts";
 import { DashboardHero } from "@/features/dashboard/hero";
+import { GoalSummary } from "@/features/goals/components/goal-card";
 import { AssetLogo } from "@/features/investments/components/bits";
 import { CategoryTile, TransactionRow } from "@/features/transactions/components";
 import { ChainLogo } from "@/features/wallets/chain-logo";
 import { findCategory } from "@/lib/categories";
+import { cn } from "@/lib/cn";
 import { parseISODate, type ISODate } from "@/lib/dates";
 import { i18nFor, type Lang } from "@/lib/i18n";
 import { formatMoney, formatUnits } from "@/lib/money";
@@ -124,6 +126,19 @@ export function SampleView({ today, lang }: { today: ISODate; lang: Lang }) {
             </ul>
           </Panel>
         </div>
+
+        <Panel title={t("Objetivos", "Goals")} className="xl:col-span-2">
+          <p className="text-[15px] text-fg-muted">
+            {t("Dinero que ya tienes, apartado para algo: no es un gasto ni suma en tu patrimonio.", "Money you already have, set aside for something: it isn't an expense and doesn't add to your net worth.")}
+          </p>
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-3">
+            {sample.goals.map((goal) => (
+              <li key={goal.id} className="min-w-0">
+                <GoalSummary goal={goal} i18n={{ t, locale }} />
+              </li>
+            ))}
+          </ul>
+        </Panel>
       </div>
 
       <Card as="section" aria-labelledby="ejemplo-tuyo" radius="blob" padding="lg" className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -142,9 +157,9 @@ export function SampleView({ today, lang }: { today: ISODate; lang: Lang }) {
   );
 }
 
-function Panel({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
+function Panel({ id, title, className, children }: { id?: string; title: string; className?: string; children: ReactNode }) {
   return (
-    <Card as="section" id={id} radius="blob" padding="lg" className="flex scroll-mt-17 flex-col gap-4 lg:scroll-mt-14">
+    <Card as="section" id={id} radius="blob" padding="lg" className={cn("flex scroll-mt-17 flex-col gap-4 lg:scroll-mt-14", className)}>
       <h2 className="text-xl font-bold">{title}</h2>
       {children}
     </Card>

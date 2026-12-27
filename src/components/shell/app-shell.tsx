@@ -14,6 +14,7 @@ import {
   Plus,
   ScanLine,
   Settings,
+  Target,
   TrendingUp,
   Users,
   Wallet,
@@ -56,6 +57,7 @@ const PRIMARY_NAV: NavItem[] = [
 /** Herramientas: en el lateral (escritorio) y en la hoja de "Añadir" (móvil, donde no caben en la barra). */
 const TOOLS_NAV: NavItem[] = [
   { href: routes.accounts, label: { es: "Cuentas", en: "Accounts" }, icon: Landmark },
+  { href: routes.goals, label: { es: "Objetivos", en: "Goals" }, icon: Target },
   { href: routes.recurring, label: { es: "Recurrentes", en: "Recurring" }, icon: CalendarClock },
   { href: routes.agenda, label: { es: "Agenda", en: "Calendar" }, icon: CalendarDays },
   { href: routes.splits, label: { es: "Dividir gastos", en: "Split bills" }, icon: Users },

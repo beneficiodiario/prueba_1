@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Landmark, Layers, Link2, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Landmark, Layers, Link2, ScanLine, Target, TrendingUp, Users, Wallet } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { colorAt } from "@/components/charts";
 import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/ui";
@@ -16,6 +16,7 @@ import { SharedAccountsList } from "@/features/accounts/components/shared-accoun
 import { toAccountOption } from "@/features/accounts/calc";
 import type { AccountsOverview } from "@/features/accounts/service";
 import { listSharedAccounts } from "@/features/accounts/sharing";
+import { goalInBrief } from "@/features/goals/text";
 import { AssetLogo } from "@/features/investments/components/bits";
 import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
@@ -93,7 +94,7 @@ export default async function DashboardPage() {
   const today = todayISO();
   const m = movementBlocks(currency, today);
 
-  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, linkSlot, cardCount, hasExpense, daily, session] = await Promise.all([
+  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, linkSlot, cardCount, hasExpense, daily, session, nearestGoal] = await Promise.all([
     safe(m.cashflow, {
       incomeCents: 0,
       expenseCents: 0,
@@ -119,6 +120,7 @@ export default async function DashboardPage() {
     safe(m.hasExpense, false),
     DAILY_ENABLED ? safe(requestTimeZone().then(m.daily), null) : null,
     getSession(),
+    safe(m.nearestGoal(), null),
   ]);
 
   const portfolioFailed = portfolioOrNull === null;
@@ -141,7 +143,7 @@ export default async function DashboardPage() {
   const guide = guideStatus({
     done: settings.onboardingDone,
     accountCreatedAt: session ? new Date(session.user.createdAt).getTime() : 0,
-    empty: totalCount === 0 && !hasWealth && recurring.length === 0 && splits.length === 0 && cardCount === 0,
+    empty: totalCount === 0 && !hasWealth && recurring.length === 0 && splits.length === 0 && cardCount === 0 && !nearestGoal,
     loadFailed,
     steps,
   });
@@ -232,6 +234,14 @@ export default async function DashboardPage() {
       text: hasAccounts
         ? `${accounts.length} ${accounts.length === 1 ? t("cuenta", "account") : t("cuentas", "accounts")} · ${formatMoney(accountsTotalCents, currency, { locale, trimZeros: true })}`
         : t("Banco, ahorro, efectivo… cada una con su saldo", "Bank, savings, cash… each with its own balance"),
+    },
+    {
+      href: routes.goals,
+      icon: <Target className="size-5" />,
+      color: "var(--brand-fg)",
+      title: t("Objetivos", "Goals"),
+      text: nearestGoal ? goalInBrief(nearestGoal, { t, locale }) : t("Un viaje, un coche, un colchón… con cifra y fecha", "A trip, a car, a safety net… with a figure and a date"),
+      progress: nearestGoal?.progress?.percent,
     },
     {
       href: routes.recurring,
@@ -422,10 +432,11 @@ export default async function DashboardPage() {
               <Link href={tool.href} className="block h-full">
                 <Card interactive padding="md" className="flex h-full flex-col gap-3 sm:flex-row sm:items-start">
                   <IconTile icon={tool.icon} color={tool.color} />
-                  <span className="min-w-0">
+                  <div className="min-w-0 sm:flex-1">
                     <span className="block font-display text-base font-bold leading-tight text-fg">{tool.title}</span>
                     <span className="mt-0.5 line-clamp-2 text-sm text-fg-muted">{tool.text}</span>
-                  </span>
+                    {tool.progress === undefined ? null : <ProgressBar value={tool.progress / 100} size="sm" tone={tool.progress >= 100 ? "success" : "brand"} ariaLabel={tool.title} className="mt-2" />}
+                  </div>
                 </Card>
               </Link>
             </li>
@@ -643,6 +654,8 @@ interface ToolTile {
   color: string;
   title: string;
   text: string;
+  /** Avance en tanto por ciento, si lo tiene. */
+  progress?: number;
 }
 
 function SectionHeading({ title, href, linkLabel, id }: { title: string; href: string; linkLabel: string; id?: string }) {
