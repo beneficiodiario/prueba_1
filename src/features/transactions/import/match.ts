@@ -3,7 +3,7 @@ import type { MoneyTransfer, Transaction, TransactionKind } from "@/lib/db/schem
 import { foldText } from "@/lib/fold";
 import type { ImportRow } from "./rows";
 
-/** Compara las filas de un CSV con lo ya apuntado: categoría del mismo comercio y posibles repetidos. Módulo puro. */
+/** Compara las filas de un archivo con lo ya apuntado: categoría del mismo comercio y posibles repetidos. Módulo puro. */
 
 /** Palabras con las que el banco envuelve el comercio ("COMPRA TARJ. … EN MERCADONA, VALENCIA"). */
 const NOISE = new Set(

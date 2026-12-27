@@ -115,7 +115,7 @@ export function buildLlmsFullTxt(): string {
     "### Gastos, ingresos y presupuestos",
     "",
     "- Registro manual de gastos e ingresos con importe, fecha, categoría, comercio, método de pago y notas.",
-    "- Importación de movimientos desde el CSV que la persona descarga de su banco: se lee en su dispositivo, se revisa antes de guardar y se puede deshacer la última importación. No lee PDF, Excel ni Norma 43.",
+    "- Importación de movimientos desde el archivo que la persona descarga de su banco (Excel, CSV o PDF con texto): se lee en su dispositivo, se revisa antes de guardar y se puede deshacer la última importación. No lee Norma 43 ni PDF escaneados.",
     "- Varias cuentas (banco, ahorro, efectivo, tarjeta), cada una con su saldo, su moneda y sus traspasos. Los datos los aporta la persona: no hay conexión con el banco.",
     "- Categorías personalizables y presupuestos mensuales por categoría.",
     "- Resúmenes de en qué se va el dinero cada mes.",

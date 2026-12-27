@@ -5,10 +5,10 @@ import { ChevronDown } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Card, CardDescription, CardTitle, Checkbox, Field, SegmentedControl, Select } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { detectValues, isComplete, type ColumnMap, type ColumnRole, type CsvTable, type ImportFormat } from "../detect";
+import { detectValues, isComplete, type ColumnMap, type ColumnRole, type FileTable, type ImportFormat } from "../detect";
 import type { DateOrder, DecimalMark } from "../values";
 
-const OPTIONAL: readonly ColumnRole[] = ["time", "note", "kind", "category", "method", "tax", "currency", "account", "balance"];
+const OPTIONAL: readonly ColumnRole[] = ["time", "note", "kind", "category", "method", "tax", "currency", "account", "balance", "status"];
 const VALUE_ROLES: readonly ColumnRole[] = ["date", "amount", "debit", "credit"];
 const MAX_OPTION = 48;
 
@@ -22,8 +22,8 @@ export function ColumnMapper({
   signed,
   onChange,
 }: {
-  table: CsvTable;
-  separator: string;
+  table: FileTable;
+  separator: string | null;
   format: ImportFormat;
   /** Gasto o ingreso sale del signo del importe. */
   signed: boolean;
@@ -49,6 +49,7 @@ export function ColumnMapper({
     tax: t("IVA", "VAT"),
     currency: t("Moneda", "Currency"),
     account: t("Cuenta", "Account"),
+    status: t("Estado", "Status"),
   };
   const columnName = (index: number) => table.header?.[index]?.trim() || t(`Columna ${index + 1}`, `Column ${index + 1}`);
   const optionLabel = (index: number) => {

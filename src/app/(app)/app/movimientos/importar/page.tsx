@@ -10,7 +10,7 @@ export const maxDuration = 30;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t("Importar CSV", "Import CSV") };
+  return { title: t("Importar movimientos", "Import transactions") };
 }
 
 export default async function ImportPage() {

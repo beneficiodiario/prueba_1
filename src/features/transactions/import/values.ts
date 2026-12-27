@@ -102,6 +102,12 @@ export function parseKind(text: string): TransactionKind | null {
   return KIND_WORDS.income.includes(word) ? "income" : null;
 }
 
+/** Estados de un pago que no ha movido dinero: pendiente, rechazado, anulado… */
+export const isUnsettled = (text: string) => /^(pend|revert|declin|rechaz|fail|fallid|cancel|anulad)/.test(foldText(text).trim());
+
+/** El título de una columna sin tildes, signos ni mayúsculas, para compararlo: "F. Operación" → "f operacion". */
+export const titleText = (cell: string) => foldText(cell).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
 const CURRENCY_WORDS: Record<string, string> = { euro: "EUR", euros: "EUR", us$: "USD", $: "USD", "¥": "JPY" };
 
 /**

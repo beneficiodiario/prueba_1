@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
-import { Button, Card, CardTitle, Field, IconButton, Input, Money, SegmentedControl, Select } from "@/components/ui";
+import { Badge, Button, Card, CardTitle, Field, IconButton, Input, Money, SegmentedControl, Select } from "@/components/ui";
 import { AccountSelect } from "@/features/accounts/components/account-select";
 import { FALLBACK_CATEGORY } from "@/lib/categories";
 import { cn } from "@/lib/cn";
@@ -11,9 +11,10 @@ import { isISODate } from "@/lib/dates";
 import type { ImportBatch } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
 import { importTransactionsAction } from "../../actions";
-import { directionSource, isComplete, isDirectionUnclear, type ImportFormat, type ReadCsv } from "../detect";
+import { directionSource, isComplete, isDirectionUnclear, type ImportFormat } from "../detect";
 import { MAX_FILE_ROWS, MAX_IMPORT_ROWS } from "../limits";
 import { categorySuggester, findRepeated, withSuggestions } from "../match";
+import type { ReadFile } from "../read-file";
 import { balanceEffect, buildRows, coverageOf, fileAccounts as accountsInFile, totalsByCurrency, type Coverage } from "../rows";
 import type { ImportPageData } from "../service";
 import { ColumnMapper, MissingColumns, PositiveMeaning } from "./column-mapper";
@@ -25,23 +26,29 @@ export interface ImportDraftProps {
   data: ImportPageData;
   today: string;
   fileName: string;
-  read: ReadCsv;
+  file: ReadFile;
+  /** Tabla elegida a mano; null para la propuesta, que es la primera. Al cambiarla se empieza de cero. */
+  chosenTable: number | null;
+  onTable: (index: number) => void;
   onCancel: () => void;
   onDone: (batch: ImportBatch) => void;
 }
 
-/** Revisión de un CSV ya leído: columnas, cuenta de destino y movimientos. No guarda nada hasta confirmar. */
-export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: ImportDraftProps) {
+/** Revisión de un archivo ya leído: columnas, cuenta de destino y movimientos. No guarda nada hasta confirmar. */
+export function ImportDraft({ data, today, fileName, file, chosenTable, onTable, onCancel, onDone }: ImportDraftProps) {
   const { t, locale } = useI18n();
   const { accounts, categories, existing, history, room, baseCurrency } = data;
-  const { table, separator } = read;
+  const read = file.tables[chosenTable ?? 0];
+  const { table, separator, bank } = read;
   const [batchId] = useState(() => crypto.randomUUID());
   /** La última importación al abrir el archivo: con ella se calculó lo repetido y el saldo. */
   const [previousId] = useState(data.previousId);
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => headingRef.current?.focus(), []);
+  useEffect(() => {
+    if (chosenTable === null) headingRef.current?.focus();
+  }, [chosenTable]);
 
   const [format, setFormat] = useState<ImportFormat>(read.format);
   /** Lo marcado o desmarcado a mano; el resto sigue la propuesta. */
@@ -162,9 +169,12 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
   return (
     <div className="flex flex-col gap-4 pb-4">
       <div className="flex items-center justify-between gap-3 px-1">
-        <h2 ref={headingRef} tabIndex={-1} className="min-w-0 truncate text-sm font-medium text-fg-muted outline-hidden">
-          {fileName}
-        </h2>
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 ref={headingRef} tabIndex={-1} className="min-w-0 truncate text-sm font-medium text-fg-muted outline-hidden">
+            {fileName}
+          </h2>
+          {bank && <Badge className="shrink-0">{bank}</Badge>}
+        </div>
         <IconButton aria-label={t("Quitar este archivo", "Remove this file")} onClick={onCancel} disabled={pending}>
           <X aria-hidden />
         </IconButton>
@@ -172,6 +182,28 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4">
+          {file.tables.length > 1 && (
+            <Card as="section">
+              <Field label={file.source === "sheet" ? t("Hoja del archivo", "Sheet in the file") : t("Tabla del archivo", "Table in the file")}>
+                {/* Al cambiar de hoja se vuelve a montar todo: el foco se queda aquí. */}
+                <Select autoFocus={chosenTable !== null} value={chosenTable ?? 0} disabled={pending} onChange={(e) => onTable(Number(e.target.value))}>
+                  {file.tables.map((option, i) => (
+                    <option key={i} value={i}>
+                      {option.name ?? t(`Tabla ${i + 1}`, `Table ${i + 1}`)} ({count(option.table.rows.length)} {option.table.rows.length === 1 ? t("fila", "row") : t("filas", "rows")})
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </Card>
+          )}
+          {file.source === "pdf" && (
+            <p role="note" className="rounded-card bg-warning/14 px-4 py-3 text-sm text-warning-fg">
+              {t(
+                "Un PDF no guarda filas ni columnas: las hemos deducido por el sitio de cada texto. Compara los importes con el documento antes de importar.",
+                "A PDF doesn't store rows or columns: we worked them out from where each text sits. Check the amounts against the document before importing.",
+              )}
+            </p>
+          )}
           <ColumnMapper table={table} separator={separator} format={format} signed={signed} onChange={changeFormat} />
           {!complete && <MissingColumns />}
           {complete && unclear && (
@@ -307,6 +339,7 @@ export function ImportDraft({ data, today, fileName, read, onCancel, onDone }: I
             <ImportList
               rows={review}
               issues={issues}
+              source={file.source}
               categories={categories}
               disabled={pending}
               onMark={mark}

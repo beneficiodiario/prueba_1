@@ -202,7 +202,7 @@ export function MovementsView(props: MovementsViewProps) {
                 </Button>
                 <Link href={IMPORT_PATH} className={buttonClasses({ variant: "ghost" })}>
                   <FileUp aria-hidden />
-                  {t("Importar CSV", "Import CSV")}
+                  {t("Importar movimientos", "Import transactions")}
                 </Link>
               </div>
             }
@@ -338,7 +338,7 @@ export function MovementsView(props: MovementsViewProps) {
               className="-my-2.5 -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 font-medium text-brand-fg transition-colors hover:bg-surface-sunken"
             >
               <FileUp aria-hidden className="size-4" />
-              {t("Importar CSV", "Import CSV")}
+              {t("Importar movimientos", "Import transactions")}
             </Link>
           </div>
 

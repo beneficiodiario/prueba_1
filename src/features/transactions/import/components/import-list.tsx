@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { CategoryPicker } from "../../components/category-picker";
 import { CategoryTile } from "../../components/category-tile";
+import type { ReadFile } from "../read-file";
 import type { ImportRow, RowIssue, RowProblem } from "../rows";
 
 export interface ReviewRow extends ImportRow {
@@ -29,6 +30,7 @@ const PAGE = 50;
 export interface ImportListProps {
   rows: ReviewRow[];
   issues: RowIssue[];
+  source: ReadFile["source"];
   categories: Category[];
   disabled: boolean;
   onMark: (indexes: number[], value: boolean) => void;
@@ -36,7 +38,7 @@ export interface ImportListProps {
 }
 
 /** Vista previa: qué se importa, qué parece repetido y qué filas no se han podido leer. */
-export function ImportList({ rows, issues, categories, disabled, onMark, onCategory }: ImportListProps) {
+export function ImportList({ rows, issues, source, categories, disabled, onMark, onCategory }: ImportListProps) {
   const { t, locale } = useI18n();
   const [wanted, setFilter] = useState<Filter>("all");
   const [shown, setShown] = useState(PAGE);
@@ -97,7 +99,7 @@ export function ImportList({ rows, issues, categories, disabled, onMark, onCateg
       ) : (
         <ul className="divide-y divide-line/80 overflow-hidden rounded-card border border-line bg-surface shadow-e1">
           {filter === "issues"
-            ? issues.slice(0, shown).map((issue) => <IssueRow key={issue.line} issue={issue} />)
+            ? issues.slice(0, shown).map((issue, i) => <IssueRow key={i} issue={issue} source={source} />)
             : visible.slice(0, shown).map((row) => (
                 <PreviewRow
                   key={row.index}
@@ -193,23 +195,26 @@ function PreviewRow({ row, category, disabled, onMark, onEdit }: PreviewRowProps
   );
 }
 
-function IssueRow({ issue }: { issue: RowIssue }) {
+function IssueRow({ issue, source }: { issue: RowIssue; source: ReadFile["source"] }) {
   const { t } = useI18n();
   const problems: Record<RowProblem, string> = {
     date: t("No entendemos la fecha", "We can't read the date"),
+    total: t("Es un total o un saldo, no un movimiento", "It's a total or a balance, not a transaction"),
     amount: t("No entendemos el importe", "We can't read the amount"),
     zero: t("El importe es cero", "The amount is zero"),
     both: t("Tiene cargo y abono a la vez", "It has both money out and money in"),
     currency: t("No conocemos la moneda", "We don't know the currency"),
     kind: t("No sabemos si es un gasto o un ingreso", "We can't tell if it's an expense or income"),
+    status: t("No se completó: está pendiente, rechazado o anulado", "It wasn't completed: it's pending, declined or reversed"),
     cells: t("Tiene más columnas que la cabecera", "It has more columns than the header"),
   };
+  const place = { csv: t("Línea", "Line"), sheet: t("Fila", "Row"), pdf: t("Página", "Page") }[source];
   return (
     <li className="flex items-start gap-3 px-4 py-3">
       <CircleAlert aria-hidden className="mt-0.5 size-[18px] shrink-0 text-danger-fg" />
       <div className="min-w-0">
         <p className="text-[15px] font-medium text-fg">
-          {t("Línea", "Line")} {issue.line}: {problems[issue.problem]}
+          {place} {issue.line}: {problems[issue.problem]}
         </p>
         <p className="break-words text-sm text-fg-muted">{issue.text}</p>
       </div>
