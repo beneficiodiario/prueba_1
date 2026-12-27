@@ -43,9 +43,7 @@ export function AgendaView({ agenda, month, minMonth, maxMonth, mode, accountNam
   const [charge, setCharge] = useState<{ open: boolean; ref: ChargeRef | null }>({ open: false, ref: null });
   const thisMonth = monthKey(today);
   const isCurrent = month === thisMonth;
-  const goTo = (next: string) => {
-    if (next >= minMonth && next <= maxMonth) update({ mes: next === thisMonth ? null : next });
-  };
+  const goTo = (next: string) => update({ mes: next === thisMonth ? null : next });
   const select = (event: AgendaEvent) => {
     if (event.charge) setCharge({ open: true, ref: event.charge });
   };
@@ -67,7 +65,7 @@ export function AgendaView({ agenda, month, minMonth, maxMonth, mode, accountNam
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <MonthStepper month={month} max={maxMonth} onChange={goTo} className="sm:w-72" />
+        <MonthStepper month={month} min={minMonth} max={maxMonth} onChange={goTo} className="sm:w-72" />
         <div className="flex items-center gap-2 sm:ml-auto">
           {!isCurrent && (
             <Button size="sm" variant="ghost" onClick={() => goTo(thisMonth)}>
