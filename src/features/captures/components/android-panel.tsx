@@ -33,8 +33,8 @@ export function AndroidPanel({ phone, devices, account }: { phone: Phone; device
                 "The version you have installed doesn't include phone payments yet. If Google Play doesn't show an update, it hasn't been released.",
               )
             : t(
-                "Un navegador no puede leer los avisos de Google Wallet. Instala Velora en tu móvil y abre allí esta pantalla.",
-                "A browser can't read Google Wallet notifications. Install Velora on your phone and open this screen there.",
+                "Un navegador no puede leer los avisos de Google Wallet. Instala Velora en tu móvil y abre allí esta pantalla. Si Google Play no la encuentra, todavía no está abierta a todo el mundo.",
+                "A browser can't read Google Wallet notifications. Install Velora on your phone and open this screen there. If Google Play can't find it, it isn't open to everyone yet.",
               )}
         </p>
         <a href={PLAY_STORE_URL} target="_blank" rel="noreferrer" className={buttonClasses({ variant: "secondary" })}>
