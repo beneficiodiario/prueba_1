@@ -126,6 +126,11 @@ export interface FxRequest {
 export interface SeriesRequest {
   ref: AssetRef;
   range: SeriesRange;
+  /**
+   * No se guarda en la caché compartida. Para las series diarias que pide lo que ha subido una persona: cada una ocupa
+   * cientos de KB, y con unos cuantos archivos se llenaría la base de datos de todos.
+   */
+  oneOff?: boolean;
 }
 
 export interface MarketDataRequest {

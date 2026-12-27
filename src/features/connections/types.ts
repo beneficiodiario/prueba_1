@@ -60,6 +60,8 @@ export type Decision =
 export const FILE_SOURCES = ["ibkr", "file-ibkr", "file-trading212", "file-bitvavo", "file-degiro", "file-traderepublic"] as const;
 /** Operaciones y cobros por importación: los que caben en total. */
 export const MAX_FILE_ENTRIES = 5_000;
+/** Valores distintos por importación: cada uno se busca en la fuente de precios. */
+export const MAX_FILE_INSTRUMENTS = 300;
 
 export interface ImportPreview {
   /** Inversiones a las que se les apunta algo. */

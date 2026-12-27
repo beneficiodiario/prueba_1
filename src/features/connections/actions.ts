@@ -76,10 +76,16 @@ export async function disconnectAction(id: string, keep: boolean): Promise<Actio
   });
 }
 
+/** Cada archivo consulta la fuente de precios una vez por valor: el tope del día es para que nadie la sature. */
+async function assertFileLimits(userId: string): Promise<void> {
+  await assertRateLimit(`connections:file:${userId}`, { limit: 30, windowMs: 10 * MINUTE });
+  await assertRateLimit(`connections:file-day:${userId}`, { limit: 100, windowMs: 24 * 60 * MINUTE });
+}
+
 export async function previewImportAction(file: unknown): Promise<ActionResult<ImportPreview>> {
   return runAction(async () => {
     const user = await requireUser();
-    await assertRateLimit(`connections:file:${user.id}`, { limit: 30, windowMs: 10 * MINUTE });
+    await assertFileLimits(user.id);
     return previewBrokerFile(user.id, file);
   });
 }
@@ -87,7 +93,7 @@ export async function previewImportAction(file: unknown): Promise<ActionResult<I
 export async function importFileAction(input: unknown): Promise<ActionResult<ImportSummary>> {
   return runAction(async () => {
     const user = await requireUser();
-    await assertRateLimit(`connections:file:${user.id}`, { limit: 30, windowMs: 10 * MINUTE });
+    await assertFileLimits(user.id);
     const summary = await importBrokerFile(user.id, input);
     revalidate();
     return summary;

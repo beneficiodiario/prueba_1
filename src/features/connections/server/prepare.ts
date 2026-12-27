@@ -44,6 +44,9 @@ const priceOn = (points: PricePoint[] | undefined, date: string): number | null 
 
 type Rate = (from: string, to: string, date: string) => number | null;
 
+/** Cambios sueltos que se piden de una vez. Si faltan más, lo que ha fallado son las series: se repite más tarde. */
+const MAX_LOOSE_RATES = 300;
+
 /** Unidades de cada moneda por dólar, día a día: una petición por moneda. Lo que falte se pide suelto, por día. */
 async function loadRates(needed: readonly { from: string; to: string; date: string }[]): Promise<Rate> {
   const foreign = needed.filter((n) => n.from !== n.to);
@@ -55,8 +58,8 @@ async function loadRates(needed: readonly { from: string; to: string; date: stri
     const [a, b] = [perDollar(from, date), perDollar(to, date)];
     return a && b ? b / a : null;
   };
-  const missing = foreign.filter((n) => fromSeries(n.from, n.to, n.date) === null).map((n): FxRequest => n);
-  const { fx } = await getMarketData({ fx: missing });
+  const missing = new Map(foreign.filter((n) => fromSeries(n.from, n.to, n.date) === null).map((n): [string, FxRequest] => [fxKey(n.from, n.to, n.date), n]));
+  const { fx } = await getMarketData({ fx: missing.size > MAX_LOOSE_RATES ? [] : [...missing.values()] });
   return (from, to, date) => (from === to ? 1 : (fromSeries(from, to, date) ?? fx[fxKey(from, to, date)] ?? null));
 }
 
@@ -110,7 +113,7 @@ export async function prepareRows({ userId, source, entries, instruments, assets
   const unpriced = new Set(trades.filter((t) => t.amount === null).map((t) => assets.get(t.key)!));
   const [splits, { series }] = await Promise.all([
     splitsFor(traded),
-    getMarketData({ series: [...unpriced].flatMap((a) => (refOf(a) ? [{ ref: refOf(a)!, range: "DAILY" as const }] : [])) }),
+    getMarketData({ series: [...unpriced].flatMap((a) => (refOf(a) ? [{ ref: refOf(a)!, range: "DAILY" as const, oneOff: true }] : [])) }),
   ]);
 
   /** Lo que valían ese día unas unidades que llegaron o salieron sin dinero, en la moneda en la que cotizan. */

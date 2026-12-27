@@ -122,6 +122,8 @@ describe("importar el archivo de un bróker", () => {
     await expect(previewBrokerFile(ana, { ...good, source: "trading212" })).rejects.toMatchObject({ status: 400 });
     await expect(previewBrokerFile(ana, { ...good, entries: [] })).rejects.toMatchObject({ status: 400 });
     await expect(previewBrokerFile(ana, { ...good, entries: Array.from({ length: 5001 }, () => good.entries[0]) })).rejects.toMatchObject({ status: 400 });
+    const instruments = Array.from({ length: 301 }, (_, i) => ({ ...good.instruments[0], key: `valor-${i}` }));
+    await expect(previewBrokerFile(ana, { ...good, instruments })).rejects.toMatchObject({ status: 400 });
     market.down = true;
     await expect(previewBrokerFile(ana, good)).rejects.toMatchObject({ status: 503 });
   });

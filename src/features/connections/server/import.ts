@@ -7,7 +7,7 @@ import type { BrokerImport } from "@/lib/db/schema";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { rowReviews } from "../plan";
-import { FILE_SOURCES, MAX_FILE_ENTRIES, type ImportPreview, type ImportSummary } from "../types";
+import { FILE_SOURCES, MAX_FILE_ENTRIES, MAX_FILE_INSTRUMENTS, type ImportPreview, type ImportSummary } from "../types";
 import { ConnectionError } from "./http";
 import { removeRows, saveRows, type Saved } from "./ledger";
 import { linkInstruments } from "./listings";
@@ -53,7 +53,7 @@ const incomeSchema = z
 
 const fileSchema = z.object({
   source: z.enum(FILE_SOURCES),
-  instruments: z.array(instrumentSchema).max(MAX_FILE_ENTRIES),
+  instruments: z.array(instrumentSchema).max(MAX_FILE_INSTRUMENTS, { error: () => tooManyInstruments() }),
   entries: z
     .array(z.discriminatedUnion("type", [tradeSchema, incomeSchema]))
     .min(1, { error: () => tr("No hay nada que importar en el archivo.", "There’s nothing to import in the file.") })
@@ -71,6 +71,9 @@ const importSchema = z.object({
 
 const tooMany = () =>
   tr(`Puedes importar hasta ${MAX_FILE_ENTRIES} operaciones de una vez. Descarga un periodo más corto.`, `You can import up to ${MAX_FILE_ENTRIES} transactions at a time. Download a shorter period.`);
+
+const tooManyInstruments = () =>
+  tr(`Puedes importar hasta ${MAX_FILE_INSTRUMENTS} valores distintos de una vez. Descarga un periodo más corto.`, `You can import up to ${MAX_FILE_INSTRUMENTS} different holdings at a time. Download a shorter period.`);
 
 type FileInput = z.output<typeof fileSchema>;
 
