@@ -24,6 +24,8 @@ import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
 import { ShareTile } from "@/features/links/components/share-tile";
 import { getSlotView } from "@/features/links/server";
+import { MonthReviewLink } from "@/features/month-review/components/review-link";
+import { monthToInvite } from "@/features/month-review/months";
 import { listProperties } from "@/features/property/service";
 import { isIncome, nextCharge } from "@/features/recurring/calc";
 import { listRecurring, recurringTotals as sumRecurring } from "@/features/recurring/service";
@@ -229,6 +231,7 @@ export default async function DashboardPage() {
     incomeCents: m.incomeCents,
     expenseCents: m.expenseCents,
   }));
+  const finishedMonth = monthToInvite(monthly, today);
   const hasHistory = monthly.some((m) => m.incomeCents > 0 || m.expenseCents > 0);
 
   const topPositions = [...portfolio.positions].sort((a, b) => b.valueCents - a.valueCents).slice(0, 4);
@@ -462,6 +465,8 @@ export default async function DashboardPage() {
             />
             <QuickLink href={`${routes.wallets}?nueva=1`} icon={<Wallet className="size-[18px]" />} label="Wallet" />
           </nav>
+
+          {finishedMonth ? <MonthReviewLink month={finishedMonth} isNew /> : null}
         </>
       )}
 

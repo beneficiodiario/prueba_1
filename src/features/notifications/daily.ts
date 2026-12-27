@@ -3,8 +3,8 @@ import { PUSH_STATE_KEY, kv, tables, userKey } from "@/lib/db";
 import type { DailyState, PushDevice, PushState, RecurringExpense, Transaction } from "@/lib/db/schema";
 import { personalGoalOn } from "@/features/daily/pick";
 import { readDailyState } from "@/features/daily/server/service";
+import { monthReviewNotice } from "@/features/month-review/notice";
 import { isChargedOn, isIncome, overdueCharges } from "@/features/recurring/calc";
-import { shiftMonth } from "@/features/transactions/period";
 import { getBudgetsWithProgress, type BudgetWithProgress } from "@/features/transactions/queries";
 import { categoryName } from "@/lib/categories";
 import { APP_TIME_ZONE, addDays, dateInTimeZone, daysBetween, monthKey, todayISO, type ISODate } from "@/lib/dates";
@@ -14,14 +14,14 @@ import { getUserSettings } from "@/server/settings";
 import { loadTransactions } from "@/server/transactions";
 import { usersWithDevices } from "./devices";
 import { forEachUser } from "./for-each-user";
-import { budgetsMessage, chargesMessage, closeDayMessage, confirmMessage, reminderMessage, summaryMessage, type PushMessage } from "./messages";
+import { budgetsMessage, chargesMessage, closeDayMessage, confirmMessage, reminderMessage, type PushMessage } from "./messages";
 import { sendToDevices, type SendTotals } from "./send";
 
 /**
- * Revisión diaria: cargos de mañana, recurrentes por confirmar, presupuestos, resumen del mes, día de ayer por cerrar y recordatorio.
+ * Revisión diaria: cargos de mañana, recurrentes por confirmar, presupuestos, cierre del mes, día de ayer por cerrar y recordatorio.
  *
  * Vercel puede saltarse una ejecución o repetirla. Por eso cada persona guarda el último día revisado
- * (repetir no duplica avisos) y los cargos y el resumen miran también los días que se perdieron. Lo
+ * (repetir no duplica avisos) y los cargos y el cierre miran también los días que se perdieron. Lo
  * enviado se anota ANTES de enviarlo: si algo falla a mitad se pierde un aviso, no llega dos veces.
  */
 
@@ -32,8 +32,6 @@ const MAX_REMINDERS = 2;
 const MAX_UNANSWERED_DAYS = 3;
 /** Días perdidos que mira hacia atrás lo que hay por confirmar. */
 const CONFIRM_LOOK_BACK = 3;
-/** El resumen sale el día 1; si ese día falla la tarea, hasta el 3. */
-const SUMMARY_LAST_DAY = 3;
 
 type MessageFor = (lang: Lang) => PushMessage;
 
@@ -100,8 +98,6 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
   const [devices, settings, stored] = await Promise.all([tables.pushDevices.all(userId), getUserSettings(userId), kv.get<PushState>(stateKey)]);
   if (devices.length === 0 || stored?.lastDay === today) return { sent: 0, failed: 0 };
   const month = monthKey(today);
-  const lastMonth = shiftMonth(month, -1);
-  const summaryDue = Number(today.slice(8)) <= SUMMARY_LAST_DAY && stored?.summaryMonth !== lastMonth;
 
   const [recurring, budgets, customCategories, transactions, daily] = await Promise.all([
     tables.recurring.all(userId),
@@ -128,11 +124,9 @@ async function reviewUser(userId: string, today: ISODate): Promise<SendTotals> {
     next.budgets = state;
   }
 
-  if (summaryDue) {
-    const movements = transactions.filter((tx) => monthKey(tx.date) === lastMonth).length;
-    if (movements > 0) messages.push((lang) => summaryMessage(lastMonth, movements, lang));
-    next.summaryMonth = lastMonth;
-  }
+  const review = await monthReviewNotice(userId, today, stored?.summaryMonth, transactions);
+  if (review) next.summaryMonth = review.month;
+  if (review?.message) messages.push(review.message);
 
   const goals = pendingGoals(daily, today);
   if (goals) messages.push((lang) => ({ ...closeDayMessage(goals, lang), ttl: secondsLeftToday() }));

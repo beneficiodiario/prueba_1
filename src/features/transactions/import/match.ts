@@ -28,7 +28,7 @@ export function merchantKey(text: string | null | undefined): string {
 }
 
 /** ¿Hablan del mismo comercio? Iguales, o uno contiene al otro como palabras enteras. */
-function sameMerchant(a: string, b: string): boolean {
+export function sameMerchant(a: string, b: string): boolean {
   if (!a || !b) return false;
   if (a === b) return true;
   const [short, long] = a.length < b.length ? [a, b] : [b, a];

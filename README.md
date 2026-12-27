@@ -37,6 +37,7 @@ Sin `.env.local` la app también arranca: usa un almacén en fichero (`./data/kv
 | --- | --- |
 | Inicio | Saldo del mes, flujo de ingresos y gastos, gráficas y accesos rápidos. |
 | Movimientos | Añadir, editar y borrar gastos e ingresos con categorías, etiquetas, filtros y búsqueda. Reglas que ponen categoría, etiquetas y nombre de comercio solas. |
+| Cierre del mes | Un repaso de cada mes terminado: qué ha cambiado frente al anterior, qué ha pasado con las suscripciones y qué queda por revisar. |
 | Importar extractos | Excel, CSV o PDF del banco, leídos en el dispositivo: reconoce los bancos más comunes, avisa de lo que ya estaba apuntado y se puede deshacer. |
 | Cuentas | Banco, ahorro, efectivo o tarjeta, con saldos y traspasos. Se comparten con permisos y porcentajes, y dice quién debe a quién. |
 | Recurrentes y agenda | Suscripciones, seguros, nómina, hipotecas y préstamos, que se pueden apuntar solos. La agenda reúne lo que viene y cómo quedará el saldo. |

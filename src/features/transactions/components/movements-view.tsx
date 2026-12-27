@@ -19,6 +19,7 @@ import {
 } from "@/components/ui";
 import { CategoryIcon } from "@/components/category-icon";
 import type { AccountOption } from "@/features/accounts/calc";
+import { MonthReviewLink } from "@/features/month-review/components/review-link";
 import { SelectionBar } from "@/features/rules/components/selection-bar";
 import { TagTotals, type TagTotalItem } from "@/features/rules/components/tag-totals";
 import { NO_TAG, type TagOption } from "@/features/rules/types";
@@ -55,6 +56,8 @@ export interface MovementsViewProps {
   summary: SummaryData;
   breakdown: BreakdownItem[];
   budgets: BudgetTeaserData;
+  /** Mes cuyo cierre se enlaza. */
+  reviewMonth: string | null;
   transactions: TransactionDTO[];
   dayTotals: DayTotal[];
   /** Movimientos que cumplen los filtros (para "Cargar más"). */
@@ -262,6 +265,7 @@ export function MovementsView(props: MovementsViewProps) {
             onSelect={setCategory}
           />
           <TagTotals items={props.tagTotals} tags={tags} currency={baseCurrency} selectedId={filters.tagId} onSelect={setTag} />
+          {props.reviewMonth && <MonthReviewLink month={props.reviewMonth} />}
           <BudgetTeaser data={props.budgets} currency={baseCurrency} />
         </aside>
 

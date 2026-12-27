@@ -1,5 +1,6 @@
 import "server-only";
 import { listAccounts } from "@/features/accounts/service";
+import { monthToReview } from "@/features/month-review/months";
 import { listRules } from "@/features/rules/server/rules";
 import { listTags } from "@/features/rules/server/tags";
 import { NO_TAG } from "@/features/rules/types";
@@ -71,6 +72,8 @@ export interface MovementsPageData {
   hasAny: boolean;
   /** Fecha del movimiento más reciente de cualquier periodo (null si no hay ninguno). */
   latestDate: string | null;
+  /** Mes cuyo cierre se enlaza, o null si no hay ninguno que repasar. */
+  reviewMonth: string | null;
 }
 
 /**
@@ -137,5 +140,6 @@ export async function loadMovementsPage(userId: string, query: MovementsPageQuer
     dayTotals,
     hasAny,
     latestDate,
+    reviewMonth: monthToReview(all.transactions, monthKey(period.to), today),
   };
 }
