@@ -13,6 +13,7 @@ import { FormAlert, focusFirstInvalid } from "@/features/auth/form-alert";
 import { PasswordInput } from "@/features/auth/password-input";
 import { useEmailCode } from "@/features/auth/use-email-code";
 import { forgetPhone } from "@/features/captures/phone-client";
+import { releaseDevice } from "@/features/device/device-client";
 import { forgetTarget, releasePush } from "@/features/notifications/push-client";
 import { ExcelExportSheet } from "@/features/settings/excel/export-sheet";
 import { authClient } from "@/lib/auth-client";
@@ -218,6 +219,7 @@ function DeleteAccountSheet({
   async function reauthenticate() {
     await releasePush();
     await callAuth(() => authClient.signOut());
+    await releaseDevice();
     router.replace(`${routes.login}?next=${encodeURIComponent(routes.settings)}`);
     router.refresh();
   }

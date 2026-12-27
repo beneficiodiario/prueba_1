@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell/app-shell";
 import { PhoneSync } from "@/features/captures/components/phone-sync";
+import { DeviceSync } from "@/features/device/components/device-sync";
 import { PushSync } from "@/features/notifications/components/push-sync";
 import { pushChannels, pushEnabled } from "@/features/notifications/config";
 import { accountTagOf } from "@/features/notifications/devices";
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
       <Suspense fallback={null}>
         <RecurringCatchUp userId={user.id} />
       </Suspense>
+      <DeviceSync account={accountTagOf(user.id)} />
       {pushEnabled() && <PushSync account={accountTagOf(user.id)} channels={pushChannels()} />}
       <PhoneSync account={accountTagOf(user.id)} />
       {children}

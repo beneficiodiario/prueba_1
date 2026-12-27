@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resumen en pequeño: solo lo gastado. Las alturas se reparten para que con letra grande no se corte el importe. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:baselineAligned="false"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="10dp"
+    android:contentDescription="@string/widget_hidden_description"
+    tools:targetApi="s">
+
+    <TextView
+        android:id="@+id/summary_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:autoSizeMaxTextSize="15sp"
+        android:autoSizeMinTextSize="8sp"
+        android:autoSizeTextType="uniform"
+        android:gravity="center"
+        android:text="@string/widget_summary_empty"
+        android:textColor="@color/device_text"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/summary_figures"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/summary_spent_label"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="4"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/widget_spent"
+            android:textColor="@color/device_text_muted" />
+
+        <TextView
+            android:id="@+id/summary_spent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="7"
+            android:autoSizeMaxTextSize="24sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/widget_hidden_amount"
+            android:textColor="@color/device_text"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="4"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="5dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_mark" />
+
+            <TextView
+                android:id="@+id/summary_note"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:text="@string/widget_hidden_short"
+                android:textColor="@color/device_text_muted" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

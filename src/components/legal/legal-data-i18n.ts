@@ -180,6 +180,15 @@ const en: LegalData = {
       duration: "Until a new version of the app is published or you delete it from your browser",
       owner: own,
     },
+    {
+      name: "velora_device",
+      purpose:
+        "Only in the Android app: whether you ask for your fingerprint or face to open it and how often, and the language of the widgets. If you add the summary widget, also a code that identifies your account, without your email address or your name, and, only if you choose to show them, the month’s expenses, your money and their date. It stays on your phone and does not contain your session.",
+      type: "App storage on your phone, preference requested by you",
+      duration:
+        "What the summary widget uses, until you sign out, delete your account or remove the widget (the amounts, also when you hide them). The rest, until you clear the app’s data or uninstall it",
+      owner: own,
+    },
   ],
   adCookies: [
     {

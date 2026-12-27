@@ -3,6 +3,7 @@ import { getI18n } from "@/server/i18n";
 import { PageHeader } from "@/components/ui";
 import { AssistantsSettingsSection } from "@/features/assistants/components/assistants-settings-section";
 import { ConnectionsSettingsSection } from "@/features/connections/components/connections-settings-section";
+import { DeviceSection } from "@/features/device/components/device-section";
 import { getSecurityOverview } from "@/features/settings/account-data";
 import { isAiOcrAvailable } from "@/features/settings/ai";
 import { NotificationsSection } from "@/features/notifications/components/notifications-section";
@@ -57,6 +58,7 @@ export default async function SettingsPage() {
             isAdmin={isPushAdmin(user)}
           />
         )}
+        <DeviceSection account={accountTagOf(user.id)} />
         <InstallSection />
         <AssistantsSettingsSection />
         <AiSection available={aiAvailable} consent={settings.aiOcrConsent} />

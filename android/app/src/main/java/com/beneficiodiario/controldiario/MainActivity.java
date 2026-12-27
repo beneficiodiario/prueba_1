@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
             getIntent().replaceExtras((Bundle) null);
         }
         registerPlugin(PhonePaymentsPlugin.class);
+        registerPlugin(DevicePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

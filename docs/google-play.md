@@ -39,7 +39,7 @@ cd android
 
 El paquete queda en `android/app/build/outputs/bundle/release/app-release.aab`. Comprueba antes que `CAP_SERVER_URL` no está definida: si lo está, la app abriría ese servidor.
 
-Cada envío necesita un `versionCode` mayor que el anterior (`android/app/build.gradle`). Los cambios de la web no necesitan envío: la app carga la web desplegada.
+Cada envío necesita un `versionCode` mayor que el anterior (`android/app/build.gradle`). Los cambios de la web no necesitan envío: la app carga la web desplegada. El bloqueo y los widgets sí: hasta que se instale una versión que los lleve, Ajustes dice que hay que actualizar la app. **Despliega la web y publica la versión el mismo día**, o ese texto mandará a la gente a una actualización que aún no está.
 
 ## Pasos en Play Console
 
@@ -231,9 +231,13 @@ Datos recopilados. Ninguno es efímero:
 
 La lectura de tickets con IA manda la foto a Anthropic como proveedor, solo si la persona la activa.
 
+**El bloqueo y los widgets no cambian nada de esta sección**: Google solo cuenta como recopilado lo que sale del móvil, y el ajuste, el idioma y lo que enseña el widget se quedan en él. La huella y la cara las comprueba Android, que solo dice a Velora si es la persona; no se declaran datos biométricos.
+
 ### Resto
 
 Noticias, salud, gobierno: no. Identificador de publicidad: **no** (la app no pide el permiso `AD_ID`).
+
+La app lleva los permisos `USE_BIOMETRIC` y `USE_FINGERPRINT`, para el bloqueo opcional. Son normales: Android no pregunta a la persona y Google Play no pide declaración.
 
 ## Lo que no se puede encender sin revisar la app de Android
 

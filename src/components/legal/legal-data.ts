@@ -245,6 +245,16 @@ export const cookieInventory: readonly CookieEntry[] = [
     duration: "Hasta que se publique una versión nueva de la app o la borres desde el navegador",
     owner: own,
   },
+  {
+    // DeviceStore.java
+    name: "velora_device",
+    purpose:
+      "Solo en la app de Android: si pides la huella o la cara al abrirla y cada cuánto, y el idioma de los widgets. Si pones el widget de resumen, también un código que identifica tu cuenta, sin tu correo ni tu nombre, y, solo si eliges verlos, el gasto del mes, tu dinero y su fecha. Se queda en el móvil y no contiene tu sesión.",
+    type: "Almacenamiento de la app en tu móvil, preferencia solicitada por ti",
+    duration:
+      "Lo del widget de resumen, hasta que cierres sesión, elimines la cuenta o quites el widget (los importes, también al ocultarlos). El resto, hasta que borres los datos de la app o la desinstales",
+    owner: own,
+  },
 ];
 
 /**

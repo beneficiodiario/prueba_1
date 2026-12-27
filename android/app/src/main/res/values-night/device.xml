@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="device_background">#111828</color>
+    <color name="device_sunken">#222E46</color>
+    <color name="device_pressed">#33415E</color>
+    <color name="device_text">#F1F5F9</color>
+    <color name="device_text_muted">#94A3B8</color>
+    <color name="device_brand">#38D6F5</color>
+    <color name="device_success">#34D399</color>
+    <color name="device_danger">#F87171</color>
+    <bool name="device_light_bars">false</bool>
+</resources>

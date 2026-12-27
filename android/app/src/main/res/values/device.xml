@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloqueo y widgets. Los colores son los de src/app/globals.css (los oscuros, en values-night). -->
+<resources>
+    <color name="device_background">#FFFFFF</color>
+    <color name="device_sunken">#F1F5F9</color>
+    <color name="device_pressed">#CBD5E1</color>
+    <color name="device_text">#0F172A</color>
+    <color name="device_text_muted">#475569</color>
+    <color name="device_brand">#006EA8</color>
+    <color name="device_success">#047857</color>
+    <color name="device_danger">#B91C1C</color>
+    <color name="device_button">#0077B6</color>
+    <color name="device_button_pressed">#005F92</color>
+    <color name="device_button_text">#FFFFFF</color>
+    <bool name="device_light_bars">true</bool>
+
+    <dimen name="widget_radius">20dp</dimen>
+
+    <string name="lock_title">Velora is locked</string>
+    <string name="lock_text">Use your fingerprint, your face or your phone’s code.</string>
+    <string name="lock_button">Unlock</string>
+    <string name="lock_prompt_title">Unlock Velora</string>
+    <string name="lock_confirm_title">Confirm it’s you</string>
+
+    <string name="widget_quick_name">Quick actions</string>
+    <string name="widget_quick_about">Add an expense or income, or scan a receipt.</string>
+    <string name="widget_quick_expense">Expense</string>
+    <string name="widget_quick_income">Income</string>
+    <string name="widget_quick_scan">Scan</string>
+    <string name="widget_quick_expense_description">Add an expense</string>
+    <string name="widget_quick_income_description">Add income</string>
+    <string name="widget_quick_scan_description">Scan a receipt</string>
+
+    <string name="widget_summary_name">Month summary</string>
+    <string name="widget_summary_about">What you’ve spent this month and the money you have. Amounts are hidden until you choose to show them.</string>
+    <string name="widget_spent">This month’s expenses</string>
+    <string name="widget_balance">All your money</string>
+    <string name="widget_hidden_amount" translatable="false">••••</string>
+    <string name="widget_hidden_short">Hidden</string>
+    <string name="widget_hidden_note">Hidden: turn on in Settings</string>
+    <string name="widget_hidden_description">Velora: month summary with amounts hidden. You can show them from the app’s Settings.</string>
+    <string name="widget_summary_note">As of %1$s</string>
+    <string name="widget_summary_description">Velora. %1$s: %2$s. %3$s: %4$s. As of %5$s.</string>
+    <string name="widget_summary_empty">Open Velora to see your summary here</string>
+
+    <!-- Ventana que tapa la app: ocupa toda la pantalla y aparece sin animación. -->
+    <style name="LockCover" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@color/device_background</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowLightStatusBar">@bool/device_light_bars</item>
+    </style>
+</resources>
