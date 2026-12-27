@@ -254,7 +254,7 @@ function PositionRow({ position: p, currency }: { position: SharedPosition; curr
   const { locale } = useI18n();
   const detail = [
     formatPercent(p.weight, { digits: 0, signed: false, locale }),
-    formatUnits(p.units, locale),
+    p.units === null ? null : `${formatUnits(p.units, locale)}${p.kind === "metal" ? " oz" : ""}`,
     p.price === null ? null : formatPrice(p.price, p.quoteCurrency, locale),
   ];
   return (

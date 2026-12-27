@@ -4,6 +4,7 @@ import { buildLedger, computeBalances } from "@/features/accounts/calc";
 import { toLedgerRows } from "@/features/accounts/ledger-rows";
 import { listAccounts } from "@/features/accounts/service";
 import { portfolioTotals } from "@/features/investments/calc";
+import { countsUnits } from "@/features/investments/products";
 import { getPortfolioSummary, listOperationsToday } from "@/features/investments/service";
 import { createFxConverter, mergeUserCategories } from "@/features/transactions/queries";
 import { getWallets } from "@/features/wallets/service";
@@ -265,13 +266,13 @@ async function loadInvestments(ownerId: string, share: ShareSettings, baseCurren
     pnlRatio,
     positions: chosen
       .filter((p) => p.units > 0)
-      .map(({ name, symbol, kind, logoUrl, units, price, quoteCurrency, valueCents, pnlCents, pnlRatio }) => ({
+      .map(({ name, symbol, kind, details, logoUrl, units, price, quoteCurrency, valueCents, pnlCents, pnlRatio }) => ({
         name,
         symbol,
         kind,
         logoUrl,
-        units,
-        price,
+        units: countsUnits(details) ? units : null,
+        price: countsUnits(details) ? price : null,
         quoteCurrency,
         valueCents,
         pnlCents,
@@ -281,7 +282,8 @@ async function loadInvestments(ownerId: string, share: ShareSettings, baseCurren
     operations:
       ops &&
       ops
-        .filter((op) => assets.has(op.assetId))
+        // Lo que se presta y se devuelve, o se aporta a un plan sin valor liquidativo, no son compras ni ventas de unidades.
+        .filter((op) => assets.has(op.assetId) && countsUnits(assets.get(op.assetId)?.details))
         .slice(0, MAX_OPERATIONS)
         .map(({ assetId, side, date, units, unitPrice, amountCents, currency }) => {
           const asset = assets.get(assetId);

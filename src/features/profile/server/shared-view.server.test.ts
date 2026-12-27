@@ -30,6 +30,7 @@ vi.mock("@/server/market", async (importOriginal) => {
 });
 
 const { addOperation } = await import("@/features/investments/service");
+const { addProduct } = await import("@/features/investments/products-service");
 const { createTransfer, deleteAccount, saveAccount } = await import("@/features/accounts/service");
 const { createTransaction } = await import("@/server/transactions");
 const { getMarketData, getQuotes } = await import("@/server/market");
@@ -277,6 +278,55 @@ describe("elegir por tipo y por wallet", () => {
     const after = await getSharedNumbers("quien-mira", o.handle);
     expect(after?.wallets?.tokens.map((token) => token.symbol)).toEqual(["ETH"]);
     expect(after?.investments?.positions.map((p) => p.symbol)).toEqual(["VWCE"]);
+  });
+});
+
+describe("tipos de inversión nuevos", () => {
+  const addDeposit = (o: Owner) => addProduct(o.id, { kind: "fixed", type: "deposit", name: "Depósito Reservado", currency: "EUR", date: today, amountCents: 123_456 });
+  const addOption = (o: Owner) => addProduct(o.id, { kind: "option", underlying: "ZZZ", type: "put", position: "short", strike: 77, expiry: addDays(today, 30), contracts: 1, multiplier: 100, premium: 3, currency: "EUR", date: today });
+
+  it("nacen apagados, también para quien lo encendió todo en bloque", async () => {
+    const o = await owner();
+    await addDeposit(o);
+    await share(o, { investments: ["crypto"], operations: true });
+    expect(JSON.stringify(await getSharedNumbers("quien-mira", o.handle))).not.toContain("Depósito Reservado");
+
+    const stored = await kv.get<Record<string, unknown>>(profileKey(o.id));
+    await kv.set(profileKey(o.id), { ...stored, share: { accounts: [], concepts: false, investments: true, operations: true, wallets: false } });
+    clearPublicCaches();
+    clearSharedViews();
+    const numbers = await getSharedNumbers("quien-mira", o.handle);
+    expect(numbers?.investments?.positions.map((p) => p.symbol)).toEqual(["BTC"]);
+    expect(JSON.stringify(numbers)).not.toContain("Depósito Reservado");
+    expect((await getProfileOverview(o.id, session)).profile.share.investments).not.toContain("fixed");
+  });
+
+  it("cada uno con su interruptor, y lo prestado no sale como compra", async () => {
+    const o = await owner();
+    await addDeposit(o);
+    await addProduct(o.id, { kind: "pension", name: "Plan Reservado", currency: "EUR", date: today, amountCents: 50_000 });
+    await share(o, { investments: ["fixed"], operations: true });
+    const numbers = await getSharedNumbers("quien-mira", o.handle);
+    expect(numbers?.investments?.positions).toMatchObject([{ kind: "fixed", name: "Depósito Reservado", valueCents: 123_456, units: null, price: null }]);
+    expect(JSON.stringify(numbers)).not.toContain("Bitcoin");
+    expect(JSON.stringify(numbers)).not.toContain("Plan Reservado");
+    expect(numbers?.investments?.operations).toEqual([]);
+
+    await share(o, { investments: ["pension"], operations: true });
+    clearSharedViews();
+    const pension = await getSharedNumbers("quien-mira", o.handle);
+    expect(pension?.investments?.positions).toMatchObject([{ kind: "pension", valueCents: 50_000, units: null, price: null }]);
+    expect(pension?.investments?.operations).toEqual([]);
+  });
+
+  it("las opciones no se comparten nunca", async () => {
+    const o = await owner();
+    await addOption(o);
+    await expect(updateProfile(o.id, session, { share: { investments: { option: true } } })).rejects.toThrow();
+    const stored = await kv.get<Record<string, unknown>>(profileKey(o.id));
+    await kv.set(profileKey(o.id), { ...stored, share: { accounts: [], concepts: false, investments: ["option", "crypto"], operations: true, wallets: [] } });
+    clearPublicCaches();
+    expect(JSON.stringify(await getSharedNumbers("quien-mira", o.handle))).not.toContain("ZZZ");
   });
 });
 
