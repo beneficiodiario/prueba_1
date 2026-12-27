@@ -6,29 +6,27 @@ import type { FxConverter } from "@/features/transactions/queries";
 import { assertCategoryForUser, deleteTransactionForUser } from "@/features/transactions/service";
 import { FALLBACK_CATEGORY, isDefaultCategoryId } from "@/lib/categories";
 import { newId, tables, withUserLock } from "@/lib/db";
-import type { RecurringEntry, RecurringExpense, RecurringKind, Transaction } from "@/lib/db/schema";
+import type { RecurringExpense, RecurringKind, Transaction } from "@/lib/db/schema";
 import { isISODate, todayISO, type ISODate } from "@/lib/dates";
 import { ApiError, describeError, parseOrThrow } from "@/server/api";
 import { currentLocale, tr } from "@/server/i18n";
 import { MOVEMENTS_LOCK_SCOPE, createTransaction, loadTransactions } from "@/server/transactions";
+import { afterCharge, afterUndo, chargeMovement, pausePatch, recurringRow, type Charge } from "./build";
 import {
   RECURRING_KINDS,
   dueAmount,
   isAutomatic,
   isFinished,
   isOpen,
-  monthlyEquivalent,
   nextCharge,
   occurrenceTxId,
   overdueCharges,
   recurringKind,
-  sinceAfterReschedule,
-  splitCharge,
   summarize,
   withEntry,
 } from "./calc";
 import { detectRecurring, type Suggestion } from "./detect";
-import { MAX_EVERY, MONTHLY, isMonthly } from "./schedule";
+import { MAX_EVERY } from "./schedule";
 import { knownTimeZone, readRecurringState, rememberDismissed, todayOf, trackAutomatic } from "./state";
 
 const MAX_ROWS = 200;
@@ -126,7 +124,7 @@ export async function recurringTotals(rows: RecurringExpense[], today: string, f
 // ───────────────────────── Crear, cambiar y borrar ─────────────────────────
 
 export async function saveRecurring(userId: string, id: string | null, input: unknown, moment: Moment = {}): Promise<RecurringExpense> {
-  const { amountCents: given, monthlyCents, frequency: chosen, pendingCents, ...data } = parseOrThrow(inputSchema, input);
+  const { amountCents: given, monthlyCents, ...data } = parseOrThrow(inputSchema, input);
   const amount = given ?? monthlyCents;
   if (amount === undefined) {
     const message = tr("Introduce un importe.", "Enter an amount.");
@@ -142,34 +140,14 @@ export async function saveRecurring(userId: string, id: string | null, input: un
     if (!before && (await tables.recurring.count(userId)) >= MAX_ROWS) {
       throw new ApiError(400, tr(`Como mucho ${MAX_ROWS} recurrentes.`, `You can have up to ${MAX_ROWS} recurring items.`));
     }
-    const now = Date.now();
-    const frequency = chosen ?? before?.frequency ?? MONTHLY;
-    const plain = isMonthly(frequency);
-    const mode = data.mode ?? (before ? before.mode : "ask");
-    const pending = pendingCents === undefined ? (before?.pendingCents ?? null) : pendingCents;
-    const row: RecurringExpense = {
-      ...(before ?? { id: newId(), userId, lastPaidMonth: null, createdAt: now }),
-      ...data,
-      categoryId: data.categoryId ?? kind.categoryId,
-      monthlyCents: plain ? amount : Math.max(1, monthlyEquivalent(amount, frequency)),
-      amountCents: plain ? undefined : amount,
-      frequency: plain ? undefined : frequency,
-      pendingCents: kind.hasBalance ? pending : null,
-      annualRate: kind.hasBalance ? data.annualRate : null,
-      mode,
-      updatedAt: now,
-    };
-    // Uno nuevo cuenta desde hoy: lo de antes, si hacía falta, ya estará apuntado.
-    row.since = before ? sinceAfterReschedule(before, row, today) : today;
-    // Empezar a apuntarse solo nunca alcanza a lo atrasado: eso se pregunta.
-    row.autoFrom = mode !== "auto" ? undefined : before?.mode === "auto" ? before.autoFrom : today;
+    const row = recurringRow({ ...data, amountCents: amount }, { before, created: { id: newId(), userId }, today, now: Date.now() });
 
     if (before) {
       if (!(await tables.recurring.replaceIfExists(userId, row))) throw gone();
     } else await tables.recurring.put(userId, row);
     await track(userId, today, moment.timeZone);
     // Si le toca hoy, no se espera a mañana.
-    return mode === "auto" ? (await postAutomatic(userId, [row], today)).rows[0] : row;
+    return row.mode === "auto" ? (await postAutomatic(userId, [row], today)).rows[0] : row;
   });
 }
 
@@ -180,13 +158,12 @@ export async function deleteRecurring(userId: string, id: string): Promise<void>
   });
 }
 
-/** En pausa no se apunta ni se pide nada. Al reanudar cuenta desde hoy: lo de la pausa no se reclama. */
 export async function pauseRecurring(userId: string, id: string, paused: boolean, moment: Moment = {}): Promise<RecurringExpense> {
   const today = moment.today ?? todayISO();
   return locked(userId, async () => {
     const row = await requireRow(userId, id);
     if (Boolean(row.pausedOn) === paused) return row;
-    const next = await patchRow(userId, id, paused ? { pausedOn: today } : { pausedOn: null, since: today, ...(row.mode === "auto" ? { autoFrom: today } : {}) });
+    const next = await patchRow(userId, id, pausePatch(row, paused, today));
     await track(userId, today, moment.timeZone);
     return !paused && row.mode === "auto" ? (await postAutomatic(userId, [next], today)).rows[0] : next;
   });
@@ -207,8 +184,7 @@ async function usableCategory(userId: string, row: RecurringExpense): Promise<st
  * movimiento sale del recurrente y la fecha: si ya existía, porque algo se cortó a mitad o coincidieron
  * dos procesos, se da por bueno el que hay en vez de crear otro.
  */
-async function post(userId: string, row: RecurringExpense, charge: { date: ISODate; amountCents: number; paidOn?: ISODate; auto?: true }, today: ISODate): Promise<{ row: RecurringExpense; tx: Transaction }> {
-  const { flow, label } = recurringKind(row.kind);
+async function post(userId: string, row: RecurringExpense, charge: Charge, today: ISODate): Promise<{ row: RecurringExpense; tx: Transaction }> {
   const id = occurrenceTxId(row.id, charge.date);
   const [existing, account, categoryId] = await Promise.all([
     tables.transactions.get(userId, id),
@@ -219,33 +195,12 @@ async function post(userId: string, row: RecurringExpense, charge: { date: ISODa
     existing ??
     (await createTransaction(
       userId,
-      {
-        kind: flow,
-        amountCents: charge.amountCents,
-        currency: row.currency,
-        date: charge.paidOn ?? charge.date,
-        categoryId,
-        merchant: row.name,
-        note:
-          flow === "income"
-            ? tr(`Ingreso recurrente (${label.es.toLowerCase()})`, `Recurring income (${label.en.toLowerCase()})`)
-            : tr(`Cargo recurrente (${label.es.toLowerCase()})`, `Recurring payment (${label.en.toLowerCase()})`),
-        paymentMethod: flow === "income" ? null : "direct_debit",
-        accountId: account && account.currency === row.currency ? account.id : null,
-      },
+      { ...chargeMovement(row, charge, tr), categoryId, accountId: account && account.currency === row.currency ? account.id : null },
       { id },
     ));
   if (!existing) notifyOwnMovement(userId, tx);
 
-  const split = splitCharge(row, tx.amountCents);
-  const entry: RecurringEntry = {
-    date: charge.date,
-    status: "posted",
-    amountCents: tx.amountCents,
-    ...(split && split.principalCents > 0 ? { principalCents: split.principalCents } : {}),
-    ...(charge.auto ? { auto: true } : {}),
-  };
-  return { tx, row: { ...row, log: withEntry(row.log, charge.date, entry, today), pendingCents: split ? split.pendingAfterCents : row.pendingCents } };
+  return { tx, row: afterCharge(row, { ...charge, amountCents: tx.amountCents }, today) };
 }
 
 export interface AutomaticRun {
@@ -342,10 +297,7 @@ export async function skipCharge(userId: string, id: string, input: unknown, tod
   });
 }
 
-/**
- * Deshace lo decidido: borra el movimiento, si sigue ahí, y devuelve a la deuda el capital que bajó. Lo que
- * ya tocaba vuelve a quedar pendiente y no se apunta solo otra vez; lo adelantado, como si nada.
- */
+/** Deshace lo decidido (ver `afterUndo`) y borra el movimiento, si sigue ahí. */
 export async function undoCharge(userId: string, id: string, input: unknown, today: ISODate = todayISO()): Promise<RecurringExpense> {
   const { date } = parseOrThrow(chargeSchema.pick({ date: true }), input);
   return locked(userId, async () => {
@@ -356,10 +308,7 @@ export async function undoCharge(userId: string, id: string, input: unknown, tod
       const txId = occurrenceTxId(id, date);
       if (await tables.transactions.get(userId, txId)) await deleteTransactionForUser(userId, txId);
     }
-    return patchRow(userId, id, {
-      log: withEntry(row.log, date, date <= today ? { date, status: "reopened" } : null, today),
-      pendingCents: row.pendingCents === null ? null : row.pendingCents + (entry.principalCents ?? 0),
-    });
+    return patchRow(userId, id, afterUndo(row, entry, today));
   });
 }
 

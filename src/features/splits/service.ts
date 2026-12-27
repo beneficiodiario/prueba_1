@@ -10,7 +10,7 @@ import type { SplitExpense, SplitParticipant } from "@/lib/db/schema";
 import { isISODate } from "@/lib/dates";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
-import { equalShares, sumShares } from "./calc";
+import { buildParticipants } from "./build";
 import { revokeLinkOps } from "./link-store";
 import { deleteMovement, expenseInput, forgetDeletedMovements, paymentInput, updateMovement } from "./movements";
 
@@ -44,38 +44,11 @@ const inputSchema = z
     note: z.string().trim().max(300).nullable().default(null),
   });
 
-/** Construye los participantes con sus partes y conserva quién había pagado ya (si se edita). */
-function buildParticipants(data: z.output<typeof inputSchema>, previous: SplitParticipant[] = []): SplitParticipant[] {
-  const prevById = new Map(previous.map((p) => [p.id, p]));
-  const names = data.includeMe ? [{ id: "me", name: tr("Yo", "Me") }, ...data.people] : data.people;
-  let shares: number[];
-  if (data.mode === "equal") {
-    shares = equalShares(data.totalCents, names.length);
-  } else {
-    shares = [...(data.includeMe ? [data.myShareCents ?? 0] : []), ...data.people.map((p) => p.shareCents ?? 0)];
-    if (sumShares(shares.map((shareCents) => ({ shareCents }))) !== data.totalCents) {
-      throw new ApiError(400, tr("Las partes no suman el total.", "The shares don't add up to the total."), {
-        people: tr("Las partes tienen que sumar el total.", "The shares must add up to the total."),
-      });
-    }
-  }
-  return names.map((person, i) => {
-    const isMe = data.includeMe && i === 0;
-    const id = isMe ? "me" : person.id && prevById.has(person.id) ? person.id : newId();
-    const prev = prevById.get(id);
-    // Un cambio de importe quita la marca de pagado (y con ella el ingreso apuntado) y el aviso de que pagó: era otra cantidad.
-    const same = !isMe && prev?.shareCents === shares[i] ? prev : null;
-    return {
-      id,
-      name: isMe ? tr("Yo", "Me") : person.name,
-      shareCents: shares[i],
-      isMe,
-      // Tu parte cuenta como pagada.
-      paid: isMe || Boolean(same?.paid),
-      paidAt: same?.paid ? same.paidAt : null,
-      paymentTxId: same?.paid ? (same.paymentTxId ?? null) : null,
-      claim: same?.claim ?? null,
-    };
+function participantsOf(data: z.output<typeof inputSchema>, previous: readonly SplitParticipant[] = []): SplitParticipant[] {
+  const participants = buildParticipants(data, previous, tr, newId);
+  if (participants) return participants;
+  throw new ApiError(400, tr("Las partes no suman el total.", "The shares don't add up to the total."), {
+    people: tr("Las partes tienen que sumar el total.", "The shares must add up to the total."),
   });
 }
 
@@ -132,7 +105,7 @@ export async function saveSplit(userId: string, id: string | null, input: unknow
           userId,
           ...base,
           currency: data.currency,
-          participants: buildParticipants(data),
+          participants: participantsOf(data),
           createdAt: now,
           updatedAt: now,
         });
@@ -143,7 +116,7 @@ export async function saveSplit(userId: string, id: string | null, input: unknow
       const current = await getSplit(userId, id);
       await assertCategoryForUser(userId, data.categoryId, "expense");
       await assertAccountForUser(userId, data.accountId, current.currency);
-      const row: SplitExpense = { ...current, ...base, participants: buildParticipants(data, current.participants), updatedAt: now };
+      const row: SplitExpense = { ...current, ...base, participants: participantsOf(data, current.participants), updatedAt: now };
       if (current.expenseTxId) await updateMovement(userId, current.expenseTxId, expenseInput(current), expenseInput(row));
       for (const before of current.participants) {
         if (!before.paymentTxId) continue;

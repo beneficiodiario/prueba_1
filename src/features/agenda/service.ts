@@ -2,32 +2,15 @@ import "server-only";
 import type { FxConverter } from "@/features/transactions/queries";
 import { tables } from "@/lib/db";
 import type { MoneyAccount } from "@/lib/db/schema";
-import { addMonths, endOfMonth, monthKey, type ISODate } from "@/lib/dates";
+import { endOfMonth, monthKey, type ISODate } from "@/lib/dates";
 import { describeError } from "@/server/api";
 import { loadTransactions } from "@/server/transactions";
-import { forecastAccounts, type AccountForecast } from "./forecast";
+import { forecastAccounts } from "./forecast";
+import { MONTHS_AHEAD, MONTHS_BACK, agendaMonth, byDate, type Agenda } from "./month";
 import { agendaSources } from "./sources";
 import type { AgendaContext, AgendaEvent, AgendaSource } from "./types";
 
-/** Hasta dónde se puede mirar desde el mes en curso. */
-export const MONTHS_BACK = 24;
-export const MONTHS_AHEAD = 24;
-
-export interface Agenda {
-  /** Lo del mes, por orden. */
-  events: AgendaEvent[];
-  /** Todo lo que espera confirmación, sea del mes que sea. */
-  pending: AgendaEvent[];
-  /** Lo del mes en la moneda principal, sin contar lo saltado. */
-  totals: { incomeCents: number; expenseCents: number; approximate: boolean };
-  /** null en un mes que ya pasó o si no hay cuentas. */
-  forecast: { accounts: AccountForecast[]; unassigned: number; until: ISODate } | null;
-  hasAccounts: boolean;
-  /** Alguna fuente ha fallado: puede faltar algo. */
-  incomplete: boolean;
-}
-
-const byDate = (a: AgendaEvent, b: AgendaEvent) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title);
+export { MONTHS_AHEAD, MONTHS_BACK, agendaMonth, type Agenda };
 
 async function loadEvents(sources: readonly AgendaSource[], context: AgendaContext): Promise<{ events: AgendaEvent[]; incomplete: boolean }> {
   const results = await Promise.allSettled(sources.map((source) => source.load(context)));
@@ -68,12 +51,4 @@ export async function loadAgenda(userId: string, { month, today, accounts, fx }:
     hasAccounts: accounts.length > 0,
     incomplete,
   };
-}
-
-/** Mes pedido en la dirección, o el de hoy si falta, no vale o queda demasiado lejos. */
-export function agendaMonth(requested: string | null, today: ISODate): { month: string; min: string; max: string } {
-  const min = monthKey(addMonths(today, -MONTHS_BACK));
-  const max = monthKey(addMonths(today, MONTHS_AHEAD));
-  const valid = requested !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) && requested >= min && requested <= max;
-  return { month: valid ? requested : monthKey(today), min, max };
 }
