@@ -1,8 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { loadMembers, membersOf, partOf } from "@/features/accounts/access";
 import { buildLedger, computeBalances } from "@/features/accounts/calc";
 import { toLedgerRows } from "@/features/accounts/ledger-rows";
 import { listAccounts } from "@/features/accounts/service";
+import { OWNER, sharesOf, type Share } from "@/features/accounts/shares";
 import { portfolioTotals } from "@/features/investments/calc";
 import { countsUnits } from "@/features/investments/products";
 import { getPortfolioSummary, listOperationsToday } from "@/features/investments/service";
@@ -46,8 +48,10 @@ import { readProfile } from "./store";
  *    números nunca viajan al navegador de quien no tiene cuenta (no es que se tapen allí).
  *  - Nunca salen notas, tickets, quién apuntó cada movimiento, la otra cuenta de un traspaso, ni las
  *    direcciones y los nombres de las wallets.
+ *  - De una cuenta repartida por porcentajes sale solo la parte de quien comparte, y sin movimientos:
+ *    lo demás es dinero de otras personas, que no han elegido enseñarlo.
  *
- * Coste: hasta 13 órdenes de Redis y una lectura de precios por perfil, idioma e instancia cada 5 min.
+ * Coste: hasta 14 órdenes de Redis y una lectura de precios por perfil, idioma e instancia cada 5 min.
  * Un perfil con muchas visitas no cuesta más que uno con pocas.
  */
 
@@ -144,11 +148,12 @@ async function compute(ownerId: string, share: ShareSettings, lang: Lang): Promi
 }
 
 async function loadAccounts(ownerId: string, share: ShareSettings, baseCurrency: string, lang: Lang): Promise<SharedAccount[]> {
-  const [all, allTransactions, allTransfers, custom] = await Promise.all([
+  const [all, allTransactions, allTransfers, custom, members] = await Promise.all([
     listAccounts(ownerId),
     loadTransactions(ownerId),
     tables.transfers.all(ownerId),
     tables.categories.all(ownerId),
+    loadMembers(ownerId),
   ]);
   const today = todayISO();
   const shared = new Set(share.accounts);
@@ -165,7 +170,9 @@ async function loadAccounts(ownerId: string, share: ShareSettings, baseCurrency:
     .filter((a) => shared.has(a.id))
     .map(({ id, name, kind, color, currency, openingCents }) => {
       const balance = computeBalances([{ id, openingCents }], context.transactions, context.transfers, today).get(id);
-      return accountView({ id, name, kind, color, currency }, openingCents, balance?.balanceCents ?? openingCents, context);
+      const view = accountView({ id, name, kind, color, currency }, openingCents, balance?.balanceCents ?? openingCents, context);
+      const shares = sharesOf(membersOf(members, id));
+      return shares ? ownPart(view, shares) : view;
     });
   if (!shared.has(LOOSE_ACCOUNT_ID)) return views;
   // Sin cuenta no hay una moneda única: se enseñan los de la moneda principal.
@@ -181,6 +188,20 @@ async function loadAccounts(ownerId: string, share: ShareSettings, baseCurrency:
     currency: baseCurrency,
   };
   return [...views, accountView(account, 0, null, { ...context, transactions: loose, transfers: [] })];
+}
+
+/** Lo que le toca al titular de una cuenta repartida, con los porcentajes de hoy. */
+function ownPart(view: SharedAccount, shares: readonly Share[]): SharedAccount {
+  const part = (cents: number) => partOf(cents, shares, OWNER);
+  return {
+    ...view,
+    split: true,
+    balanceCents: view.balanceCents === null ? null : part(view.balanceCents),
+    months: view.months.map((m) => ({ ...m, incomeCents: part(m.incomeCents), expenseCents: part(m.expenseCents) })),
+    categories: view.categories.map((c) => ({ ...c, cents: part(c.cents) })).filter((c) => c.cents > 0),
+    rows: [],
+    total: 0,
+  };
 }
 
 interface AccountContext {
@@ -239,6 +260,7 @@ function accountView(
   return {
     ...account,
     balanceCents,
+    split: false,
     months,
     categories: [...spent.values()].sort((a, b) => b.cents - a.cents),
     rows,

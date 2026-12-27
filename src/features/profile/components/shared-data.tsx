@@ -323,7 +323,7 @@ export function SharedAccountView({ account }: { account: SharedAccount }) {
     <>
       {account.balanceCents !== null && (
         <Card className="w-full text-left">
-          <p className="text-sm text-fg-muted">{t("Saldo hoy", "Balance today")}</p>
+          <p className="text-sm text-fg-muted">{account.split ? t("Su parte del saldo hoy", "Their share of the balance today") : t("Saldo hoy", "Balance today")}</p>
           <p
             className={cn(
               "money text-[clamp(2rem,9vw,3rem)] font-extrabold leading-tight [overflow-wrap:anywhere]",
@@ -370,15 +370,24 @@ export function SharedAccountView({ account }: { account: SharedAccount }) {
           <p className="px-1 text-xs text-fg-subtle">{t("Suma de los últimos 6 meses.", "Total for the last 6 months.")}</p>
         </Block>
       )}
-      <div className="w-full text-left">
-        <Ledger
-          rows={account.rows}
-          total={account.total}
-          currency={account.currency}
-          showBalance={account.balanceCents !== null}
-          emptyText={t("Cuando apunte algo en esta cuenta, saldrá aquí.", "When something is added to this account, it will show up here.")}
-        />
-      </div>
+      {account.split ? (
+        <p className="w-full px-1 text-left text-sm text-fg-muted">
+          {t(
+            "Es una cuenta compartida: aquí solo sale su parte. Los movimientos no se enseñan porque también son de otras personas.",
+            "This is a shared account, so only their share is shown. Transactions are hidden because they belong to other people too.",
+          )}
+        </p>
+      ) : (
+        <div className="w-full text-left">
+          <Ledger
+            rows={account.rows}
+            total={account.total}
+            currency={account.currency}
+            showBalance={account.balanceCents !== null}
+            emptyText={t("Cuando apunte algo en esta cuenta, saldrá aquí.", "When something is added to this account, it will show up here.")}
+          />
+        </div>
+      )}
     </>
   );
 }

@@ -107,6 +107,8 @@ export interface SharedAccount extends Pick<MoneyAccount, "name" | "kind" | "col
   id: string;
   /** null en los movimientos sin cuenta: no hay saldo que enseñar. */
   balanceCents: number | null;
+  /** Repartida por porcentajes con otras personas: las cifras son solo su parte y los movimientos no se enseñan. */
+  split: boolean;
   /** Del mes más antiguo al actual ("YYYY-MM"). */
   months: { month: string; incomeCents: number; expenseCents: number }[];
   /** En qué ha gastado en esos meses, de más a menos. */
@@ -186,13 +188,13 @@ export const hasSharedData = ({ accounts, investments, wallets }: SharedNumbers)
 
 /** Los números sin los movimientos, que solo se mandan al abrir cada cuenta. */
 export interface SharedOverview extends Omit<SharedNumbers, "accounts"> {
-  accounts: Pick<SharedAccount, "id" | "name" | "kind" | "color" | "currency" | "balanceCents" | "months">[];
+  accounts: Pick<SharedAccount, "id" | "name" | "kind" | "color" | "currency" | "balanceCents" | "split" | "months">[];
 }
 
 export function toOverview({ accounts, ...numbers }: SharedNumbers): SharedOverview {
   return {
     ...numbers,
-    accounts: accounts.map(({ id, name, kind, color, currency, balanceCents, months }) => ({ id, name, kind, color, currency, balanceCents, months })),
+    accounts: accounts.map(({ id, name, kind, color, currency, balanceCents, split, months }) => ({ id, name, kind, color, currency, balanceCents, split, months })),
   };
 }
 

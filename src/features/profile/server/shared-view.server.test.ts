@@ -202,6 +202,24 @@ describe("qué se enseña", () => {
     expect(text).not.toContain("Consejo de Juan");
   });
 
+  it("de una cuenta repartida, solo su parte y sin los movimientos, que son también de otras personas", async () => {
+    const o = await owner();
+    await tables.accountMembers.put(o.id, { id: randomUUID(), userId: o.id, accountId: o.bank, memberId: "otra", name: "Luis Compañero", shareBps: 2_500, createdAt: Date.now() });
+    await share(o, { accounts: [o.bank, o.savings], concepts: true });
+    const numbers = await getSharedNumbers("quien-mira", o.handle);
+    const bank = numbers?.accounts.find((a) => a.name === "Banco Azul");
+    const savings = numbers?.accounts.find((a) => a.name === "Hucha Secreta");
+    const whole = 100_000 + 200_000 - 1_234 - 5_000;
+    expect(bank).toMatchObject({ split: true, balanceCents: Math.round(whole * 0.75), rows: [], total: 0 });
+    expect(bank?.months.at(-1)).toMatchObject({ incomeCents: 150_000, expenseCents: 926 });
+    expect(bank?.categories).toEqual([expect.objectContaining({ cents: 926 })]);
+    // La otra cuenta no está repartida: sale entera.
+    expect(savings).toMatchObject({ split: false, balanceCents: 777_777 + 5_000, total: 1 });
+    expect(numbers?.totalCents).toBe((bank?.balanceCents ?? 0) + (savings?.balanceCents ?? 0));
+    const text = JSON.stringify(numbers);
+    for (const secret of [String(whole), "Bizum de Lucía", "Luis Compañero"]) expect(text, secret).not.toContain(secret);
+  });
+
   it("los movimientos sin cuenta van aparte y sin saldo", async () => {
     const o = await owner();
     await share(o, { accounts: [LOOSE_ACCOUNT_ID] });
@@ -487,14 +505,14 @@ describe("coste", () => {
       const cost = calls;
       // Los bloqueos no pasan por la memoria: valen desde el momento.
       const blockReads = 2;
-      expect(cost).toBeLessThanOrEqual(14 + blockReads);
+      expect(cost).toBeLessThanOrEqual(15 + blockReads);
       const again = await Promise.all(Array.from({ length: 30 }, (_, i) => getSharedNumbers(`visita-${i}`, o.handle)));
       expect(calls).toBe(cost + 30 * blockReads);
       expect(again.every((n) => n === first)).toBe(true);
       clearSharedViews();
       calls = 0;
       await Promise.all(Array.from({ length: 30 }, () => getSharedOutline(o.handle)));
-      expect(calls).toBeLessThanOrEqual(12);
+      expect(calls).toBeLessThanOrEqual(13);
     } finally {
       for (const [name, fn] of originals) target[name] = fn;
     }
