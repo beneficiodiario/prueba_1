@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import type { AccountOption } from "@/features/accounts/calc";
+import { tagsOf, type TagOption } from "@/features/rules/types";
 import { findCategory, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatRelativeDay, todayISO } from "@/lib/dates";
@@ -18,6 +19,10 @@ export interface TransactionListProps {
   categories: Category[];
   /** Para mostrar de qué cuenta es cada movimiento. */
   accounts?: readonly AccountOption[];
+  /** Etiquetas de la persona, para mostrar las de cada movimiento. */
+  tags?: readonly TagOption[];
+  /** Modo de selección: ids elegidos. `onSelect` los marca en vez de abrirlos. */
+  selectedIds?: ReadonlySet<string>;
   baseCurrency: string;
   /** Totales por día (moneda base). Si faltan, se calculan con las filas visibles en moneda base. */
   dayTotals?: DayTotal[];
@@ -34,6 +39,8 @@ export function TransactionList({
   transactions,
   categories,
   accounts = [],
+  tags = [],
+  selectedIds,
   baseCurrency,
   dayTotals,
   onSelect,
@@ -98,6 +105,8 @@ export function TransactionList({
                     transaction={tx}
                     category={findCategory(tx.categoryId, categories, tx.kind)}
                     accountName={accounts.find((a) => a.id === tx.accountId)?.name}
+                    tags={tagsOf(tx.tagIds, tags)}
+                    selected={selectedIds?.has(tx.id)}
                     onSelect={onSelect}
                     lang={lang}
                   />

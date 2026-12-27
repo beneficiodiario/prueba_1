@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { toAccountOption } from "@/features/accounts/calc";
+import { toTagOption } from "@/features/rules/types";
 import { MovementsView, type InitialSheet, type KindFilter } from "@/features/transactions/components/movements-view";
 import { firstParam, resolvePeriod } from "@/features/transactions/period";
 import { loadMovementsPage } from "@/features/transactions/page-data";
@@ -37,18 +38,37 @@ export default async function MovementsPage({
   const nuevo = firstParam(sp.nuevo);
   const editar = firstParam(sp.editar);
 
-  // Una sola carga por petición (ajustes + cuentas, movimientos, categorías y presupuestos: 5 órdenes).
-  const { baseCurrency, accounts, accountFilter, categories, category, summary, breakdown, rows, total, budgets, editing, dayTotals, hasAny, latestDate } =
-    await loadMovementsPage(user.id, {
-      today,
-      period,
-      kind,
-      rawCategory: firstParam(sp.categoria) ?? null,
-      rawAccount: firstParam(sp.cuenta) ?? null,
-      q,
-      limit: PAGE_SIZE * page,
-      editar,
-    });
+  // Una sola carga por petición (7 órdenes).
+  const {
+    baseCurrency,
+    accounts,
+    accountFilter,
+    tags,
+    tagFilter,
+    tagTotals,
+    rules,
+    categories,
+    category,
+    summary,
+    breakdown,
+    rows,
+    total,
+    budgets,
+    editing,
+    dayTotals,
+    hasAny,
+    latestDate,
+  } = await loadMovementsPage(user.id, {
+    today,
+    period,
+    kind,
+    rawCategory: firstParam(sp.categoria) ?? null,
+    rawAccount: firstParam(sp.cuenta) ?? null,
+    rawTag: firstParam(sp.etiqueta) ?? null,
+    q,
+    limit: PAGE_SIZE * page,
+    editar,
+  });
   const transactions = rows.map(toTransactionDTO);
 
   let initialSheet: InitialSheet = null;
@@ -66,6 +86,9 @@ export default async function MovementsPage({
       baseCurrency={baseCurrency}
       categories={categories}
       accounts={accounts.map(toAccountOption)}
+      tags={tags.map(toTagOption)}
+      tagTotals={tagTotals}
+      rules={rules}
       today={today}
       currentMonth={monthKey(today)}
       period={period}
@@ -82,7 +105,7 @@ export default async function MovementsPage({
       total={total}
       hasAny={hasAny}
       latestDate={latestDate}
-      filters={{ kind: kindFilter, categoryId: category?.id ?? null, accountId: accountFilter, q }}
+      filters={{ kind: kindFilter, categoryId: category?.id ?? null, accountId: accountFilter, tagId: tagFilter, q }}
       page={page}
       pageSize={PAGE_SIZE}
       maxPages={MAX_PAGES}

@@ -214,6 +214,37 @@ export async function getCategoryBreakdown(
   return computeCategoryBreakdown(await txOf(userId, data), range, kind, fxFor(baseCurrency, data));
 }
 
+// ───────────────────────── Por etiqueta ─────────────────────────
+
+export interface TagTotal {
+  tagId: string;
+  expenseCents: number;
+  incomeCents: number;
+  count: number;
+}
+
+/** Gastado e ingresado con cada etiqueta en un rango. Un movimiento con varias etiquetas cuenta en todas. */
+export async function computeTagTotals(transactions: readonly Transaction[], range: DateRange, fx: FxConverter): Promise<TagTotal[]> {
+  const sub: Subtotals = new Map();
+  const counts = new Map<string, number>();
+  for (const tx of transactions) {
+    if (!tx.tagIds?.length || !inRange(tx, range)) continue;
+    for (const tagId of tx.tagIds) {
+      addSubtotal(sub, `${tagId}/${tx.kind}`, tx.currency, tx.amountCents);
+      counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
+    }
+  }
+  const totals = await convertSubtotals(sub, fx);
+  return [...counts]
+    .map(([tagId, count]) => ({
+      tagId,
+      count,
+      expenseCents: totals.get(`${tagId}/expense`) ?? 0,
+      incomeCents: totals.get(`${tagId}/income`) ?? 0,
+    }))
+    .sort((a, b) => b.expenseCents - a.expenseCents || b.incomeCents - a.incomeCents || (a.tagId < b.tagId ? -1 : 1));
+}
+
 // ───────────────────────── Series ─────────────────────────
 
 export interface MonthlyPoint {

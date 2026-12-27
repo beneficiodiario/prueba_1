@@ -4,6 +4,7 @@ import { z } from "zod";
 import { assertCanShareAccount } from "@/features/plans/limits";
 import { blockedBetween } from "@/features/profile/server/blocks";
 import { deleteReceiptsForTransaction } from "@/features/receipts/server/service";
+import { ruleTagIds } from "@/features/rules/server/labels";
 import { mergeUserCategories } from "@/features/transactions/queries";
 import { toTransactionDTO, type TransactionDTO } from "@/features/transactions/types";
 import { isDefaultCategoryId, type Category } from "@/lib/categories";
@@ -277,8 +278,8 @@ function visibleCategories(custom: readonly CustomCategory[], transactions: read
   return mergeUserCategories(custom.filter((c) => used.has(c.id)));
 }
 
-/** Movimiento tal y como lo ve quien se ha unido: sin ticket ni ids internos de la cuenta. */
-const toSharedDTO = (tx: Transaction): TransactionDTO => ({ ...toTransactionDTO(tx), receiptId: null, accountId: null });
+/** Movimiento tal y como lo ve quien se ha unido: sin ticket, sin ids internos de la cuenta y sin las etiquetas del titular. */
+const toSharedDTO = (tx: Transaction): TransactionDTO => ({ ...toTransactionDTO(tx), receiptId: null, accountId: null, tagIds: [] });
 
 export interface SharedAccountDetail {
   account: SharedAccountSummary;
@@ -348,7 +349,10 @@ export async function createSharedTransaction(userId: string, shareId: string, i
   return writeShared(userId, shareId, async (access) => {
     const { ownerId, account, member } = access;
     await assertVisibleCategory(access, data);
-    return toSharedDTO(await createTransaction(ownerId, { ...data, currency: account.currency, accountId: account.id }, { createdBy: member.id }));
+    const draft = { ...data, currency: account.currency, accountId: account.id };
+    // Las reglas del titular solo le ponen sus etiquetas: categoría y comercio son los que ha escrito quien lo apunta.
+    const tagIds = await ruleTagIds(ownerId, draft);
+    return toSharedDTO(await createTransaction(ownerId, { ...draft, tagIds }, { createdBy: member.id }));
   });
 }
 

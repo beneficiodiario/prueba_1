@@ -5,6 +5,8 @@ import { addDays, todayISO } from "@/lib/dates";
 import { mergeCategories } from "@/lib/categories";
 import type { KV } from "@/lib/kv";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { saveRuleForUser } from "@/features/rules/server/rules";
+import { createTagForUser } from "@/features/rules/server/tags";
 import { createTestUser, setupTestDb, tables } from "@/test/db";
 import { ApiError } from "@/server/api";
 import { countUserFiles, deleteFile, MAX_STORED_FILE_BYTES, readStoredFile, saveFile, storageKey } from "@/server/storage";
@@ -238,6 +240,25 @@ describe("tickets: guardado, aislamiento entre usuarios y borrado", () => {
     const list = await listRecentReceipts(userId);
     expect(list[0]).toMatchObject({ id: saved.receiptId, merchant: "Bar Pepe", amountCents: 1250, transactionId: saved.transactionId });
     expect(typeof list[0].createdAt).toBe("number");
+  });
+
+  it("las reglas de la persona le ponen sus etiquetas, aunque una le haya limpiado el nombre al comercio", async () => {
+    const userId = await createTestUser();
+    const tag = await createTagForUser(userId, { name: "Bares" });
+    const photo = await photoWithExif();
+    const rule = (value: string, merchant: string | null) => ({
+      match: "all",
+      conditions: [{ field: "merchant", operator: "contains", value }],
+      actions: { categoryId: null, tagIds: [tag.id], merchant },
+    });
+    await saveRuleForUser(userId, null, rule("pepe", "Casa Pepe SL"));
+    const plain = await saveScannedReceipt(userId, photo, fields({ clientId: randomUUID() }));
+    expect((await tables.transactions.get(userId, plain.transactionId))?.tagIds).toEqual([tag.id]);
+
+    // La revisión ya enseña «Mesón»: la regla se cumple con lo que leyó el ticket, no con el nombre que pone ella.
+    await saveRuleForUser(userId, null, rule("bar", "Mesón"));
+    const renamed = await saveScannedReceipt(userId, photo, fields({ clientId: randomUUID(), merchant: "Mesón" }));
+    expect(await tables.transactions.get(userId, renamed.transactionId)).toMatchObject({ merchant: "Mesón", tagIds: [tag.id] });
   });
 
   it("la lista va del más reciente al más antiguo, respeta el límite y usa los datos leídos si el gasto ya no está", async () => {
@@ -617,8 +638,8 @@ describe("coste en órdenes a Redis", () => {
     console.info("[medida] órdenes a Redis:", JSON.stringify(report));
     // Guardar: ¿ya guardado, con o sin foto? (2) + fila (1) + foto bajo el cerrojo "fotos" (cerrojo, índice, contador global,
     // escritura atómica, soltar = 5) + gasto (2) + confirmar (1). Es el PRIMER movimiento de la
-    // cuenta: +1 para ver si vino invitada (los siguientes no cuestan nada extra).
-    expect(report.save).toBeLessThanOrEqual(12);
+    // cuenta: +1 para ver si vino invitada (los siguientes no cuestan nada extra). Y las reglas, que ponen las etiquetas (1).
+    expect(report.save).toBeLessThanOrEqual(13);
     expect(report.list).toBe(2);
     expect(report.image).toBe(1);
     // Borrar: fila (1) + desvincular el gasto (2) + foto bajo cerrojo (4) + fila (1).

@@ -3,7 +3,7 @@
 import { useId, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, ReceiptText, Trash2 } from "lucide-react";
+import { ChevronDown, ReceiptText, Trash2, Wand2 } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
 import { CurrencyOptions } from "@/components/currency-options";
 import { useI18n } from "@/components/i18n/provider";
@@ -24,12 +24,18 @@ import {
 } from "@/components/ui";
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
 import { AccountSelect } from "@/features/accounts/components/account-select";
+import { applyRules } from "@/features/rules/apply";
+import { TagPicker } from "@/features/rules/components/tag-picker";
+import { ruleTitle } from "@/features/rules/describe";
+import { shouldOfferRule } from "@/features/rules/suggest";
+import type { TagOption } from "@/features/rules/types";
 import { createSharedTransactionAction, deleteSharedTransactionAction, updateSharedTransactionAction } from "@/features/accounts/sharing-actions";
 import { PAYMENT_METHODS, categoryName, findCategory, paymentMethodName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { addDays, currentTimeOn, todayISO } from "@/lib/dates";
-import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
+import type { PaymentMethod, TransactionKind, TransactionRule } from "@/lib/db/schema";
 import { formatMoney, rescaleCents } from "@/lib/money";
+import { routes } from "@/lib/site";
 import { createTransactionAction, deleteTransactionAction, restoreTransactionAction, updateTransactionAction } from "../actions";
 import type { TransactionDTO } from "../types";
 import { CategoryPicker } from "./category-picker";
@@ -49,6 +55,10 @@ export interface TransactionFormSheetProps {
   categories: Category[];
   /** Cuentas de la persona. Sin ninguna, el formulario no habla de cuentas. */
   accounts?: readonly AccountOption[];
+  /** Etiquetas de la persona. Sin pasarlas, el formulario no habla de etiquetas. */
+  tags?: readonly TagOption[];
+  /** Reglas de la persona: a un movimiento nuevo le proponen categoría y etiquetas. */
+  rules?: readonly TransactionRule[];
   /** Cuenta inicial de un movimiento nuevo; si falta o no existe, la principal. */
   defaultAccountId?: string | null;
   /** Moneda base del usuario: la moneda por defecto del formulario. */
@@ -82,6 +92,7 @@ export function TransactionFormSheet(props: TransactionFormSheetProps) {
 type Errors = Record<string, string>;
 
 const TAX_RATES = [21, 10, 4] as const;
+const NO_RULES: readonly TransactionRule[] = [];
 
 function TransactionFormSheetInner({
   open,
@@ -91,13 +102,16 @@ function TransactionFormSheetInner({
   defaultDate,
   categories,
   accounts = [],
+  tags,
+  rules = NO_RULES,
   defaultAccountId,
   baseCurrency,
   sharedAccountId,
   onSaved,
   onDeleted,
 }: TransactionFormSheetProps) {
-  const { t, locale, lang } = useI18n();
+  const i18n = useI18n();
+  const { t, locale, lang } = i18n;
   const router = useRouter();
   const reduced = useReducedMotion();
   const formId = useId();
@@ -105,7 +119,10 @@ function TransactionFormSheetInner({
 
   const [kind, setKind] = useState<TransactionKind>(transaction?.kind ?? defaultKind);
   const [amountCents, setAmountCents] = useState<number | null>(transaction?.amountCents ?? null);
-  const [categoryId, setCategoryId] = useState<string | null>(transaction?.categoryId ?? null);
+  /** Categoría elegida a mano. Sin ella, a un movimiento nuevo se le propone la de las reglas. */
+  const [chosenCategory, setChosenCategory] = useState<string | null>(transaction?.categoryId ?? null);
+  /** Etiquetas puestas (true) o quitadas (false) a mano sobre las que ya tiene o ponen las reglas. */
+  const [tagChanges, setTagChanges] = useState<Record<string, boolean>>({});
   const [date, setDate] = useState(transaction?.date ?? defaultDate ?? todayISO());
   // Hora puesta a mano o ya guardada. Sin ella, a un movimiento nuevo de hoy se le propone la de ahora.
   const [chosenTime, setChosenTime] = useState<string | null>(transaction ? (transaction.time ?? "") : null);
@@ -142,6 +159,21 @@ function TransactionFormSheetInner({
   const yesterday = addDays(today, -1);
   const kindCategories = useMemo(() => categories.filter((c) => c.kind === kind), [categories, kind]);
   const isExpense = kind === "expense";
+
+  // Las reglas solo proponen en lo nuevo y propio: al editar, manda lo que ya hay.
+  const suggestion = useMemo(
+    () =>
+      transaction || sharedAccountId
+        ? null
+        : applyRules(rules, { kind, amountCents: amountCents ?? 0, currency, merchant, note, accountId, paymentMethod: isExpense ? paymentMethod : null }),
+    [transaction, sharedAccountId, rules, kind, amountCents, currency, merchant, note, accountId, isExpense, paymentMethod],
+  );
+  const ruleCategory = kindCategories.find((c) => c.id === suggestion?.changes.categoryId)?.id ?? null;
+  const categoryId = chosenCategory ?? ruleCategory;
+  const categoryRule = chosenCategory === null && ruleCategory ? rules.find((r) => r.id === suggestion?.by.category) : undefined;
+  const baseTags = transaction?.tagIds ?? suggestion?.changes.tagIds ?? [];
+  const tagIds = [...baseTags.filter((id) => tagChanges[id] !== false), ...Object.keys(tagChanges).filter((id) => tagChanges[id] && !baseTags.includes(id))];
+
   const time = chosenTime ?? currentTimeOn(date, openedAt) ?? "";
   const ids = { amount: `${formId}-amount`, category: `${formId}-category-error`, date: `${formId}-date` };
 
@@ -155,9 +187,11 @@ function TransactionFormSheetInner({
 
   const changeKind = (next: TransactionKind) => {
     setKind(next);
-    if (categoryId && !categories.some((c) => c.id === categoryId && c.kind === next)) setCategoryId(null);
+    if (!categories.some((c) => c.id === chosenCategory && c.kind === next)) setChosenCategory(null);
     clearError("categoryId");
   };
+
+  const titleOf = (rule: TransactionRule) => ruleTitle(rule, { categories, tags: tags ?? [], accounts }, i18n);
 
   const submitLabel = editing ? t("Guardar cambios", "Save changes") : isExpense ? t("Guardar gasto", "Save expense") : t("Guardar ingreso", "Save income");
 
@@ -186,6 +220,8 @@ function TransactionFormSheetInner({
       note: note.trim() || null,
       paymentMethod: isExpense ? paymentMethod : null,
       taxCents: taxIncluded ? taxCents : null,
+      // Sin la lista de etiquetas (otras pantallas), el servidor pone las de las reglas.
+      ...(tags && !sharedAccountId ? { tagIds } : {}),
     };
     startTransition(async () => {
       const result = sharedAccountId
@@ -205,8 +241,14 @@ function TransactionFormSheetInner({
       }
       const saved = result.data;
       const cat = findCategory(saved.categoryId, categories, saved.kind);
+      const offerRule = transaction && !sharedAccountId && shouldOfferRule(transaction, saved, rules);
       toast.success(editing ? t("Cambios guardados", "Changes saved") : saved.kind === "expense" ? t("Gasto guardado", "Expense saved") : t("Ingreso guardado", "Income saved"), {
-        description: `${formatMoney(saved.amountCents, saved.currency, { locale })} · ${saved.merchant || categoryName(cat, lang)}`,
+        description: offerRule
+          ? t(`¿Poner siempre «${categoryName(cat, lang)}» a ${saved.merchant}?`, `Always use “${categoryName(cat, lang)}” for ${saved.merchant}?`)
+          : `${formatMoney(saved.amountCents, saved.currency, { locale })} · ${saved.merchant || categoryName(cat, lang)}`,
+        action: offerRule
+          ? { label: t("Crear regla", "Create rule"), onClick: () => router.push(`${routes.rules}?movimiento=${encodeURIComponent(saved.id)}`) }
+          : undefined,
       });
       onSaved?.(saved);
       onClose();
@@ -349,7 +391,7 @@ function TransactionFormSheetInner({
               categories={kindCategories}
               value={categoryId}
               onChange={(id) => {
-                setCategoryId(id);
+                setChosenCategory(id);
                 clearError("categoryId");
               }}
               label={isExpense ? t("Categoría del gasto", "Expense category") : t("Categoría del ingreso", "Income category")}
@@ -357,6 +399,14 @@ function TransactionFormSheetInner({
               describedBy={errors.categoryId ? ids.category : undefined}
             />
             {errors.categoryId && <FieldError id={ids.category}>{errors.categoryId}</FieldError>}
+            {categoryRule && (
+              <p aria-live="polite" className="flex items-start gap-1.5 text-sm text-fg-muted">
+                <Wand2 aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-fg" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {t("Puesta por tu regla", "Set by your rule")}: {titleOf(categoryRule)}
+                </span>
+              </p>
+            )}
           </div>
 
           {/* Fecha */}
@@ -425,6 +475,21 @@ function TransactionFormSheetInner({
                 ))}
               </div>
             </fieldset>
+          )}
+
+          {tags && !sharedAccountId && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-fg" id={`${formId}-tags-label`}>
+                {t("Etiquetas", "Tags")}
+              </span>
+              <TagPicker
+                tags={tags}
+                value={tagIds}
+                onToggle={(id) => setTagChanges((prev) => ({ ...prev, [id]: !tagIds.includes(id) }))}
+                labelledBy={`${formId}-tags-label`}
+              />
+              {errors.tagIds && <FieldError>{errors.tagIds}</FieldError>}
+            </div>
           )}
 
           {/* Más opciones */}

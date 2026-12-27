@@ -3,6 +3,8 @@ import { z } from "zod";
 import { assertAccountForUser } from "@/features/accounts/service";
 import { notifyOwnMovement } from "@/features/notifications/shared";
 import { deleteReceiptsForTransaction } from "@/features/receipts/server/service";
+import { rulesWithoutCategory } from "@/features/rules/references";
+import { assertTagsForUser, ownTagIds, ruleChangesFor } from "@/features/rules/server/labels";
 import { kv, newId, tables, withUserLock, type KVOp } from "@/lib/db";
 import type { Budget, CustomCategory, Transaction } from "@/lib/db/schema";
 import {
@@ -80,15 +82,30 @@ function assertTaxWithinAmount(taxCents: number | null | undefined, amountCents:
   }
 }
 
+/** Al crear, categoría y etiquetas son opcionales: si no vienen, las ponen las reglas de la persona. */
+const createSchema = transactionInputSchema.extend({ categoryId: transactionInputSchema.shape.categoryId.optional() });
+
 export async function createTransactionForUser(userId: string, input: unknown): Promise<TransactionDTO> {
-  const data = parseOrThrow(transactionInputSchema, input);
+  const data = parseOrThrow(createSchema, input);
   assertTaxWithinAmount(data.taxCents, data.amountCents);
-  // Una categoría propia o una cuenta podrían estar borrándose a la vez: se valida y se crea bajo el cerrojo.
-  const tx = await lockedIf(!isDefaultCategoryId(data.categoryId) || Boolean(data.accountId), userId, async () => {
-    await assertCategoryForUser(userId, data.categoryId, data.kind);
+  // Lo que ha venido escrito lo ha elegido la persona: las reglas solo rellenan lo que falta.
+  const changes = await ruleChangesFor(userId, data, {
+    category: data.categoryId !== undefined,
+    merchant: Boolean(data.merchant),
+    tags: data.tagIds !== undefined,
+  });
+  const { categoryId = changes.categoryId, tagIds = changes.tagIds } = data;
+  if (!categoryId) {
+    const msg = tr("Elige una categoría.", "Choose a category.");
+    throw new ApiError(400, msg, { categoryId: msg });
+  }
+  // Una categoría propia, una cuenta o una etiqueta podrían estar borrándose a la vez: se valida y se crea bajo el cerrojo.
+  const tx = await lockedIf(!isDefaultCategoryId(categoryId) || Boolean(data.accountId) || Boolean(tagIds?.length), userId, async () => {
+    await assertCategoryForUser(userId, categoryId, data.kind);
     await assertAccountForUser(userId, data.accountId, data.currency);
     await assertReceiptForUser(userId, data.receiptId);
-    return toTransactionDTO(await createTransaction(userId, data));
+    await assertTagsForUser(userId, tagIds);
+    return toTransactionDTO(await createTransaction(userId, { ...data, ...changes, categoryId, tagIds }));
   });
   notifyOwnMovement(userId, tx);
   return tx;
@@ -117,16 +134,17 @@ export async function updateTransactionForUser(userId: string, id: unknown, inpu
       const accountId = data.accountId !== undefined ? data.accountId : existing.accountId;
       await assertAccountForUser(userId, accountId, patch.currency ?? existing.currency);
     }
+    await assertTagsForUser(userId, data.tagIds);
     return toTransactionDTO(await updateTransaction(userId, parsed.id, patch));
   };
 
   const existing = await getTransaction(userId, parsed.id);
   if (!existing) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
   const touchesDeletable =
-    Boolean(existing.accountId || data.accountId) ||
+    Boolean(existing.accountId || data.accountId || existing.tagIds?.length || data.tagIds?.length) ||
     !isDefaultCategoryId(existing.categoryId) || (data.categoryId !== undefined && !isDefaultCategoryId(data.categoryId));
   if (!touchesDeletable) return apply(existing);
-  // Con una categoría propia o una cuenta de por medio, se vuelve a leer bajo el cerrojo: si se
+  // Con una categoría propia, una cuenta o etiquetas de por medio, se vuelve a leer bajo el cerrojo: si se
   // ha borrado entretanto, el movimiento ya está reasignado y no se debe deshacer eso.
   return withUserLock(userId, MOVEMENTS_LOCK, async () => {
     const fresh = await getTransaction(userId, parsed.id);
@@ -152,8 +170,8 @@ const restoreSchema = transactionInputSchema.extend({ id: idSchema, createdBy: z
  * Vuelve a crear un movimiento borrado ("Deshacer") con su mismo id. Es idempotente:
  * si ese id ya existe para este usuario (doble toque, reintento de red) devuelve la fila
  * guardada sin duplicarla. Si una categoría personalizada se borró entretanto, usa la
- * genérica de su tipo; un ticket que ya no es del usuario, una cuenta borrada o alguien que ya no
- * está en ella se descartan.
+ * genérica de su tipo; un ticket que ya no es del usuario, una cuenta o una etiqueta borradas o
+ * alguien que ya no está en la cuenta se descartan.
  * Los ids viven dentro del hash del propio usuario: el de otra persona nunca se toca.
  */
 export async function restoreTransactionForUser(userId: string, input: unknown): Promise<TransactionDTO> {
@@ -165,7 +183,7 @@ export async function restoreTransactionForUser(userId: string, input: unknown):
   } catch {
     receiptId = null;
   }
-  return lockedIf(!isDefaultCategoryId(data.categoryId) || Boolean(data.accountId), userId, async () => {
+  return lockedIf(!isDefaultCategoryId(data.categoryId) || Boolean(data.accountId) || Boolean(data.tagIds?.length), userId, async () => {
     const account = data.accountId ? await tables.accounts.get(userId, data.accountId) : null;
     let categoryId = data.categoryId;
     try {
@@ -186,6 +204,7 @@ export async function restoreTransactionForUser(userId: string, input: unknown):
       taxCents: data.taxCents ?? null,
       receiptId,
       accountId: account?.currency === data.currency ? account.id : null,
+      tagIds: await ownTagIds(userId, data.tagIds),
     };
     const author = data.createdBy && values.accountId ? await tables.accountMembers.get(userId, data.createdBy) : null;
     const createdBy = author?.accountId === values.accountId ? author?.id : null;
@@ -286,8 +305,8 @@ const CATEGORY_DELETE_CHUNK = 500;
 
 /**
  * Borra una categoría personalizada: pasa sus movimientos a la categoría genérica de su
- * tipo, elimina su presupuesto y la categoría, todo en una operación atómica. Devuelve
- * cuántos movimientos se reasignaron.
+ * tipo, la quita de las reglas que la ponían y elimina su presupuesto y la categoría, todo en
+ * una operación atómica. Devuelve cuántos movimientos se reasignaron.
  *
  * Si la categoría tiene más de `CATEGORY_DELETE_CHUNK` movimientos, se escriben en varios
  * bloques atómicos y la categoría y su presupuesto se borran en el último: si algo falla a
@@ -299,10 +318,11 @@ export async function deleteCategoryForUser(userId: string, id: unknown): Promis
     userId,
     MOVEMENTS_LOCK,
     async () => {
-      const [existing, transactions, budgets] = await Promise.all([
+      const [existing, transactions, budgets, rules] = await Promise.all([
         tables.categories.get(userId, categoryId),
         tables.transactions.all(userId),
         tables.budgets.all(userId),
+        tables.rules.all(userId),
       ]);
       if (!existing) throw new ApiError(404, tr("No encontramos esa categoría.", "We couldn't find that category."));
       const fallbackId = FALLBACK_CATEGORY[existing.kind];
@@ -310,7 +330,9 @@ export async function deleteCategoryForUser(userId: string, id: unknown): Promis
       const moves: KVOp[] = transactions
         .filter((tx) => tx.categoryId === existing.id)
         .map((tx) => tables.transactions.putOp(userId, { ...tx, categoryId: fallbackId, updatedAt: now }));
+      const changedRules = rulesWithoutCategory(rules, existing.id, now);
       const finals: KVOp[] = [
+        ...(changedRules.length > 0 ? [tables.rules.putManyOp(userId, changedRules)] : []),
         ...budgets.filter((b) => b.categoryId === existing.id).map((b) => tables.budgets.deleteOp(userId, b.id)),
         tables.categories.deleteOp(userId, existing.id),
       ];

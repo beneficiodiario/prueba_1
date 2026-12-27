@@ -6,8 +6,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { toast } from "@/components/ui";
+import type { TransactionRule } from "@/lib/db/schema";
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
 import { defaultAccount, type AccountOption } from "@/features/accounts/calc";
+import { applyRules } from "@/features/rules/apply";
 import { FALLBACK_CATEGORY } from "@/lib/categories";
 import { todayISO } from "@/lib/dates";
 import { setAiOcrConsent } from "../actions";
@@ -25,6 +27,8 @@ import { SuccessView } from "./success-view";
 interface ReceiptScannerProps {
   categories: CategoryOption[];
   accounts: AccountOption[];
+  /** Reglas de la persona: la revisión ya sale con la categoría y el comercio que ponen. */
+  rules: readonly TransactionRule[];
   baseCurrency: string;
   aiAvailable: boolean;
   aiConsent: boolean;
@@ -38,17 +42,24 @@ type Phase =
 
 const EMPTY_CERTAINTY: ReviewCertainty = { total: "none", date: "none", merchant: "none", category: "none" };
 
-function valuesFrom(parsed: SettledReceipt, categories: CategoryOption[], accounts: AccountOption[]): ReviewValues {
+function valuesFrom(
+  parsed: SettledReceipt,
+  categories: CategoryOption[],
+  accounts: AccountOption[],
+  rules: readonly TransactionRule[],
+): ReviewValues {
   const main = defaultAccount(accounts);
   const { currency } = parsed;
-  const categoryId =
-    parsed.categoryId && categories.some((c) => c.id === parsed.categoryId) ? parsed.categoryId : FALLBACK_CATEGORY.expense;
+  // Un ticket en otra moneda no puede ir a la cuenta principal sin revisar el importe.
+  const accountId = main?.currency === currency ? main.id : null;
+  const { changes } = applyRules(rules, { ...parsed, kind: "expense", amountCents: parsed.totalCents ?? 0, accountId });
+  const suggested = changes.categoryId ?? parsed.categoryId;
+  const categoryId = suggested && categories.some((c) => c.id === suggested) ? suggested : FALLBACK_CATEGORY.expense;
   return {
     amountCents: parsed.totalCents,
     currency,
-    // Un ticket en otra moneda no puede ir a la cuenta principal sin revisar el importe.
-    accountId: main?.currency === currency ? main.id : null,
-    merchant: parsed.merchant ?? "",
+    accountId,
+    merchant: changes.merchant ?? parsed.merchant ?? "",
     date: parsed.date ?? todayISO(),
     // Si no se ha leído, no se supone la de ahora: el ticket puede ser de esta mañana.
     time: parsed.time ?? "",
@@ -65,7 +76,7 @@ function aiCertainty(parsed: ParsedReceipt): ReviewCertainty {
   return { total: c(parsed.totalCents), date: c(parsed.date), merchant: c(parsed.merchant), category: c(parsed.categoryId) };
 }
 
-export function ReceiptScanner({ categories, accounts, baseCurrency, aiAvailable, aiConsent: initialConsent }: ReceiptScannerProps) {
+export function ReceiptScanner({ categories, accounts, rules, baseCurrency, aiAvailable, aiConsent: initialConsent }: ReceiptScannerProps) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const reduced = useReducedMotion();
@@ -149,7 +160,7 @@ export function ReceiptScanner({ categories, accounts, baseCurrency, aiAvailable
         setPhase({ kind: "review", data: nextData });
         // Lo que la persona ya haya corregido a mano se respeta; el resto se rellena con la IA.
         setValues((prev) => {
-          const fromAi = valuesFrom(merged, categories, accounts);
+          const fromAi = valuesFrom(merged, categories, accounts, rules);
           return prev ? mergeReview(prev, fromAi, touchedRef.current) : fromAi;
         });
         if (!silent) toast.success(t("Lectura mejorada con IA", "Reading improved with AI"));
@@ -159,7 +170,7 @@ export function ReceiptScanner({ categories, accounts, baseCurrency, aiAvailable
         if (scanIdRef.current === scanId) setAiBusy(false);
       }
     },
-    [accounts, categories, t],
+    [accounts, categories, rules, t],
   );
 
   const handleFile = useCallback(
@@ -195,7 +206,7 @@ export function ReceiptScanner({ categories, accounts, baseCurrency, aiAvailable
           clientId: typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : undefined,
         };
         touchedRef.current = new Set();
-        setValues(valuesFrom(parsed, categories, accounts));
+        setValues(valuesFrom(parsed, categories, accounts, rules));
         setPhase({ kind: "review", data });
         // Con permiso dado, la IA repasa automáticamente las lecturas dudosas.
         const doubtful = result.analysis.certainty.total !== "high" || parsed.confidence < 0.75;
@@ -213,7 +224,7 @@ export function ReceiptScanner({ categories, accounts, baseCurrency, aiAvailable
         setPhase({ kind: "capture", error: message });
       }
     },
-    [accounts, aiAvailable, baseCurrency, categories, consent, lang, runAi, scrollTop, setPreview, t],
+    [accounts, aiAvailable, baseCurrency, categories, consent, lang, rules, runAi, scrollTop, setPreview, t],
   );
 
   const retake = () => {
