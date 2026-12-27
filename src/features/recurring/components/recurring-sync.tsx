@@ -23,7 +23,7 @@ const MAX_PASSES = 5;
 
 /**
  * Al abrir la aplicación, y si sigue abierta al cambiar de día, apunta lo que tocaba por si la tarea de
- * cada mañana aún no ha pasado. Si no hay nada que se apunte solo, el servidor contesta sin hacer nada.
+ * cada mañana aún no ha pasado. Lo monta `RecurringCatchUp`.
  */
 export function RecurringSync() {
   const { t } = useI18n();

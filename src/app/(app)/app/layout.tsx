@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/shell/app-shell";
 import { PushSync } from "@/features/notifications/components/push-sync";
@@ -6,7 +7,7 @@ import { accountTagOf } from "@/features/notifications/devices";
 import { DEFAULT_FRAME } from "@/features/profile/catalog";
 import { getHeaderProfile } from "@/features/profile/server/service";
 import type { HeaderProfile } from "@/features/profile/types";
-import { RecurringSync } from "@/features/recurring/components/recurring-sync";
+import { RecurringCatchUp } from "@/features/recurring/components/catch-up";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = {
@@ -28,7 +29,9 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const header = await headerProfile(user.id);
   return (
     <AppShell user={{ name: user.name, email: user.email, image: user.image }} profile={header}>
-      <RecurringSync />
+      <Suspense fallback={null}>
+        <RecurringCatchUp userId={user.id} />
+      </Suspense>
       {pushEnabled() && <PushSync account={accountTagOf(user.id)} channels={pushChannels()} />}
       {children}
     </AppShell>
