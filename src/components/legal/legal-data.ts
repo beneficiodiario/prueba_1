@@ -96,6 +96,7 @@ export const storedData = [
   "las cuentas que compartes: con quién (el nombre que eligió al unirse), su permiso y su porcentaje, quién apuntó cada movimiento, los pagos entre vosotros que marquéis, a qué cuentas de otras personas te has unido y los enlaces de invitación sin usar, como hash, hasta que se usan o caducan",
   "los gastos que divides: los nombres que escribes, la parte de cada persona, quién ha pagado o dice que ya ha pagado y, si creas un enlace, el nombre y la nota que pones en él, su caducidad y su código, como hash",
   "operaciones de inversión, y los dividendos e intereses que apuntes",
+  "si conectas un bróker o un exchange: cuál es, tu clave de solo lectura cifrada, cuándo se leyó, lo que dice que tienes y lo que queda por decidir; y qué operaciones trajo la última importación de un archivo, para poder deshacerla",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",
   "si usas las herramientas de Investor, los ajustes y las alertas que configures en ellas; y, si compras un plan, qué compraste, cuándo, el importe y el identificador del cobro, sin los datos de tu tarjeta",
@@ -132,6 +133,15 @@ export const chainDataSources = [
   "nodos RPC públicos de Solana",
   "servidores públicos del XRP Ledger",
   "TronGrid (Tron)",
+] as const;
+
+/** Brókers y exchanges que se pueden conectar, con el servidor al que se pregunta (src/features/connections/server/adapters). */
+export const brokerServices = [
+  "Interactive Brokers (ndcdyn.interactivebrokers.com)",
+  "Trading 212 (live.trading212.com)",
+  "Indexa Capital (api.indexacapital.com)",
+  "Bitvavo (api.bitvavo.com)",
+  "Bit2Me (gateway.bit2me.com)",
 ] as const;
 
 // ── Cookies y almacenamiento ─────────────────────────────────────────────────

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   aiProvider,
+  brokerServices,
   chainDataSources,
   infrastructureProviders,
   marketDataSources,
@@ -119,6 +120,16 @@ const sections: LegalSection[] = [
             fecha. En algunos tipos, también sus condiciones, como el interés, el vencimiento o la plataforma.
           </li>
           <li>Dividendos e intereses que apuntes como cobrados: importe, retenciones, fecha y cuenta de destino.</li>
+          <li>
+            Si conectas un bróker o un exchange, algo que decides tú y en cada caso: la clave de solo lectura que creas en su
+            web, que guardamos cifrada; las operaciones, los dividendos y los intereses que leemos con ella; cuánto dice que
+            tienes de cada inversión, y cuándo lo leímos. No guardamos tu nombre, tus datos de contacto ni tus cuentas bancarias.
+          </li>
+          <li>
+            Si importas el archivo de tu bróker, se lee en tu dispositivo y no se sube: a nuestro servidor solo llegan sus
+            operaciones, dividendos e intereses. Guardamos los que confirmes y cuáles fueron los de la última importación,
+            para que puedas deshacerla.
+          </li>
           <li>
             Wallets en modo solo lectura: red, dirección pública o clave pública extendida (xpub), la etiqueta que le
             pongas, su origen declarado (por ejemplo, «Ledger») y los últimos saldos leídos de la cadena de bloques.
@@ -399,6 +410,11 @@ const sections: LegalSection[] = [
               "Ejecución del contrato (art. 6.1.b)",
             ],
             [
+              "Traer tus operaciones, posiciones y cobros de los brókers y exchanges que conectes, al pedirlo tú y una vez al día. Opcional.",
+              "Clave de solo lectura, operaciones, posiciones, dividendos e intereses",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
               "Proteger la cuenta y el servicio: sesiones seguras, límites de intentos, prevención del fraude y de abusos, diagnóstico de errores.",
               "Datos técnicos y de sesión",
               "Interés legítimo en la seguridad del servicio y de las cuentas (art. 6.1.f y considerando 49)",
@@ -487,6 +503,12 @@ const sections: LegalSection[] = [
             nombre, tu correo ni tu dirección IP (ven la del servidor). Son servicios independientes que tratan esas
             consultas según sus propias condiciones; la base jurídica para enviarles la dirección es la ejecución del
             contrato (art. 6.1.b), porque sin esa consulta no podemos mostrarte el saldo que pides.
+          </li>
+          <li>
+            <strong>Tu bróker o exchange</strong>, solo si lo conectas: {brokerServices.join("; ")}. Desde nuestro servidor le
+            enviamos la clave que nos diste, y nada más, para leer tus datos. No le decimos quién eres en {site.name}, aunque por
+            la clave sabe de qué cliente es la consulta. No le pedimos que compre, venda ni mueva nada. Trata esa consulta como
+            responsable independiente, según las condiciones que tienes con él.
           </li>
         </UL>
         <P>
@@ -588,6 +610,10 @@ const sections: LegalSection[] = [
           <li>
             <strong>Datos borrados por ti</strong> (un gasto, un ticket, una wallet, tu foto de perfil): se eliminan en
             el momento.
+          </li>
+          <li>
+            <strong>Claves de brókers y exchanges</strong>: hasta que desconectas o cambias la clave. Entonces se eliminan en el
+            momento, igual que al borrar la cuenta. Tú eliges si se conservan las operaciones que trajeron.
           </li>
           <li>
             <strong>Perfil, marcos e invitaciones</strong>: mientras mantengas la cuenta. Al borrarla se eliminan tu perfil
@@ -763,6 +789,11 @@ const sections: LegalSection[] = [
             servidor y nunca se sirve el archivo original.
           </li>
           <li>Wallets en solo lectura: no existe forma de introducir claves privadas.</li>
+          <li>
+            Claves de brókers y exchanges cifradas en la base de datos (AES-256-GCM) con una clave maestra que se guarda aparte.
+            No vuelven a mostrarse, no salen en la exportación de tus datos y solo se envían al servidor de quien las emitió. Si
+            podemos comprobar que una clave permite operar, la rechazamos.
+          </li>
         </UL>
         <P>
           Ningún sistema es infalible. Si detectamos una violación de seguridad que afecte a tus datos, la notificaremos

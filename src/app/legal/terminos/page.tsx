@@ -47,6 +47,10 @@ const sections: LegalSection[] = [
           </li>
           <li>Consultar en modo solo lectura el saldo de direcciones públicas de wallets de criptomonedas.</li>
           <li>
+            Traer tus operaciones de los brókers y exchanges que conectes con una clave de solo lectura, o del archivo que
+            descargues de ellos.
+          </li>
+          <li>
             Personalizar tu perfil con un nombre, una foto y marcos, conseguir marcos por hitos y eventos y, si quieres,
             compartir un perfil público, con los datos que elijas enseñar en él, y tu enlace de invitación.
           </li>

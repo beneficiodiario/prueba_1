@@ -138,6 +138,14 @@ Por defecto el ticket se lee en el dispositivo con Tesseract y la foto solo lleg
 | --- | --- | --- | --- |
 | `COINGECKO_API_KEY` | Clave «demo» gratuita de CoinGecko para ampliar el límite de peticiones. | Opcional | No |
 
+### Conexiones con brókers y exchanges
+
+| Variable | Qué hace | Vercel | Local |
+| --- | --- | --- | --- |
+| `CONNECTIONS_KEY` | Clave maestra que cifra (AES-256-GCM) las claves de solo lectura de cada persona. Sin ella, la pantalla de conexiones no aparece; importar el archivo de un bróker funciona igual. Cómo generarla y rotarla: [docs/despliegue.md](docs/despliegue.md#conexiones-con-brókers-y-exchanges). | Para ofrecer conexiones | Solo para probarlas |
+
+La lectura diaria va dentro de `/api/cron/avisos`, así que también necesita `CRON_SECRET`.
+
 ### Avisos push
 
 Las genera `npm run avisos:claves`. Guía: [docs/notificaciones.md](docs/notificaciones.md).

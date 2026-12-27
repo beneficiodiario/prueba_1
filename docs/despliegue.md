@@ -118,6 +118,7 @@ Resumen de lo que hay que tocar a mano. La tabla completa está en el [README](.
 | `ANTHROPIC_API_KEY` | No | Lectura de tickets con IA. |
 | `COINGECKO_API_KEY` | No | Más límite de precios. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `FIREBASE_SERVICE_ACCOUNT`, `PUSH_ADMIN_EMAILS` | No | Avisos push, solo en Production: [notificaciones.md](notificaciones.md). |
+| `CONNECTIONS_KEY` | No | Conexiones con brókers y exchanges: [cómo generarla](#conexiones-con-brókers-y-exchanges). |
 | `MAIL_DAILY_LIMIT` | No | Tope de correos al día (280). Súbelo si amplías el plan de Brevo. |
 | `PHOTO_STORAGE_BUDGET_MB` | No | Espacio para fotos de todos los usuarios (150). Súbelo si amplías el plan de Upstash. |
 | `KV_PREFIX` | **No definir** | `caudal` en producción, `caudal:preview` en vistas previas. |
@@ -186,6 +187,31 @@ o Nginx (`client_max_body_size 10m;`, `proxy_set_header Host $host;`, `X-Forward
 El modo demo («Ver mi código») no funciona en un servidor público: en producción solo se enciende con `DEMO_OUTBOX=1`, una URL de `localhost` y el almacén en fichero (nunca con la base de datos de Upstash). Aunque alguien copie al servidor un `.env.local` de desarrollo, sigue apagado.
 
 Sin Docker: `npm ci && npm run build && NODE_ENV=production npm start`, con systemd o pm2.
+
+---
+
+## Conexiones con brókers y exchanges
+
+Cada persona puede conectar Interactive Brokers, Trading 212, Indexa Capital, Bitvavo y Bit2Me con una clave de solo lectura. La función aparece cuando el servidor tiene `CONNECTIONS_KEY`, la clave maestra que cifra las demás.
+
+**Para encenderla:**
+
+1. Genera la clave maestra en tu equipo:
+
+   ```bash
+   node -e "console.log('k1:'+require('crypto').randomBytes(32).toString('base64'))"
+   ```
+
+2. Guárdala en un gestor de contraseñas. Si se pierde, lo ya conectado no se puede volver a leer y cada persona tendría que poner su clave otra vez.
+3. Ponla en Vercel como `CONNECTIONS_KEY`, marcada como «Sensitive» y solo en Production, y vuelve a desplegar. Para las vistas previas usa otra distinta.
+4. Comprueba que está también `CRON_SECRET`: la lectura diaria va dentro de `/api/cron/avisos`.
+5. Conecta primero una cuenta tuya de cada proveedor y compara con lo que enseña su web. Los adaptadores están probados con respuestas simuladas a partir de la documentación oficial, no con cuentas reales.
+
+**Para cambiarla**, pon la nueva delante y la anterior detrás, con otro nombre y separadas por una coma (`k2:…,k1:…`), y vuelve a desplegar. Cada conexión se cifra con la nueva en su siguiente lectura: deja pasar unos días antes de quitar la anterior. Las que fallan porque su clave ha caducado o ya no vale no se vuelven a cifrar hasta que la persona la cambie; al quitar la anterior, esas piden la clave otra vez.
+
+**Para apagarla**, borra la variable y vuelve a desplegar. Las operaciones ya traídas se quedan y las claves siguen cifradas en la base de datos, sin nadie que pueda leerlas, hasta que se borre la cuenta o se vuelva a encender.
+
+La lectura diaria revisa hasta 40 cuentas en 45 segundos, empezando por las que llevan más tiempo sin leerse. Los límites están en `src/features/connections/server/daily.ts`.
 
 ---
 

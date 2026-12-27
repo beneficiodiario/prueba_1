@@ -11,6 +11,7 @@ import { CONSENT_STORAGE_KEY } from "./consent-store";
 import * as legalData from "./legal-data";
 import {
   aiProvider,
+  brokerServices,
   cookieInventory,
   infrastructureProviders,
   marketDataSources,
@@ -65,6 +66,13 @@ describe("dónde están los datos", () => {
     expect(byName.Upstash.location).toMatch(/Fráncfort/);
     expect(infrastructureProviders.filter((p) => p.outsideEea).map((p) => p.name)).toEqual(["Vercel", "Upstash"]);
     expect(aiProvider.name).toBe("Anthropic");
+  });
+
+  it("los servidores de brókers y exchanges publicados son los que se consultan, y nada más", () => {
+    const hosts = [...source("src/features/connections/server/http.ts").matchAll(/^ {2}\w+: "https:\/\/([^"]+)",$/gm)].map((m) => m[1]);
+    expect(brokerServices.map((s) => /\(([^)]+)\)$/.exec(s)?.[1])).toEqual(hosts);
+    expect(hosts).toHaveLength(5);
+    expect(storedData.join(" ")).toMatch(/clave de solo lectura cifrada/);
   });
 
   it("las fotos de los tickets están en la base de datos (no hay otro almacén por defecto)", () => {

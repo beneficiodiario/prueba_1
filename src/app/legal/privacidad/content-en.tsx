@@ -7,7 +7,7 @@ import { ownerDescriptionFor, routes, site } from "@/lib/site";
 
 /** Traducción de cortesía de `page.tsx`: mismas secciones, en el mismo orden y con los mismos ids. */
 
-const { aiProvider, chainDataSources, infrastructureProviders, marketDataSources, pushServices, storedData } = legalDataFor("en");
+const { aiProvider, brokerServices, chainDataSources, infrastructureProviders, marketDataSources, pushServices, storedData } = legalDataFor("en");
 
 export const title = "Privacy policy";
 export const description = `What data ${site.name} processes, what for, on what legal basis, where it is stored, who it is shared with, how long it is kept and how to exercise your rights (GDPR and LOPDGDD).`;
@@ -107,6 +107,16 @@ export const sections: LegalSection[] = [
             their terms, such as the interest rate, the maturity date or the platform.
           </li>
           <li>Dividends and interest you record as received: amount, tax withheld, date and the account they went to.</li>
+          <li>
+            If you connect a broker or an exchange, which you decide in each case: the read-only key you create on its website,
+            which we store encrypted; the trades, dividends and interest we read with it; how much it says you hold of each
+            investment, and when we read it. We do not store your name, your contact details or your bank accounts.
+          </li>
+          <li>
+            If you import your broker’s file, it is read on your device and is not uploaded: only its trades, dividends and
+            interest reach our server. We store the ones you confirm and which ones were in the last import, so that you can
+            undo it.
+          </li>
           <li>
             Read-only wallets: network, public address or extended public key (xpub), the label you give it, its declared
             source (for example, “Ledger”) and the latest balances read from the blockchain. Bear in mind that an address or
@@ -384,6 +394,11 @@ export const sections: LegalSection[] = [
               "Performance of the contract (art. 6(1)(b))",
             ],
             [
+              "Bring in your trades, positions and payments from the brokers and exchanges you connect, when you ask for it and once a day. Optional.",
+              "Read-only key, trades, positions, dividends and interest",
+              "Performance of the contract (art. 6(1)(b))",
+            ],
+            [
               "Protect the account and the service: secure sessions, attempt limits, prevention of fraud and abuse, error diagnosis.",
               "Technical and session data",
               "Legitimate interest in the security of the service and of the accounts (art. 6(1)(f) and recital 49)",
@@ -471,6 +486,12 @@ export const sections: LegalSection[] = [
             server’s). They are independent services that process those queries under their own terms; the legal basis for
             sending them the address is the performance of the contract (art. 6(1)(b)), because without that query we cannot
             show you the balance you request.
+          </li>
+          <li>
+            <strong>Your broker or exchange</strong>, only if you connect it: {brokerServices.join("; ")}. From our server we send
+            it the key you gave us, and nothing else, to read your data. We do not tell it who you are in {site.name}, although
+            the key tells it which customer the query is about. We do not ask it to buy, sell or move anything. It processes that
+            query as an independent controller, under the terms you have with it.
           </li>
         </UL>
         <P>
@@ -570,6 +591,10 @@ export const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Data you delete</strong> (an expense, a receipt, a wallet, your profile photo): removed immediately.
+          </li>
+          <li>
+            <strong>Broker and exchange keys</strong>: until you disconnect or change the key. They are then removed immediately,
+            as they are when you delete the account. You choose whether to keep the trades they brought in.
           </li>
           <li>
             <strong>Profile, frames and invitations</strong>: for as long as you keep the account. When you delete it, your
@@ -734,6 +759,11 @@ export const sections: LegalSection[] = [
             and the original file is never served.
           </li>
           <li>Read-only wallets: there is no way to enter private keys.</li>
+          <li>
+            Broker and exchange keys encrypted in the database (AES-256-GCM) with a master key that is kept separately. They are
+            never shown again, are not included when you export your data and are only sent to the server of whoever issued them.
+            If we can tell that a key is able to trade, we reject it.
+          </li>
         </UL>
         <P>
           No system is infallible. If we detect a security breach affecting your data, we will notify the AEPD within a maximum

@@ -55,6 +55,10 @@ export const sections: LegalSection[] = [
           </li>
           <li>Check, in read-only mode, the balance of public cryptocurrency wallet addresses.</li>
           <li>
+            Bring in your trades from the brokers and exchanges you connect with a read-only key, or from the file you download
+            from them.
+          </li>
+          <li>
             Personalise your profile with a name, a photo and frames, unlock frames through milestones and events and, if you
             wish, share a public profile, with the data you choose to show on it, and your invite link.
           </li>
