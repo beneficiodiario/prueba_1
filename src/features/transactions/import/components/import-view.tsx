@@ -10,36 +10,42 @@ import { dateInTimeZone, formatDate } from "@/lib/dates";
 import type { ImportBatch } from "@/lib/db/schema";
 import { routes } from "@/lib/site";
 import { undoLastImportAction } from "../../actions";
-import { MAX_FILE_BYTES, decodeCsv, fileProblem, type FileProblem } from "../csv";
-import { readCsv, type ReadCsv } from "../detect";
+import { FileError, type FileProblem } from "../file-kind";
+import { MAX_PDF_PAGES } from "../limits";
+import { readFile, type ReadFile } from "../read-file";
 import type { ImportPageData } from "../service";
 import { ImportDraft } from "./import-draft";
 
-const ACCEPT = ".csv,.txt,.tsv,text/csv,text/plain,text/tab-separated-values,text/comma-separated-values,application/vnd.ms-excel";
+/** Extensiones y tipos: en Android el selector de archivos solo entiende los tipos. */
+const ACCEPT = [
+  ".xlsx,.xls,.ods,.csv,.txt,.tsv,.pdf",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet",
+  "text/csv,text/plain,text/tab-separated-values,text/comma-separated-values,application/pdf",
+].join(",");
 
-type Stage = { step: "pick"; problem: FileProblem | null } | { step: "draft"; name: string; read: ReadCsv } | { step: "done"; batch: ImportBatch };
+type Stage =
+  | { step: "pick"; problem: FileProblem | null }
+  | { step: "draft"; name: string; file: ReadFile; chosenTable: number | null }
+  | { step: "done"; batch: ImportBatch };
 
-async function openCsv(file: File): Promise<ReadCsv | FileProblem> {
-  if (file.size > MAX_FILE_BYTES) return "too-big";
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  return fileProblem(bytes) ?? readCsv(decodeCsv(bytes).text) ?? "not-csv";
-}
-
-/** Importar movimientos desde un CSV: elegir archivo, revisar y confirmar. */
+/** Importar movimientos desde un archivo del banco: elegirlo, revisar y confirmar. */
 export function ImportView({ today, ...data }: ImportPageData & { today: string }) {
   const { t } = useI18n();
   const [stage, setStage] = useState<Stage>({ step: "pick", problem: null });
   const pick = () => setStage({ step: "pick", problem: null });
 
   const open = async (file: File) => {
-    const read = await openCsv(file).catch((): FileProblem => "not-csv");
-    setStage(typeof read === "string" ? { step: "pick", problem: read } : { step: "draft", name: file.name, read });
+    const stage = await readFile(file).then(
+      (read): Stage => ({ step: "draft", name: file.name, file: read, chosenTable: null }),
+      (error: unknown): Stage => ({ step: "pick", problem: error instanceof FileError ? error.problem : "damaged" }),
+    );
+    setStage(stage);
   };
 
   return (
     <>
       <PageHeader
-        title={t("Importar CSV", "Import CSV")}
+        title={t("Importar movimientos", "Import transactions")}
         subtitle={t("Trae de una vez los movimientos que descargas de tu banco", "Bring in the transactions you download from your bank all at once")}
         back={{ href: routes.transactions, label: t("Movimientos", "Transactions") }}
       />
@@ -50,7 +56,17 @@ export function ImportView({ today, ...data }: ImportPageData & { today: string 
         </div>
       )}
       {stage.step === "draft" && (
-        <ImportDraft data={data} today={today} fileName={stage.name} read={stage.read} onCancel={pick} onDone={(batch) => setStage({ step: "done", batch })} />
+        <ImportDraft
+          key={stage.chosenTable}
+          data={data}
+          today={today}
+          fileName={stage.name}
+          file={stage.file}
+          chosenTable={stage.chosenTable}
+          onTable={(chosenTable) => setStage({ ...stage, chosenTable })}
+          onCancel={pick}
+          onDone={(batch) => setStage({ step: "done", batch })}
+        />
       )}
       {stage.step === "done" && <ImportDone batch={stage.batch} onAgain={pick} />}
     </>
@@ -79,10 +95,25 @@ function FilePicker({ problem, onFile }: { problem: FileProblem | null; onFile: 
 
   const problems: Record<FileProblem, string> = {
     empty: t("El archivo está vacío.", "The file is empty."),
-    "too-big": t("El archivo pesa más de 5 MB. Descarga un periodo más corto.", "The file is larger than 5 MB. Download a shorter period."),
-    spreadsheet: t("Es una hoja de cálculo. Ábrela y guárdala como CSV, o descarga el CSV desde tu banco.", "That's a spreadsheet. Open it and save it as CSV, or download the CSV from your bank."),
-    pdf: t("No leemos PDF. Busca en tu banco la opción de descargar los movimientos en CSV.", "We don't read PDFs. Look for the option to download your transactions as CSV in your bank."),
-    "not-csv": t("No encontramos movimientos en este archivo. Comprueba que sea el CSV de movimientos de tu banco.", "We couldn't find any transactions in this file. Check that it's the transactions CSV from your bank."),
+    "too-big": t("El archivo pesa demasiado: hasta 5 MB, o 15 MB si es un PDF. Descarga un periodo más corto.", "The file is too large: up to 5 MB, or 15 MB for a PDF. Download a shorter period."),
+    "too-heavy": t("El archivo lleva dentro muchos más datos de los que tiene un extracto y no lo abrimos. Descarga un periodo más corto.", "The file holds far more data than a statement does, so we don't open it. Download a shorter period."),
+    "too-many-pages": t(`El PDF tiene más de ${MAX_PDF_PAGES} páginas. Descarga un periodo más corto.`, `The PDF has more than ${MAX_PDF_PAGES} pages. Download a shorter period.`),
+    "too-slow": t("Está tardando demasiado en leerse y lo hemos parado. Prueba con un periodo más corto.", "It's taking too long to read, so we stopped. Try a shorter period."),
+    protected: t("El archivo tiene contraseña. Ábrelo, guarda una copia sin ella y elige esa copia.", "The file is password-protected. Open it, save a copy without the password and choose that copy."),
+    damaged: t("No podemos abrir el archivo: parece incompleto o dañado. Vuelve a descargarlo de tu banco.", "We can't open the file: it looks incomplete or damaged. Download it from your bank again."),
+    scanned: t(
+      "Este PDF es una imagen escaneada, sin texto que leer. Descarga los movimientos en Excel, CSV o PDF desde la web de tu banco.",
+      "This PDF is a scanned image with no text to read. Download your transactions as Excel, CSV or PDF from your bank's website.",
+    ),
+    "no-year": t(
+      "Las fechas de este PDF no llevan el año y no encontramos de qué periodo es. Descarga los movimientos en Excel o CSV.",
+      "The dates in this PDF have no year and we can't find which period it covers. Download your transactions as Excel or CSV.",
+    ),
+    "no-movements": t(
+      "No encontramos movimientos en este archivo. Comprueba que sea el listado de movimientos de tu banco, con su fecha y su importe.",
+      "We couldn't find any transactions in this file. Check that it's your bank's list of transactions, with dates and amounts.",
+    ),
+    "no-reader": t("No hemos podido cargar el lector de Excel y PDF. Comprueba tu conexión y vuelve a elegir el archivo.", "We couldn't load the Excel and PDF reader. Check your connection and choose the file again."),
   };
 
   return (
@@ -98,11 +129,11 @@ function FilePicker({ problem, onFile }: { problem: FileProblem | null; onFile: 
     >
       <IconTile icon={<FileUp />} size="lg" />
       <div>
-        <CardTitle as="h2">{t("Elige el CSV de tu banco", "Choose your bank's CSV")}</CardTitle>
+        <CardTitle as="h2">{t("Elige el extracto de tu banco", "Choose your bank statement")}</CardTitle>
         <CardDescription className="mx-auto max-w-md">
           {t(
-            "Descárgalo desde la web de tu banco. Antes de guardar nada verás qué hemos entendido y podrás corregirlo. También vale el CSV que exporta Velora.",
-            "Download it from your bank's website. Before anything is saved you'll see what we understood and can correct it. The CSV that Velora exports works too.",
+            "Descárgalo desde la web de tu banco en Excel, CSV o PDF. Antes de guardar nada verás qué hemos entendido y podrás corregirlo. También vale el CSV que exporta Velora.",
+            "Download it from your bank's website as Excel, CSV or PDF. Before anything is saved you'll see what we understood and can correct it. The CSV that Velora exports works too.",
           )}
         </CardDescription>
       </div>
@@ -122,7 +153,7 @@ function FilePicker({ problem, onFile }: { problem: FileProblem | null; onFile: 
           "The file is read on your device and isn't uploaded: we only save the transactions you confirm.",
         )}
       </p>
-      <input ref={inputRef} type="file" accept={ACCEPT} aria-label={t("Archivo CSV", "CSV file")} className="sr-only" tabIndex={-1} onChange={onChange} />
+      <input ref={inputRef} type="file" accept={ACCEPT} aria-label={t("Archivo del banco", "Bank file")} className="sr-only" tabIndex={-1} onChange={onChange} />
     </Card>
   );
 }

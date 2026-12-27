@@ -2,10 +2,10 @@ import { categoryName, type Category } from "@/lib/categories";
 import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
 import { LANGS } from "@/lib/i18n";
-import { directionSource, type ColumnMap, type ColumnRole, type CsvTable, type ImportFormat } from "./detect";
-import { currencyOfAmount, currencyOfTitle, parseCurrency, parseDate, parseKind, parseMethod, parseSignedCents, parseTime, plainText } from "./values";
+import { directionSource, type ColumnMap, type ColumnRole, type FileTable, type ImportFormat } from "./detect";
+import { currencyOfAmount, currencyOfTitle, isUnsettled, parseCurrency, parseDate, parseKind, parseMethod, parseSignedCents, parseTime, plainText } from "./values";
 
-/** Convierte las filas de un CSV en movimientos, con el formato elegido. Módulo puro. */
+/** Convierte las filas de un archivo en movimientos, con el formato elegido. Módulo puro. */
 
 const MAX_CENTS = 1_000_000_000_00;
 const MAX_MERCHANT = 120;
@@ -31,10 +31,10 @@ export interface ImportRow {
   repeated: boolean;
 }
 
-export type RowProblem = "date" | "amount" | "zero" | "both" | "currency" | "kind" | "cells";
+export type RowProblem = "date" | "total" | "amount" | "zero" | "both" | "currency" | "kind" | "status" | "cells";
 
 export interface RowIssue {
-  /** Línea del archivo. */
+  /** Línea del CSV, fila de la hoja o página del PDF. */
   line: number;
   problem: RowProblem;
   text: string;
@@ -81,7 +81,7 @@ function readCurrency(cell: Cell, fallback: string): string | null {
 }
 
 /** Moneda del título de las columnas de importe ("Importe (USD)"), si dice alguna. */
-function titleCurrency({ header }: CsvTable, columns: ColumnMap, preferred: string): string | null {
+function titleCurrency({ header }: FileTable, columns: ColumnMap, preferred: string): string | null {
   for (const role of AMOUNT_ROLES) {
     const column = columns[role];
     const currency = column === undefined ? null : currencyOfTitle(header?.[column] ?? "", preferred);
@@ -91,7 +91,7 @@ function titleCurrency({ header }: CsvTable, columns: ColumnMap, preferred: stri
 }
 
 /** Cuentas que nombra el archivo, en el orden en que salen ("" si alguna fila no la trae). */
-export function fileAccounts(table: CsvTable, columns: ColumnMap): string[] {
+export function fileAccounts(table: FileTable, columns: ColumnMap): string[] {
   const { account } = columns;
   return account === undefined ? [] : [...new Set(table.rows.map((r) => plainText(r.cells[account] ?? "")))];
 }
@@ -105,10 +105,13 @@ function categoryFinder(categories: readonly Category[]) {
   return (name: string, kind: TransactionKind) => byName.get(`${kind}:${foldText(name).trim()}`) ?? null;
 }
 
+/** Los totales y saldos que algunos extractos ponen al final de la tabla. */
+const isTotal = (cells: readonly string[]) => /^(sub)?(total|totales|saldo|suma|balance)\b/.test(foldText(cells.find(Boolean) ?? "").trim());
+
 const clip = (text: string, max: number) => plainText(text).slice(0, max).trim() || null;
 
 export function buildRows(
-  table: CsvTable,
+  table: FileTable,
   format: ImportFormat,
   { currency: defaultCurrency, categories }: { currency: string; categories: readonly Category[] },
 ): BuiltRows {
@@ -129,8 +132,9 @@ export function buildRows(
 
     // Un separador sin comillas dentro de una celda descoloca las siguientes: "-4,50" se leería "-4".
     if (record.cells.findLastIndex(Boolean) >= table.width) return void fail("cells");
+    if (isUnsettled(cell("status"))) return void fail("status");
     const date = parseDate(cell("date"), dateOrder);
-    if (!date) return void fail("date");
+    if (!date) return void fail(isTotal(record.cells) ? "total" : "date");
     const currency = readCurrency(cell, usualCurrency);
     const amount = readAmount(cell, format, direction, currency ?? usualCurrency);
     if ("problem" in amount) return void fail(amount.problem);

@@ -18,7 +18,7 @@ import { categoryHistory, existingEntries, type ExistingEntry, type MerchantCate
 import { balanceEffect } from "./rows";
 
 /**
- * Importación de movimientos desde un CSV. El archivo se lee en el navegador: aquí solo llegan los
+ * Importación de movimientos desde un archivo del banco. El archivo se lee en el navegador: aquí solo llegan los
  * movimientos confirmados, que se validan uno a uno y se guardan todos o ninguno.
  */
 

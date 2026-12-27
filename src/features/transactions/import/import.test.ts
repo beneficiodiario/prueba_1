@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { buildTransactionsCsv } from "@/features/settings/export";
 import { mergeCategories } from "@/lib/categories";
 import type { MoneyTransfer, Transaction } from "@/lib/db/schema";
-import { decodeCsv, fileProblem, parseCsv } from "./csv";
-import { isDirectionUnclear, readCsv, type ReadCsv } from "./detect";
+import { decodeCsv, parseCsv } from "./csv";
+import { isDirectionUnclear, readCsv, type ReadTable } from "./detect";
 import { MAX_COLUMNS, MAX_FILE_ROWS } from "./limits";
 import { categoryHistory, categorySuggester, existingEntries, findRepeated, merchantKey, withSuggestions } from "./match";
 import { balanceEffect, buildRows, coverageOf, fileAccounts, netUntil, totalsByCurrency } from "./rows";
@@ -13,7 +13,7 @@ import { currencyOfAmount, parseCurrency, parseDate, parseSignedCents } from "./
 
 const categories = mergeCategories();
 
-function read(text: string): ReadCsv {
+function read(text: string): ReadTable {
   const result = readCsv(text);
   if (!result) throw new Error("No se ha reconocido el CSV.");
   return result;
@@ -58,17 +58,6 @@ describe("archivo", () => {
       encoding: "utf-16",
     });
     expect(decodeCsv(windows1252(text))).toEqual({ text, encoding: "windows-1252" });
-  });
-
-  it("rechaza lo que no es un CSV aunque se llame así", () => {
-    const bytes = (text: string) => new TextEncoder().encode(text);
-    expect(fileProblem(bytes(""))).toBe("empty");
-    expect(fileProblem(bytes("%PDF-1.7"))).toBe("pdf");
-    expect(fileProblem(Uint8Array.from([0x50, 0x4b, 0x03, 0x04, 0]))).toBe("spreadsheet");
-    expect(fileProblem(Uint8Array.from([0xd0, 0xcf, 0x11, 0xe0, 0]))).toBe("spreadsheet");
-    expect(fileProblem(bytes("\n<html><table>"))).toBe("spreadsheet");
-    expect(fileProblem(new Uint8Array(5 * 1024 * 1024 + 1))).toBe("too-big");
-    expect(fileProblem(bytes("Fecha;Importe"))).toBeNull();
   });
 
   it("respeta comillas, separadores y saltos de línea dentro de una celda, y cuenta bien las líneas", () => {
@@ -208,7 +197,7 @@ describe("formatos de banco inventados", () => {
       ["Fecha;Concepto;Cargo;Abono", "01/12/2026;Bien;1,00;", "32/12/2026;Fecha rara;1,00;", "02/12/2026;Sin importe;;", "03/12/2026;Doble;1,00;2,00", "04/12/2026;Cero;0,00;0,00", "05/12/2026;Letras;uno;", "Total;;5,00;2,00"].join("\n"),
     );
     expect(rows.map((r) => r.merchant)).toEqual(["Bien"]);
-    expect(issues.map((i) => [i.line, i.problem])).toEqual([[3, "date"], [4, "amount"], [5, "both"], [6, "zero"], [7, "amount"], [8, "date"]]);
+    expect(issues.map((i) => [i.line, i.problem])).toEqual([[3, "date"], [4, "amount"], [5, "both"], [6, "zero"], [7, "amount"], [8, "total"]]);
   });
 
   it("una fila con más celdas que la cabecera es un error: sin comillas, «-4,50» se leería como -4", () => {
