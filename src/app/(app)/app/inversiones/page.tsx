@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PortfolioScreen } from "@/features/investments/components/portfolio-screen";
+import { getIncomeSummary } from "@/features/investments/dividends/service";
 import { getPortfolioSafe } from "@/features/investments/service";
 import { InvestorTools } from "@/features/investor/components/tools-card";
 import { getPlanAccess } from "@/features/plans/access";
@@ -18,7 +19,7 @@ export default async function InvestmentsPage({ searchParams }: PageProps<"/app/
   const user = await requireUser();
   const { t, lang } = await getI18n(); // fija también el idioma para los textos de los servicios
   const [{ baseCurrency }, access, sp] = await Promise.all([getUserSettings(user.id), getPlanAccess(user), searchParams]);
-  const portfolio = await getPortfolioSafe(user.id, baseCurrency);
+  const [portfolio, income] = await Promise.all([getPortfolioSafe(user.id, baseCurrency), getIncomeSummary(user.id, baseCurrency).catch(() => null)]);
   const nueva = Array.isArray(sp.nueva) ? sp.nueva[0] : sp.nueva;
-  return <PortfolioScreen initial={portfolio} openAdd={nueva === "1"} tools={access.plan === "investor" ? <InvestorTools t={t} lang={lang} /> : undefined} />;
+  return <PortfolioScreen initial={portfolio} income={income} openAdd={nueva === "1"} tools={access.plan === "investor" ? <InvestorTools t={t} lang={lang} /> : undefined} />;
 }

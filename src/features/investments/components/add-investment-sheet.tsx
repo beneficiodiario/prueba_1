@@ -7,14 +7,16 @@ import { useReducedMotion } from "@/components/motion";
 import { CurrencyOptions } from "@/components/currency-options";
 import { rescaleCents } from "@/lib/money";
 import { useI18n } from "@/components/i18n/provider";
-import { AmountInput, Button, Field, Input, SegmentedControl, Select, Sheet, Skeleton, toast } from "@/components/ui";
+import { AmountInput, Button, Chip, Field, Input, SegmentedControl, Select, Sheet, Skeleton, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
 import type { Translate } from "@/lib/i18n";
 import type { AssetSearchResult } from "@/server/market/types";
 import { addManualAssetAction } from "../actions";
+import { PRODUCT_KINDS, type ProductKind } from "../products";
 import { AssetLogo } from "./bits";
 import { useAssetSearch, type SearchGroup } from "./data";
-import { OperationForm, type FormAsset } from "./operation-form";
+import { OperationForm, type FormAsset, type PickedAsset } from "./operation-form";
+import { ProductForm } from "./product-form";
 
 const groupOptions = (t: Translate): { value: SearchGroup; label: string }[] => [
   { value: "crypto", label: t("Cripto", "Crypto") },
@@ -22,6 +24,27 @@ const groupOptions = (t: Translate): { value: SearchGroup; label: string }[] => 
   { value: "funds", label: t("ETF y fondos", "ETFs & funds") },
   { value: "other", label: t("Otro", "Other") },
 ];
+
+/** Lo que no sale del buscador. "custom" es un activo cualquiera con el valor puesto a mano. */
+type OtherKind = ProductKind | "custom";
+
+const otherLabels = (t: Translate): Record<OtherKind, string> => ({
+  custom: t("Otro activo", "Other asset"),
+  pension: t("Plan de pensiones", "Pension plan"),
+  crowdfunding: "Crowdfunding",
+  fixed: t("Depósito, letra o bono", "Deposit, bill or bond"),
+  option: t("Opción", "Option"),
+  metal: t("Metal físico", "Physical metal"),
+});
+
+const otherDescriptions = (t: Translate): Record<OtherKind, string> => ({
+  custom: t("Para lo que no cotiza: un piso, un fondo privado, un coche…", "For anything that isn’t traded: a flat, a private fund, a car…"),
+  pension: t("Tus aportaciones y lo que valen hoy.", "Your contributions and what they’re worth today."),
+  crowdfunding: t("El capital que prestas y lo que esperas cobrar.", "The capital you lend and what you expect to get back."),
+  fixed: t("Lo que pones, su interés y cuándo vence.", "What you put in, its interest and when it matures."),
+  option: t("Contratos comprados o vendidos sobre un subyacente.", "Contracts bought or sold on an underlying."),
+  metal: t("Lingotes y monedas, al precio del metal.", "Bars and coins, at the metal’s price."),
+});
 
 const PLACEHOLDER: Record<Exclude<SearchGroup, "other">, string> = {
   crypto: "Bitcoin, ETH, Solana…",
@@ -38,7 +61,7 @@ function useDebounced<T>(value: T, ms: number): T {
   return v;
 }
 
-/** Alta de inversión: 1) busca el activo, 2) importe y fecha con vista previa. "Otro" crea un activo manual. */
+/** Alta de inversión: 1) busca el activo, 2) importe y fecha con vista previa. "Otro" abre los que no se buscan. */
 export function AddInvestmentSheet({
   open,
   onClose,
@@ -54,8 +77,9 @@ export function AddInvestmentSheet({
   const formId = useId();
   const reduced = useReducedMotion();
   const [group, setGroup] = useState<SearchGroup>("crypto");
+  const [other, setOther] = useState<OtherKind>("custom");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<AssetSearchResult | null>(null);
+  const [selected, setSelected] = useState<PickedAsset | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const debounced = useDebounced(query.trim(), 300);
   const search = useAssetSearch(open && !selected ? group : "other", debounced);
@@ -76,12 +100,12 @@ export function AddInvestmentSheet({
     ? { search: selected, provider: selected.provider, providerId: selected.providerId, symbol: selected.symbol, name: selected.name, kind: selected.kind }
     : null;
 
-  const title = step === "details" ? (selected?.name ?? "") : step === "manual" ? t("Otro activo", "Other asset") : t("Añadir inversión", "Add investment");
+  const title = step === "details" ? (selected?.name ?? "") : step === "manual" ? otherLabels(t)[other] : t("Añadir inversión", "Add investment");
   const description =
     step === "details"
       ? t("Dinos cuánto y cuándo: calculamos las unidades con el precio de ese día.", "Tell us how much and when: we work out the units from that day’s price.")
       : step === "manual"
-        ? t("Para lo que no cotiza: un piso, un fondo privado, un depósito…", "For anything that isn’t traded: a flat, a private fund, a deposit…")
+        ? otherDescriptions(t)[other]
         : t("Busca lo que compraste.", "Search for what you bought.");
 
   // Al pasar de paso, el botón pulsado (resultado o "Cambiar") desaparece y el foco caería
@@ -107,7 +131,7 @@ export function AddInvestmentSheet({
           </Button>
         )}
         <Button type="submit" form={formId} fullWidth loading={submitting}>
-          {step === "manual" ? t("Guardar activo", "Save asset") : t("Guardar inversión", "Save investment")}
+          {step === "manual" && other === "custom" ? t("Guardar activo", "Save asset") : t("Guardar inversión", "Save investment")}
         </Button>
       </div>
     );
@@ -148,7 +172,28 @@ export function AddInvestmentSheet({
               <SegmentedControl options={groupOptions(t)} value={group} onChange={setGroup} size="sm" ariaLabel={t("Tipo de activo", "Asset type")} className="min-w-full" fullWidth />
             </div>
             {step === "manual" ? (
-              <ManualAssetForm formId={formId} baseCurrency={baseCurrency} onSubmittingChange={setSubmitting} onSaved={onSaved} />
+              <>
+                <div role="group" aria-label={t("Qué quieres añadir", "What you want to add")} className="flex flex-wrap gap-2">
+                  {(["custom", ...PRODUCT_KINDS] as const).map((kind) => (
+                    <Chip key={kind} selected={other === kind} onClick={() => setOther(kind)} disabled={submitting}>
+                      {otherLabels(t)[kind]}
+                    </Chip>
+                  ))}
+                </div>
+                {other === "custom" ? (
+                  <ManualAssetForm formId={formId} baseCurrency={baseCurrency} onSubmittingChange={setSubmitting} onSaved={onSaved} />
+                ) : (
+                  <ProductForm
+                    key={other}
+                    kind={other}
+                    formId={formId}
+                    baseCurrency={baseCurrency}
+                    onSubmittingChange={setSubmitting}
+                    onSaved={onSaved}
+                    onPickFund={(fund) => setSelected({ ...fund, kind: "pension" })}
+                  />
+                )}
+              </>
             ) : (
               <>
                 <Input
@@ -293,7 +338,7 @@ function ManualAssetForm({
   return (
     <form id={formId} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <Field label={t("Nombre", "Name")} error={errors.name}>
-        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("Piso Valencia, fondo de pensiones…", "Valencia flat, pension fund…")} data-autofocus="" />
+        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("Piso Valencia, fondo privado…", "Valencia flat, private fund…")} data-autofocus="" />
       </Field>
       <Field label={t("Cuánto invertiste", "How much you invested")} error={errors.investedCents}>
         <AmountInput currency={currency} valueCents={invested} onChangeCents={setInvested} />

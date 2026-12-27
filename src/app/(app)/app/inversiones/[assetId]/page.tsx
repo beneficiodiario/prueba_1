@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { toAccountOption } from "@/features/accounts/calc";
+import { listAccounts } from "@/features/accounts/service";
 import { AssetScreen } from "@/features/investments/components/asset-screen";
+import { listPayments } from "@/features/investments/dividends/service";
 import { getAssetDetail } from "@/features/investments/service";
 import { getI18n } from "@/server/i18n";
 import { requireUser } from "@/server/session";
@@ -18,13 +21,15 @@ export default async function AssetPage({ params }: PageProps<"/app/inversiones/
   await getI18n(); // fija el idioma para los textos de los servicios
   const { assetId } = await params;
   const { baseCurrency } = await getUserSettings(user.id);
-  const detail = await getAssetDetail(user.id, assetId, baseCurrency);
+  const [detail, payments, accounts] = await Promise.all([getAssetDetail(user.id, assetId, baseCurrency), listPayments(user.id, baseCurrency, assetId), listAccounts(user.id)]);
   if (!detail) notFound();
   return (
     <AssetScreen
       asset={detail.asset}
       position={detail.position}
       operations={detail.operations}
+      payments={payments}
+      accounts={accounts.map(toAccountOption)}
       baseCurrency={detail.baseCurrency}
     />
   );

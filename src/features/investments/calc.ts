@@ -242,9 +242,30 @@ export function replayOps(ops: CalcOp[], lang: Lang = "es"): PositionState {
   return sortOps(ops).reduce((state, op) => applyOp(state, op, lang), emptyPosition());
 }
 
-/** Precio medio de compra (quote) de las unidades en cartera. */
+const flipSides = <T extends Pick<CalcOp, "side">>(ops: readonly T[]): T[] => ops.map((op) => ({ ...op, side: op.side === "buy" ? "sell" : "buy" }));
+
+/**
+ * Como `replayOps`, también para una posición vendida (`short`): se abre vendiendo y se cierra comprando.
+ * Se calcula del revés y se le da la vuelta: unidades y coste salen negativos (la prima cobrada resta de
+ * lo invertido y recomprarla cuesta dinero) y se gana lo que baje su precio.
+ */
+export function replayPosition(ops: CalcOp[], short: boolean, lang: Lang = "es"): PositionState {
+  if (!short) return replayOps(ops, lang);
+  const s = replayOps(flipSides(ops), lang);
+  return {
+    units: 0 - s.units,
+    costBaseCents: 0 - s.costBaseCents,
+    costQuote: 0 - s.costQuote,
+    realizedCents: 0 - s.realizedCents,
+    contributedCents: s.withdrawnCents,
+    withdrawnCents: s.contributedCents,
+    firstDate: s.firstDate,
+  };
+}
+
+/** Precio medio al que se abrieron las unidades en cartera (quote). */
 export function averagePrice(state: PositionState): number | null {
-  return state.units > 0 ? state.costQuote / state.units : null;
+  return state.units !== 0 ? state.costQuote / state.units : null;
 }
 
 export interface Valuation {
@@ -267,11 +288,12 @@ export function valuePosition(
 ): Valuation {
   const { price, fxToBase, change24h } = market;
   if (price === null || fxToBase === null || !(price >= 0) || !Number.isFinite(price) || !(fxToBase > 0)) {
-    return { valueCents: state.costBaseCents, pnlCents: 0, pnlRatio: state.costBaseCents > 0 ? 0 : null, dayChangeCents: null };
+    return { valueCents: state.costBaseCents, pnlCents: 0, pnlRatio: state.costBaseCents !== 0 ? 0 : null, dayChangeCents: null };
   }
-  const valueCents = state.units > 0 ? toCents(state.units * price * fxToBase, baseCurrency) : 0;
+  const valueCents = state.units !== 0 ? toCents(state.units * price * fxToBase, baseCurrency) : 0;
   const pnlCents = valueCents - state.costBaseCents;
-  const pnlRatio = state.costBaseCents > 0 ? pnlCents / state.costBaseCents : null;
+  // Lo vendido tiene el coste en negativo: el porcentaje va sobre la prima cobrada.
+  const pnlRatio = state.costBaseCents !== 0 ? pnlCents / Math.abs(state.costBaseCents) : null;
   const dayChangeCents =
     change24h !== null && Number.isFinite(change24h) && change24h > -1 && state.units > 0
       ? Math.round(valueCents - valueCents / (1 + change24h))
@@ -371,6 +393,8 @@ export interface SeriesAssetInput {
   fx: PricePoint[] | null;
   fxNow: number;
   baseCurrency: string;
+  /** Posición vendida: resta (ver `replayPosition`). */
+  short?: boolean;
 }
 
 export interface ValuePoint {
@@ -387,7 +411,8 @@ export interface ValuePoint {
 export function buildValueSeries(assets: SeriesAssetInput[], dates: string[]): ValuePoint[] {
   const out: ValuePoint[] = dates.map((date) => ({ date, valueCents: 0, investedCents: 0 }));
   for (const a of assets) {
-    const ops = sortOps(a.ops);
+    const sign = a.short ? -1 : 1;
+    const ops = sortOps(a.short ? flipSides(a.ops) : a.ops);
     let state = emptyPosition();
     let idx = 0;
     let lastOpPrice: number | null = null;
@@ -406,8 +431,8 @@ export function buildValueSeries(assets: SeriesAssetInput[], dates: string[]): V
       const price = lastOnOrBefore(a.prices, date)?.price ?? lastOpPrice;
       const fx = (a.fx ? lastOnOrBefore(a.fx, date)?.price : undefined) ?? a.fxNow;
       const value = price !== null ? toCents(state.units * price * fx, a.baseCurrency) : state.costBaseCents;
-      out[i].valueCents += value;
-      out[i].investedCents += state.costBaseCents;
+      out[i].valueCents += sign * value;
+      out[i].investedCents += sign * state.costBaseCents;
     }
   }
   return out;
