@@ -1,3 +1,4 @@
+import { isCardCaptureTx } from "@/features/captures/ids";
 import type { RuleChanges, RuleEngine } from "@/features/rules/apply";
 import { FALLBACK_CATEGORY } from "@/lib/categories";
 import type { MoneyTransfer, Transaction, TransactionKind } from "@/lib/db/schema";
@@ -149,6 +150,8 @@ export interface ExistingEntry {
   accountId: string | null;
   /** Lo apuntó la aplicación en la fecha prevista (un recurrente), que puede no ser la del banco. */
   expected?: true;
+  /** Salió de un pago con el móvil: es seguro que se pagó, pero el banco lo carga después y con otro nombre. */
+  phone?: true;
 }
 
 /** Movimientos y traspasos ya apuntados (en el banco, un traspaso es un movimiento más de cada cuenta). */
@@ -161,6 +164,7 @@ export function existingEntries(transactions: readonly Transaction[], transfers:
       key: merchantKey(tx.merchant),
       accountId: tx.accountId ?? null,
       ...(tx.id.startsWith("rec-") ? { expected: true as const } : {}),
+      ...(isCardCaptureTx(tx.id) ? { phone: true as const } : {}),
     })),
     ...transfers.flatMap((t) => [
       ...(t.fromAccountId ? [{ date: t.date, cents: -t.amountCents, currency: t.currency, key: "", accountId: t.fromAccountId }] : []),
@@ -169,19 +173,24 @@ export function existingEntries(transactions: readonly Transaction[], transfers:
   ];
 }
 
+/** Lo que se mira de una fila para compararla. */
+export type ComparedRow = Pick<ImportRow, "index" | "date" | "kind" | "amountCents" | "currency" | "merchant" | "repeated">;
+
 /** El banco puede fechar una compra uno o dos días después de hacerla. */
 const NEARBY_DAYS = 2;
+/** Lo que puede tardar en cargar un pago con el móvil, con un fin de semana o un festivo por medio. */
+const CHARGE_DAYS = 5;
 const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
 
 /**
  * Filas que parecen ya apuntadas, con la fecha del apunte al que se parecen. Coinciden el importe y
  * el día; o el importe, una fecha cercana y el comercio (si es un recurrente, con cualquier nombre: «Alquiler»
- * en Velora es «TRANSFERENCIA A…» en el banco). Cada apunte solo explica una fila: si hay
- * dos billetes de metro iguales en el archivo y uno apuntado, el segundo no es un repetido. Lo que
- * está en otra cuenta no cuenta. `labels`: con el nombre que pone una regla se guardó la otra vez.
+ * en Velora es «TRANSFERENCIA A…» en el banco). Un pago con el móvil se reconoce, con cualquier nombre, hasta
+ * `CHARGE_DAYS` después. Cada apunte solo explica una fila: si hay dos billetes de metro iguales en el archivo
+ * y uno apuntado, el segundo no es un repetido. Lo que está en otra cuenta no cuenta. `labels`: con el nombre que pone una regla se guardó la otra vez.
  */
 export function findRepeated(
-  rows: readonly ImportRow[],
+  rows: readonly ComparedRow[],
   existing: readonly ExistingEntry[],
   accountId: string | null,
   labels: ReadonlyMap<number, RuleChanges> = new Map(),
@@ -197,7 +206,7 @@ export function findRepeated(
   const repeated = new Map<number, string>();
   for (const row of rows) if (row.repeated) repeated.set(row.index, row.date);
 
-  const claim = (matches: (entry: ExistingEntry, row: ImportRow, isSame: boolean) => boolean) => {
+  const claim = (matches: (entry: ExistingEntry, row: ComparedRow, isSame: boolean) => boolean) => {
     for (const row of rows) {
       if (repeated.has(row.index)) continue;
       const candidates = byAmount.get(`${row.kind === "income" ? row.amountCents : -row.amountCents}${row.currency}`);
@@ -210,8 +219,10 @@ export function findRepeated(
   // De la coincidencia más clara a la menos: así una fila no se queda con el apunte de otra.
   claim((entry, row, isSame) => isSame && entry.date === row.date);
   claim((entry, row) => entry.date === row.date);
-  const isNearby = (entry: ExistingEntry, row: ImportRow) => Math.abs(dayNumber(entry.date) - dayNumber(row.date)) <= NEARBY_DAYS;
-  claim((entry, row, isSame) => isSame && isNearby(entry, row));
-  claim((entry, row) => entry.expected === true && isNearby(entry, row));
+  const daysLater = (entry: ExistingEntry, row: ComparedRow) => dayNumber(row.date) - dayNumber(entry.date);
+  const isNearby = (entry: ExistingEntry, row: ComparedRow) => Math.abs(daysLater(entry, row)) <= NEARBY_DAYS;
+  const isCharge = (entry: ExistingEntry, row: ComparedRow) => entry.phone === true && daysLater(entry, row) >= 0 && daysLater(entry, row) <= CHARGE_DAYS;
+  claim((entry, row, isSame) => isSame && (isNearby(entry, row) || isCharge(entry, row)));
+  claim((entry, row) => (entry.expected === true && isNearby(entry, row)) || isCharge(entry, row));
   return repeated;
 }

@@ -91,7 +91,7 @@ function alreadyImported(last: ImportBatch | null, data: z.output<typeof importS
 }
 
 /** Lanza 400 si alguna fila usa una categoría que no existe o es del otro tipo. */
-function assertCategories(rows: readonly Pick<Transaction, "categoryId" | "kind">[], categories: readonly Category[]): void {
+export function assertCategories(rows: readonly Pick<Transaction, "categoryId" | "kind">[], categories: readonly Category[]): void {
   const kinds = new Map(categories.map((c) => [c.id, c.kind]));
   if (rows.some((row) => kinds.get(row.categoryId) !== row.kind)) {
     throw new ApiError(400, tr("Una de las categorías ya no existe. Recarga la página y vuelve a elegirla.", "One of the categories no longer exists. Reload the page and choose it again."));
