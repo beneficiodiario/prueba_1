@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { KeyRound, Mail } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Checkbox, Field, FieldError, Input } from "@/components/ui";
@@ -15,6 +14,7 @@ import { authErrorMessage, callAuth } from "./errors";
 import { FormAlert, focusFirstInvalid } from "./form-alert";
 import type { SignInMethods } from "./methods";
 import { PasswordInput } from "./password-input";
+import { goToWithNewSession } from "./session-navigation";
 import { AuthDivider, SocialButtons } from "./social-buttons";
 import { StrengthMeter } from "./strength-meter";
 import { validateEmail, validateName, validateNewPassword } from "./validation";
@@ -38,7 +38,6 @@ export interface RegisterFormProps {
 }
 
 export function RegisterForm({ methods, next, oauthError, referral = null }: RegisterFormProps) {
-  const router = useRouter();
   const [mode, setMode] = useState<"code" | "password">(methods.primary);
   const [step, setStep] = useState<"email" | "code">("email");
   const [name, setName] = useState("");
@@ -91,8 +90,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
     // Ese correo ya tenía cuenta, pero sin nombre.
     if (!account.name.trim()) await callAuth(() => authClient.updateUser({ name: name.trim() }));
     await applyReferralBestEffort(referral, applyReferralAction);
-    router.replace(next);
-    router.refresh();
+    goToWithNewSession(next);
   }
 
   async function onPasswordSubmit(e: FormEvent<HTMLFormElement>) {
@@ -126,8 +124,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
       return;
     }
     await applyReferralBestEffort(referral, applyReferralAction);
-    router.replace(next);
-    router.refresh();
+    goToWithNewSession(next);
   }
 
   function switchMode(to: "code" | "password") {

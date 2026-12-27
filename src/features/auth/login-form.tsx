@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { KeyRound, Mail } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, Input } from "@/components/ui";
@@ -15,6 +14,7 @@ import { authErrorMessage, callAuth, type AuthErrorField } from "./errors";
 import { FormAlert, focusFirstInvalid } from "./form-alert";
 import type { SignInMethods } from "./methods";
 import { PasswordInput } from "./password-input";
+import { goToWithNewSession } from "./session-navigation";
 import { AuthDivider, SocialButtons } from "./social-buttons";
 import { validateEmail } from "./validation";
 
@@ -41,7 +41,6 @@ export interface LoginFormProps {
 }
 
 export function LoginForm({ methods, next, oauthError, referral = null }: LoginFormProps) {
-  const router = useRouter();
   const [mode, setMode] = useState<"code" | "password">(methods.primary);
   const [step, setStep] = useState<"email" | "code">("email");
   const [socialError, setSocialError] = useState<string | null>(null);
@@ -58,8 +57,7 @@ export function LoginForm({ methods, next, oauthError, referral = null }: LoginF
   }
   const goNext = async () => {
     await applyReferralBestEffort(referral, applyReferralAction);
-    router.replace(next);
-    router.refresh();
+    goToWithNewSession(next);
   };
 
   return (
@@ -154,7 +152,6 @@ function PasswordLogin({
   initialError: string | null;
   codeAvailable: boolean;
 }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
@@ -199,8 +196,7 @@ function PasswordLogin({
       setSubmitting(false);
       return;
     }
-    router.replace(next);
-    router.refresh();
+    goToWithNewSession(next);
   }
 
   return (
