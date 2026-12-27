@@ -1,3 +1,4 @@
+import { merchantKey } from "@/features/transactions/import/match";
 import type { RecurringExpense, RecurringFrequency, RecurringKind, Transaction, TransactionKind } from "@/lib/db/schema";
 import { addDays, daysBetween, endOfMonth, type ISODate } from "@/lib/dates";
 import { foldText } from "@/lib/fold";
@@ -116,14 +117,18 @@ function sameName(a: string, b: string): boolean {
   return short === long || (short.length >= 4 && long.includes(short));
 }
 
+/** Apuntados por la aplicación: los de un recurrente y los cobros de una inversión, que ya salen en la agenda. */
+const isBooked = ({ id }: Transaction): boolean => id.startsWith("rec-") || id.startsWith("cobro-");
+
 export function detectRecurring(transactions: readonly Transaction[], rows: readonly RecurringExpense[], today: ISODate, dismissed: readonly string[] = []): Suggestion[] {
   const known = rows.map((r) => ({ flow: (isIncome(r) ? "income" : "expense") satisfies TransactionKind, name: foldText(r.name) }));
   const candidates = transactions
-    .filter((tx) => tx.merchant && tx.date <= today && tx.amountCents > 0 && !tx.id.startsWith("rec-"))
+    .filter((tx) => tx.merchant && tx.date <= today && tx.amountCents > 0 && !isBooked(tx))
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
 
   const found: Suggestion[] = [];
-  for (const [key, list] of groupBy(candidates, (tx) => `${tx.kind}|${foldText(tx.merchant ?? "").trim()}|${tx.currency}`)) {
+  // Sin lo que el banco le añade: en un extracto, el número de tarjeta o la fecha cambian cada mes.
+  for (const [key, list] of groupBy(candidates, (tx) => `${tx.kind}|${merchantKey(tx.merchant) || foldText(tx.merchant ?? "").trim()}|${tx.currency}`)) {
     const name = key.split("|")[1];
     if (known.some((k) => k.flow === list[0].kind && sameName(k.name, name))) continue;
     const whole = suggest(list, key, today);

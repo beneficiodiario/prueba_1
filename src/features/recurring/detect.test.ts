@@ -37,6 +37,16 @@ describe("detectar recurrentes", () => {
     expect(find(monthly("Dos veces", ["2026-11-05", "2026-12-05"]))).toEqual([]);
   });
 
+  it("en un extracto reconoce el mismo comercio aunque cambien el número de tarjeta o la fecha", () => {
+    const bank = ["COMPRA TARJ. 5402XXXXXXXX1234 STREAMING 05/10", "COMPRA TARJ. 5402XXXXXXXX1234 STREAMING 05/11", "COMPRA TARJ. 9911XXXXXXXX0001 STREAMING 05/12"];
+    expect(find(bank.map((merchant, i) => tx(merchant, ["2026-10-05", "2026-11-05", "2026-12-05"][i])))).toMatchObject([{ times: 3, nextDate: "2027-01-05" }]);
+  });
+
+  it("los cobros de una inversión no se proponen: ya salen en la agenda", () => {
+    const days = ["2026-10-05", "2026-11-05", "2026-12-05"];
+    expect(find(days.map((d) => tx("Depósito", d, 1000, { id: `cobro-${d}`, kind: "income" })))).toEqual([]);
+  });
+
   it("no repite los que ya están, los que apuntó un recurrente ni los descartados", () => {
     const days = ["2026-10-05", "2026-11-05", "2026-12-05"];
     expect(find(monthly("NETFLIX.COM", days), [{ name: "Netflix", kind: "subscription" }])).toEqual([]);

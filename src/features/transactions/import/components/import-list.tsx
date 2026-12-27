@@ -4,20 +4,19 @@ import { useState } from "react";
 import { CircleAlert } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Checkbox, Chip, EmptyState, Money, Sheet } from "@/components/ui";
+import { TagLine } from "@/features/rules/components/tag-dot";
+import { tagsOf, type TagOption } from "@/features/rules/types";
 import { categoryName, findCategory, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { CategoryPicker } from "../../components/category-picker";
 import { CategoryTile } from "../../components/category-tile";
+import type { SuggestedRow } from "../match";
 import type { ReadFile } from "../read-file";
-import type { ImportRow, RowIssue, RowProblem } from "../rows";
+import type { RowIssue, RowProblem } from "../rows";
 
-export interface ReviewRow extends ImportRow {
-  /** Filas que comparten categoría al cambiarla. */
-  group: string;
+export interface ReviewRow extends Omit<SuggestedRow, "suggestion" | "categoryId"> {
   categoryId: string;
-  /** La categoría sale de movimientos anteriores del mismo comercio. */
-  suggested: boolean;
   /** Fecha del apunte al que se parece, o null. */
   repeatedOn: string | null;
   selected: boolean;
@@ -32,13 +31,14 @@ export interface ImportListProps {
   issues: RowIssue[];
   source: ReadFile["source"];
   categories: Category[];
+  tags: TagOption[];
   disabled: boolean;
   onMark: (indexes: number[], value: boolean) => void;
   onCategory: (group: string, categoryId: string) => void;
 }
 
 /** Vista previa: qué se importa, qué parece repetido y qué filas no se han podido leer. */
-export function ImportList({ rows, issues, source, categories, disabled, onMark, onCategory }: ImportListProps) {
+export function ImportList({ rows, issues, source, categories, tags, disabled, onMark, onCategory }: ImportListProps) {
   const { t, locale } = useI18n();
   const [wanted, setFilter] = useState<Filter>("all");
   const [shown, setShown] = useState(PAGE);
@@ -105,6 +105,7 @@ export function ImportList({ rows, issues, source, categories, disabled, onMark,
                   key={row.index}
                   row={row}
                   category={findCategory(row.categoryId, categories, row.kind)}
+                  tags={tagsOf(row.tagIds, tags)}
                   disabled={disabled}
                   onMark={onMark}
                   onEdit={() => setEditing({ open: true, row })}
@@ -144,12 +145,13 @@ export function ImportList({ rows, issues, source, categories, disabled, onMark,
 interface PreviewRowProps {
   row: ReviewRow;
   category: Category;
+  tags: TagOption[];
   disabled: boolean;
   onMark: ImportListProps["onMark"];
   onEdit: () => void;
 }
 
-function PreviewRow({ row, category, disabled, onMark, onEdit }: PreviewRowProps) {
+function PreviewRow({ row, category, tags, disabled, onMark, onEdit }: PreviewRowProps) {
   const { t, locale, lang } = useI18n();
   const name = categoryName(category, lang);
   const title = row.merchant ?? name;
@@ -175,8 +177,10 @@ function PreviewRow({ row, category, disabled, onMark, onEdit }: PreviewRowProps
         <p className={cn("line-clamp-2 break-words text-[15px] font-medium leading-snug", row.selected ? "text-fg" : "text-fg-muted")}>{title}</p>
         <p className="text-sm text-fg-muted">
           {formatDate(row.date, "medium", locale)} · {name}
-          {row.suggested && ` (${t("sugerida", "suggested")})`}
+          {row.suggestedBy === "history" && ` (${t("sugerida", "suggested")})`}
+          {row.suggestedBy === "rule" && ` (${t("por una regla", "from a rule")})`}
         </p>
+        {tags.length > 0 && <TagLine tags={tags} className="mt-0.5" />}
         {row.repeatedOn && (
           <Badge tone="warning" size="sm" className="mt-1">
             {row.repeated

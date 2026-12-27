@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Card, CardTitle, Field, IconButton, Input, Money, SegmentedControl, Select } from "@/components/ui";
 import { AccountSelect } from "@/features/accounts/components/account-select";
+import { createRuleEngine } from "@/features/rules/apply";
 import { FALLBACK_CATEGORY } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { isISODate } from "@/lib/dates";
@@ -13,7 +14,7 @@ import { foldText } from "@/lib/fold";
 import { importTransactionsAction } from "../../actions";
 import { directionSource, isComplete, isDirectionUnclear, type ImportFormat } from "../detect";
 import { MAX_FILE_ROWS, MAX_IMPORT_ROWS } from "../limits";
-import { categorySuggester, findRepeated, withSuggestions } from "../match";
+import { categorySuggester, findRepeated, labelRows, withSuggestions } from "../match";
 import type { ReadFile } from "../read-file";
 import { balanceEffect, buildRows, coverageOf, fileAccounts as accountsInFile, totalsByCurrency, type Coverage } from "../rows";
 import type { ImportPageData } from "../service";
@@ -37,7 +38,7 @@ export interface ImportDraftProps {
 /** Revisión de un archivo ya leído: columnas, cuenta de destino y movimientos. No guarda nada hasta confirmar. */
 export function ImportDraft({ data, today, fileName, file, chosenTable, onTable, onCancel, onDone }: ImportDraftProps) {
   const { t, locale } = useI18n();
-  const { accounts, categories, existing, history, room, baseCurrency } = data;
+  const { accounts, categories, existing, history, rules, tags, room, baseCurrency } = data;
   const read = file.tables[chosenTable ?? 0];
   const { table, separator, bank } = read;
   const [batchId] = useState(() => crypto.randomUUID());
@@ -87,24 +88,26 @@ export function ImportDraft({ data, today, fileName, file, chosenTable, onTable,
   }, [allRows, fileAccount, account]);
 
   const limit = Math.min(MAX_IMPORT_ROWS, room);
-  const repeated = useMemo(() => findRepeated(rows, existing, accountId), [rows, existing, accountId]);
+  /** Las reglas miran el movimiento tal como viene en el archivo, ya en la cuenta elegida. */
+  const labels = useMemo(() => labelRows(rows, createRuleEngine(rules), accountId), [rows, rules, accountId]);
+  const repeated = useMemo(() => findRepeated(rows, existing, accountId, labels), [rows, existing, accountId, labels]);
   /** Se propone todo lo que no parece repetido, hasta donde cabe. */
   const proposed = useMemo(() => new Set(rows.filter((r) => !repeated.has(r.index)).slice(0, limit).map((r) => r.index)), [rows, repeated, limit]);
 
   /** Buscar el comercio en el historial es lo más lento: no se repite al marcar filas. */
   const suggestedRows = useMemo(() => {
     const suggest = categorySuggester(history.filter((h) => categories.some((c) => c.id === h.categoryId && c.kind === h.kind)));
-    return withSuggestions(rows, suggest);
-  }, [rows, history, categories]);
+    return withSuggestions(rows, suggest, labels);
+  }, [rows, history, categories, labels]);
 
   const review = useMemo(
     () =>
-      suggestedRows.map(({ suggestion, ...row }): ReviewRow => {
+      suggestedRows.map(({ suggestion, suggestedBy, ...row }): ReviewRow => {
         const chosen = chosenCategories[row.group] ?? row.categoryId;
         return {
           ...row,
           categoryId: chosen ?? suggestion ?? FALLBACK_CATEGORY[row.kind],
-          suggested: !chosen && suggestion !== null,
+          suggestedBy: chosen ? null : suggestedBy,
           repeatedOn: repeated.get(row.index) ?? null,
           selected: marked.get(row.index) ?? proposed.has(row.index),
         };
@@ -146,7 +149,7 @@ export function ImportDraft({ data, today, fileName, file, chosenTable, onTable,
         accountId,
         includedUntil,
         previousId,
-        rows: selected.map(({ kind, amountCents, currency, date, time, categoryId, merchant, note, paymentMethod, taxCents }) => ({
+        rows: selected.map(({ kind, amountCents, currency, date, time, categoryId, merchant, note, paymentMethod, taxCents, tagIds }) => ({
           kind,
           amountCents,
           currency,
@@ -157,6 +160,7 @@ export function ImportDraft({ data, today, fileName, file, chosenTable, onTable,
           note,
           paymentMethod,
           taxCents,
+          ...(tagIds.length > 0 ? { tagIds } : {}),
         })),
       }).catch(() => null);
       if (result?.ok) onDone(result.data);
@@ -341,6 +345,7 @@ export function ImportDraft({ data, today, fileName, file, chosenTable, onTable,
               issues={issues}
               source={file.source}
               categories={categories}
+              tags={tags}
               disabled={pending}
               onMark={mark}
               onCategory={(group, categoryId) => setChosenCategories((prev) => ({ ...prev, [group]: categoryId }))}
