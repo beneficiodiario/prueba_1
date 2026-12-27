@@ -65,6 +65,18 @@
         <meta-data
             android:name="firebase_analytics_collection_deactivated"
             android:value="true" />
+
+        <!-- Pagos con el móvil: lee los avisos de Google Wallet. Apagado hasta que la persona lo activa, y aun así
+             solo funciona si después da el permiso en los ajustes de Android (docs/movil.md). -->
+        <service
+            android:name=".payments.PaymentListener"
+            android:enabled="false"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 
     <!-- Permissions -->

@@ -81,6 +81,7 @@ const en: LegalData = {
     "your active sessions",
     "expenses and income, categories, budgets, tags and the rules you create to sort them",
     "the money accounts you create (name, type, currency and balance) and the transfers between them",
+    `if you connect a phone to add payments: its name, its time zone, when it was last used and its code, as a hash; and, for each payment received, the amount with its currency, the merchant (or what you dictate) and the date, until you confirm or discard it and for ${retention.phonePaymentDays} more days, so it isn’t repeated`,
     "your recurring expenses and income and, for mortgages and loans, what is left to pay",
     "your savings goals: name, amount, date and what you set aside for each one",
     "the properties you add: name, type, region (we don’t ask for the address), purchase price and date, which share is yours, their valuations, the mortgage and the rental",

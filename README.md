@@ -39,6 +39,7 @@ Sin `.env.local` la app también arranca: usa un almacén en fichero (`./data/kv
 | Movimientos | Añadir, editar y borrar gastos e ingresos con categorías, etiquetas, filtros y búsqueda. Reglas que ponen categoría, etiquetas y nombre de comercio solas. |
 | Cierre del mes | Un repaso de cada mes terminado: qué ha cambiado frente al anterior, qué ha pasado con las suscripciones y qué queda por revisar. |
 | Importar extractos | Excel, CSV o PDF del banco, leídos en el dispositivo: reconoce los bancos más comunes, avisa de lo que ya estaba apuntado y se puede deshacer. |
+| Pagos con el móvil | Google Wallet en Android y Apple Pay con la app Atajos en iPhone, o un gasto dictado a Siri: llegan a una bandeja y se confirman, corrigen o descartan ([cómo funciona](docs/movil.md#pagos-con-el-móvil)). |
 | Exportar | Un Excel con una hoja por tema, de todo o de un periodo, o solo los movimientos filtrados. También en CSV y JSON. |
 | Cuentas | Banco, ahorro, efectivo o tarjeta, con saldos y traspasos. Se comparten con permisos y porcentajes, y dice quién debe a quién. |
 | Recurrentes y agenda | Suscripciones, seguros, nómina, hipotecas y préstamos, que se pueden apuntar solos. La agenda reúne lo que viene y cómo quedará el saldo. |

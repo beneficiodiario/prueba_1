@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { toAccountOption } from "@/features/accounts/calc";
+import { PendingPayments } from "@/features/captures/components/pending-payments";
 import { toTagOption } from "@/features/rules/types";
 import { MovementsView, type InitialSheet } from "@/features/transactions/components/movements-view";
 import { readMovementsParams } from "@/features/transactions/filters";
@@ -80,6 +82,11 @@ export default async function MovementsPage({
 
   return (
     <MovementsView
+      notice={
+        <Suspense fallback={null}>
+          <PendingPayments userId={user.id} />
+        </Suspense>
+      }
       baseCurrency={baseCurrency}
       categories={categories}
       accounts={accounts.map(toAccountOption)}

@@ -95,7 +95,8 @@ import type {
  * `profile:ref:<código>` (dirección pública y código de invitación → id; se sueltan al
  * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
  * e invitación; caduca solo), `splitlink:<hash>` (enlace público de un gasto dividido → quien lo creó
- * y reparto; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria),
+ * y reparto; caduca solo), `capture:<hash>` (código de un móvil que apunta pagos → persona y móvil; se
+ * suelta al retirarlo y al borrar la cuenta), `plans:users` (quién ha pagado alguna vez, para la revisión diaria),
  * `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo),
  * `recurring:auto` (quién tiene recurrentes que se apuntan solos, para la tarea diaria),
  * `connections:users` (quién tiene conexiones con brókers → cuándo se revisaron, para la misma tarea) y `mcp:*`

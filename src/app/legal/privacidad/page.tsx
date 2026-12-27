@@ -141,6 +141,24 @@ const sections: LegalSection[] = [
             </strong>
           </li>
         </UL>
+        <H3>Pagos con el móvil</H3>
+        <UL>
+          <li>
+            Solo si lo activas. En Android, la aplicación lee los avisos de pago de Google Wallet, también cuando está
+            cerrada. El permiso que te pide Android vale para todas las notificaciones, pero la aplicación descarta las de
+            cualquier otra sin mirar su contenido. De tu móvil salen solo el importe con su moneda, el comercio y la fecha:
+            el texto del aviso no se guarda ni se envía.
+          </li>
+          <li>
+            En iPhone, lo que envíe el atajo que tú prepares en la app Atajos: el importe y el comercio de cada pago, o el
+            importe y el concepto que dictes. Lo que dices a Siri lo trata Apple según sus condiciones.
+          </li>
+          <li>
+            De cada móvil conectado: el nombre que le pongas, su zona horaria, cuándo se usó por última vez y su código de
+            acceso, transformado con una función hash. Ese código solo sirve para dejar pagos en tu
+            bandeja, donde tú los revisas.
+          </li>
+        </UL>
         <H3>Fotos de tickets</H3>
         <UL>
           <li>
@@ -359,6 +377,11 @@ const sections: LegalSection[] = [
               "Lectura de tickets más precisa con IA, enviando la foto a un proveedor de IA. Opcional, desactivada por defecto y solo disponible si el servicio la tiene habilitada.",
               "Foto del ticket (sin metadatos)",
               "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento en Ajustes",
+            ],
+            [
+              "Recoger los pagos que haces con el móvil y proponerte el gasto. Opcional y desactivado por defecto. No se usan para publicidad ni se comparten.",
+              "Importe, moneda, comercio y fecha de cada pago; nombre, zona horaria y último uso de cada móvil",
+              "Consentimiento (art. 6.1.a), que retiras quitando el móvil en «Pagos con el móvil»",
             ],
             [
               "Personalizar tu perfil (nombre, foto y marcos) y calcular tus hitos.",
@@ -649,6 +672,11 @@ const sections: LegalSection[] = [
             uno sin tener cuenta, puedes pedirle a esa persona que te quite o escribirnos a <LegalEmail />.
           </li>
           <li>
+            <strong>Pagos con el móvil</strong>: cada pago, hasta que lo confirmas o lo descartas y{" "}
+            {retention.phonePaymentDays} días más, para no repetirlo; se elimina la siguiente vez que llega otro o abres esa
+            pantalla. Los datos de cada móvil, hasta que lo quitas.
+          </li>
+          <li>
             <strong>Avisos</strong>: los datos de cada dispositivo, hasta que los apagas en él, cierras sesión o su navegador deja
             de aceptarlos. No guardamos los avisos enviados, solo cuáles se te han enviado ya.
           </li>
@@ -718,7 +746,7 @@ const sections: LegalSection[] = [
             tomamos).
           </li>
           <li>
-            <strong>Retirar tu consentimiento</strong> a la lectura con IA o a los avisos cuando quieras, sin que ello afecte a la
+            <strong>Retirar tu consentimiento</strong> a la lectura con IA, a los pagos con el móvil o a los avisos cuando quieras, sin que ello afecte a la
             licitud del tratamiento anterior.
           </li>
         </UL>

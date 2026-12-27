@@ -10,6 +10,8 @@ import type {
   Asset,
   AssistantGrant,
   Budget,
+  CaptureDevice,
+  CapturedPayment,
   CollectionCard,
   CustomCategory,
   DailyState,
@@ -41,6 +43,7 @@ import { categoryName, findCategory, mergeCategories, paymentMethodName } from "
 import { translator, type Lang } from "@/lib/i18n";
 import { fromCents, minorUnitDigits } from "@/lib/money";
 import { permissionOf } from "@/features/accounts/permissions";
+import { exportCaptures } from "@/features/captures/export";
 import type { BrokerImportExport, ConnectionExport } from "@/features/connections/export";
 import { exportDaily } from "@/features/daily/export";
 import { exportGoal } from "@/features/goals/export";
@@ -122,6 +125,9 @@ export interface ExportSource {
   assistants?: AssistantGrant[];
   /** Dispositivos con avisos. */
   pushDevices?: PushDevice[];
+  /** Móviles que apuntan pagos y lo que han mandado. */
+  captureDevices?: CaptureDevice[];
+  capturedPayments?: CapturedPayment[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
   profile?: ProfileExport | null;
   /** Racha, experiencia y metas diarias. Ausente o null si no las usa. */
@@ -358,6 +364,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),
     transfers: (source.transfers ?? []).map(exportToolRow),
     goals: (source.goals ?? []).map(exportGoal),
+    phonePayments: exportCaptures(source.captureDevices ?? [], source.capturedPayments ?? []),
     properties: (source.properties ?? []).map(exportToolRow),
     investor: {
       alerts: (source.priceAlerts ?? []).map((a) => ({ ...exportToolRow(a), triggeredAt: iso(a.triggeredAt) })),

@@ -36,6 +36,7 @@ import { cn } from "@/lib/cn";
 import { addDays, currentTimeOn, todayISO } from "@/lib/dates";
 import type { PaymentMethod, TransactionKind, TransactionRule } from "@/lib/db/schema";
 import { formatMoney, rescaleCents } from "@/lib/money";
+import type { ActionResult } from "@/lib/result";
 import { routes } from "@/lib/site";
 import { createTransactionAction, deleteTransactionAction, restoreTransactionAction, updateTransactionAction } from "../actions";
 import type { TransactionDTO } from "../types";
@@ -48,6 +49,8 @@ export interface TransactionFormSheetProps {
   onClose: () => void;
   /** Movimiento a editar. Si falta, el formulario crea uno nuevo. */
   transaction?: TransactionDTO | null;
+  /** Movimiento nuevo que ya viene relleno (un pago con el móvil) y cómo se guarda. Sin propuestas de las reglas: ya las trae. */
+  draft?: { values: Omit<TransactionDTO, "id" | "receiptId" | "createdBy">; save: (input: unknown) => Promise<ActionResult<TransactionDTO>> } | null;
   /** Tipo inicial para un movimiento nuevo. */
   defaultKind?: TransactionKind;
   /** Fecha inicial de un movimiento nuevo; si falta, hoy. */
@@ -99,6 +102,7 @@ function TransactionFormSheetInner({
   open,
   onClose,
   transaction,
+  draft,
   defaultKind = "expense",
   defaultDate,
   categories,
@@ -124,31 +128,33 @@ function TransactionFormSheetInner({
   const reduced = useReducedMotion();
   const formId = useId();
   const editing = Boolean(transaction);
+  /** Con qué se abre relleno: el movimiento que se edita o el que ya viene preparado. */
+  const initial = transaction ?? draft?.values;
 
-  const [kind, setKind] = useState<TransactionKind>(transaction?.kind ?? defaultKind);
-  const [amountCents, setAmountCents] = useState<number | null>(transaction?.amountCents ?? null);
+  const [kind, setKind] = useState<TransactionKind>(initial?.kind ?? defaultKind);
+  const [amountCents, setAmountCents] = useState<number | null>(initial?.amountCents ?? null);
   /** Categoría elegida a mano. Sin ella, a un movimiento nuevo se le propone la de las reglas. */
-  const [chosenCategory, setChosenCategory] = useState<string | null>(transaction?.categoryId ?? null);
+  const [chosenCategory, setChosenCategory] = useState<string | null>(initial?.categoryId ?? null);
   /** Etiquetas puestas (true) o quitadas (false) a mano sobre las que ya tiene o ponen las reglas. */
   const [tagChanges, setTagChanges] = useState<Record<string, boolean>>({});
-  const [date, setDate] = useState(transaction?.date ?? defaultDate ?? todayISO());
+  const [date, setDate] = useState(initial?.date ?? defaultDate ?? todayISO());
   // Hora puesta a mano o ya guardada. Sin ella, a un movimiento nuevo de hoy se le propone la de ahora.
-  const [chosenTime, setChosenTime] = useState<string | null>(transaction ? (transaction.time ?? "") : null);
+  const [chosenTime, setChosenTime] = useState<string | null>(initial ? (initial.time ?? "") : null);
   const [openedAt] = useState(() => new Date());
-  const [merchant, setMerchant] = useState(transaction?.merchant ?? "");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(transaction?.paymentMethod ?? null);
+  const [merchant, setMerchant] = useState(initial?.merchant ?? "");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(initial?.paymentMethod ?? null);
   const [initialAccount] = useState(() =>
-    transaction
-      ? accounts.find((a) => a.id === transaction.accountId)
+    initial
+      ? accounts.find((a) => a.id === initial.accountId)
       : (accounts.find((a) => a.id === defaultAccountId) ?? defaultAccount(accounts)),
   );
   const [accountId, setAccountId] = useState<string | null>(initialAccount?.id ?? null);
-  const [currency, setCurrency] = useState(transaction?.currency ?? initialAccount?.currency ?? baseCurrency);
-  const [note, setNote] = useState(transaction?.note ?? "");
-  const [taxIncluded, setTaxIncluded] = useState(transaction?.taxCents != null);
-  const [taxCents, setTaxCents] = useState<number | null>(transaction?.taxCents ?? null);
+  const [currency, setCurrency] = useState(initial?.currency ?? initialAccount?.currency ?? baseCurrency);
+  const [note, setNote] = useState(initial?.note ?? "");
+  const [taxIncluded, setTaxIncluded] = useState(initial?.taxCents != null);
+  const [taxCents, setTaxCents] = useState<number | null>(initial?.taxCents ?? null);
   const [moreOpen, setMoreOpen] = useState(
-    Boolean(transaction && (transaction.note || transaction.taxCents != null || transaction.currency !== baseCurrency)),
+    Boolean(initial && (initial.note || initial.taxCents != null || initial.currency !== baseCurrency)),
   );
   const [errors, setErrors] = useState<Errors>({});
 
@@ -171,15 +177,15 @@ function TransactionFormSheetInner({
   // Las reglas solo proponen en lo nuevo y propio: al editar, manda lo que ya hay.
   const suggestion = useMemo(
     () =>
-      transaction || sharedAccountId
+      transaction || draft || sharedAccountId
         ? null
         : applyRules(rules, { kind, amountCents: amountCents ?? 0, currency, merchant, note, accountId, paymentMethod: isExpense ? paymentMethod : null }),
-    [transaction, sharedAccountId, rules, kind, amountCents, currency, merchant, note, accountId, isExpense, paymentMethod],
+    [transaction, draft, sharedAccountId, rules, kind, amountCents, currency, merchant, note, accountId, isExpense, paymentMethod],
   );
   const ruleCategory = kindCategories.find((c) => c.id === suggestion?.changes.categoryId)?.id ?? null;
   const categoryId = chosenCategory ?? ruleCategory;
   const categoryRule = chosenCategory === null && ruleCategory ? rules.find((r) => r.id === suggestion?.by.category) : undefined;
-  const baseTags = transaction?.tagIds ?? suggestion?.changes.tagIds ?? [];
+  const baseTags = initial?.tagIds ?? suggestion?.changes.tagIds ?? [];
   const tagIds = [...baseTags.filter((id) => tagChanges[id] !== false), ...Object.keys(tagChanges).filter((id) => tagChanges[id] && !baseTags.includes(id))];
 
   const time = chosenTime ?? currentTimeOn(date, openedAt) ?? "";
@@ -238,7 +244,7 @@ function TransactionFormSheetInner({
           : await createSharedTransaction(sharedAccountId, input)
         : transaction
           ? await updateTransaction(transaction.id, input)
-          : await createTransaction(input);
+          : await (draft?.save ?? createTransaction)(input);
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         if (result.fieldErrors && ("currency" in result.fieldErrors || "note" in result.fieldErrors || "taxCents" in result.fieldErrors)) {
@@ -355,7 +361,7 @@ function TransactionFormSheetInner({
                 setAmountCents(c);
                 clearError("amountCents");
               }}
-              data-autofocus={editing ? undefined : ""}
+              data-autofocus={initial ? undefined : ""}
               aria-invalid={errors.amountCents ? true : undefined}
               aria-describedby={errors.amountCents ? `${ids.amount}-error` : undefined}
               className={cn(isExpense ? "text-fg" : "[&_input]:text-success-fg")}

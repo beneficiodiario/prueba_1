@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "@/components/host/link";
 import { useReplaceUrl, useRouter } from "@/components/host/navigation";
-import { FileSpreadsheet, FileUp, FilterX, ListChecks, PiggyBank, Plus, ReceiptText, Search, Wallet, Wand2, X } from "lucide-react";
+import { FileSpreadsheet, FileUp, FilterX, ListChecks, PiggyBank, Plus, ReceiptText, Search, Smartphone, Wallet, Wand2, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import {
   Button,
@@ -43,6 +43,8 @@ import { useUrlParams } from "./use-url-params";
 export type InitialSheet = { mode: "new"; kind: TransactionKind } | { mode: "edit"; transaction: TransactionDTO } | null;
 
 export interface MovementsViewProps {
+  /** Aviso bajo la cabecera (pagos del móvil por confirmar). */
+  notice?: ReactNode;
   baseCurrency: string;
   categories: Category[];
   accounts: AccountOption[];
@@ -238,6 +240,7 @@ export function MovementsView(props: MovementsViewProps) {
     return (
       <>
         {header}
+        {props.notice}
         <Card padding="lg" radius="blob">
           <EmptyState
             icon={<Wallet />}
@@ -252,6 +255,10 @@ export function MovementsView(props: MovementsViewProps) {
                   <FileUp aria-hidden />
                   {t("Importar movimientos", "Import transactions")}
                 </Link>
+                <Link href={routes.phonePayments} className={buttonClasses({ variant: "ghost" })}>
+                  <Smartphone aria-hidden />
+                  {t("Pagos con el móvil", "Phone payments")}
+                </Link>
               </div>
             }
           />
@@ -264,6 +271,7 @@ export function MovementsView(props: MovementsViewProps) {
   return (
     <>
       {header}
+      {props.notice}
       <PeriodControl period={period} currentMonth={props.currentMonth} onPill={setPill} onMonth={setMonth} className="mb-5" />
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
@@ -414,7 +422,7 @@ export function MovementsView(props: MovementsViewProps) {
               {total > 0 && selectedTag ? ` · ${selectedTag.name}` : ""}
             </span>
             {isPending && <Spinner size="sm" label={t("Actualizando", "Updating")} />}
-            <div className="-my-2.5 -mr-2 ml-auto flex">
+            <div className="-my-2.5 -mr-2 ml-auto flex flex-wrap justify-end">
               {shown > 0 && !selection && (
                 <button
                   type="button"
@@ -441,6 +449,14 @@ export function MovementsView(props: MovementsViewProps) {
                   {t("Importar", "Import")}
                   <span className="max-sm:sr-only"> {t("movimientos", "transactions")}</span>
                 </span>
+              </Link>
+              <Link
+                href={routes.phonePayments}
+                aria-label={t("Pagos con el móvil", "Phone payments")}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-pill px-2 font-medium text-brand-fg transition-colors hover:bg-surface-sunken"
+              >
+                <Smartphone aria-hidden className="size-4" />
+                <span className="max-sm:hidden">{t("Pagos con el móvil", "Phone payments")}</span>
               </Link>
             </div>
           </div>

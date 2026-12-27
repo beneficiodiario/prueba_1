@@ -1,9 +1,9 @@
-import { Wand2 } from "lucide-react";
+import { Smartphone, Wand2 } from "lucide-react";
 import { IconTile, ListGroup, ListRow } from "@/components/ui";
 import { routes } from "@/lib/site";
 import { getI18n } from "@/server/i18n";
 
-/** Acceso a reglas y etiquetas desde Ajustes. */
+/** Acceso desde Ajustes a reglas y etiquetas y a los pagos con el móvil. */
 export async function RulesSettingsSection() {
   const { t } = await getI18n();
   return (
@@ -17,6 +17,13 @@ export async function RulesSettingsSection() {
           leading={<IconTile icon={<Wand2 />} size="sm" />}
           title={t("Reglas y etiquetas", "Rules and tags")}
           subtitle={t("Que cada movimiento se ordene solo", "Have each transaction sort itself")}
+          chevron
+        />
+        <ListRow
+          href={routes.phonePayments}
+          leading={<IconTile icon={<Smartphone />} size="sm" />}
+          title={t("Pagos con el móvil", "Phone payments")}
+          subtitle={t("Trae lo que pagas con Google Wallet o Apple Pay", "Bring in what you pay with Google Wallet or Apple Pay")}
           chevron
         />
       </ListGroup>

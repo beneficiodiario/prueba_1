@@ -126,6 +126,24 @@ export const sections: LegalSection[] = [
             </strong>
           </li>
         </UL>
+        <H3>Phone payments</H3>
+        <UL>
+          <li>
+            Only if you turn them on. On Android, the application reads Google Wallet&apos;s payment notifications, even when it
+            is closed. The permission Android asks you for covers all notifications, but the application discards those of any
+            other app without looking at their content. Only the amount with its currency, the merchant and the date leave your
+            phone: the text of the notification is neither stored nor sent.
+          </li>
+          <li>
+            On iPhone, whatever is sent by the shortcut you set up in the Shortcuts app: the amount and merchant of each
+            payment, or the amount and description you dictate. What you say to Siri is processed by Apple under its own terms.
+          </li>
+          <li>
+            For each connected phone: the name you give it, its time zone, when it was last used and its access code,
+            transformed with a hash function. That code can only be used to leave payments in your inbox,
+            where you review them.
+          </li>
+        </UL>
         <H3>Receipt photos</H3>
         <UL>
           <li>
@@ -342,6 +360,11 @@ export const sections: LegalSection[] = [
               "More accurate receipt reading with AI, by sending the photo to an AI provider. Optional, off by default and only available if the service has it enabled.",
               "Receipt photo (without metadata)",
               "Consent (art. 6(1)(a)), which you can withdraw at any time in Settings",
+            ],
+            [
+              "Collect the payments you make with your phone and suggest the expense to you. Optional and off by default. They are not used for advertising or shared.",
+              "Amount, currency, merchant and date of each payment; name, time zone and last use of each phone",
+              "Consent (art. 6(1)(a)), which you withdraw by removing the phone in “Phone payments”",
             ],
             [
               "Personalise your profile (name, photo and frames) and calculate your milestones.",
@@ -629,6 +652,11 @@ export const sections: LegalSection[] = [
             appear in one without having an account, you can ask that person to remove you or write to us at <LegalEmail />.
           </li>
           <li>
+            <strong>Phone payments</strong>: each payment, until you confirm or discard it and for {retention.phonePaymentDays}{" "}
+            more days, so it isn&apos;t repeated; it is removed the next time another one arrives or you open that screen. The
+            data of each phone, until you remove it.
+          </li>
+          <li>
             <strong>Notifications</strong>: the data of each device, until you turn them off on it, sign out or its browser stops
             accepting them. We do not store the notifications sent, only which ones you have already been sent.
           </li>
@@ -696,7 +724,7 @@ export const sections: LegalSection[] = [
             <strong>Not to be subject to automated decisions</strong> with legal or significant effects (we do not make any).
           </li>
           <li>
-            <strong>Withdraw your consent</strong> to AI reading or to notifications whenever you want, without affecting the lawfulness of prior
+            <strong>Withdraw your consent</strong> to AI reading, to phone payments or to notifications whenever you want, without affecting the lawfulness of prior
             processing.
           </li>
         </UL>
