@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetsMessage, chargesMessage, joinedMessage, movementMessage, reminderMessage, splitClaimMessage, summaryMessage, testMessage } from "./messages";
+import { budgetsMessage, chargesMessage, joinedMessage, movementMessage, reminderMessage, splitClaimMessage, testMessage } from "./messages";
 
 const TODAY = "2026-12-22";
 const TOMORROW = "2026-12-23";
@@ -28,9 +28,7 @@ describe("textos de los avisos", () => {
     });
   });
 
-  it("resumen, recordatorio y cuentas compartidas", () => {
-    expect(summaryMessage("2026-11", 1, "es")).toMatchObject({ title: "Tu resumen de noviembre está listo", url: "/app/movimientos?mes=2026-11" });
-    expect(summaryMessage("2026-11", 42, "en").body).toContain("42 transactions");
+  it("recordatorio y cuentas compartidas", () => {
     expect(reminderMessage("2026-12-10", "es").body).toContain("10 de diciembre");
     expect(joinedMessage("Luis", casa, "es").title).toBe("Luis se ha unido a «Casa»");
     expect(movementMessage("Ana", { kind: "income", merchant: null }, casa, "es")).toMatchObject({ title: "Ana ha apuntado un ingreso", body: "En «Casa»." });

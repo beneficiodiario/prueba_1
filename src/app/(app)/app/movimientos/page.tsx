@@ -58,6 +58,7 @@ export default async function MovementsPage({
     dayTotals,
     hasAny,
     latestDate,
+    reviewMonth,
   } = await loadMovementsPage(user.id, {
     today,
     period,
@@ -100,6 +101,7 @@ export default async function MovementsPage({
         limitCents: budgets.reduce((s, b) => s + b.limitCents, 0),
         overCount: budgets.filter((b) => b.ratio > 1).length,
       }}
+      reviewMonth={reviewMonth}
       transactions={transactions}
       dayTotals={dayTotals}
       total={total}

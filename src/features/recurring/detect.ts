@@ -24,7 +24,7 @@ export interface Suggestion {
   accountId: string | null;
 }
 
-interface Rhythm {
+export interface Rhythm {
   frequency: RecurringFrequency;
   /** Días entre una vez y la siguiente. */
   gap: [min: number, max: number];
@@ -33,7 +33,7 @@ interface Rhythm {
   minTimes: number;
 }
 
-const RHYTHMS: Rhythm[] = [
+export const RHYTHMS: readonly Rhythm[] = [
   { frequency: { unit: "week", every: 1 }, gap: [6, 8], drift: 0.1, minTimes: 4 },
   { frequency: { unit: "week", every: 2 }, gap: [13, 15], drift: 0.1, minTimes: 4 },
   { frequency: { unit: "month", every: 1 }, gap: [26, 35], drift: 0.4, minTimes: 3 },
@@ -47,7 +47,7 @@ const RHYTHMS: Rhythm[] = [
 /** Movimientos que se miran de cada comercio, los más recientes. */
 const SAMPLE = 6;
 /** Retraso con el que todavía se cree que va a llegar. */
-const GRACE_DAYS = 10;
+export const GRACE_DAYS = 10;
 const MAX_SUGGESTIONS = 5;
 
 const KIND_OF_CATEGORY: Partial<Record<string, RecurringKind>> = {

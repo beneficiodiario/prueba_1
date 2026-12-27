@@ -169,13 +169,13 @@ describe("presupuestos", () => {
   });
 });
 
-describe("resumen del mes", () => {
+describe("cierre del mes", () => {
   it("sale el día 1 con lo apuntado el mes anterior, y hasta el 3 si falló", async () => {
     await spend(100, "2026-11-10");
     await spend(100, "2026-11-20");
     await run("2026-12-02");
-    expect(titles()).toEqual(["Tu resumen de noviembre está listo"]);
-    expect(sent[0].message.url).toBe("/app/movimientos?mes=2026-11");
+    expect(titles()).toEqual(["Ya puedes repasar noviembre"]);
+    expect(sent[0].message.url).toBe("/app/cierre?mes=2026-11");
     await run("2026-12-03");
     expect(titles()).toEqual([]);
   });

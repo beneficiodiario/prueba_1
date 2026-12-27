@@ -74,20 +74,6 @@ export function budgetsMessage(over: string[], near: string[], lang: Lang): Push
   return { ...common, title: t("Revisa tus presupuestos", "Check your budgets"), body: parts.join(" ") };
 }
 
-export function summaryMessage(month: string, movements: number, lang: Lang): PushMessage {
-  const t = translator(lang);
-  const name = longDate(`${month}-01`, { month: "long" }, lang);
-  return {
-    title: t(`Tu resumen de ${name} está listo`, `Your ${name} summary is ready`),
-    body:
-      movements === 1
-        ? t("Apuntaste 1 movimiento. Mira cómo ha ido el mes.", "You added 1 transaction. See how the month went.")
-        : t(`Apuntaste ${movements} movimientos. Mira cómo ha ido el mes.`, `You added ${movements} transactions. See how the month went.`),
-    url: `${routes.transactions}?mes=${month}`,
-    tag: "summary",
-  };
-}
-
 export function reminderMessage(since: ISODate, lang: Lang): PushMessage {
   const t = translator(lang);
   const day = longDate(since, { day: "numeric", month: "long" }, lang);
