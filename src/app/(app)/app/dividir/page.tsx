@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { toAccountOption } from "@/features/accounts/calc";
 import { listAccounts } from "@/features/accounts/service";
 import { SplitsView } from "@/features/splits/components/splits-view";
-import { summarizeSplits } from "@/features/splits/calc";
+import { PAYER_NAME_MAX, summarizeSplits, toSplitView } from "@/features/splits/calc";
 import { listSplits } from "@/features/splits/service";
 import { createFxConverter, getUserCategories } from "@/features/transactions/queries";
 import { todayISO } from "@/lib/dates";
@@ -29,12 +29,14 @@ export default async function SplitsPage() {
   const totals = await summarizeSplits(splits, fx.convert);
   return (
     <SplitsView
-      splits={splits}
+      splits={splits.map((s) => toSplitView(s))}
       totals={{ ...totals, approximate: fx.approximate }}
       categories={categories.filter((c) => c.kind === "expense")}
       accounts={accounts.map(toAccountOption)}
       currency={settings.baseCurrency}
       today={todayISO()}
+      // Solo el nombre de pila: lo verá quien reciba el enlace, y quien quiera más lo escribe.
+      payerName={user.name.trim().split(/\s+/)[0].slice(0, PAYER_NAME_MAX)}
     />
   );
 }
