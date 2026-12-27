@@ -6,6 +6,7 @@ import { Logo } from "@/components/brand/logo";
 import { SignatureLine } from "@/components/legal/site-footer";
 import { FlowWave } from "@/components/charts";
 import { ReferralLink } from "@/components/marketing/referral-link";
+import { DeviceReset } from "@/features/device/components/device-reset";
 import { routes, site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
   const { t, lang } = await getI18n();
   return (
     <div className="relative grid min-h-dvh w-full overflow-x-clip bg-bg lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+      <DeviceReset />
       {/* Columna del formulario */}
       <div className="relative flex min-h-dvh flex-col px-4 pb-[calc(var(--safe-bottom)+12px)] pt-[calc(var(--safe-top)+16px)] sm:px-8 lg:px-12">
         {/* Ola sutil solo en móvil: el detalle de marca sin ocupar espacio. */}

@@ -15,7 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AcceptInvitePage({ params }: PageProps<"/app/unirse/[token]">) {
   const user = await requireUser();
-  const { t } = await getI18n();
+  const i18n = await getI18n();
+  const { t } = i18n;
   const { token } = await params;
   const preview = await previewInvite(token, user.id);
   const toAccounts = (
@@ -26,7 +27,7 @@ export default async function AcceptInvitePage({ params }: PageProps<"/app/unirs
   if (!preview) return <InviteGone t={t} action={toAccounts} />;
 
   return (
-    <InviteCard preview={preview} t={t}>
+    <InviteCard preview={preview} i18n={i18n}>
       {preview.isOwner ? (
         <>
           <p className="mb-2 rounded-field bg-surface-sunken px-4 py-3 text-sm text-fg-muted">

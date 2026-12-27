@@ -19,6 +19,8 @@ import {
 } from "@/features/transactions/queries";
 import { getDailyView } from "@/features/daily/server/service";
 import type { DailyView } from "@/features/daily/types";
+import type { GoalView } from "@/features/goals/calc";
+import { getNearestGoal } from "@/features/goals/service";
 import { historyDates, type HistoryPoint } from "./net-worth";
 
 export interface DashboardMovementBlocks {
@@ -31,6 +33,8 @@ export interface DashboardMovementBlocks {
   hasExpense: Promise<boolean>;
   budgets: Promise<BudgetWithProgress[]>;
   accounts: Promise<AccountsOverview>;
+  /** Objetivo de ahorro más cercano, o null si no hay ninguno en marcha. Es una lectura más. */
+  nearestGoal: () => Promise<GoalView | null>;
   /** La tarjeta «Tu día». `timeZone`: huso de quien mira. */
   daily: (timeZone: string) => Promise<DailyView>;
   /** Saldo total de las cuentas en el tiempo. `firstDates`: inicio de lo que no son cuentas (inversiones). */
@@ -64,6 +68,11 @@ export function startDashboardMovements(userId: string): (currency: string, toda
       hasExpense: withData((d) => d.transactions.some((tx) => tx.kind === "expense")),
       budgets: withData((d) => getBudgetsWithProgress(userId, monthKey(today), currency, d)),
       accounts,
+      nearestGoal: () =>
+        getNearestGoal(userId, async () => {
+          const [{ accounts: own, transfers }, { transactions }] = await Promise.all([accounts, loaded]);
+          return { accounts: own, transfers, transactions };
+        }),
       daily: (timeZone) =>
         withData(async (d) => {
           const { accounts: own, transfers } = await accounts;
@@ -73,7 +82,10 @@ export function startDashboardMovements(userId: string): (currency: string, toda
         withData((d) => {
           const ids = new Set(overview.accounts.map((a) => a.id));
           const linked = d.transactions.filter((tx) => tx.accountId && ids.has(tx.accountId));
-          const dates = historyDates([...firstDates, ...linked.map((tx) => tx.date), ...overview.transfers.map((x) => x.date)], today);
+          const dates = historyDates(
+            [...firstDates, ...linked.map((tx) => tx.date), ...overview.transfers.map((x) => x.date), ...overview.joined.map((j) => j.firstDate)],
+            today,
+          );
           return getAccountsHistory(overview, linked, currency, dates);
         }),
     };

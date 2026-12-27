@@ -48,6 +48,8 @@ export interface Transaction {
    * la persona titular. No es un id de usuario: cuando esa persona sale de la cuenta, no señala a nadie.
    */
   createdBy?: string | null;
+  /** Etiquetas (`Tag.id`) de la persona titular. Falta si no lleva ninguna. */
+  tagIds?: string[];
   createdAt: number;
   updatedAt: number;
 }

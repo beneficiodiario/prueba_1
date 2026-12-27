@@ -18,6 +18,8 @@ export interface TransactionDTO {
   accountId: string | null;
   /** Quién lo apuntó en una cuenta compartida (id de membresía); null = la persona titular. */
   createdBy: string | null;
+  /** Etiquetas de la persona titular. En una cuenta compartida, los demás la ven vacía. */
+  tagIds: string[];
 }
 
 export function toTransactionDTO(t: Transaction): TransactionDTO {
@@ -36,6 +38,7 @@ export function toTransactionDTO(t: Transaction): TransactionDTO {
     receiptId: t.receiptId,
     accountId: t.accountId ?? null,
     createdBy: t.createdBy ?? null,
+    tagIds: t.tagIds ?? [],
   };
 }
 

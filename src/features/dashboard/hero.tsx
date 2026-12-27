@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/host/link";
 import { ChevronRight } from "lucide-react";
 import { FlowWave } from "@/components/charts";
 import { useI18n } from "@/components/i18n/provider";
@@ -107,11 +107,15 @@ export function DashboardHero({
           <ul
             className={cn(
               "grid gap-2",
-              cells.length === 1 ? "grid-cols-1" : "grid-cols-2 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none",
+              cells.length === 1
+                ? "grid-cols-1"
+                : cells.length > 4
+                  ? "grid-cols-2 sm:grid-cols-3"
+                  : "grid-cols-2 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none",
             )}
           >
             {cells.map((cell, i) => (
-              <li key={cell.label} className={cn("min-w-0", cells.length === 3 && i === 2 && "max-sm:col-span-2")}>
+              <li key={cell.label} className={cn("min-w-0", cells.length % 2 === 1 && cells.length > 1 && i === cells.length - 1 && (cells.length > 4 ? "col-span-2" : "max-sm:col-span-2"))}>
                 <Link
                   href={cell.href}
                   className="group flex h-full flex-col gap-0.5 rounded-[18px] bg-[rgb(2_24_48/0.3)] px-3.5 py-3 ring-1 ring-inset ring-white/25 backdrop-blur-md transition-[background-color,transform] duration-200 hover:bg-[rgb(2_24_48/0.42)] active:scale-[0.97]"

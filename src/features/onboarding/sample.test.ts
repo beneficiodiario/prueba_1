@@ -27,6 +27,12 @@ describe("buildSample", () => {
     expect(s.investmentsCents).toBe(sum(s.positions.map((p) => p.valueCents)));
     expect(s.pnlCents).toBe(sum(s.positions.map((p) => p.pnlCents)));
     expect(s.walletsCents).toBe(sum(s.wallets.map((w) => w.valueCents)));
+    for (const p of s.properties) expect(p.equityCents).toBe(((p.valueCents - p.pendingCents) * p.ownershipPercent) / 100);
+    expect(s.accountsCents).toBe(sum(s.accounts.map((a) => a.partCents)));
+    expect(s.owedCents).toBe(sum(s.splits.map((split) => split.owedCents)));
+    expect(s.netWorthCents).toBe(
+      s.accountsCents + s.investmentsCents + s.walletsCents + s.wealth.propertiesCents - s.wealth.mortgagesCents - s.wealth.loansCents,
+    );
   });
 
   it("usa categorías que existen y enseña también una inversión en pérdidas", () => {
@@ -36,11 +42,19 @@ describe("buildSample", () => {
     expect(s.positions.some((p) => p.pnlCents < 0)).toBe(true);
   });
 
+  it("los objetivos enseñan uno conseguido y otros en marcha, con fecha estimada", () => {
+    const { goals } = buildSample("2026-12-22", "es");
+    expect(goals.map((g) => g.progress?.percent)).toEqual([60, 40, 100]);
+    expect(goals.map((g) => g.progress?.forecast.kind)).toEqual(["date", "date", "reached"]);
+    expect(goals.some((g) => g.celebrate)).toBe(false);
+  });
+
   it("en inglés no quedan textos en español y los importes son los mismos", () => {
     const es = buildSample("2026-12-22", "es");
     const en = buildSample("2026-12-22", "en");
     expect(en.transactions.map((tx) => tx.amountCents)).toEqual(es.transactions.map((tx) => tx.amountCents));
     en.transactions.forEach((tx, i) => expect(tx.merchant).not.toBe(es.transactions[i].merchant));
     expect(en.transactions.map((tx) => tx.merchant)).toContain("Weekly shop");
+    en.goals.forEach((goal, i) => expect(goal.name).not.toBe(es.goals[i].name));
   });
 });

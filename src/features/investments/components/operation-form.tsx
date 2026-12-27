@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Info, TrendingDown, TrendingUp } from "lucide-react";
 import { CurrencyOptions } from "@/components/currency-options";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Field, Input, Select, Skeleton, Switch, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -13,14 +14,17 @@ import type { ActionResult } from "@/lib/result";
 import type { AssetKind, OpSide } from "@/lib/db/schema/investments";
 import { addOperationAction, updateOperationAction } from "../actions";
 import type { OperationView, PricePreview } from "../types";
-import type { AssetSearchResult } from "@/server/market/types";
+import type { AssetSearchKind, AssetSearchResult } from "@/server/market/types";
 import { pricePreviewUrl, usePricePreview } from "./data";
+
+/** Resultado del buscador; un fondo se puede guardar como plan de pensiones. */
+export type PickedAsset = Omit<AssetSearchResult, "kind"> & { kind: AssetSearchKind | "pension" };
 
 export interface FormAsset {
   /** Activo ya guardado (aportación, venta, edición). */
   assetId?: string;
   /** Resultado de búsqueda (alta nueva). */
-  search?: AssetSearchResult;
+  search?: PickedAsset;
   provider: "coingecko" | "yahoo" | "manual";
   providerId: string;
   symbol: string;
@@ -68,6 +72,8 @@ export function OperationForm({
   onSubmittingChange?: (submitting: boolean) => void;
   onDone: (result: { assetId: string }) => void;
 }) {
+  const updateOperation = useAction(updateOperationAction);
+  const addOperation = useAction(addOperationAction);
   const { t, lang } = useI18n();
   const today = todayISO();
   const uid = useId();
@@ -125,13 +131,13 @@ export function OperationForm({
     };
     let res: ActionResult<{ assetId: string }>;
     if (editing) {
-      const r = await updateOperationAction(editing.id, {
+      const r = await updateOperation(editing.id, {
         ...common,
         amountCents: unitsMode && !amountCents ? undefined : common.amountCents,
       });
       res = r.ok ? { ok: true, data: { assetId: asset.assetId ?? "" } } : r;
     } else {
-      const r = await addOperationAction({
+      const r = await addOperation({
         ...(asset.assetId ? { assetId: asset.assetId } : { asset: asset.search }),
         side,
         ...common,

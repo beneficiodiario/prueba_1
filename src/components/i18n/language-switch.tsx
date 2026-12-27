@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
+import { useAction } from "@/components/host/host";
 import { SegmentedControl, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { Lang } from "@/lib/i18n";
@@ -9,6 +10,7 @@ import { useI18n } from "./provider";
 
 function useLanguageChange() {
   const { lang, t } = useI18n();
+  const setLanguage = useAction(setLanguageAction);
   const [pending, startTransition] = useTransition();
   const [shown, setShown] = useOptimistic(lang);
 
@@ -16,7 +18,7 @@ function useLanguageChange() {
     if (next === shown || pending) return;
     startTransition(async () => {
       setShown(next);
-      const result = await setLanguageAction({ lang: next }).catch(() => null);
+      const result = await setLanguage({ lang: next }).catch(() => null);
       if (!result?.ok) {
         toast.error(t("No hemos podido cambiar el idioma. Inténtalo de nuevo.", "We couldn't change the language. Please try again."));
       }

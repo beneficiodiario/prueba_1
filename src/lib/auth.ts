@@ -21,6 +21,8 @@ import {
   takeSendFailure,
   type SendFailure,
 } from "@/server/mailer";
+import { cutOffAssistants } from "@/features/assistants/purge";
+import { removeAllCaptureDevices } from "@/features/captures/devices";
 import { removeAllDevices } from "@/features/notifications/devices";
 import { purgeUserData, sweepUserData } from "@/server/purge";
 import { updateUserSettings } from "@/server/settings";
@@ -197,6 +199,25 @@ const mailFailureHook = createAuthMiddleware(async (ctx) => {
   });
 });
 
+/**
+ * Cambiar la contraseña cerrando las demás sesiones es lo que hace quien sospecha que otra persona ha entrado: los
+ * asistentes conectados, que seguirían leyendo la cuenta, tampoco se quedan. Aquí y no en la pantalla, para que no se
+ * pueda saltar. La contraseña ya está cambiada: si esto falla se anota y no se le dice que no ha funcionado.
+ */
+const passwordChangeHook = createAuthMiddleware(async (ctx) => {
+  // Solo hay sesión nueva si se ha cambiado de verdad y se han cerrado las demás.
+  const { newSession } = ctx.context;
+  if (ctx.path !== "/change-password" || !newSession) return;
+  await cutOffAssistants(newSession.user.id).catch((error: unknown) => {
+    console.error("[asistentes] no se pudieron desconectar:", error instanceof Error ? error.name : "error");
+  });
+});
+
+const afterHook = createAuthMiddleware(async (ctx) => {
+  await mailFailureHook(ctx);
+  await passwordChangeHook(ctx);
+});
+
 export const auth = betterAuth({
   appName: site.name,
   baseURL: process.env.BETTER_AUTH_URL?.trim() || vercelPreviewOrigin || site.url,
@@ -212,10 +233,18 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
-    // Restablecerla cierra todas las sesiones: esos dispositivos tampoco deben seguir recibiendo avisos.
+    // Restablecerla cierra todas las sesiones: esos dispositivos tampoco deben seguir recibiendo avisos, ni los
+    // asistentes conectados seguir leyendo la cuenta, ni los móviles seguir mandando pagos (puede haberlos conectado
+    // otra persona).
     // La contraseña ya está cambiada: si esto falla se anota, pero no se le dice a la persona que no ha funcionado.
-    onPasswordReset: ({ user }) =>
-      removeAllDevices(user.id).catch((error: unknown) => console.error("[avisos] no se pudieron quitar los dispositivos:", error instanceof Error ? error.name : "error")),
+    onPasswordReset: async ({ user }) => {
+      const failed = (what: string) => (error: unknown) => console.error(what, error instanceof Error ? error.name : "error");
+      await Promise.all([
+        removeAllDevices(user.id).catch(failed("[avisos] no se pudieron quitar los dispositivos:")),
+        cutOffAssistants(user.id).catch(failed("[asistentes] no se pudieron desconectar:")),
+        removeAllCaptureDevices(user.id).catch(failed("[pagos] no se pudieron quitar los móviles:")),
+      ]);
+    },
     sendResetPassword: async ({ user, url }, request) => {
       await sendMail(resetPasswordMail(user.email, user.name || "", url, langFromHeaders(request?.headers)));
     },
@@ -294,7 +323,7 @@ export const auth = betterAuth({
       "/email-otp/reset-password": { window: 60, max: 3 },
     },
   },
-  hooks: { before: mailLimitHook, after: mailFailureHook },
+  hooks: { before: mailLimitHook, after: afterHook },
   advanced: {
     cookiePrefix: AUTH_COOKIE_PREFIX,
     ipAddress: authIpAddressOptions,

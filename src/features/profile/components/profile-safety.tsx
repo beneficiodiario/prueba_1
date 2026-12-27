@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Ban, Flag } from "lucide-react";
+import { useAction } from "@/components/host/host";
+import { useRouter } from "@/components/host/navigation";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, ConfirmDialog, Field, FieldError, Select, Sheet, Textarea, toast } from "@/components/ui";
 import type { ActionResult } from "@/lib/result";
@@ -51,6 +52,7 @@ export interface ReportSheetProps {
 
 /** Formulario de denuncia. Llega por correo a quien lleva la aplicación. */
 export function ReportSheet({ open, onClose, target, signedIn }: ReportSheetProps) {
+  const sendReport = useAction(reportAction);
   const { t, lang } = useI18n();
   const formId = useId();
   const [reason, setReason] = useState<ReportReason | "">("");
@@ -79,7 +81,7 @@ export function ReportSheet({ open, onClose, target, signedIn }: ReportSheetProp
     }
     setErrors({});
     setSending(true);
-    const result = await attempt(reportAction({ target, reason, details }), t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again."));
+    const result = await attempt(sendReport({ target, reason, details }), t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again."));
     setSending(false);
     if (!result.ok) {
       setErrors({ ...result.fieldErrors, form: result.fieldErrors ? undefined : result.error });
@@ -177,6 +179,7 @@ export function ReportSheet({ open, onClose, target, signedIn }: ReportSheetProp
 }
 
 function BlockProfile({ handle }: { handle: string }) {
+  const blockProfile = useAction(blockProfileAction);
   const { t } = useI18n();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -184,7 +187,7 @@ function BlockProfile({ handle }: { handle: string }) {
 
   async function block() {
     setSaving(true);
-    const result = await attempt(blockProfileAction(handle), t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again."));
+    const result = await attempt(blockProfile(handle), t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again."));
     setSaving(false);
     if (!result.ok) {
       toast.error(result.error);
@@ -219,13 +222,14 @@ function BlockProfile({ handle }: { handle: string }) {
 
 /** Deshace un bloqueo: en el perfil bloqueado y en la lista de «Mi perfil». */
 export function UnblockButton({ blockKey, handle, size = "md" }: { blockKey: string; handle: string; size?: "sm" | "md" }) {
+  const unblockProfile = useAction(unblockProfileAction);
   const { t } = useI18n();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
 
   async function unblock() {
     setSaving(true);
-    const result = await attempt(unblockProfileAction(blockKey), t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again."));
+    const result = await attempt(unblockProfile(blockKey), t("No hemos podido conectar. Inténtalo de nuevo.", "We couldn’t connect. Try again."));
     setSaving(false);
     if (!result.ok) {
       toast.error(result.error);

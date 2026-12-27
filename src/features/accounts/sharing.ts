@@ -4,11 +4,12 @@ import { z } from "zod";
 import { assertCanShareAccount } from "@/features/plans/limits";
 import { blockedBetween } from "@/features/profile/server/blocks";
 import { deleteReceiptsForTransaction } from "@/features/receipts/server/service";
+import { ruleTagIds } from "@/features/rules/server/labels";
 import { mergeUserCategories } from "@/features/transactions/queries";
 import { toTransactionDTO, type TransactionDTO } from "@/features/transactions/types";
 import { isDefaultCategoryId, type Category } from "@/lib/categories";
 import { kv, newId, tables, withUserLock } from "@/lib/db";
-import type { AccountInvite, AccountMember, CustomCategory, MoneyAccount, MoneyTransfer, Transaction } from "@/lib/db/schema";
+import type { AccountInvite, AccountPermission, CustomCategory, MoneyAccount, MoneyTransfer, Transaction } from "@/lib/db/schema";
 import { todayISO } from "@/lib/dates";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
@@ -20,8 +21,12 @@ import {
   transactionInputSchema,
   updateTransaction,
 } from "@/server/transactions";
+import { accountGone, findAccess, listAccess, loadMembers, loadOwnerData, membersOf, partOf, writeShared, type OwnerData, type SharedAccess } from "./access";
 import { buildLedger, computeBalances, type AccountBalance, type LedgerItem } from "./calc";
-import { hashToken, inviteKey, revokeInviteOps, revokeMemberOps, type InvitePointer } from "./sharing-store";
+import { DEFAULT_PERMISSION, PERMISSIONS, canAdd, canChange, permissionOf } from "./permissions";
+import { FULL_SHARE, formatShare, sharesOf, takenBps } from "./shares";
+import { balanceView, type BalanceView } from "./sharing-balance";
+import { hashToken, inviteKey, leaveAccount, removeMemberOps, revokeInviteOps, shareOps, type InvitePointer } from "./sharing-store";
 
 /**
  * Cuentas compartidas: la única puerta por la que una persona lee o escribe en los datos de otra.
@@ -29,8 +34,11 @@ import { hashToken, inviteKey, revokeInviteOps, revokeMemberOps, type InvitePoin
  *  - Todo lo que hace quien se ha unido empieza en `findAccess`, que exige la membresía en los
  *    datos del titular, y se limita a ESA cuenta: un movimiento de otra cuenta del titular se
  *    trata como si no existiera.
- *  - Al escribir, el acceso se comprueba dentro del cerrojo del titular: quitar a alguien o borrar
- *    la cuenta usa el mismo, así que nadie escribe después de perder el acceso.
+ *  - Al escribir, el acceso y el permiso se comprueban dentro del cerrojo del titular: quitar a
+ *    alguien, cambiarle el permiso o borrar la cuenta usa el mismo, así que el cambio vale para la
+ *    siguiente escritura aunque la otra persona tenga la pantalla abierta de antes.
+ *  - Lo que es solo del titular (invitar, quitar, permisos y porcentajes) recibe su id de usuario y
+ *    busca en SUS tablas: con el id de una cuenta ajena no encuentra nada.
  *  - Nunca salen de aquí los nombres de las otras cuentas, las categorías propias que la cuenta no
  *    usa, los tickets ni los ids de usuario.
  */
@@ -61,7 +69,41 @@ const sharedInputSchema = transactionInputSchema.pick({
   taxCents: true,
 });
 
-const accountGone = () => new ApiError(404, tr("Ya no tienes acceso a esta cuenta.", "You no longer have access to this account."));
+const badShare = () => tr("Escribe un porcentaje entre 0,01 y 100.", "Enter a percentage between 0.01 and 100.");
+
+/** Condiciones que pone el titular. Los porcentajes llegan en centésimas de punto; null = sin porcentaje. */
+const termsSchema = z.object({
+  permission: z.enum(
+    PERMISSIONS.map((p) => p.id),
+    { error: () => tr("Elige un permiso.", "Choose a permission.") },
+  ),
+  shareBps: z.number({ error: badShare }).int({ error: badShare }).min(1, { error: badShare }).max(FULL_SHARE, { error: badShare }).nullable(),
+});
+
+export interface Terms {
+  permission: AccountPermission;
+  shareBps: number | null;
+}
+
+/** Condiciones guardadas en una persona o en una invitación. */
+const termsOf = (row: { permission?: AccountPermission; shareBps?: number | null }): Terms => ({
+  permission: permissionOf(row),
+  shareBps: row.shareBps ?? null,
+});
+
+/** Entre todas las personas no se pasa del 100 %. `others`: las demás, incluida la invitación pendiente. */
+function assertShareFits(shareBps: number | null, others: readonly { shareBps?: number | null }[]): void {
+  const free = FULL_SHARE - takenBps(others);
+  if (shareBps === null || shareBps <= free) return;
+  const [es, en] = [formatShare(free, "es-ES"), formatShare(free, "en-GB")];
+  const message =
+    free > 0
+      ? tr(`Entre todos pasáis del 100 %. Queda libre un ${es}.`, `That goes over 100% in total. You have ${en} left.`)
+      : tr("Ya está repartido el 100 %. Baja antes el de otra persona.", "100% is already shared out. Lower someone else's first.");
+  throw new ApiError(400, message, { shareBps: message });
+}
+
+const notAllowed = (es: string, en: string) => new ApiError(403, tr(es, en));
 const txGone = () => new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
 const inviteGone = () =>
   new ApiError(404, tr("Este enlace ya no vale. Pide uno nuevo a quien te invitó.", "This link is no longer valid. Ask the person who invited you for a new one."));
@@ -69,31 +111,37 @@ const inviteGone = () =>
 // ───────────────────────── Titular: invitar y gestionar ─────────────────────────
 
 export interface AccountSharing {
-  members: { id: string; name: string; createdAt: number }[];
-  /** Enlace pendiente de usar, si lo hay. */
-  inviteExpiresAt: number | null;
+  members: ({ id: string; name: string; createdAt: number } & Terms)[];
+  /** Enlace pendiente de usar, si lo hay, con lo que ofrece. */
+  invite: ({ expiresAt: number } & Terms) | null;
 }
 
 const isLive = (invite: AccountInvite) => invite.expiresAt > Date.now();
 
 /** Con quién está compartida cada cuenta de la persona (las que no, no aparecen). */
 export async function loadSharing(ownerId: string): Promise<Map<string, AccountSharing>> {
-  const [members, invites] = await Promise.all([tables.accountMembers.all(ownerId), tables.accountInvites.all(ownerId)]);
+  const [members, invites] = await Promise.all([loadMembers(ownerId), tables.accountInvites.all(ownerId)]);
   const out = new Map<string, AccountSharing>();
   const entry = (accountId: string) => {
-    const found = out.get(accountId) ?? { members: [], inviteExpiresAt: null };
+    const found = out.get(accountId) ?? { members: [], invite: null };
     out.set(accountId, found);
     return found;
   };
-  for (const { accountId, id, name, createdAt } of members.sort((a, b) => a.createdAt - b.createdAt)) {
-    entry(accountId).members.push({ id, name, createdAt });
+  for (const accountId of new Set(members.map((m) => m.accountId))) {
+    entry(accountId).members = membersOf(members, accountId).map((m) => ({ id: m.id, name: m.name, createdAt: m.createdAt, ...termsOf(m) }));
   }
-  for (const invite of invites.filter(isLive)) entry(invite.accountId).inviteExpiresAt = invite.expiresAt;
+  for (const invite of invites.filter(isLive)) entry(invite.accountId).invite = { expiresAt: invite.expiresAt, ...termsOf(invite) };
   return out;
 }
 
-/** Crea el enlace de una cuenta propia. Solo hay uno a la vez: el anterior deja de valer. */
-export async function createInvite(ownerId: string, ownerName: string, accountId: string): Promise<{ token: string; expiresAt: number }> {
+/** Crea el enlace de una cuenta propia con lo que ofrece. Solo hay uno a la vez: el anterior deja de valer. */
+export async function createInvite(
+  ownerId: string,
+  ownerName: string,
+  accountId: string,
+  termsInput: unknown = { permission: DEFAULT_PERMISSION, shareBps: null },
+): Promise<{ token: string; expiresAt: number }> {
+  const terms = parseOrThrow(termsSchema, termsInput);
   return withUserLock(ownerId, MOVEMENTS_LOCK_SCOPE, async () => {
     const [account, members, invites] = await Promise.all([
       tables.accounts.get(ownerId, accountId),
@@ -101,10 +149,12 @@ export async function createInvite(ownerId: string, ownerName: string, accountId
       tables.accountInvites.all(ownerId),
     ]);
     if (!account) throw new ApiError(404, tr("Esa cuenta ya no existe.", "That account no longer exists."));
-    if (members.filter((m) => m.accountId === accountId).length >= MAX_MEMBERS) {
+    const people = members.filter((m) => m.accountId === accountId);
+    if (people.length >= MAX_MEMBERS) {
       throw new ApiError(409, tr(`Puedes compartir una cuenta con ${MAX_MEMBERS} personas como mucho.`, `You can share an account with up to ${MAX_MEMBERS} people.`));
     }
     await assertCanShareAccount(ownerId, accountId, new Set([...members, ...invites.filter(isLive)].map((x) => x.accountId)));
+    assertShareFits(terms.shareBps, people);
     const token = randomBytes(24).toString("base64url");
     const now = Date.now();
     const invite: AccountInvite = {
@@ -113,6 +163,7 @@ export async function createInvite(ownerId: string, ownerName: string, accountId
       accountId,
       tokenHash: hashToken(token),
       ownerName: ownerName.trim().slice(0, 40),
+      ...terms,
       createdAt: now,
       expiresAt: now + INVITE_SECONDS * 1000,
     };
@@ -138,7 +189,27 @@ export async function removeMember(ownerId: string, memberId: string): Promise<v
   await withUserLock(ownerId, MOVEMENTS_LOCK_SCOPE, async () => {
     const member = await tables.accountMembers.get(ownerId, memberId);
     if (!member) throw new ApiError(404, tr("Esa persona ya no está en la cuenta.", "That person is no longer on the account."));
-    await kv.atomic(revokeMemberOps(member));
+    await kv.atomic(await removeMemberOps(member));
+  });
+}
+
+/** Cambia el permiso y el porcentaje de una persona. Vale desde ya, también para lo que tenga abierto. */
+export async function updateMember(ownerId: string, memberId: string, termsInput: unknown): Promise<void> {
+  const terms = parseOrThrow(termsSchema, termsInput);
+  await withUserLock(ownerId, MOVEMENTS_LOCK_SCOPE, async () => {
+    const [members, invites] = await Promise.all([tables.accountMembers.all(ownerId), tables.accountInvites.all(ownerId)]);
+    const member = members.find((m) => m.id === memberId);
+    if (!member) throw new ApiError(404, tr("Esa persona ya no está en la cuenta.", "That person is no longer on the account."));
+    const { accountId } = member;
+    const others = members.filter((m) => m.accountId === accountId && m.id !== memberId);
+    // La invitación pendiente ya ha ofrecido su parte: no se le puede quitar por debajo.
+    assertShareFits(terms.shareBps, [...others, ...invites.filter((i) => i.accountId === accountId && isLive(i))]);
+    const next = { ...member, ...terms };
+    const changed = terms.shareBps !== (member.shareBps ?? null);
+    await kv.atomic([
+      tables.accountMembers.putOp(ownerId, next),
+      ...(changed ? await shareOps(ownerId, accountId, membersOf([...others, next], accountId), todayISO()) : []),
+    ]);
   });
 }
 
@@ -158,7 +229,7 @@ async function findInvite(token: unknown): Promise<{ invite: AccountInvite; acco
 const findMembership = async (ownerId: string, accountId: string, userId: string) =>
   (await tables.accountMembers.all(ownerId)).find((m) => m.accountId === accountId && m.memberId === userId);
 
-export interface InvitePreview {
+export interface InvitePreview extends Terms {
   ownerName: string;
   account: Pick<MoneyAccount, "name" | "kind" | "color">;
   /** La ha abierto quien la creó. */
@@ -179,6 +250,7 @@ export async function previewInvite(token: unknown, userId: string | null): Prom
     account: { name: account.name, kind: account.kind, color: account.color },
     isOwner: invite.userId === userId,
     joinedId: membership?.id ?? null,
+    ...termsOf(invite),
   };
 }
 
@@ -199,39 +271,26 @@ export async function acceptInvite(userId: string, token: unknown, nameInput: un
     const found = await findInvite(token);
     if (!found) throw inviteGone();
     const { invite, account } = found;
-    const members = (await tables.accountMembers.all(ownerId)).filter((m) => m.accountId === account.id);
+    const members = membersOf(await tables.accountMembers.all(ownerId), account.id);
     const already = members.find((m) => m.memberId === userId);
     if (already) return already.id;
     if (members.length >= MAX_MEMBERS) throw new ApiError(409, tr("Esta cuenta ya no admite a más personas.", "This account can't take any more people."));
+    // El porcentaje quedó reservado al crear el enlace; si aun así no cabe, no se da de menos en silencio.
+    assertShareFits(invite.shareBps ?? null, members);
     const id = newId();
     const createdAt = Date.now();
+    const member = { id, userId: ownerId, accountId: account.id, memberId: userId, name, ...termsOf(invite), createdAt };
     await kv.atomic([
       ...revokeInviteOps(invite),
-      tables.accountMembers.putOp(ownerId, { id, userId: ownerId, accountId: account.id, memberId: userId, name, createdAt }),
+      tables.accountMembers.putOp(ownerId, member),
       tables.sharedWithMe.putOp(userId, { id, userId, ownerId, accountId: account.id, ownerName: invite.ownerName, createdAt }),
+      ...(member.shareBps ? await shareOps(ownerId, account.id, [...members, member], todayISO()) : []),
     ]);
     return id;
   });
 }
 
 // ───────────────────────── Persona invitada ─────────────────────────
-
-interface SharedAccess {
-  ownerId: string;
-  ownerName: string;
-  member: AccountMember;
-  account: MoneyAccount;
-}
-
-/** Acceso de `userId` a la cuenta compartida `shareId`, o null. Manda la fila del titular. */
-async function findAccess(userId: string, shareId: string): Promise<SharedAccess | null> {
-  const link = await tables.sharedWithMe.get(userId, shareId);
-  if (!link) return null;
-  const member = await tables.accountMembers.get(link.ownerId, link.id);
-  if (!member || member.memberId !== userId) return null;
-  const account = await tables.accounts.get(link.ownerId, member.accountId);
-  return account ? { ownerId: link.ownerId, ownerName: link.ownerName, member, account } : null;
-}
 
 export interface SharedAccountSummary extends AccountBalance {
   id: string;
@@ -240,35 +299,46 @@ export interface SharedAccountSummary extends AccountBalance {
   color: string;
   currency: string;
   ownerName: string;
+  permission: AccountPermission;
+  /** Su porcentaje; null si no tiene. */
+  shareBps: number | null;
+  /** Lo que le toca del saldo de hoy; null si no tiene porcentaje. */
+  partCents: number | null;
+  /** Suma esa parte en su total. */
+  inTotal: boolean;
 }
 
-const summaryOf = (
-  { member, account, ownerName }: SharedAccess,
-  transactions: readonly Transaction[],
-  transfers: readonly MoneyTransfer[],
-): SharedAccountSummary => ({
-  id: member.id,
-  name: account.name,
-  kind: account.kind,
-  color: account.color,
-  currency: account.currency,
-  ownerName,
-  ...(computeBalances([account], transactions, transfers, todayISO()).get(account.id) ?? { balanceCents: account.openingCents, upcomingCents: 0 }),
-});
+function summaryOf(
+  { member, account, ownerName, permission, inTotal }: SharedAccess,
+  { transactions, transfers, members }: OwnerData,
+): SharedAccountSummary {
+  const balance = computeBalances([account], transactions, transfers, todayISO()).get(account.id) ?? { balanceCents: account.openingCents, upcomingCents: 0 };
+  const shareBps = member.shareBps || null;
+  return {
+    id: member.id,
+    name: account.name,
+    kind: account.kind,
+    color: account.color,
+    currency: account.currency,
+    ownerName,
+    ...balance,
+    permission,
+    shareBps,
+    partCents: shareBps && partOf(balance.balanceCents, sharesOf(membersOf(members, account.id)), member.id),
+    inTotal: inTotal && shareBps !== null,
+  };
+}
 
 /** Cuentas ajenas a las que la persona se ha unido, con su saldo. Sin ninguna cuesta una orden. */
 export async function listSharedAccounts(userId: string): Promise<SharedAccountSummary[]> {
-  const links = await tables.sharedWithMe.all(userId);
-  if (links.length === 0) return [];
-  const access = (await Promise.all(links.map((link) => findAccess(userId, link.id)))).filter((a): a is SharedAccess => a !== null);
+  const access = await listAccess(userId);
   // Varias cuentas del mismo titular: sus movimientos se leen una sola vez.
   const owners = [...new Set(access.map((a) => a.ownerId))];
-  const data = new Map(
-    await Promise.all(owners.map(async (id) => [id, await Promise.all([loadTransactions(id), tables.transfers.all(id)])] as const)),
-  );
-  return access
-    .sort((a, b) => a.member.createdAt - b.member.createdAt)
-    .map((a) => summaryOf(a, ...(data.get(a.ownerId) ?? [[], []])));
+  const data = new Map(await Promise.all(owners.map(async (id) => [id, await loadOwnerData(id)] as const)));
+  return access.flatMap((a) => {
+    const owner = data.get(a.ownerId);
+    return owner ? [summaryOf(a, owner)] : [];
+  });
 }
 
 /** Predefinidas y, de las propias del titular, solo las que ya usa la cuenta: las demás son cosa suya. */
@@ -277,29 +347,32 @@ function visibleCategories(custom: readonly CustomCategory[], transactions: read
   return mergeUserCategories(custom.filter((c) => used.has(c.id)));
 }
 
-/** Movimiento tal y como lo ve quien se ha unido: sin ticket ni ids internos de la cuenta. */
-const toSharedDTO = (tx: Transaction): TransactionDTO => ({ ...toTransactionDTO(tx), receiptId: null, accountId: null });
+/** Movimiento tal y como lo ve quien se ha unido: sin ticket, sin ids internos de la cuenta y sin las etiquetas del titular. */
+const toSharedDTO = (tx: Transaction): TransactionDTO => ({ ...toTransactionDTO(tx), receiptId: null, accountId: null, tagIds: [] });
 
 export interface SharedAccountDetail {
   account: SharedAccountSummary;
   ledger: LedgerItem<TransactionDTO, Pick<MoneyTransfer, "id">>[];
   categories: Category[];
   /** Personas unidas, incluida quien mira (`account.id`). El titular va aparte (`account.ownerName`). */
-  members: { id: string; name: string }[];
+  members: { id: string; name: string; shareBps: number | null }[];
+  /** Quién ha pagado de más y de menos; null si la cuenta no se ha repartido nunca. */
+  balance: BalanceView | null;
 }
 
 export async function getSharedAccount(userId: string, shareId: string): Promise<SharedAccountDetail | null> {
   const access = await findAccess(userId, shareId);
   if (!access) return null;
   const { ownerId, account } = access;
-  const [transactions, transfers, custom, members] = await Promise.all([
-    loadTransactions(ownerId),
-    tables.transfers.all(ownerId),
+  const [data, custom, split] = await Promise.all([
+    loadOwnerData(ownerId),
     tables.categories.all(ownerId),
-    tables.accountMembers.all(ownerId),
+    tables.accountSplits.get(ownerId, account.id),
   ]);
+  const { transactions, transfers } = data;
+  const members = membersOf(data.members, account.id);
   return {
-    account: summaryOf(access, transactions, transfers),
+    account: summaryOf(access, data),
     ledger: buildLedger(account, transactions, transfers).map((item) =>
       item.type === "transaction"
         ? { ...item, transaction: toSharedDTO(item.transaction) }
@@ -307,22 +380,9 @@ export async function getSharedAccount(userId: string, shareId: string): Promise
           { ...item, transfer: { id: item.transfer.id } },
     ),
     categories: visibleCategories(custom, transactions, account.id),
-    members: members
-      .filter((m) => m.accountId === account.id)
-      .sort((a, b) => a.createdAt - b.createdAt)
-      .map(({ id, name }) => ({ id, name })),
+    members: members.map(({ id, name, shareBps }) => ({ id, name, shareBps: shareBps ?? null })),
+    balance: balanceView(split, transactions, members, access),
   };
-}
-
-/** Escribe en la cuenta con el cerrojo del titular, que es donde se comprueba el acceso. */
-async function writeShared<T>(userId: string, shareId: string, fn: (access: SharedAccess) => Promise<T>): Promise<T> {
-  const link = await tables.sharedWithMe.get(userId, shareId);
-  if (!link) throw accountGone();
-  return withUserLock(link.ownerId, MOVEMENTS_LOCK_SCOPE, async () => {
-    const access = await findAccess(userId, shareId);
-    if (!access) throw accountGone();
-    return fn(access);
-  });
 }
 
 type SharedInput = z.output<typeof sharedInputSchema>;
@@ -337,25 +397,36 @@ async function assertVisibleCategory({ ownerId, account }: SharedAccess, { categ
   throw new ApiError(400, message, { categoryId: message });
 }
 
-/** El movimiento, solo si es de esta cuenta. Cualquier otro del titular no existe para quien pregunta. */
-async function assertInAccount({ ownerId, account }: SharedAccess, id: string): Promise<void> {
+/**
+ * El movimiento, solo si es de esta cuenta y su permiso le deja cambiarlo. Cualquier otro del titular no
+ * existe para quien pregunta: el permiso se mira después, para no decir cuáles hay.
+ */
+async function assertCanChange({ ownerId, account, member, permission }: SharedAccess, id: string): Promise<void> {
   const tx = await tables.transactions.get(ownerId, id);
   if (!tx || tx.accountId !== account.id) throw txGone();
+  if (canChange(permission, member.id, tx.createdBy)) return;
+  throw canAdd(permission)
+    ? notAllowed("Solo puedes cambiar lo que has apuntado tú.", "You can only change what you added yourself.")
+    : notAllowed("En esta cuenta solo puedes ver.", "You can only view this account.");
 }
 
 export async function createSharedTransaction(userId: string, shareId: string, input: unknown): Promise<TransactionDTO> {
   const data = parseOrThrow(sharedInputSchema, input);
   return writeShared(userId, shareId, async (access) => {
-    const { ownerId, account, member } = access;
+    const { ownerId, account, member, permission } = access;
+    if (!canAdd(permission)) throw notAllowed("En esta cuenta solo puedes ver.", "You can only view this account.");
     await assertVisibleCategory(access, data);
-    return toSharedDTO(await createTransaction(ownerId, { ...data, currency: account.currency, accountId: account.id }, { createdBy: member.id }));
+    const draft = { ...data, currency: account.currency, accountId: account.id };
+    // Las reglas del titular solo le ponen sus etiquetas: categoría y comercio son los que ha escrito quien lo apunta.
+    const tagIds = await ruleTagIds(ownerId, draft);
+    return toSharedDTO(await createTransaction(ownerId, { ...draft, tagIds }, { createdBy: member.id }));
   });
 }
 
 export async function updateSharedTransaction(userId: string, shareId: string, id: string, input: unknown): Promise<TransactionDTO> {
   const data = parseOrThrow(sharedInputSchema, input);
   return writeShared(userId, shareId, async (access) => {
-    await assertInAccount(access, id);
+    await assertCanChange(access, id);
     await assertVisibleCategory(access, data);
     return toSharedDTO(await updateTransaction(access.ownerId, id, data));
   });
@@ -363,7 +434,7 @@ export async function updateSharedTransaction(userId: string, shareId: string, i
 
 export async function deleteSharedTransaction(userId: string, shareId: string, id: string): Promise<void> {
   const ownerId = await writeShared(userId, shareId, async (access) => {
-    await assertInAccount(access, id);
+    await assertCanChange(access, id);
     await deleteTransaction(access.ownerId, id);
     return access.ownerId;
   });
@@ -393,9 +464,19 @@ export async function peopleInAccount(userId: string, id: string): Promise<Accou
   return { accountName: account.name, ownerId, members: members.map((m) => ({ name: m.name, userId: m.memberId })) };
 }
 
-/** Sale de la cuenta. Funciona también si el titular ya la borró y solo quedaba el puntero. */
+/** Sale de la cuenta. Con el cerrojo del titular: su porcentaje deja de contar en el reparto. */
 export async function leaveSharedAccount(userId: string, shareId: string): Promise<void> {
   const link = await tables.sharedWithMe.get(userId, shareId);
   if (!link) throw accountGone();
-  await kv.atomic([tables.accountMembers.deleteOp(link.ownerId, link.id), tables.sharedWithMe.deleteOp(userId, link.id)]);
+  await withUserLock(link.ownerId, MOVEMENTS_LOCK_SCOPE, () => leaveAccount(link));
+}
+
+/** Suma, o deja de sumar, su parte de una cuenta ajena en su total. Solo cambia algo suyo. */
+export async function setInTotal(userId: string, shareId: string, inTotal: boolean): Promise<void> {
+  const access = await findAccess(userId, shareId);
+  if (!access) throw accountGone();
+  if (inTotal && !access.member.shareBps) {
+    throw new ApiError(409, tr("No tienes un porcentaje en esta cuenta: no hay nada que sumar.", "You don't have a percentage of this account, so there's nothing to add."));
+  }
+  if (!(await tables.sharedWithMe.update(userId, shareId, { inTotal }))) throw accountGone();
 }

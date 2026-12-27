@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { createRuleEngine } from "@/features/rules/apply";
 import { buildTransactionsCsv } from "@/features/settings/export";
 import { mergeCategories } from "@/lib/categories";
-import type { MoneyTransfer, Transaction } from "@/lib/db/schema";
-import { decodeCsv, fileProblem, parseCsv } from "./csv";
-import { isDirectionUnclear, readCsv, type ReadCsv } from "./detect";
+import type { MoneyTransfer, Transaction, TransactionRule } from "@/lib/db/schema";
+import { decodeCsv, parseCsv } from "./csv";
+import { isDirectionUnclear, readCsv, type ReadTable } from "./detect";
 import { MAX_COLUMNS, MAX_FILE_ROWS } from "./limits";
-import { categoryHistory, categorySuggester, existingEntries, findRepeated, merchantKey, withSuggestions } from "./match";
+import { categoryHistory, categorySuggester, existingEntries, findRepeated, labelRows, merchantKey, withSuggestions } from "./match";
 import { balanceEffect, buildRows, coverageOf, fileAccounts, netUntil, totalsByCurrency } from "./rows";
 import { currencyOfAmount, parseCurrency, parseDate, parseSignedCents } from "./values";
 
@@ -13,7 +14,7 @@ import { currencyOfAmount, parseCurrency, parseDate, parseSignedCents } from "./
 
 const categories = mergeCategories();
 
-function read(text: string): ReadCsv {
+function read(text: string): ReadTable {
   const result = readCsv(text);
   if (!result) throw new Error("No se ha reconocido el CSV.");
   return result;
@@ -58,17 +59,6 @@ describe("archivo", () => {
       encoding: "utf-16",
     });
     expect(decodeCsv(windows1252(text))).toEqual({ text, encoding: "windows-1252" });
-  });
-
-  it("rechaza lo que no es un CSV aunque se llame así", () => {
-    const bytes = (text: string) => new TextEncoder().encode(text);
-    expect(fileProblem(bytes(""))).toBe("empty");
-    expect(fileProblem(bytes("%PDF-1.7"))).toBe("pdf");
-    expect(fileProblem(Uint8Array.from([0x50, 0x4b, 0x03, 0x04, 0]))).toBe("spreadsheet");
-    expect(fileProblem(Uint8Array.from([0xd0, 0xcf, 0x11, 0xe0, 0]))).toBe("spreadsheet");
-    expect(fileProblem(bytes("\n<html><table>"))).toBe("spreadsheet");
-    expect(fileProblem(new Uint8Array(5 * 1024 * 1024 + 1))).toBe("too-big");
-    expect(fileProblem(bytes("Fecha;Importe"))).toBeNull();
   });
 
   it("respeta comillas, separadores y saltos de línea dentro de una celda, y cuenta bien las líneas", () => {
@@ -208,7 +198,7 @@ describe("formatos de banco inventados", () => {
       ["Fecha;Concepto;Cargo;Abono", "01/12/2026;Bien;1,00;", "32/12/2026;Fecha rara;1,00;", "02/12/2026;Sin importe;;", "03/12/2026;Doble;1,00;2,00", "04/12/2026;Cero;0,00;0,00", "05/12/2026;Letras;uno;", "Total;;5,00;2,00"].join("\n"),
     );
     expect(rows.map((r) => r.merchant)).toEqual(["Bien"]);
-    expect(issues.map((i) => [i.line, i.problem])).toEqual([[3, "date"], [4, "amount"], [5, "both"], [6, "zero"], [7, "amount"], [8, "date"]]);
+    expect(issues.map((i) => [i.line, i.problem])).toEqual([[3, "date"], [4, "amount"], [5, "both"], [6, "zero"], [7, "amount"], [8, "total"]]);
   });
 
   it("una fila con más celdas que la cabecera es un error: sin comillas, «-4,50» se leería como -4", () => {
@@ -343,6 +333,35 @@ describe("CSV exportado por Velora", () => {
     );
   });
 
+  it("trae las etiquetas que ya existen, aunque lleven comas, y dice cuáles faltan", () => {
+    const tags = ["+Casa, jardín", "Casa", "Viaje"].map((name, i) => ({ id: `t${i}`, name, color: "#00b4d8" }));
+    const tagged = [
+      tx({ id: "a", amountCents: 100, date: "2026-12-03", tagIds: ["t0", "t2"] }),
+      tx({ id: "b", amountCents: 200, date: "2026-12-02", tagIds: ["t1"] }),
+      tx({ id: "c", amountCents: 300, date: "2026-12-01" }),
+    ];
+    const { table, format } = read(decodeCsv(new TextEncoder().encode(buildTransactionsCsv(tagged, [], [], "es", tags))).text);
+    const same = buildRows(table, format, { currency: "EUR", categories, tags });
+    expect(same.rows.map((r) => r.tagIds)).toEqual([["t0", "t2"], ["t1"], []]);
+    expect(same.missingTags).toEqual([]);
+
+    const other = buildRows(table, format, { currency: "EUR", categories, tags: [{ id: "x", name: "VIAJE", color: "#00b4d8" }] });
+    expect(other.rows.map((r) => r.tagIds)).toEqual([["x"], [], []]);
+    expect(other.missingTags).toEqual(["+Casa", "jardín", "Casa"]);
+  });
+
+  it("las etiquetas de las reglas se suman a las del archivo", () => {
+    const { table, format } = read("Fecha;Concepto;Importe;Etiquetas\n01/12/2026;Bar;-1,50;Viaje");
+    const { rows } = buildRows(table, format, { currency: "EUR", categories, tags: [{ id: "t2", name: "Viaje", color: "#00b4d8" }] });
+    const rule: TransactionRule = {
+      id: "r", userId: "u", name: "Bares", enabled: true, position: 0, match: "all", createdAt: 1, updatedAt: 1,
+      conditions: [{ field: "merchant", operator: "contains", value: "bar" }],
+      actions: { categoryId: null, categoryKind: null, merchant: null, tagIds: ["ocio"] },
+    };
+    expect(withSuggestions(rows, () => null, labelRows(rows, createRuleEngine([rule]), null))[0].tagIds).toEqual(["t2", "ocio"]);
+    expect(withSuggestions(rows, () => null)[0].tagIds).toEqual(["t2"]);
+  });
+
   it("la hora solo sale de una columna propia: la que va pegada a la fecha puede ser la del apunte del banco", () => {
     const own = movements("Fecha;Hora;Concepto;Importe\n01/12/2026;9:05:33;Bar;-1,50\n02/12/2026;;Bar;-1,50\n03/12/2026;ayer;Bar;-1,50");
     expect(own.rows.map((r) => r.time)).toEqual(["09:05", null, null]);
@@ -401,6 +420,46 @@ describe("grupos de categoría", () => {
   });
 });
 
+describe("reglas de la persona", () => {
+  const rule = (over: Partial<TransactionRule>): TransactionRule => ({
+    id: "r1", userId: "u1", name: "", enabled: true, position: 0, match: "all", conditions: [{ field: "merchant", operator: "contains", value: "libreria" }],
+    actions: { categoryId: "ocio", categoryKind: "expense", tagIds: ["t1"], merchant: "Librería inventada" }, createdAt: 1, updatedAt: 1, ...over,
+  });
+  const text = "Fecha;Concepto;Importe\n03/12/2026;COMPRA TARJ. 1234 LIBRERIA INV. VALENCIA;-20,00\n03/12/2026;Panadería;-2,00";
+
+  it("ponen categoría, etiquetas y nombre limpio, y mandan sobre el historial", () => {
+    const { rows } = movements(text);
+    const suggest = () => "supermercado";
+    const [book, bread] = withSuggestions(rows, suggest, labelRows(rows, createRuleEngine([rule({})]), null));
+    expect(book).toMatchObject({ merchant: "Librería inventada", tagIds: ["t1"], suggestion: "ocio", suggestedBy: "rule", group: "expense:libreria inventada" });
+    expect(bread).toMatchObject({ merchant: "Panadería", tagIds: [], suggestion: "supermercado", suggestedBy: "history" });
+  });
+
+  it("sin categoría en la regla, el historial vale con el nombre del banco y con el limpio", () => {
+    const { rows } = movements(text);
+    const labels = labelRows(rows, createRuleEngine([rule({ actions: { categoryId: null, categoryKind: null, tagIds: [], merchant: "Librería inventada" } })]), null);
+    for (const key of ["libreria inventada", "libreria inv valencia"]) {
+      const suggest = categorySuggester([{ key, kind: "expense", categoryId: "ocio" }]);
+      expect(withSuggestions(rows, suggest, labels)[0]).toMatchObject({ suggestion: "ocio", suggestedBy: "history" });
+    }
+  });
+
+  it("no pisan la categoría que trae el archivo y miran la cuenta elegida", () => {
+    const { rows } = movements("Fecha;Concepto;Importe;Categoría\n03/12/2026;Libreria;-20,00;Supermercado");
+    const label = createRuleEngine([rule({ conditions: [{ field: "account", value: "a" }] })]);
+    expect(labelRows(rows, label, "a").get(0)).toEqual({ merchant: "Librería inventada", tagIds: ["t1"] });
+    expect(labelRows(rows, label, "b").size).toBe(0);
+  });
+
+  it("lo que se guardó con el nombre limpio se reconoce al reimportar, aunque el banco mueva la fecha", () => {
+    const { rows } = movements("Fecha;Concepto;Importe\n03/12/2026;AMZN MKTP ES*1A2B3C;-20,00");
+    const existing = existingEntries([tx({ amountCents: 2000, merchant: "Amazon" })], []);
+    const labels = labelRows(rows, createRuleEngine([rule({ conditions: [{ field: "merchant", operator: "startsWith", value: "amzn" }], actions: { categoryId: null, categoryKind: null, tagIds: [], merchant: "Amazon" } })]), null);
+    expect(findRepeated(rows, existing, null).size).toBe(0);
+    expect([...findRepeated(rows, existing, null, labels)]).toEqual([[0, "2026-12-01"]]);
+  });
+});
+
 describe("posibles repetidos", () => {
   const file = (lines: string[]) => movements(["Fecha;Concepto;Importe;Saldo", ...lines].join("\n")).rows;
 
@@ -418,6 +477,13 @@ describe("posibles repetidos", () => {
     const rows = file(["03/12/2026;COMPRA EN LIBRERIA INVENTADA;-20,00;1,00", "03/12/2026;Otra cosa;-7,00;1,00"]);
     const existing = existingEntries([tx({ amountCents: 2000, merchant: "Librería inventada" }), tx({ amountCents: 700, merchant: "Pan" })], []);
     expect([...findRepeated(rows, existing, null)]).toEqual([[0, "2026-12-01"]]);
+  });
+
+  it("un recurrente ya apuntado se reconoce en una fecha cercana aunque el banco lo llame de otra forma", () => {
+    const rows = file(["03/12/2026;TRANSFERENCIA A PROPIETARIO;-700,00;1,00"]);
+    const rent = (id: string) => existingEntries([tx({ id, amountCents: 70_000, merchant: "Alquiler" })], []);
+    expect([...findRepeated(rows, rent("rec-alquiler-2026-12-01"), null)]).toEqual([[0, "2026-12-01"]]);
+    expect(findRepeated(rows, rent("a-mano"), null).size).toBe(0);
   });
 
   it("ignora lo apuntado en otra cuenta y reconoce los traspasos de la elegida", () => {

@@ -157,6 +157,8 @@ interface Spec<T> {
    * (dato caducado para cuando el proveedor cae) cada pocos minutos.
    */
   persistEveryMs?: number;
+  /** No se guarda (ver `SeriesRequest`). */
+  oneOff?: boolean;
 }
 
 /** Cada cuánto se renueva en Redis el respaldo de una cotización. */
@@ -195,7 +197,7 @@ async function settle<T>(
       const entry = { ...s.encode(value), fetchedAt: now };
       const stored = hits.get(s.cacheKey);
       if (s.persistEveryMs !== undefined && stored && now - stored.fetchedAt < s.persistEveryMs) rememberCacheEntry(s.cacheKey, entry);
-      else writes.push({ key: s.cacheKey, entry, ttlMs: s.ttlMs });
+      else if (!s.oneOff) writes.push({ key: s.cacheKey, entry, ttlMs: s.ttlMs });
       out.set(s.cacheKey, { value, fetchedAt: now, stale: false });
     } else {
       out.set(s.cacheKey, staleFrom(hits.get(s.cacheKey) ?? null, s.decode));
@@ -303,6 +305,7 @@ export async function getMarketData(req: MarketDataRequest): Promise<MarketData>
     ttlMs: s.range === "5Y" || s.range === "MAX" || s.range === "DAILY" ? TTL.seriesLong : TTL.series,
     decode: decodeSeries,
     encode: encodeSeries,
+    oneOff: s.oneOff,
   }));
 
   // Una sola lectura para todo.

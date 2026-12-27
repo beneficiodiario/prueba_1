@@ -46,6 +46,18 @@ export function chargesMessage(charges: { name: string; date: ISODate }[], today
   return { title, body, url: routes.recurring, tag: "recurring" };
 }
 
+/** Recurrentes que hoy piden confirmación: tocarlo lleva a la agenda, donde se confirman o se saltan. */
+export function confirmMessage(names: string[], lang: Lang): PushMessage {
+  const t = translator(lang);
+  const n = names.length;
+  return {
+    title: n === 1 ? t(`Confirma ${names[0]}`, `Confirm ${names[0]}`) : t(`Tienes ${n} recurrentes por confirmar`, `You have ${n} recurring items to confirm`),
+    body: n === 1 ? t("Apúntalo cuando esté hecho o sáltatelo esta vez.", "Record it once it’s done, or skip it this time.") : list(names, lang),
+    url: routes.agenda,
+    tag: "recurring-confirm",
+  };
+}
+
 export function budgetsMessage(over: string[], near: string[], lang: Lang): PushMessage {
   const t = translator(lang);
   const common = { url: BUDGETS_PATH, tag: "budgets" };
@@ -60,20 +72,6 @@ export function budgetsMessage(over: string[], near: string[], lang: Lang): Push
     ...(near.length > 0 ? [t(`Te queda poco en ${list(near, lang)}.`, `Almost used up: ${list(near, lang)}.`)] : []),
   ];
   return { ...common, title: t("Revisa tus presupuestos", "Check your budgets"), body: parts.join(" ") };
-}
-
-export function summaryMessage(month: string, movements: number, lang: Lang): PushMessage {
-  const t = translator(lang);
-  const name = longDate(`${month}-01`, { month: "long" }, lang);
-  return {
-    title: t(`Tu resumen de ${name} está listo`, `Your ${name} summary is ready`),
-    body:
-      movements === 1
-        ? t("Apuntaste 1 movimiento. Mira cómo ha ido el mes.", "You added 1 transaction. See how the month went.")
-        : t(`Apuntaste ${movements} movimientos. Mira cómo ha ido el mes.`, `You added ${movements} transactions. See how the month went.`),
-    url: `${routes.transactions}?mes=${month}`,
-    tag: "summary",
-  };
 }
 
 export function reminderMessage(since: ISODate, lang: Lang): PushMessage {
@@ -116,6 +114,17 @@ export function movementMessage(who: string, movement: { kind: TransactionKind; 
     body: movement.merchant ? t(`${movement.merchant}, en «${account.name}».`, `${movement.merchant}, in “${account.name}”.`) : t(`En «${account.name}».`, `In “${account.name}”.`),
     url: account.url,
     tag: `shared:${account.url}`,
+  };
+}
+
+/** Alguien ha avisado desde el enlace de un gasto dividido. Una etiqueta por persona: que una no tape a otra. */
+export function splitClaimMessage(who: string, title: string, tag: string, lang: Lang): PushMessage {
+  const t = translator(lang);
+  return {
+    title: t(`${who} dice que ya ha pagado`, `${who} says they’ve paid`),
+    body: t(`Su parte de «${title}». Confírmalo cuando te llegue.`, `Their share of “${title}”. Confirm it once you’ve received it.`),
+    url: routes.splits,
+    tag,
   };
 }
 

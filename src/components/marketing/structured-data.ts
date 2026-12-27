@@ -1,5 +1,8 @@
 import { LOCALES, type Lang } from "@/lib/i18n";
-import { legal, ownerDescriptionFor, site, siteText, social } from "@/lib/site";
+import { legal, ownerDescriptionFor, routes, site, siteText, social } from "@/lib/site";
+import { articleAuthors } from "./article-authors";
+import type { Article } from "./article-types";
+import type { CalculatorPage } from "./calculators";
 import type { FaqItem } from "./content";
 import type { Guide } from "./guides";
 
@@ -46,25 +49,25 @@ export function organizationJsonLd(lang: Lang = "es") {
 const FEATURES_ES = [
   "Acceso con un código enviado por correo, sin contraseña obligatoria",
   "Registro de gastos e ingresos",
-  "Importación de movimientos desde un CSV del banco",
+  "Importación de movimientos desde un Excel, CSV o PDF del banco",
   "Lectura de tickets por foto en el propio dispositivo",
   "Presupuestos y categorías",
   "Valor actual de criptomonedas, acciones y ETF",
   "Consulta de wallets en modo solo lectura",
   "Reparto de gastos entre varias personas",
-  "Exportación de datos en JSON y CSV",
+  "Exportación de datos en Excel, CSV y JSON",
 ];
 
 const FEATURES_EN = [
   "Sign in with a code sent by email, no password required",
   "Expense and income tracking",
-  "Transaction import from a bank CSV",
+  "Transaction import from a bank Excel, CSV or PDF file",
   "Receipt reading from a photo, on the device itself",
   "Budgets and categories",
   "Current value of cryptocurrencies, shares and ETFs",
   "Read-only wallet balances",
   "Bill splitting between several people",
-  "Data export as JSON and CSV",
+  "Data export as Excel, CSV and JSON",
 ];
 
 export function softwareApplicationJsonLd(lang: Lang = "es") {
@@ -104,6 +107,88 @@ export function guideJsonLd(guide: Guide, lang: Lang = "es") {
     isPartOf: { "@id": siteId },
     about: { "@id": appId },
     publisher: { "@id": publisherId },
+  };
+}
+
+/** Calculadora pública: la página, con sus fuentes, y la herramienta que contiene, que es gratis. */
+export function calculatorJsonLd(page: CalculatorPage, lang: Lang = "es") {
+  const url = `${site.url}${page.path}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": url,
+      url,
+      name: page.title,
+      description: page.description,
+      inLanguage: LOCALES[lang],
+      dateModified: page.updated,
+      isPartOf: { "@id": siteId },
+      mainEntity: { "@id": `${url}#calculator` },
+      citation: page.sources.map((source) => ({ "@type": "CreativeWork", name: source.label, url: source.url })),
+      publisher: { "@id": publisherId },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "@id": `${url}#calculator`,
+      name: page.label,
+      url,
+      description: page.summary,
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      browserRequirements: "JavaScript",
+      inLanguage: LOCALES[lang],
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+      publisher: { "@id": publisherId },
+    },
+  ];
+}
+
+/** Página informativa firmada, con las fuentes que cita. */
+export function articleJsonLd(page: Article, lang: Lang = "es") {
+  const url = `${site.url}${page.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    url,
+    mainEntityOfPage: url,
+    headline: page.heading,
+    description: page.description,
+    image: `${site.url}/opengraph-image`,
+    inLanguage: LOCALES[lang],
+    dateModified: page.updated,
+    author: articleAuthors.map((author) => ({ "@type": "Person", name: author.name, jobTitle: author.role[lang] })),
+    isPartOf: { "@id": siteId },
+    publisher: { "@id": publisherId },
+    ...(page.sources.length > 0 && { citation: page.sources.map((source) => ({ "@type": "CreativeWork", name: source.label, url: source.url })) }),
+  };
+}
+
+/** Índice de calculadoras, con una entrada por página. */
+export const calculatorIndexJsonLd = (index: Pick<Guide, "title" | "description">, pages: readonly CalculatorPage[], updated: string, lang: Lang = "es") =>
+  collectionJsonLd({ ...index, path: routes.calculators.index, updated }, pages, lang);
+
+/** Índice de páginas públicas, con una entrada por página. */
+export function collectionJsonLd(index: Pick<Guide, "title" | "description" | "path" | "updated">, pages: readonly Pick<Guide, "label" | "path">[], lang: Lang = "es") {
+  const url = `${site.url}${index.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": url,
+    url,
+    name: index.title,
+    description: index.description,
+    inLanguage: LOCALES[lang],
+    dateModified: index.updated,
+    isPartOf: { "@id": siteId },
+    publisher: { "@id": publisherId },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: pages.map((page, i) => ({ "@type": "ListItem", position: i + 1, name: page.label, url: `${site.url}${page.path}` })),
+    },
   };
 }
 

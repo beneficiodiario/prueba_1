@@ -83,7 +83,7 @@ async function seedUser(rows = 2_000) {
 }
 
 describe("órdenes a Redis por pantalla", () => {
-  it("página de movimientos: 5 órdenes, tenga los movimientos que tenga", async () => {
+  it("página de movimientos: 7 órdenes, tenga los movimientos que tenga", async () => {
     const u = await seedUser();
     const counter = startCounting();
     const page = await loadMovementsPage(u, {
@@ -99,11 +99,13 @@ describe("órdenes a Redis por pantalla", () => {
     expect(page.editing?.id).toBe("t5");
     expect(page.dayTotals.length).toBeGreaterThan(0);
     expect(page.budgets).toHaveLength(1);
-    // Ajustes (get) + cuentas, movimientos, categorías y presupuestos (hvals ×4).
-    expect(counter.calls.sort()).toEqual(["get", "hvals", "hvals", "hvals", "hvals"]);
+    // Ajustes (get) + cuentas, movimientos, categorías, presupuestos, etiquetas y reglas (hvals ×6).
+    expect(counter.calls.sort()).toEqual(["get", ...Array<string>(6).fill("hvals")]);
   });
 
-  it("panel de inicio: 6 órdenes para todos los bloques de movimientos", async () => {
+  // Una de las 8, los accesos a cuentas de otras personas, es la misma que ya hace la lista de compartidas:
+  // en una página de verdad se lee una vez (`cache` de React, que fuera de ella no actúa).
+  it("panel de inicio: 8 órdenes para todos los bloques de movimientos", async () => {
     const u = await seedUser();
     const counter = startCounting();
     const blocks = startDashboardMovements(u);
@@ -126,7 +128,7 @@ describe("órdenes a Redis por pantalla", () => {
     expect(recent).toHaveLength(5);
     expect(totalCount).toBe(2_000);
     expect(budgets).toHaveLength(1);
-    expect(counter.calls.sort()).toEqual(["get", "hvals", "hvals", "hvals", "hvals", "hvals"]);
+    expect(counter.calls.sort()).toEqual(["get", ...Array.from({ length: 7 }, () => "hvals")]);
   });
 
   it("presupuestos y categorías: una carga compartida", async () => {
@@ -149,22 +151,23 @@ describe("órdenes a Redis por pantalla", () => {
     expect(counter.calls).toEqual(["hvals"]);
   });
 
-  it("crear un movimiento: 2 órdenes con categoría predefinida, 5 con una propia (cerrojo)", async () => {
+  it("crear un movimiento: 3 órdenes con categoría predefinida, 6 con una propia (cerrojo)", async () => {
     const u = await seedUser(10);
     const own = (await tables.categories.all(u))[0];
 
     let counter = startCounting();
     await createTransactionForUser(u, { kind: "expense", amountCents: 1250, date: "2026-11-20", categoryId: "ocio" });
     counter.stop();
-    expect(counter.calls).toEqual(["hlen", "hsetnx"]);
+    // Las reglas (hvals) se leen antes, fuera del cerrojo.
+    expect(counter.calls).toEqual(["hvals", "hlen", "hsetnx"]);
 
     counter = startCounting();
     await createTransactionForUser(u, { kind: "expense", amountCents: 1250, date: "2026-11-20", categoryId: own.id });
     counter.stop();
-    expect(counter.calls).toEqual(["set", "hget", "hlen", "hsetnx", "compareAndDelete"]);
+    expect(counter.calls).toEqual(["hvals", "set", "hget", "hlen", "hsetnx", "compareAndDelete"]);
   });
 
-  it("borrar una categoría: 6 órdenes (cerrojo + 3 lecturas + 1 escritura atómica)", async () => {
+  it("borrar una categoría: 7 órdenes (cerrojo + 4 lecturas + 1 escritura atómica)", async () => {
     const u = await createTestUser();
     const cat = await createCategoryForUser(u, { kind: "expense", name: "Café", icon: "coffee", color: "#f59e0b" });
     await tables.transactions.putMany(u, seedRows(u, 300, cat.id));
@@ -174,6 +177,6 @@ describe("órdenes a Redis por pantalla", () => {
     const res = await deleteCategoryForUser(u, cat.id);
     counter.stop();
     expect(res.reassigned).toBe(225);
-    expect(counter.calls.sort()).toEqual(["atomic", "compareAndDelete", "hget", "hvals", "hvals", "set"]);
+    expect(counter.calls.sort()).toEqual(["atomic", "compareAndDelete", "hget", "hvals", "hvals", "hvals", "set"]);
   });
 });

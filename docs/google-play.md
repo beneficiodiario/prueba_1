@@ -39,7 +39,7 @@ cd android
 
 El paquete queda en `android/app/build/outputs/bundle/release/app-release.aab`. Comprueba antes que `CAP_SERVER_URL` no está definida: si lo está, la app abriría ese servidor.
 
-Cada envío necesita un `versionCode` mayor que el anterior (`android/app/build.gradle`). Los cambios de la web no necesitan envío: la app carga la web desplegada.
+Cada envío necesita un `versionCode` mayor que el anterior (`android/app/build.gradle`). Los cambios de la web no necesitan envío: la app carga la web desplegada. El bloqueo y los widgets sí: hasta que se instale una versión que los lleve, Ajustes dice que hay que actualizar la app. **Despliega la web y publica la versión el mismo día**, o ese texto mandará a la gente a una actualización que aún no está.
 
 ## Pasos en Play Console
 
@@ -77,7 +77,7 @@ Velora junta en un solo sitio lo que gastas, lo que ingresas y lo que tienes inv
 
 APUNTA EN SEGUNDOS
 • Haz una foto al ticket: Velora lee el comercio, la fecha y el importe, y tú lo revisas antes de guardar.
-• Apunta gastos e ingresos a mano, o importa el CSV que descargas de tu banco.
+• Apunta gastos e ingresos a mano, o importa el extracto que descargas de tu banco (CSV, Excel o PDF).
 • Lleva varias cuentas: banco, ahorro, efectivo o tarjeta. Los saldos los pones tú; Velora no se conecta a tu banco.
 
 ENTIENDE EN QUÉ SE VA
@@ -96,7 +96,7 @@ SIGUE TUS INVERSIONES
 TUS DATOS SON TUYOS
 • El texto del ticket se lee en tu móvil. La foto se guarda cuando guardas el gasto, sin la ubicación.
 • No vendemos tus datos y no hay analítica de terceros dentro de la app.
-• Descarga todo en JSON o CSV, o elimina tu cuenta, cuando quieras desde Ajustes.
+• Descarga todo en Excel, CSV o JSON, o elimina tu cuenta, cuando quieras desde Ajustes.
 
 GRATIS
 El plan gratis no tiene límites mientras seguimos construyendo Velora y no pide tarjeta. Se mantiene con anuncios y con enlaces de invitación a otros servicios, por los que BeneficioDiario puede recibir una comisión sin coste para ti.
@@ -127,7 +127,7 @@ Velora brings what you spend, what you earn and what you have invested into one 
 
 LOG IT IN SECONDS
 • Take a photo of the receipt: Velora reads the shop, the date and the total, and you check it before saving.
-• Add expenses and income by hand, or import the CSV you download from your bank.
+• Add expenses and income by hand, or import the statement you download from your bank (CSV, Excel or PDF).
 • Keep several accounts: bank, savings, cash or card. You enter the balances; Velora does not connect to your bank.
 
 SEE WHERE IT GOES
@@ -146,7 +146,7 @@ FOLLOW YOUR INVESTMENTS
 YOUR DATA IS YOURS
 • Receipt text is read on your phone. The photo is stored when you save the expense, without its location.
 • We do not sell your data and there are no third-party analytics inside the app.
-• Download everything as JSON or CSV, or delete your account, at any time from Settings.
+• Download everything as Excel, CSV or JSON, or delete your account, at any time from Settings.
 
 FREE
 The free plan has no limits while we keep building Velora and does not ask for a card. It is supported by ads and by referral links to other services, for which BeneficioDiario may earn a commission at no cost to you.
@@ -221,7 +221,7 @@ Datos recopilados. Ninguno es efímero:
 | Nombre | No | Funciones de la app, gestión de la cuenta | Nombre de la cuenta y del perfil |
 | Dirección de correo | Sí | Funciones de la app, gestión de la cuenta | Acceso |
 | Identificadores de usuario | Sí | Funciones de la app, gestión de la cuenta | Identificador de la cuenta y dirección del perfil |
-| Historial de compras | No | Funciones de la app | Gastos que apunta o importa |
+| Historial de compras | No | Funciones de la app | Gastos que apunta, importa o [llegan de Google Wallet](#pagos-con-el-móvil) |
 | Otra información financiera | No | Funciones de la app | Ingresos, saldos, inversiones y wallets |
 | Fotos | No | Funciones de la app | Tickets guardados y foto de perfil |
 | Otro contenido generado por el usuario | No | Funciones de la app | Notas, categorías y gastos compartidos |
@@ -231,15 +231,63 @@ Datos recopilados. Ninguno es efímero:
 
 La lectura de tickets con IA manda la foto a Anthropic como proveedor, solo si la persona la activa.
 
+**El bloqueo y los widgets no cambian nada de esta sección**: Google solo cuenta como recopilado lo que sale del móvil, y el ajuste, el idioma y lo que enseña el widget se quedan en él. La huella y la cara las comprueba Android, que solo dice a Velora si es la persona; no se declaran datos biométricos.
+
 ### Resto
 
 Noticias, salud, gobierno: no. Identificador de publicidad: **no** (la app no pide el permiso `AD_ID`).
+
+La app lleva los permisos `USE_BIOMETRIC` y `USE_FINGERPRINT`, para el bloqueo opcional. Son normales: Android no pregunta a la persona y Google Play no pide declaración.
 
 ## Lo que no se puede encender sin revisar la app de Android
 
 - **`PLANS_PAYMENTS` y `LINKS_PAYMENTS`**: cobran con Stripe. Google Play exige su propio sistema de pago para lo digital que se vende dentro de la app, así que antes hay que integrarlo u ocultar la compra en Android.
 - **`DAILY_ENABLED`**: guarda los días de entrada y usa la zona horaria de la conexión. Hay que añadir «Interacciones con la app» a la seguridad de los datos y revisar si procede «Ubicación aproximada».
 - **Anuncios dentro de la app**: AdSense no vale en Android; la vía es AdMob, y cambia la seguridad de los datos.
+
+## Pagos con el móvil
+
+Desde la versión que lo lleve, la app declara un servicio con acceso a las notificaciones (`BIND_NOTIFICATION_LISTENER_SERVICE`) para leer los avisos de pago de Google Wallet. Cómo funciona: [movil.md](movil.md#pagos-con-el-móvil). Lo que sigue se ha comprobado en la ayuda de Google el 27 de diciembre de 2026.
+
+### Qué riesgo tiene para la ficha
+
+- **No está prohibido ni tiene formulario propio.** Las páginas de permisos, datos de usuario, seguridad de los datos y abuso de dispositivos no nombran el acceso a las notificaciones, y no figura entre los permisos que piden declaración (SMS, llamadas, accesibilidad, todas las aplicaciones, ubicación, fotos…).
+- **Aun así es un permiso especial**, y las normas dicen que lo que se lee con ellos son datos personales y sensibles: solo se admite si es necesario para una función principal **que se anuncie en la ficha**, con explicación previa dentro de la app y consentimiento expreso. La decisión es de quien revisa.
+- Si rechazan la actualización, la versión anterior sigue en la tienda y la cuenta de desarrollador no se resiente. Los rechazos o retiradas repetidos sí pueden acabar en una suspensión, que quita la app y cuenta como falta para la cuenta: ante un segundo rechazo, mejor quitarlo que insistir.
+
+Súbela primero a la prueba interna y a la cerrada, sola, sin mezclarla con otros cambios que corran prisa.
+
+### Qué hay que cambiar en Play Console
+
+1. **Ficha**, en la misma actualización y nunca antes. En «APUNTA EN SEGUNDOS» y en «LOG IT IN SECONDS»:
+
+   ```text
+   • Paga con Google Wallet y confirma el gasto en Velora. Si lo activas, Velora lee los avisos de pago de Google Wallet y te lo deja apuntado a falta de tu visto bueno.
+   ```
+
+   ```text
+   • Pay with Google Wallet and confirm the expense in Velora. If you turn it on, Velora reads Google Wallet's payment notifications and has the expense ready for your approval.
+   ```
+
+2. **Acceso a la app**: añade a las instrucciones, en inglés:
+
+   ```text
+   Notification access (optional, off by default): Movimientos (Transactions) > Pagos con el móvil (Phone payments) > Activar (Turn on). A screen explains what is read before Android's settings open. Velora only reads payment notifications from Google Wallet, sends the amount, merchant and date to the user's own account, and never stores or sends the notification text. Notifications from any other app are discarded without being read.
+   ```
+
+3. **Seguridad de los datos**: sigue siendo «Historial de compras», opcional y para funciones de la app, que ya está declarado. No hay un tipo de dato para notificaciones. Como ahora también se recoge con la app cerrada, repasa el formulario al enviar.
+4. **Política de privacidad**: ya lo cuenta, en «Pagos con el móvil».
+
+Si piden un vídeo o una explicación, enseña el recorrido completo: la explicación, el permiso, un pago y la bandeja.
+
+### Cómo quitarlo si no lo aprueban
+
+La parte nativa está aislada. Para sacar una versión sin ella:
+
+1. Borra las carpetas `payments/` de `android/app/src/main/java/com/beneficiodiario/controldiario/` y de `android/app/src/test/java/com/beneficiodiario/controldiario/`, y `src/features/captures/android.test.ts`.
+2. Quita el `<service>` de `AndroidManifest.xml` y, de `MainActivity.java`, el `import` y la línea `registerPlugin(PhonePaymentsPlugin.class);`.
+
+La web sigue funcionando y el iPhone no se entera: la app sin esa parte se trata como una versión antigua. Si es para siempre, cambia también el texto de `android-panel.tsx`, que pide actualizar, y quita Google Wallet de la política de privacidad.
 
 ## Fuentes
 
@@ -255,3 +303,8 @@ Noticias, salud, gobierno: no. Identificador de publicidad: **no** (la app no pi
 - [Seguridad de los datos](https://support.google.com/googleplay/android-developer/answer/10787469)
 - [Público objetivo](https://support.google.com/googleplay/android-developer/answer/9867159)
 - [Contenido generado por usuarios](https://support.google.com/googleplay/android-developer/answer/9876937)
+- [Permisos y API que acceden a información sensible](https://support.google.com/googleplay/android-developer/answer/16558241)
+- [Datos de usuario](https://support.google.com/googleplay/android-developer/answer/10144311)
+- [Qué pasa si se incumple una norma](https://support.google.com/googleplay/android-developer/answer/9899234)
+- [Declaración de permisos](https://support.google.com/googleplay/android-developer/answer/9214102)
+- [Avisos de Play Protect al instalar fuera de la tienda](https://developers.google.com/android/play-protect/warning-dev-guidance)

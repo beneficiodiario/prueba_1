@@ -5,24 +5,36 @@
 import type {
   AccountInvite,
   AccountMember,
+  AccountSplit,
+  AccountTerms,
   Asset,
+  AssistantGrant,
   Budget,
+  CaptureDevice,
+  CapturedPayment,
   CollectionCard,
   CustomCategory,
   DailyState,
+  DividendPayment,
   ImportBatch,
   InvestmentOp,
   InvestorSettings,
   PlanRecord,
   PriceAlert,
+  Property,
   MoneyAccount,
   MoneyTransfer,
   PushDevice,
   RecurringExpense,
+  RecurringState,
+  SavingsGoal,
   SharedAccountLink,
   SplitExpense,
   Receipt,
+  RuleRun,
+  Tag,
   Transaction,
+  TransactionRule,
   UserSettings,
   Wallet,
   WalletBalance,
@@ -30,7 +42,11 @@ import type {
 import { categoryName, findCategory, mergeCategories, paymentMethodName } from "@/lib/categories";
 import { translator, type Lang } from "@/lib/i18n";
 import { fromCents, minorUnitDigits } from "@/lib/money";
+import { permissionOf } from "@/features/accounts/permissions";
+import { exportCaptures } from "@/features/captures/export";
+import type { BrokerImportExport, ConnectionExport } from "@/features/connections/export";
 import { exportDaily } from "@/features/daily/export";
+import { exportGoal } from "@/features/goals/export";
 import type { ProfileExport } from "@/features/profile/server/lifecycle";
 
 /**
@@ -71,29 +87,47 @@ export interface ExportSource {
   transactions: Transaction[];
   /** Última importación de un CSV. Ausente o null si no hay ninguna que deshacer. */
   lastImport?: ImportBatch | null;
+  /** Etiquetas y reglas de movimientos, y la última regla aplicada a los que ya había. */
+  tags?: Tag[];
+  rules?: TransactionRule[];
+  lastRuleRun?: RuleRun | null;
   categories: CustomCategory[];
   budgets: Budget[];
   receipts: Receipt[];
   assets: Asset[];
   investmentOps: InvestmentOp[];
+  /** Dividendos e intereses cobrados. */
+  dividends?: DividendPayment[];
+  /** Conexiones con brókers, sin sus claves, y la última importación de uno de sus archivos. */
+  connections?: ConnectionExport[];
+  lastBrokerImport?: BrokerImportExport | null;
   wallets: Wallet[];
   walletBalances: WalletBalance[];
   /** Herramientas (opcionales: las exportaciones antiguas de los tests no las traen). */
   recurring?: RecurringExpense[];
+  recurringState?: RecurringState;
   splits?: SplitExpense[];
   cards?: CollectionCard[];
   moneyAccounts?: MoneyAccount[];
   transfers?: MoneyTransfer[];
+  goals?: SavingsGoal[];
+  properties?: Property[];
   /** Cuentas compartidas: con quién, enlaces pendientes y cuentas ajenas a las que se ha unido. */
   accountMembers?: AccountMember[];
   accountInvites?: AccountInvite[];
   sharedWithMe?: SharedAccountLink[];
+  accountSplits?: AccountSplit[];
   /** Alertas de precio, ajustes de las herramientas de Investor y lo que se ha comprado. */
   priceAlerts?: PriceAlert[];
   investorSettings?: InvestorSettings | null;
   plan?: PlanRecord | null;
+  /** Asistentes conectados (Claude, ChatGPT…). Sus códigos y tokens no están aquí ni se exportan. */
+  assistants?: AssistantGrant[];
   /** Dispositivos con avisos. */
   pushDevices?: PushDevice[];
+  /** Móviles que apuntan pagos y lo que han mandado. */
+  captureDevices?: CaptureDevice[];
+  capturedPayments?: CapturedPayment[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
   profile?: ProfileExport | null;
   /** Racha, experiencia y metas diarias. Ausente o null si no las usa. */
@@ -169,6 +203,14 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
         }
       : null,
     /** Sin la dirección de envío ni sus claves: con ellas se podrían mandar avisos a tu dispositivo. */
+    assistants: (source.assistants ?? []).map((a) => ({
+      name: a.name,
+      address: a.host,
+      permissions: a.scopes,
+      connectedAt: iso(a.createdAt),
+      lastUsedAt: iso(a.lastUsedAt),
+      expiresAt: iso(a.expiresAt),
+    })),
     notificationDevices: (source.pushDevices ?? []).map((d) => ({ channel: d.channel, device: d.label, language: d.lang, addedAt: iso(d.createdAt) })),
     profile: source.profile
       ? {
@@ -209,11 +251,17 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
       accountId: t.accountId ?? null,
       /** Quién lo apuntó, si fue alguien con quien compartes la cuenta (ver `sharedAccounts.members`). */
       createdBy: t.createdBy ?? null,
+      tagIds: t.tagIds ?? [],
       createdAt: iso(t.createdAt),
       updatedAt: iso(t.updatedAt),
     })),
     lastImport: source.lastImport
       ? { id: source.lastImport.id, count: source.lastImport.count, accountId: source.lastImport.accountId, createdAt: iso(source.lastImport.createdAt) }
+      : null,
+    tags: (source.tags ?? []).map(exportToolRow),
+    rules: (source.rules ?? []).map(exportToolRow),
+    lastRuleRun: source.lastRuleRun
+      ? { ruleId: source.lastRuleRun.ruleId, rule: source.lastRuleRun.ruleName, count: source.lastRuleRun.count, createdAt: iso(source.lastRuleRun.createdAt) }
       : null,
     customCategories: source.categories.map((c) => ({
       id: c.id,
@@ -258,6 +306,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
         quoteCurrency: a.quoteCurrency,
         manualPrice: a.manualPrice,
         logoUrl: a.logoUrl,
+        details: a.details ?? null,
         createdAt: iso(a.createdAt),
       })),
       operations: source.investmentOps.map((o) => ({
@@ -275,8 +324,13 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
         baseCurrency: o.baseCurrency ?? null,
         baseAmountCents: o.baseAmountCents ?? null,
         note: o.note,
+        closing: o.closing ?? null,
+        premiumCents: o.premiumCents ?? null,
         createdAt: iso(o.createdAt),
       })),
+      income: (source.dividends ?? []).map(exportToolRow),
+      connections: source.connections ?? [],
+      lastBrokerImport: source.lastBrokerImport ?? null,
     },
     wallets: source.wallets.map((w) => ({
       id: w.id,
@@ -300,10 +354,18 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     })),
     // Las filas de herramientas no llevan datos derivados: se exportan tal cual, sin el id de usuario.
     recurring: (source.recurring ?? []).map(exportToolRow),
-    splits: (source.splits ?? []).map(exportToolRow),
+    recurringState: source.recurringState ?? {},
+    // Del enlace público, lo que enseña y hasta cuándo: su hash no.
+    splits: (source.splits ?? []).map(({ link, ...split }) => ({
+      ...exportToolRow(split),
+      link: link ? { payerName: link.payerName, note: link.note, createdAt: iso(link.createdAt), expiresAt: iso(link.expiresAt) } : null,
+    })),
     cards: (source.cards ?? []).map(exportToolRow),
     moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),
     transfers: (source.transfers ?? []).map(exportToolRow),
+    goals: (source.goals ?? []).map(exportGoal),
+    phonePayments: exportCaptures(source.captureDevices ?? [], source.capturedPayments ?? []),
+    properties: (source.properties ?? []).map(exportToolRow),
     investor: {
       alerts: (source.priceAlerts ?? []).map((a) => ({ ...exportToolRow(a), triggeredAt: iso(a.triggeredAt) })),
       settings: source.investorSettings ? { ...source.investorSettings, updatedAt: iso(source.investorSettings.updatedAt) } : null,
@@ -314,12 +376,22 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     },
     // Sin ids de otras personas ni el hash del enlace. Los datos de las cuentas ajenas son de su titular.
     sharedAccounts: {
-      members: (source.accountMembers ?? []).map((m) => ({ id: m.id, accountId: m.accountId, name: m.name, joinedAt: iso(m.createdAt) })),
-      pendingInvites: (source.accountInvites ?? []).map((i) => ({ accountId: i.accountId, createdAt: iso(i.createdAt), expiresAt: iso(i.expiresAt) })),
-      joined: (source.sharedWithMe ?? []).map((l) => ({ id: l.id, ownerName: l.ownerName, joinedAt: iso(l.createdAt) })),
+      members: (source.accountMembers ?? []).map((m) => ({ id: m.id, accountId: m.accountId, name: m.name, ...exportTerms(m), joinedAt: iso(m.createdAt) })),
+      pendingInvites: (source.accountInvites ?? []).map((i) => ({ accountId: i.accountId, ...exportTerms(i), createdAt: iso(i.createdAt), expiresAt: iso(i.expiresAt) })),
+      joined: (source.sharedWithMe ?? []).map((l) => ({ id: l.id, ownerName: l.ownerName, countsInMyTotal: l.inTotal === true, joinedAt: iso(l.createdAt) })),
+      // Las personas van por el id de `members`; null = tú. Quien salió conserva el suyo, ya sin nombre.
+      splits: (source.accountSplits ?? []).map(({ id, since, periods, settlements }) => ({
+        accountId: id,
+        since,
+        percentages: periods.map((p) => ({ from: p.from, shares: Object.entries(p.shares).map(([memberId, bps]) => ({ memberId, percent: bps / 100 })) })),
+        settlements: settlements.map((s) => ({ id: s.id, from: s.fromId, to: s.toId, amountCents: s.amountCents, date: s.date, countedSince: s.since, markedBy: s.createdBy, createdAt: iso(s.createdAt) })),
+      })),
     },
   };
 }
+
+/** Permiso y porcentaje (0-100, null si no tiene) de una persona o de una invitación. */
+const exportTerms = (row: AccountTerms) => ({ permission: permissionOf(row), percent: row.shareBps ? row.shareBps / 100 : null });
 
 /** Fila de herramienta sin el id de usuario y con las fechas en ISO. */
 function exportToolRow<T extends { userId: string; createdAt: number; updatedAt: number }>(row: T) {
@@ -352,6 +424,7 @@ const CSV_HEADERS_EN = [
   "VAT",
   "account",
   "time",
+  "tags",
 ] as const;
 
 export const CSV_HEADERS = [
@@ -366,9 +439,10 @@ export const CSV_HEADERS = [
   "IVA",
   "cuenta",
   "hora",
+  "etiquetas",
 ] as const;
 
-const FORMULA_START = /^[=+\-@\t\r]/;
+export const FORMULA_START = /^[=+\-@\t\r]/;
 
 /**
  * Evita la inyección de fórmulas en hojas de cálculo (CSV injection):
@@ -411,6 +485,7 @@ export function buildTransactionsCsv(
   customCategories: CustomCategory[],
   accounts: Pick<MoneyAccount, "id" | "name">[] = [],
   lang: Lang = "es",
+  tags: readonly Pick<Tag, "id" | "name">[] = [],
 ): string {
   const separator = lang === "en" ? "," : CSV_SEPARATOR;
   const cell = (value: string | number | null | undefined) => csvCell(value, separator);
@@ -433,6 +508,7 @@ export function buildTransactionsCsv(
       typeof t.taxCents === "number" ? decimal(t.taxCents, t.currency) : null,
       t.accountId ? accountNames.get(t.accountId) : null,
       t.time,
+      tags.filter((tag) => t.tagIds?.includes(tag.id)).map((tag) => tag.name).join(", "),
     ];
     lines.push(row.map(cell).join(separator));
   }
@@ -440,7 +516,7 @@ export function buildTransactionsCsv(
 }
 
 /** "velora-datos-2026-12-02.json" */
-export function exportFilename(appName: string, kind: "datos" | "movimientos" | `renta-${number}`, isoDate: string, ext: "json" | "csv"): string {
+export function exportFilename(appName: string, kind: "datos" | "movimientos" | `renta-${number}`, isoDate: string, ext: "json" | "csv" | "xlsx"): string {
   const slug =
     appName
       .normalize("NFD")

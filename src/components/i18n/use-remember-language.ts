@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useHost } from "@/components/host/host";
 import { LANG_COOKIE, LANG_COOKIE_MAX_AGE } from "@/lib/i18n";
 import { useI18n } from "./provider";
 
@@ -10,9 +11,10 @@ import { useI18n } from "./provider";
  */
 export function useRememberLanguage(): void {
   const { lang } = useI18n();
+  const hosted = useHost() !== null;
   useEffect(() => {
-    if (document.cookie.includes(`${LANG_COOKIE}=`)) return;
+    if (hosted || document.cookie.includes(`${LANG_COOKIE}=`)) return;
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `${LANG_COOKIE}=${lang}; Path=/; Max-Age=${LANG_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
-  }, [lang]);
+  }, [hosted, lang]);
 }

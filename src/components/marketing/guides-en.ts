@@ -15,7 +15,7 @@ export const guidesEn: readonly Guide[] = [
     description:
       "Log expenses and income, give them a category and a budget, and see where your money goes each month. Free, and without giving access to your bank.",
     heading: "Track your expenses without connecting your bank",
-    intro: `${site.name} is a free app for logging expenses and income and seeing where your money goes each month. It doesn't connect to your bank: you enter the data yourself, by hand, with a photo of the receipt or with the CSV you download from your bank.`,
+    intro: `${site.name} is a free app for logging expenses and income and seeing where your money goes each month. It doesn't connect to your bank: you enter the data yourself, by hand, with a photo of the receipt or with the statement you download from your bank.`,
     updated: "2026-12-27",
     sections: [
       {
@@ -29,10 +29,10 @@ export const guidesEn: readonly Guide[] = [
         ],
       },
       {
-        title: "How to import your bank's CSV",
+        title: "How to import your bank statement",
         steps: [
-          "Download your transactions as CSV from your bank's website. If it only gives you an Excel file, open it and save it as CSV.",
-          "In Transactions, press Import CSV and choose the file. It's read on your device: only the transactions you confirm are sent.",
+          "Download your transactions from your bank's website as Excel, CSV or PDF. If you can choose, Excel or CSV is better. A scanned PDF won't work: it has no text to read.",
+          "In Transactions, press Import transactions and choose the file. It's read on your device: only the transactions you confirm are sent.",
           "Check which column is the date, the description and the amount. The app suggests it and you can change it.",
           "Go through the list. Anything that looks repeated comes unticked, and a category is suggested if you'd already logged something from that merchant.",
           "Choose the account, see what its balance will be and confirm. You can undo the whole of your latest import.",
@@ -50,13 +50,13 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         paragraphs: [
-          `${site.name} doesn't connect to your bank: you download the CSV and choose it yourself each time. It doesn't read PDF, Excel or Norma 43 statements. Monthly charges aren't logged on their own: it shows you which ones are due and you confirm them. If you're looking for an app that reads your bank account by itself, this isn't the one. In return, you don't have to give anyone access to your bank.`,
+          `${site.name} doesn't connect to your bank: you download the statement and choose it yourself each time. It doesn't read Norma 43 files or scanned documents. You set up your regular charges yourself: after that it shows you which ones are due so you can confirm them, or records them automatically if you choose to. If you're looking for an app that reads your bank account by itself, this isn't the one. In return, you don't have to give anyone access to your bank.`,
         ],
       },
       {
         title: "Your data",
         paragraphs: [
-          "Inside the app there are no third-party trackers and ads are not chosen using your data. From Settings you can download everything as JSON, your transactions as CSV to open in a spreadsheet, or delete your account.",
+          "Inside the app there are no third-party trackers and ads are not chosen using your data. From Settings you can download everything as Excel or JSON, your transactions as CSV, or delete your account.",
         ],
       },
     ],
@@ -75,11 +75,11 @@ export const guidesEn: readonly Guide[] = [
       },
       {
         question: "Can I import my bank transactions?",
-        answer: "Yes, if your bank lets you download them as CSV. You can import up to 2,000 at a time and you check them before saving.",
+        answer: "Yes, if your bank lets you download them as Excel, CSV or PDF. You can import up to 2,000 at a time and you check them before saving.",
       },
       {
         question: "Can I move my data to Excel?",
-        answer: "Yes. From Settings you can download your transactions as a CSV file that opens in Excel or any spreadsheet.",
+        answer: "Yes. From Settings you can download an Excel file with one sheet per topic, for everything or for the period you choose. In Transactions you can export just what you are looking at, with your filters on. There is also a CSV.",
       },
     ],
   },
@@ -152,16 +152,17 @@ export const guidesEn: readonly Guide[] = [
     description:
       "Bring your shares, ETFs, funds and crypto together and see what they're worth and how much you've made or lost. Read-only wallets, no keys needed.",
     heading: "All your investments in a single portfolio",
-    intro: `${site.name} brings together your shares, ETFs, funds and cryptocurrencies and tells you what they're worth and how much you've made or lost. You log your purchases and the app looks up the prices. It doesn't connect to your broker and can't move your money.`,
-    updated: UPDATED,
+    intro: `${site.name} brings together your shares, ETFs, funds and cryptocurrencies and tells you what they're worth and how much you've made or lost. You log your purchases, or import the file from your broker, and the app looks up the prices. It can't move your money.`,
+    updated: "2026-12-27",
     sections: [
       {
         title: "How it works",
         steps: [
-          "Search for the asset by name or symbol. For a flat or a deposit, you can create one by hand.",
+          "Search for the asset by name or symbol. A deposit, a bond, a pension plan or a metal is added by hand. Flats go in Property, with their mortgage and rent.",
           "Log the purchase: date, amount and fee. The app works out the units from that day's price, or you enter the ones you hold.",
           "See the portfolio's value, the split by asset type and the performance from one month to the whole period.",
           "When you sell, log the sale to see separately what you've already realised and what is still invested.",
+          "Log the dividends and interest you receive. They're kept apart, with yearly totals, and the gain doesn't include them.",
         ],
       },
       {
@@ -186,8 +187,7 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         list: [
-          "It doesn't connect to brokers or exchanges, or buy or sell for you.",
-          "It doesn't record dividends, so the gain doesn't include them.",
+          "It doesn't buy or sell for you.",
           "It doesn't prepare tax reports.",
           "It doesn't recommend investments. Any investment can lose value.",
         ],
@@ -204,7 +204,7 @@ export const guidesEn: readonly Guide[] = [
       },
       {
         question: "Can I import trades from my broker?",
-        answer: "No. Trades are logged by hand.",
+        answer: "Yes, using the file you download from Interactive Brokers, Trading 212, DEGIRO, Trade Republic or Bitvavo. You see what will be added before anything is saved, and you can undo it.",
       },
     ],
   },
@@ -216,7 +216,7 @@ export const guidesEn: readonly Guide[] = [
       "Split a dinner, a present or a trip you've paid for, equally or with different amounts, and keep a note of who has paid you back. Free of charge.",
     heading: "Split a bill and note who has paid you back",
     intro: `You've paid for dinner and it's time to split it. In ${site.name} you enter the total and the names, the app works out how much each person owes and you tick off who has paid you. The others don't need an account or to install anything.`,
-    updated: UPDATED,
+    updated: "2026-12-27",
     sections: [
       {
         title: "How to split a bill",
@@ -226,6 +226,13 @@ export const guidesEn: readonly Guide[] = [
           "Split it equally or enter by hand what each person owes.",
           "Save it: the total is added to your transactions as an expense.",
           "Tick off people as they pay you. Each payment is added as income and you see what you've collected, what's still pending and the total you're owed.",
+        ],
+      },
+      {
+        title: "Send everyone their share with a link",
+        paragraphs: [
+          "If you like, create a link and send it to the group. Each person opens it without signing up, chooses their name and sees how much they owe. They don't see the total or whether the others have paid.",
+          "When someone taps “I've paid”, we let you know so you can confirm it. Nothing is recorded until you do. The link expires after 30 days and you can cancel it sooner.",
         ],
       },
       {
@@ -243,7 +250,7 @@ export const guidesEn: readonly Guide[] = [
       {
         title: "What it doesn't do",
         list: [
-          "It's designed for expenses you've paid yourself. It doesn't settle balances between several people who pay.",
+          "It's designed for expenses you've paid yourself. If several of you pay from the same account, use a shared account: it splits by percentages and tells you who owes whom.",
           "There are no groups: on a trip, each expense is split separately.",
           "It doesn't send reminders or collect money for you. You settle up by Bizum, bank transfer or in cash.",
         ],
@@ -252,15 +259,15 @@ export const guidesEn: readonly Guide[] = [
     faq: [
       {
         question: "Do my friends have to create an account?",
-        answer: "No. You just enter their names. They don't see the split or receive any notice.",
+        answer: "No. You just enter their names. If you send them the link, they can see their share and tell you they've paid, without signing up.",
       },
       {
         question: "Can I split by percentages?",
-        answer: "No. There are two options: equal parts or amounts entered by hand.",
+        answer: "Not a single expense: there are two options, equal parts or amounts entered by hand. Percentages are for shared accounts, and they apply to everything recorded in them.",
       },
       {
         question: "Can people pay through the app?",
-        answer: "No. The app only keeps count: you tick off by hand who has paid you.",
+        answer: "No. The app only keeps count: you tick off who has paid you, or confirm it when they tell you.",
       },
     ],
   },

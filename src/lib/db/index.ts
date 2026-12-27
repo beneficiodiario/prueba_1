@@ -4,20 +4,31 @@ import { kv, type KVOp } from "@/lib/kv";
 import type {
   AccountInvite,
   AccountMember,
+  AccountSplit,
   Asset,
+  AssistantGrant,
   Budget,
+  CaptureDevice,
+  CapturedPayment,
   CollectionCard,
+  Connection,
+  ConnectionState,
   CustomCategory,
+  DividendPayment,
   MoneyAccount,
   MoneyTransfer,
   PriceAlert,
+  Property,
   PushDevice,
   RecurringExpense,
+  SavingsGoal,
   SharedAccountLink,
   SplitExpense,
+  Tag,
   InvestmentOp,
   Receipt,
   Transaction,
+  TransactionRule,
   Wallet,
   WalletBalance,
 } from "./schema";
@@ -46,10 +57,23 @@ import type {
  *   u:<userId>:trf       hash  id → traspaso             (tables.transfers)
  *   u:<userId>:mbr       hash  id → persona con acceso a una cuenta suya  (tables.accountMembers)
  *   u:<userId>:inv       hash  id → invitación pendiente a una cuenta     (tables.accountInvites)
+ *   u:<userId>:asp       hash  id → reparto de una cuenta compartida suya (tables.accountSplits)
  *   u:<userId>:shm       hash  id → cuenta ajena a la que se ha unido     (tables.sharedWithMe)
  *   u:<userId>:alr       hash  id → alerta de precio     (tables.priceAlerts)
+ *   u:<userId>:tag       hash  id → etiqueta             (tables.tags)
+ *   u:<userId>:rul       hash  id → regla de movimientos (tables.rules)
+ *   u:<userId>:gol       hash  id → objetivo de ahorro   (tables.goals)
+ *   u:<userId>:prp       hash  id → inmueble             (tables.properties)
+ *   u:<userId>:div       hash  id → dividendo cobrado    (tables.dividends)
+ *   u:<userId>:con       hash  id → conexión con un bróker, con sus claves cifradas (tables.connections)
+ *   u:<userId>:cst       hash  id → qué se ha leído ya de cada conexión (tables.connectionStates)
+ *   u:<userId>:cdv       hash  id → móvil que apunta pagos (tables.captureDevices)
+ *   u:<userId>:cpt       hash  id → pago llegado del móvil (tables.capturedPayments)
+ *   u:<userId>:asg       hash  id → permiso de un asistente (tables.assistantGrants)
  *   u:<userId>:settings  valor     preferencias          (src/server/settings.ts)
  *   u:<userId>:imp       valor     última importación de un CSV, para deshacerla (src/features/transactions/import)
+ *   u:<userId>:impbrk    valor     última importación de un bróker, para deshacerla (src/features/connections)
+ *   u:<userId>:rulrun    hash      última regla aplicada a movimientos ya apuntados, para deshacerla (src/features/rules)
  *   u:<userId>:img:<f>   valor     foto de ticket (base64), una clave por foto (src/server/storage.ts)
  *   u:<userId>:imgs      hash      fichero → bytes que ocupa la foto guardada (base64)
  *   u:<userId>:profile   valor     perfil (nombre público, dirección, marco, marcos conseguidos…)
@@ -61,6 +85,7 @@ import type {
  *   u:<userId>:plan      valor     lo que ha pagado: plan e informes (src/features/plans)
  *   u:<userId>:investor  valor     ajustes de las herramientas de Investor (src/features/investor)
  *   u:<userId>:daily     valor     experiencia, racha y metas de «Tu día» (src/features/daily)
+ *   u:<userId>:recst     valor     huso y propuestas descartadas de los recurrentes (src/features/recurring)
  *
  * Claves globales: `ba:*` (cuentas y sesiones), `pc:*` (caché de precios),
  * `rl:*` (límites de uso), `lock:*` (cerrojos), `outbox:*` (correo en modo demo),
@@ -69,8 +94,13 @@ import type {
  * cada meta diaria, sin decir a quién), `profile:handle:<dirección>` y
  * `profile:ref:<código>` (dirección pública y código de invitación → id; se sueltan al
  * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
- * e invitación; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria)
- * y `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo).
+ * e invitación; caduca solo), `splitlink:<hash>` (enlace público de un gasto dividido → quien lo creó
+ * y reparto; caduca solo), `capture:<hash>` (código de un móvil que apunta pagos → persona y móvil; se
+ * suelta al retirarlo y al borrar la cuenta), `plans:users` (quién ha pagado alguna vez, para la revisión diaria),
+ * `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo),
+ * `recurring:auto` (quién tiene recurrentes que se apuntan solos, para la tarea diaria),
+ * `connections:users` (quién tiene conexiones con brókers → cuándo se revisaron, para la misma tarea) y `mcp:*`
+ * (programas, códigos y tokens de los asistentes conectados, solo como hash; ver src/features/assistants/oauth-store.ts).
  *
  * No hay SQL: cada tabla se lee entera (`all`) y se filtra, ordena y agrega en
  * memoria. Un usuario tiene como mucho unos miles de filas, así que es una sola
@@ -182,15 +212,30 @@ export const tables = {
   transfers: defineUserTable<MoneyTransfer>("trf"),
   accountMembers: defineUserTable<AccountMember>("mbr"),
   accountInvites: defineUserTable<AccountInvite>("inv"),
+  accountSplits: defineUserTable<AccountSplit>("asp"),
   sharedWithMe: defineUserTable<SharedAccountLink>("shm"),
   pushDevices: defineUserTable<PushDevice>("push"),
   priceAlerts: defineUserTable<PriceAlert>("alr"),
+  tags: defineUserTable<Tag>("tag"),
+  rules: defineUserTable<TransactionRule>("rul"),
+  goals: defineUserTable<SavingsGoal>("gol"),
+  properties: defineUserTable<Property>("prp"),
+  dividends: defineUserTable<DividendPayment>("div"),
+  connections: defineUserTable<Connection>("con"),
+  connectionStates: defineUserTable<ConnectionState>("cst"),
+  captureDevices: defineUserTable<CaptureDevice>("cdv"),
+  capturedPayments: defineUserTable<CapturedPayment>("cpt"),
+  assistantGrants: defineUserTable<AssistantGrant>("asg"),
 } as const;
 
 /** Claves del usuario que no son tablas. */
 export const SETTINGS_KEY = "settings";
 /** Última importación de un CSV (`ImportBatch`). */
 export const LAST_IMPORT_KEY = "imp";
+/** Última importación desde un archivo de un bróker (`BrokerImport`). */
+export const LAST_BROKER_IMPORT_KEY = "impbrk";
+/** Última regla aplicada a movimientos ya apuntados (`RuleRun` y sus cambios). */
+export const LAST_RULE_RUN_KEY = "rulrun";
 /** Prefijo de las fotos (una clave por foto: `u:<userId>:img:<fichero>`). */
 export const IMAGES_KEY = "img";
 /** Índice (hash fichero → bytes guardados) de las fotos del usuario. */
@@ -215,12 +260,16 @@ export const PLAN_KEY = "plan";
 export const INVESTOR_KEY = "investor";
 /** Experiencia, racha y metas de «Tu día» (`DailyState`). */
 export const DAILY_KEY = "daily";
+/** Huso y propuestas descartadas de los recurrentes (`RecurringState`). */
+export const RECURRING_STATE_KEY = "recst";
 
 /** Todos los sufijos de clave con datos de un usuario (para borrar la cuenta y para exportar). */
 export const USER_KEY_NAMES: readonly string[] = [
   ...Object.values(tables).map((t) => t.name),
   SETTINGS_KEY,
   LAST_IMPORT_KEY,
+  LAST_BROKER_IMPORT_KEY,
+  LAST_RULE_RUN_KEY,
   IMAGES_KEY,
   IMAGE_INDEX_KEY,
   PROFILE_KEY,
@@ -233,6 +282,7 @@ export const USER_KEY_NAMES: readonly string[] = [
   PLAN_KEY,
   INVESTOR_KEY,
   DAILY_KEY,
+  RECURRING_STATE_KEY,
 ];
 
 /**

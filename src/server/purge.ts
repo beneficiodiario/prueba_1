@@ -1,9 +1,14 @@
 import "server-only";
 import { IMAGE_INDEX_KEY, USER_KEY_NAMES, kv, releaseUserLocks, takeOverUserLocks, userKey } from "@/lib/db";
 import { purgeSharingTraces } from "@/features/accounts/sharing-store";
+import { purgeCaptureTokens } from "@/features/captures/devices";
+import { disconnectAllAssistants } from "@/features/assistants/purge";
+import { purgeConnectionTraces } from "@/features/connections/server/traces";
 import { removeAllDevices } from "@/features/notifications/devices";
 import { purgePlanTraces } from "@/features/plans/traces";
 import { purgeProfileTraces } from "@/features/profile/server/lifecycle";
+import { purgeRecurringTraces } from "@/features/recurring/traces";
+import { purgeSplitLinks } from "@/features/splits/link-store";
 import { deleteUserFiles } from "./storage";
 
 /**
@@ -18,9 +23,13 @@ import { deleteUserFiles } from "./storage";
  *  2. Lo que el perfil tiene fuera de `u:<id>:*` (`purgeProfileTraces`): su dirección pública,
  *     su código de invitación, su rastro en quien le invitó y en quienes invitó, y los bytes
  *     de su foto de perfil. También las cuentas compartidas (`purgeSharingTraces`): quienes se
- *     unieron a las suyas pierden el acceso y sale de aquellas a las que se unió. Y los índices de
- *     sus dispositivos con avisos (`removeAllDevices`). Después, las fotos de tickets (y sus bytes
- *     vuelven al contador global) y los índices de sus compras (`purgePlanTraces`).
+ *     unieron a las suyas pierden el acceso y sale de aquellas a las que se unió. Los enlaces de sus
+ *     gastos divididos y los códigos de los móviles que apuntan pagos dejan de valer (`purgeSplitLinks`,
+ *     `purgeCaptureTokens`), y los asistentes conectados se quedan sin acceso y sin tokens
+ *     (`disconnectAllAssistants`). Y los índices de sus dispositivos con avisos (`removeAllDevices`).
+ *     Después, las fotos de tickets (y sus bytes
+ *     vuelven al contador global), los índices de sus compras (`purgePlanTraces`) y el de quien tiene
+ *     recurrentes que se apuntan solos (`purgeRecurringTraces`) o conexiones con brókers (`purgeConnectionTraces`).
  *  3. Todas las tablas y preferencias, de golpe, en una operación atómica.
  *  4. Un barrido final de `u:<userId>:*` (`sweepUserData`), por si alguna escritura que ya
  *     estaba en marcha llegó después o queda alguna clave que no esté en la lista.
@@ -37,9 +46,14 @@ export async function purgeUserData(userId: string): Promise<void> {
     // Antes que las claves propias: hay que leer el perfil para soltar lo que tiene fuera.
     await purgeProfileTraces(userId);
     await purgeSharingTraces(userId);
+    await purgeSplitLinks(userId);
+    await disconnectAllAssistants(userId);
+    await purgeCaptureTokens(userId);
     await removeAllDevices(userId);
     await deleteUserFiles(userId);
     await purgePlanTraces(userId);
+    await purgeRecurringTraces(userId);
+    await purgeConnectionTraces(userId);
     await kv.atomic(USER_KEY_NAMES.map((name) => ({ op: "del" as const, key: userKey(userId, name) })));
     await sweepUserData(userId);
   } catch (error) {

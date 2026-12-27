@@ -6,6 +6,8 @@ import { site } from "@/lib/site";
 import {
   adCookies,
   aiProvider,
+  assistantAccess,
+  brokerServices,
   chainDataSources,
   cookieInventory,
   infrastructureProviders,
@@ -27,10 +29,12 @@ export interface LegalData {
   infrastructureProviders: readonly ServiceProvider[];
   aiProvider: { name: string; entity: string };
   pushServices: { web: string; android: string };
+  assistantAccess: readonly string[];
   storedData: readonly string[];
   marketDataSources: readonly string[];
   walletNetworks: readonly string[];
   chainDataSources: readonly string[];
+  brokerServices: readonly string[];
   cookieInventory: readonly CookieEntry[];
   adCookies: readonly CookieEntry[];
 }
@@ -66,18 +70,30 @@ const en: LegalData = {
     web: "Google (Chrome, Brave, Opera), Mozilla (Firefox), Apple (Safari) or Microsoft (Edge)",
     android: "Google’s Firebase Cloud Messaging",
   },
+  assistantAccess: [
+    "What is shared: whatever it looks up within the permissions you tick, one by one (net worth and balances, transactions, recurring payments, goals and investments). With the permission to add, which is separate, it can also add expenses and income. It never receives your password, your email address, the names of the people you share accounts or bills with (unless you write them yourself in a description or a note), your photos or the addresses of your wallets.",
+    "Who with: the company behind the assistant you connect, for example Anthropic (Claude) or OpenAI (ChatGPT). It doesn’t work on our behalf: it handles what it receives as an independent controller, under the terms you have with it, and may do so outside the European Economic Area.",
+    "How to withdraw it: in Settings → Assistants, at any time and with immediate effect. What it has already read stays in the assistant, and you have to delete it there.",
+  ],
   storedData: [
     "your account: name, email address and, only if you decide to create one, your password transformed into a hash",
     "single-use access codes, also as a hash, until they expire",
     "your active sessions",
-    "expenses and income, categories and budgets",
+    "expenses and income, categories, budgets, tags and the rules you create to sort them",
     "the money accounts you create (name, type, currency and balance) and the transfers between them",
-    "the accounts you share: with whom (the name they chose when joining), who added each transaction, which accounts of other people you have joined, and unused invite links, as a hash, until they are used or expire",
-    "investment trades",
+    `if you connect a phone to add payments: its name, its time zone, when it was last used and its code, as a hash; and, for each payment received, the amount with its currency, the merchant (or what you dictate) and the date, until you confirm or discard it and for ${retention.phonePaymentDays} more days, so it isn’t repeated`,
+    "your recurring expenses and income and, for mortgages and loans, what is left to pay",
+    "your savings goals: name, amount, date and what you set aside for each one",
+    "the properties you add: name, type, region (we don’t ask for the address), purchase price and date, which share is yours, their valuations, the mortgage and the rental",
+    "the accounts you share: with whom (the name they chose when joining), their permission and percentage, who added each transaction, the payments between you that you mark, which accounts of other people you have joined, and unused invite links, as a hash, until they are used or expire",
+    "the bills you split: the names you enter, each person’s share, who has paid or says they have paid and, if you create a link, the name and note you add to it, its expiry date and its code, as a hash",
+    "investment trades, and the dividends and interest you record",
+    "if you connect a broker or an exchange: which one it is, your encrypted read-only key, when it was last read, what it says you hold and what is left to decide; and which trades the last file import brought in, so that it can be undone",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",
     "if you use the Investor tools, the settings and alerts you set up in them; and, if you buy a plan, what you bought, when, the amount and the payment identifier, without your card details",
     "if you turn on notifications, for each device: the address they are sent to, which is provided by its browser or by Android, the browser and operating system, the language and the date; and which notifications you have already been sent, so they are not repeated",
+    "if you connect an external assistant: the name it gives, the address it returns to, the permissions you gave it, when you connected it and when it was last used, and its access codes, as a hash, until they expire or you withdraw access",
     "the link you add in the “Share your links” preview: only you can see it, and it is deleted 30 days after your last change",
     "your receipt photos, recompressed and without EXIF metadata or GPS location",
     "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, which data you choose to show on it, and your invite code",
@@ -90,6 +106,7 @@ const en: LegalData = {
     "Yahoo Finance (shares, ETFs and funds)",
     "Frankfurter, with the European Central Bank reference rates (currencies)",
     "the public APIs of Coinbase and Binance (cryptocurrency prices when CoinGecko does not respond)",
+    "Spain’s National Statistics Institute, www.ine.es (House Price Index, to estimate the value of a property)",
   ],
   walletNetworks: walletNetworks.map((n) => (n === "Bitcoin (dirección o xpub)" ? "Bitcoin (address or xpub)" : n)),
   chainDataSources: [
@@ -102,6 +119,7 @@ const en: LegalData = {
     "public XRP Ledger servers",
     "TronGrid (Tron)",
   ],
+  brokerServices,
   cookieInventory: [
     {
       name: `${AUTH_COOKIE_PREFIX}.session_token`,
@@ -162,6 +180,15 @@ const en: LegalData = {
       duration: "Until a new version of the app is published or you delete it from your browser",
       owner: own,
     },
+    {
+      name: "velora_device",
+      purpose:
+        "Only in the Android app: whether you ask for your fingerprint or face to open it and how often, and the language of the widgets. If you add the summary widget, also a code that identifies your account, without your email address or your name, and, only if you choose to show them, the month’s expenses, your money and their date. It stays on your phone and does not contain your session.",
+      type: "App storage on your phone, preference requested by you",
+      duration:
+        "What the summary widget uses, until you sign out, delete your account or remove the widget (the amounts, also when you hide them). The rest, until you clear the app’s data or uninstall it",
+      owner: own,
+    },
   ],
   adCookies: [
     {
@@ -198,11 +225,13 @@ const en: LegalData = {
 const es: LegalData = {
   infrastructureProviders,
   aiProvider,
+  assistantAccess,
   storedData,
   marketDataSources,
   pushServices,
   walletNetworks,
   chainDataSources,
+  brokerServices,
   cookieInventory,
   adCookies,
 };

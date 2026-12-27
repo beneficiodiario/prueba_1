@@ -55,6 +55,10 @@ export const sections: LegalSection[] = [
           </li>
           <li>Check, in read-only mode, the balance of public cryptocurrency wallet addresses.</li>
           <li>
+            Bring in your trades from the brokers and exchanges you connect with a read-only key, or from the file you download
+            from them.
+          </li>
+          <li>
             Personalise your profile with a name, a photo and frames, unlock frames through milestones and events and, if you
             wish, share a public profile, with the data you choose to show on it, and your invite link.
           </li>
@@ -203,7 +207,9 @@ export const sections: LegalSection[] = [
           <li>
             <strong>Shared accounts.</strong> Sharing a money account gives access to its records in the application, not to
             any money or to your bank. Send the link only to the person you want to share it with: anyone who has it can use
-            it, once. Whoever joins can change and delete the transactions in that account.
+            it, once. You decide whether whoever joins can only view the account, add to it, or also change and delete other
+            people&apos;s transactions. The split by percentages and the summary of who owes whom are a guide based on what you
+            have entered: the application does not move money or claim debts.
           </li>
           <li>
             <strong>Shop.</strong> Some frames are shown as “Coming soon”: the shop is not open yet and nothing can be

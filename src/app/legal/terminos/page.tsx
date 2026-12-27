@@ -47,6 +47,10 @@ const sections: LegalSection[] = [
           </li>
           <li>Consultar en modo solo lectura el saldo de direcciones públicas de wallets de criptomonedas.</li>
           <li>
+            Traer tus operaciones de los brókers y exchanges que conectes con una clave de solo lectura, o del archivo que
+            descargues de ellos.
+          </li>
+          <li>
             Personalizar tu perfil con un nombre, una foto y marcos, conseguir marcos por hitos y eventos y, si quieres,
             compartir un perfil público, con los datos que elijas enseñar en él, y tu enlace de invitación.
           </li>
@@ -193,7 +197,9 @@ const sections: LegalSection[] = [
           <li>
             <strong>Cuentas compartidas.</strong> Compartir una cuenta de dinero da acceso a sus apuntes en la aplicación,
             no a ningún dinero ni a tu banco. Envía el enlace solo a la persona con la que quieras compartirla: cualquiera
-            que lo tenga puede usarlo, una vez. Quien se une puede cambiar y borrar los movimientos de esa cuenta.
+            que lo tenga puede usarlo, una vez. Tú decides si quien se une solo ve la cuenta, apunta en ella o también cambia y
+            borra los movimientos de los demás. El reparto por porcentajes y el aviso de quién debe a quién son un cálculo
+            orientativo con lo que habéis apuntado: la aplicación no mueve dinero ni reclama deudas.
           </li>
           <li>
             <strong>Tienda.</strong> Algunos marcos aparecen como «Próximamente»: la tienda aún no está abierta y no se

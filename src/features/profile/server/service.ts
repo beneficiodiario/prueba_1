@@ -2,7 +2,6 @@ import "server-only";
 import { z } from "zod";
 import { kv, LockTimeoutError, tables, withUserLock } from "@/lib/db";
 import { listAccounts } from "@/features/accounts/service";
-import { ASSET_KINDS } from "@/features/investments/types";
 import { addDays, dateInTimeZone, todayISO } from "@/lib/dates";
 import { legal } from "@/lib/site";
 import { ApiError, parseOrThrow } from "@/server/api";
@@ -25,6 +24,7 @@ import {
   LOOSE_ACCOUNT_ID,
   MAX_SHARED_ACCOUNTS,
   MAX_SHARED_WALLETS,
+  SHAREABLE_KINDS,
   sharesWallet,
   type Shareable,
   type ShareChange,
@@ -124,7 +124,7 @@ const updateSchema = z
         {
           accounts: switches(MAX_SHARED_ACCOUNTS).optional(),
           concepts: z.boolean().optional(),
-          investments: z.partialRecord(z.enum(ASSET_KINDS), z.boolean()).optional(),
+          investments: z.partialRecord(z.enum(SHAREABLE_KINDS), z.boolean()).optional(),
           operations: z.boolean().optional(),
           wallets: switches(MAX_SHARED_WALLETS).optional(),
         },
@@ -185,7 +185,7 @@ async function loadActivity(userId: string): Promise<Activity> {
     pendingReferrals: referidos.pending,
     shareable: {
       looseMovements: transactions.some((tx) => !tx.accountId),
-      investments: ASSET_KINDS.filter((kind) => assets.some((a) => a.kind === kind)),
+      investments: SHAREABLE_KINDS.filter((kind) => assets.some((a) => a.kind === kind)),
       wallets: wallets.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)).map(({ id, label, chain, address }) => ({ id, label, chain, address })),
     },
   };

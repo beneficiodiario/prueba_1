@@ -5,6 +5,10 @@ import { serializeJsonLd } from "@/components/legal/json-ld";
 import { cookieInventory, walletNetworks } from "@/components/legal/legal-data";
 import { MAX_IMPORT_ROWS } from "@/features/transactions/import/limits";
 import { legal, PRODUCTION_URL, routes, site, social } from "@/lib/site";
+import { bankArticlesFor } from "./banks";
+import { calculatorLinks } from "./calculator-links";
+import { CONSULTED } from "./calculator-sources";
+import { calculatorAt, calculatorIndex, calculators, calculatorsFor } from "./calculators";
 import { faq } from "./content";
 import { guideLinks } from "./guide-links";
 import { guides, guidesFor } from "./guides";
@@ -13,11 +17,16 @@ import { buildLlmsFullTxt, buildLlmsTxt } from "./llms";
 import { AI_CRAWLERS } from "./seo";
 import {
   breadcrumbJsonLd,
+  calculatorIndexJsonLd,
+  calculatorJsonLd,
   faqJsonLd,
   organizationJsonLd,
   softwareApplicationJsonLd,
   websiteJsonLd,
 } from "./structured-data";
+
+/** Bancos, comparativas y guías de los modelos, en el orden del sitemap (se comprueban en `articles.test.tsx`). */
+const articlePaths = [routes.banks, ...bankArticlesFor("es").map((page) => page.path), ...Object.values(routes.comparisons), ...Object.values(routes.taxGuides)];
 
 describe("robots", () => {
   const result = robots();
@@ -52,10 +61,19 @@ describe("sitemap", () => {
 
   it("incluye todas las páginas públicas y ninguna privada", () => {
     expect(urls).toEqual(
-      expect.arrayContaining([`${site.url}/`, ...Object.values(routes.guides).map((p) => `${site.url}${p}`), ...Object.values(routes.legal).map((p) => `${site.url}${p}`)]),
+      expect.arrayContaining([`${site.url}/`, ...[...Object.values(routes.guides), ...Object.values(routes.calculators), ...articlePaths].map((p) => `${site.url}${p}`), ...Object.values(routes.legal).map((p) => `${site.url}${p}`)]),
     );
     expect(urls.some((u) => u.includes("/app") || u.includes("/api"))).toBe(false);
     expect(new Set(urls).size).toBe(urls.length);
+  });
+
+  it("incluye la demo, y los textos para modelos de lenguaje también", () => {
+    expect(urls).toContain(`${site.url}${routes.demo}`);
+    for (const text of [buildLlmsTxt(), buildLlmsFullTxt()]) expect(text).toContain(`${site.url}${routes.demo}`);
+  });
+
+  it("no incluye los enlaces de los gastos divididos", () => {
+    expect(urls.some((u) => u.includes(routes.sharedSplit))).toBe(false);
   });
 
   it("no incluye las pantallas de acceso, que son noindex", () => {
@@ -96,13 +114,13 @@ describe("páginas de funciones", () => {
     }
   });
 
-  it("explican la importación de CSV sin prometer conexión con el banco, PDF, Excel ni Norma 43", () => {
+  it("explican la importación de extractos sin prometer conexión con el banco, Norma 43 ni documentos escaneados", () => {
     for (const lang of ["es", "en"] as const) {
       const text = JSON.stringify(guidesFor(lang)[0]);
-      expect(text).toMatch(lang === "es" ? /Importar CSV/ : /Import CSV/);
+      expect(text).toMatch(lang === "es" ? /pulsa Importar movimientos/ : /press Import transactions/);
       expect(text).toContain(MAX_IMPORT_ROWS.toLocaleString(lang === "es" ? "de" : "en"));
       expect(text).toMatch(lang === "es" ? /no se conecta a tu banco/ : /doesn't connect to your bank/);
-      expect(text).toMatch(lang === "es" ? /No lee extractos en PDF, Excel ni Norma 43/ : /doesn't read PDF, Excel or Norma 43/);
+      expect(text).toMatch(lang === "es" ? /No lee Norma 43 ni documentos escaneados/ : /doesn't read Norma 43 files or scanned documents/);
       expect(text).not.toMatch(/ni lee archivos CSV|or read CSV files/);
     }
   });
@@ -114,6 +132,67 @@ describe("páginas de funciones", () => {
       expect(short).toContain(`](${site.url}${g.path})`);
       expect(full).toContain(g.intro);
       for (const s of g.sections) expect(full).toContain(`#### ${s.title}`);
+    }
+  });
+});
+
+describe("calculadoras", () => {
+  const [index, ...paths] = Object.values(routes.calculators);
+
+  it("hay una por ruta, con título y descripción propios que caben en el buscador", () => {
+    expect(calculators.map((page) => page.path)).toEqual(paths);
+    for (const lang of ["es", "en"] as const) {
+      const all = [calculatorIndex[lang], ...calculatorsFor(lang), ...guidesFor(lang)];
+      for (const key of ["title", "description", "heading"] as const) expect(new Set(all.map((page) => page[key])).size, key).toBe(all.length);
+      for (const page of [calculatorIndex[lang], ...calculatorsFor(lang)]) {
+        expect(page.title.length, page.title).toBeLessThanOrEqual(65);
+        expect(page.description.length, page.title).toBeGreaterThanOrEqual(110);
+        expect(page.description.length, page.title).toBeLessThanOrEqual(165);
+      }
+    }
+    expect(() => calculatorAt("/calculadoras/otra", "es")).toThrow();
+  });
+
+  it("en inglés tienen la misma estructura y las mismas fuentes, y el pie las enlaza todas", () => {
+    const shape = (lang: "es" | "en") =>
+      calculatorsFor(lang).map((page) => [page.path, page.guide, page.updated, page.faq.length, page.sources.map((s) => s.url), page.sections.map((s) => [s.paragraphs?.length, s.steps?.length, s.list?.length])]);
+    expect(shape("en")).toEqual(shape("es"));
+    expect(calculatorLinks.map((link) => link.href)).toEqual([index, ...paths]);
+  });
+
+  it("citan fuentes oficiales con su fecha y están ligadas a una guía", () => {
+    expect(CONSULTED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const page of calculators) {
+      expect(Object.values(routes.guides)).toContain(page.guide);
+      expect(page.sources.length).toBeGreaterThan(0);
+      for (const source of page.sources) expect(new URL(source.url).hostname).toMatch(/(^|\.)(boe\.es|agenciatributaria\.gob\.es|bde\.es)$/);
+    }
+  });
+
+  it("no nombran planes de pago ni prometen resultados", () => {
+    for (const lang of ["es", "en"] as const) {
+      const text = JSON.stringify([calculatorIndex[lang], calculatorsFor(lang)]);
+      expect(text).not.toMatch(/Investor|Autónomo|Premium|\bPro\b|garantiza|guarantee/i);
+    }
+  });
+
+  it("el JSON-LD describe la página y la herramienta gratuita con las mismas direcciones", () => {
+    for (const page of calculators) {
+      const [web, app] = calculatorJsonLd(page);
+      expect(web).toMatchObject({ "@type": "WebPage", url: `${site.url}${page.path}`, dateModified: page.updated, mainEntity: { "@id": app["@id"] } });
+      expect(app).toMatchObject({ "@type": "WebApplication", applicationCategory: "FinanceApplication", offers: { price: "0", priceCurrency: "EUR" } });
+      expect(app).not.toHaveProperty("aggregateRating");
+    }
+    const list = calculatorIndexJsonLd(calculatorIndex.es, calculators, CONSULTED).mainEntity.itemListElement;
+    expect(list.map((item) => [item.position, item.url])).toEqual(paths.map((path, i) => [i + 1, `${site.url}${path}`]));
+  });
+
+  it("llms.txt las enlaza y llms-full.txt trae su contenido", () => {
+    const [short, full] = [buildLlmsTxt(), buildLlmsFullTxt()];
+    for (const path of [index, ...paths]) expect(short).toContain(`](${site.url}${path})`);
+    for (const page of calculators) {
+      expect(full).toContain(page.intro);
+      for (const source of page.sources) expect(full).toContain(source.label);
     }
   });
 });
@@ -192,7 +271,10 @@ describe("dominio de producción", () => {
     const urls = prod.sitemap().map((e) => e.url);
     expect(urls).toEqual([
       `${PRODUCTION_URL}/`,
+      `${PRODUCTION_URL}${routes.demo}`,
       ...Object.values(routes.guides).map((p) => `${PRODUCTION_URL}${p}`),
+      ...Object.values(routes.calculators).map((p) => `${PRODUCTION_URL}${p}`),
+      ...articlePaths.map((p) => `${PRODUCTION_URL}${p}`),
       ...[routes.legal.privacy, routes.legal.terms, routes.legal.cookies, routes.legal.notice, routes.legal.deleteAccount].map((p) => `${PRODUCTION_URL}${p}`),
     ]);
   });
@@ -231,9 +313,13 @@ describe("dominio de producción", () => {
       import("@/app/legal/cookies/page"),
       import("@/app/legal/terminos/page"),
       import("@/app/legal/eliminar-cuenta/page"),
+      import("@/app/(marketing)/calculadoras/page"),
+      import("@/app/(marketing)/calculadoras/hipoteca/page"),
+      import("@/app/(marketing)/calculadoras/modelo-721/page"),
+      import("@/app/(marketing)/calculadoras/ganancias-fifo/page"),
     ]);
     const canonicals = (await Promise.all(pages.map((p) => p.generateMetadata()))).map((m) => m.alternates?.canonical);
-    expect(canonicals).toEqual([routes.home, routes.legal.notice, routes.legal.privacy, routes.legal.cookies, routes.legal.terms, routes.legal.deleteAccount]);
+    expect(canonicals).toEqual([routes.home, routes.legal.notice, routes.legal.privacy, routes.legal.cookies, routes.legal.terms, routes.legal.deleteAccount, ...Object.values(routes.calculators)]);
   });
 });
 

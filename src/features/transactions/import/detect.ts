@@ -1,9 +1,9 @@
-import { foldText } from "@/lib/fold";
-import { SEPARATORS, parseCsv, takeSeparatorHint, type CsvRecord } from "./csv";
+import { bankFormatOf } from "./banks";
+import { SEPARATORS, parseCsv, takeSeparatorHint, type FileRecord } from "./csv";
 import { MAX_COLUMNS, MAX_FILE_ROWS } from "./limits";
-import { DATE_ORDERS, parseDate, parseKind, parseSignedCents, type DateOrder, type DecimalMark } from "./values";
+import { DATE_ORDERS, parseDate, parseKind, parseSignedCents, titleText, type DateOrder, type DecimalMark } from "./values";
 
-/** Propone qué es cada columna de un CSV y cómo se leen sus fechas e importes. Módulo puro. */
+/** Propone qué es cada columna de una tabla y cómo se leen sus fechas e importes. Módulo puro. */
 
 export type ColumnRole =
   | "date"
@@ -19,7 +19,10 @@ export type ColumnRole =
   | "method"
   | "tax"
   | "currency"
-  | "account";
+  | "account"
+  | "tags"
+  /** Si se completó o se quedó pendiente, rechazado o anulado. */
+  | "status";
 
 export type ColumnMap = Partial<Record<ColumnRole, number>>;
 
@@ -31,14 +34,14 @@ export interface ImportFormat {
   positiveIsExpense: boolean;
 }
 
-export interface CsvTable {
+export interface FileTable {
   /** Título de cada columna; null si el archivo no trae cabecera. */
   header: string[] | null;
   /** Celdas que debe tener una fila. Si trae más, un separador se ha colado dentro de una celda. */
   width: number;
   /** Columnas que se pueden elegir. */
   columnCount: number;
-  rows: CsvRecord[];
+  rows: FileRecord[];
   /** El archivo trae más filas: `rows` son solo las primeras. */
   truncated: boolean;
 }
@@ -46,7 +49,7 @@ export interface CsvTable {
 /** Filas que se miran para reconocer el formato: las primeras bastan y un extracto largo no se nota. */
 const SAMPLE = 300;
 /** Los bancos ponen antes de la tabla el titular, la cuenta, las fechas… */
-const MAX_PREAMBLE = 40;
+export const MAX_PREAMBLE = 40;
 /** Filas, lo de antes de la tabla y una más, para saber que el archivo sigue. */
 const MAX_RECORDS = MAX_FILE_ROWS + MAX_PREAMBLE + 1;
 
@@ -79,16 +82,16 @@ const TITLES: readonly (readonly [ColumnRole, readonly RegExp[]])[] = [
   ["currency", [/^(moneda|divisa|currency)\b/]],
   ["account", [/^(cuenta|account)$/]],
   ["time", [/^(hora|time)$/]],
+  ["tags", [/^(etiquetas|tags)$/]],
+  ["status", [/^(estado|state|status)$/]],
 ];
 
 /** Un número de cuenta no es el concepto, ni la cuenta por su nombre. */
 const ACCOUNT_NUMBER_TITLE = /\b(iban|bic|swift)\b/;
 const isIban = (cell: string) => cell.length <= 42 && /^[a-z]{2}\d{2}[a-z\d*]{11,30}$/i.test(cell.replaceAll(" ", ""));
 
-const title = (cell: string) => foldText(cell).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-
-function columnsFromTitles(cells: readonly string[]): ColumnMap {
-  const titles = cells.slice(0, MAX_COLUMNS).map(title);
+export function columnsFromTitles(cells: readonly string[]): ColumnMap {
+  const titles = cells.slice(0, MAX_COLUMNS).map(titleText);
   const taken = new Set<number>();
   const columns: ColumnMap = {};
   for (const [role, patterns] of TITLES) {
@@ -109,16 +112,18 @@ const isNumber = (cell: string) => !isDate(cell) && ([",", "."] as const).some((
 const isAmount = (cell: string) => isNumber(cell) && /[.,]\d{1,2}(?!\d)|^\(?[-−+]|[-−+]$/.test(cell.replace(/[\s\p{L}\p{Sc}]/gu, ""));
 
 /** Fila de títulos: al menos dos conocidos, uno de ellos la fecha o el importe, y ninguna fecha escrita. */
-function isHeader(cells: readonly string[]): boolean {
+export function isHeader(cells: readonly string[]): boolean {
   if (cells.some(isDate)) return false;
   const { date, amount, debit, credit, ...others } = columnsFromTitles(cells);
   const main = [date, amount, debit, credit].filter((c) => c !== undefined).length;
   return main > 0 && main + Object.keys(others).length >= 2;
 }
 
-function toTable(records: readonly CsvRecord[]): CsvTable {
+function toTable(records: readonly FileRecord[], sheet: string | null): FileTable {
   const lead = records.slice(0, MAX_PREAMBLE).map((r) => ({ cells: r.cells.slice(0, MAX_COLUMNS) }));
-  const headerAt = lead.findIndex((r) => isHeader(r.cells));
+  // Una cabecera comprobada manda sobre otra que vaya antes: Bankinter pone primero la tabla de los pendientes.
+  const known = lead.findIndex((r) => bankFormatOf(r.cells, sheet));
+  const headerAt = known === -1 ? lead.findIndex((r) => isHeader(r.cells)) : known;
   const firstRow = headerAt === -1 ? lead.findIndex((r) => r.cells.some(isDate) && r.cells.some(isNumber)) : headerAt + 1;
   const rows = firstRow === -1 ? [] : records.slice(firstRow);
   const header = headerAt === -1 ? null : records[headerAt].cells;
@@ -127,14 +132,14 @@ function toTable(records: readonly CsvRecord[]): CsvTable {
 }
 
 /** El número de celdas que más se repite. */
-function usualWidth(rows: readonly CsvRecord[]): number {
+function usualWidth(rows: readonly FileRecord[]): number {
   const counts = new Map<number, number>();
   for (const { cells } of rows) counts.set(cells.length, (counts.get(cells.length) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 0;
 }
 
 /** Proporción de celdas escritas de una columna que cumplen `test` (0 si está vacía). */
-function share(rows: readonly CsvRecord[], column: number, test: (cell: string) => boolean): number {
+function share(rows: readonly FileRecord[], column: number, test: (cell: string) => boolean): number {
   const filled = rows.map((r) => r.cells[column] ?? "").filter(Boolean);
   return filled.length === 0 ? 0 : filled.filter(test).length / filled.length;
 }
@@ -142,7 +147,7 @@ function share(rows: readonly CsvRecord[], column: number, test: (cell: string) 
 const mostly = (value: number) => value >= 0.6;
 
 /** Columnas por su título y, si falta alguna o su contenido no cuadra, por lo que llevan dentro. */
-function detectColumns(table: CsvTable, sample: readonly CsvRecord[]): ColumnMap {
+function detectColumns(table: FileTable, sample: readonly FileRecord[]): ColumnMap {
   const columns = table.header ? columnsFromTitles(table.header) : {};
   const drop = (role: ColumnRole, test: (cell: string) => boolean) => {
     const column = columns[role];
@@ -172,7 +177,7 @@ function detectColumns(table: CsvTable, sample: readonly CsvRecord[]): ColumnMap
   }
   if (columns.concept === undefined) {
     const length = (i: number) => sample.reduce((sum, r) => sum + (r.cells[i]?.length ?? 0), 0);
-    const texts = free().filter((i) => mostly(share(sample, i, (cell) => !isDate(cell) && !isNumber(cell) && !isIban(cell))) && !ACCOUNT_NUMBER_TITLE.test(title(table.header?.[i] ?? "")));
+    const texts = free().filter((i) => mostly(share(sample, i, (cell) => !isDate(cell) && !isNumber(cell) && !isIban(cell))) && !ACCOUNT_NUMBER_TITLE.test(titleText(table.header?.[i] ?? "")));
     columns.concept = texts.sort((a, b) => length(b) - length(a))[0];
   }
   return columns;
@@ -184,14 +189,14 @@ function bestBy<T>(options: readonly T[], cells: readonly string[], reads: (cell
   return options[hits.indexOf(Math.max(...hits))];
 }
 
-const cellsOf = (rows: readonly CsvRecord[], columns: ColumnMap, roles: readonly ColumnRole[]) =>
+const cellsOf = (rows: readonly FileRecord[], columns: ColumnMap, roles: readonly ColumnRole[]) =>
   roles.flatMap((role) => {
     const column = columns[role];
     return column === undefined ? [] : rows.map((r) => r.cells[column] ?? "").filter(Boolean);
   });
 
-/** Formato de fechas e importes de las columnas elegidas (también al cambiarlas a mano). */
-export function detectValues(table: CsvTable, columns: ColumnMap, separator: string): Omit<ImportFormat, "columns"> {
+/** Formato de fechas e importes de las columnas elegidas (también al cambiarlas a mano). `separator`: el del CSV, o null. */
+export function detectValues(table: FileTable, columns: ColumnMap, separator: string | null): Omit<ImportFormat, "columns"> {
   const dates = cellsOf(table.rows, columns, ["date"]);
   const amounts = cellsOf(table.rows, columns, ["amount", "debit", "credit"]);
   const marks: readonly DecimalMark[] = separator === "," ? [".", ","] : [",", "."];
@@ -212,7 +217,7 @@ const hasSigns = (amounts: readonly string[], decimal: DecimalMark) => amounts.s
  * De dónde sale si una fila es gasto o ingreso: de tener cargo y abono en dos columnas, de la columna
  * de tipo o del signo del importe. Si los importes llevan signo, manda sobre lo que diga el tipo.
  */
-export function directionSource(table: CsvTable, { columns, decimal }: Pick<ImportFormat, "columns" | "decimal">): "split" | "kind" | "sign" {
+export function directionSource(table: FileTable, { columns, decimal }: Pick<ImportFormat, "columns" | "decimal">): "split" | "kind" | "sign" {
   if (columns.amount === undefined) return "split";
   return columns.kind === undefined || hasSigns(cellsOf(table.rows, columns, ["amount"]), decimal) ? "sign" : "kind";
 }
@@ -221,7 +226,7 @@ export function directionSource(table: CsvTable, { columns, decimal }: Pick<Impo
  * ¿Hay que preguntar si lo positivo entra o sale? Sí cuando la mitad o más es positivo y nada lo aclara:
  * ni un "+" ni una columna de saldo con importes de los dos signos, que solo lleva una cuenta.
  */
-export function isDirectionUnclear(table: CsvTable, format: Pick<ImportFormat, "columns" | "decimal">): boolean {
+export function isDirectionUnclear(table: FileTable, format: Pick<ImportFormat, "columns" | "decimal">): boolean {
   if (directionSource(table, format) !== "sign") return false;
   const amounts = cellsOf(table.rows, format.columns, ["amount"]);
   if (amounts.some((cell) => cell.includes("+"))) return false;
@@ -230,10 +235,13 @@ export function isDirectionUnclear(table: CsvTable, format: Pick<ImportFormat, "
   return signs.includes(1) && signs.reduce((sum, sign) => sum + sign, 0) >= 0;
 }
 
-export interface ReadCsv {
-  table: CsvTable;
-  separator: string;
+export interface ReadTable {
+  table: FileTable;
+  /** Separador del CSV; null si el archivo es otra cosa. */
+  separator: string | null;
   format: ImportFormat;
+  /** Entidad de la que es el extracto, si su cabecera es una de las comprobadas. */
+  bank: string | null;
 }
 
 /** ¿Están las columnas imprescindibles? */
@@ -241,19 +249,25 @@ export function isComplete({ date, amount, debit, credit }: ColumnMap): boolean 
   return date !== undefined && (amount !== undefined || debit !== undefined || credit !== undefined);
 }
 
-/**
- * Lee el texto con cada separador posible y se queda con el que da una tabla con sentido: primero
- * que haya fecha e importe y, a igualdad, más columnas. Devuelve null si con ninguno hay filas.
- */
-export function readCsv(source: string): ReadCsv | null {
+/** Primero que haya fecha e importe y, a igualdad, más columnas. */
+const scoreOf = ({ table, format }: ReadTable) => (isComplete(format.columns) ? 1_000 : 0) + table.columnCount;
+
+/** Busca la tabla de movimientos entre las filas de un CSV (con su separador) o de una hoja (con su nombre). Null si no hay ninguna. */
+export function readRecords(records: readonly FileRecord[], { separator = null, sheet = null }: { separator?: string | null; sheet?: string | null }): ReadTable | null {
+  const table = toTable(records, sheet);
+  if (table.rows.length === 0 || table.columnCount < 2) return null;
+  const known = table.header && bankFormatOf(table.header, sheet);
+  const columns = known?.columns ?? detectColumns(table, table.rows.slice(0, SAMPLE));
+  return { table, separator, format: { columns, ...detectValues(table, columns, separator) }, bank: known?.bank ?? null };
+}
+
+/** Lee el texto con cada separador posible y se queda con el que da una tabla con sentido. */
+export function readCsv(source: string): ReadTable | null {
   const { text, separator: hint } = takeSeparatorHint(source);
-  let best: { read: ReadCsv; score: number } | null = null;
+  let best: ReadTable | null = null;
   for (const separator of hint ? [hint] : SEPARATORS) {
-    const table = toTable(parseCsv(text, separator, MAX_RECORDS));
-    if (table.rows.length === 0 || table.columnCount < 2) continue;
-    const columns = detectColumns(table, table.rows.slice(0, SAMPLE));
-    const score = (isComplete(columns) ? 1_000 : 0) + table.columnCount;
-    if (!best || score > best.score) best = { read: { table, separator, format: { columns, ...detectValues(table, columns, separator) } }, score };
+    const read = readRecords(parseCsv(text, separator, MAX_RECORDS), { separator });
+    if (read && (!best || scoreOf(read) > scoreOf(best))) best = read;
   }
-  return best?.read ?? null;
+  return best;
 }

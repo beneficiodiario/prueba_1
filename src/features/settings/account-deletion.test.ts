@@ -5,6 +5,9 @@ import { readStoredFile, saveFile, storageKey } from "@/server/storage";
 import { updateUserSettings } from "@/server/settings";
 import { createTransaction } from "@/server/transactions";
 import { kv, setupTestDb, tables } from "@/test/db";
+import { emptyState } from "@/features/connections/plan";
+import { CONNECTION_USERS_KEY } from "@/features/connections/server/traces";
+import { LAST_BROKER_IMPORT_KEY, userKey } from "@/lib/db";
 import { extractAccessCode } from "@/features/auth/outbox";
 import { isSessionFresh, SESSION_FRESH_AGE_MS } from "./account-data";
 
@@ -93,6 +96,25 @@ async function seedEverything(userId: string) {
     note: null,
     createdAt: t0,
   });
+  await tables.dividends.put(userId, {
+    id: "d1",
+    userId,
+    assetId: "a1",
+    type: "dividend",
+    date: "2026-11-10",
+    grossCents: 1000,
+    originTaxCents: 150,
+    spainTaxCents: 162,
+    currency: "EUR",
+    baseCurrency: "EUR",
+    baseRate: 1,
+    accountId: null,
+    transactionId: null,
+    receivedCents: null,
+    note: null,
+    createdAt: t0,
+    updatedAt: t0,
+  });
   await tables.wallets.put(userId, { id: "w1", userId, chain: "bitcoin", address: `bc1q${userId}`, label: "Ledger", source: "ledger", lastSyncedAt: null, lastError: null, createdAt: t0 });
   await tables.walletBalances.put(userId, {
     id: "wb1",
@@ -107,6 +129,10 @@ async function seedEverything(userId: string) {
     usdPrice: null,
     updatedAt: t0,
   });
+  await tables.connections.put(userId, { id: "con1", userId, provider: "bitvavo", secret: "cifrada", lastReadAt: t0, lastTryAt: t0, problem: null, busyUntil: null, skipped: 0, createdAt: t0, updatedAt: t0 });
+  await tables.connectionStates.put(userId, emptyState("con1"));
+  await kv.hset(CONNECTION_USERS_KEY, { [userId]: t0 });
+  await kv.set(userKey(userId, LAST_BROKER_IMPORT_KEY), { id: "i1", digest: "d", broker: "degiro", opIds: ["o1"], paymentIds: [], createdAt: t0 });
   return { key };
 }
 
@@ -193,6 +219,7 @@ describe("baja de la cuenta (RGPD, art. 17)", () => {
     expect(headers.getSetCookie().some((c) => /session_token=;|Max-Age=0/i.test(c))).toBe(true);
 
     expect(await userKeys(ana.userId)).toEqual([]);
+    expect(Object.keys(await kv.hgetall(CONNECTION_USERS_KEY))).toEqual([luis.userId]);
     expect(await authFootprint(ana.userId)).toEqual([]);
     expect(await readStoredFile(anaKey)).toBeNull();
     expect(await auth.api.getSession({ headers: ana.sessionHeaders })).toBeNull();

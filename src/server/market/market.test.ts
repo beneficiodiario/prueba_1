@@ -950,6 +950,10 @@ describe("Redis: caducidad, lotes y memoria", () => {
     expect(await getPriceSeries({ provider: "yahoo", providerId: "LONG.DE" }, "MAX")).toHaveLength(MAX_SERIES_POINTS);
     const stored = await readCache("series:yahoo:LONG.DE:MAX");
     expect((stored?.meta?.points as unknown[]).length).toBe(MAX_SERIES_POINTS);
-    expect(await getPriceSeries({ provider: "yahoo", providerId: "LONG.DE" }, "DAILY")).toHaveLength(3000);
+    const daily = { ref: { provider: "yahoo" as const, providerId: "LONG.DE" }, range: "DAILY" as const };
+    // La que se pide para una sola vez se usa entera, pero no ocupa la caché de todos.
+    expect((await getMarketData({ series: [{ ...daily, oneOff: true }] })).series[seriesKey(daily.ref, "DAILY")]?.points).toHaveLength(3000);
+    expect(await readCache("series:yahoo:LONG.DE:DAILY")).toBeNull();
+    expect(await getPriceSeries(daily.ref, "DAILY")).toHaveLength(3000);
   });
 });

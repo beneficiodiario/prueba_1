@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/host/link";
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Info, PiggyBank } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { DonutChart } from "@/components/charts";

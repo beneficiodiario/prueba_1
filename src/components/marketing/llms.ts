@@ -9,8 +9,13 @@ import {
   walletNetworks,
 } from "@/components/legal/legal-data";
 import { legal, routes, site } from "@/lib/site";
+import type { Article, ComparisonTable } from "./article-types";
+import { bankEntries, bankIndex } from "./banks";
+import { calculators } from "./calculators";
+import { comparisonIndex, comparisonsFor } from "./comparisons";
 import { faq, pillars, privacyPoints, sectionIds, steps } from "./content";
 import { guides } from "./guides";
+import { taxGuidesFor } from "./tax-guides";
 
 /** Textos para modelos de lenguaje según la convención llms.txt (https://llmstxt.org). */
 
@@ -26,6 +31,8 @@ function legalLinksMd(): string[] {
   ];
 }
 
+const banks = bankEntries("es");
+
 export function buildLlmsTxt(): string {
   return [
     `# ${site.name}`,
@@ -38,11 +45,33 @@ export function buildLlmsTxt(): string {
     "",
     `- [Página principal](${abs(routes.home)}): qué hace ${site.name} y para quién es.`,
     ...pillars.map((p) => `- [${p.title}](${abs(routes.home)}#${sectionIds.features}): ${p.summary}`),
+    `- [Demo sin registro](${abs(routes.demo)}): la aplicación con datos inventados, para recorrerla y apuntar gastos de prueba sin crear cuenta. Todo ocurre en la página: no se envía ni se guarda, y al recargar vuelve al principio.`,
     `- [Empezar](${abs(routes.login)}): acceso gratuito con un código de 6 cifras enviado por correo; la cuenta se crea la primera vez y la contraseña es opcional.`,
     "",
     "## Funciones en detalle",
     "",
     ...guides.map((guide) => `- [${guide.label}](${abs(guide.path)}): ${guide.description}`),
+    "",
+    "## Calculadoras sin registro",
+    "",
+    `- [Todas las calculadoras](${abs(routes.calculators.index)}): se usan sin cuenta y calculan en el navegador; lo que se escribe no se envía ni se guarda.`,
+    ...calculators.map((page) => `- [${page.label}](${abs(page.path)}): ${page.description}`),
+    "",
+    "## Bancos compatibles",
+    "",
+    `- [Todos los bancos](${abs(routes.banks)}): entidades cuyo archivo de movimientos se reconoce (${banks.map((bank) => bank.name).join(", ")}) y qué hacer si no se lee. No hay conexión con los bancos ni acuerdos con ellos.`,
+    ...banks.flatMap(({ page }) => (page ? [`- [${page.label}](${abs(page.path)}): ${page.description}`] : [])),
+    "",
+    "## Comparativas",
+    "",
+    ...comparisonsFor("es").map((page) => `- [${page.label}](${abs(page.path)}): ${page.description}`),
+    `- [Todas las comparativas](${abs(routes.comparisons.index)})`,
+    "",
+    "## Modelos 720 y 721",
+    "",
+    "Información general, con sus fuentes oficiales y la fecha en que se consultaron. No es asesoramiento fiscal.",
+    "",
+    ...taxGuidesFor("es").map((page) => `- [${page.label}](${abs(page.path)}): ${page.description}`),
     "",
     "## Cómo funciona",
     "",
@@ -64,6 +93,37 @@ export function buildLlmsTxt(): string {
     `- [Preguntas frecuentes](${abs(routes.home)}#${sectionIds.faq})`,
     "",
   ].join("\n");
+}
+
+const consultedMd = ({ sources }: Pick<Article, "sources">) => (sources.length > 0 ? [`Fuentes consultadas: ${sources.map((source) => source.label).join("; ")}.`, ""] : []);
+
+const tableMd = ({ options: [first, second], rows }: ComparisonTable) => [
+  `| Criterio | ${first} | ${second} |`,
+  "| --- | --- | --- |",
+  ...rows.map((row) => `| ${row.join(" | ")} |`),
+];
+
+/** Texto completo de una página pública. `extra` va detrás de la introducción. */
+function pageMd(page: Pick<Article, "path" | "heading" | "intro" | "updated" | "sections" | "faq">, extra: readonly string[] = []): string[] {
+  return [
+    `### ${page.heading}`,
+    "",
+    `Página: ${abs(page.path)} (actualizada el ${page.updated})`,
+    "",
+    page.intro,
+    "",
+    ...extra,
+    ...page.sections.flatMap((section) => [
+      `#### ${section.title}`,
+      "",
+      ...(section.paragraphs ?? []).flatMap((text) => [text, ""]),
+      ...(section.steps ? [...section.steps.map((text, i) => `${i + 1}. ${text}`), ""] : []),
+      ...(section.list ? [...section.list.map((text) => `- ${text}`), ""] : []),
+      ...(section.table ? [...tableMd(section.table), ""] : []),
+      ...(section.after ?? []).flatMap((text) => [text, ""]),
+    ]),
+    ...page.faq.flatMap((item) => [`#### ${item.question}`, "", item.answer, ""]),
+  ];
 }
 
 export function buildLlmsFullTxt(): string {
@@ -88,10 +148,17 @@ export function buildLlmsFullTxt(): string {
     "### Gastos, ingresos y presupuestos",
     "",
     "- Registro manual de gastos e ingresos con importe, fecha, categoría, comercio, método de pago y notas.",
-    "- Importación de movimientos desde el CSV que la persona descarga de su banco: se lee en su dispositivo, se revisa antes de guardar y se puede deshacer la última importación. No lee PDF, Excel ni Norma 43.",
+    "- Importación de movimientos desde el archivo que la persona descarga de su banco (Excel, CSV o PDF con texto): se lee en su dispositivo, se revisa antes de guardar y se puede deshacer la última importación. No lee Norma 43 ni PDF escaneados.",
     "- Varias cuentas (banco, ahorro, efectivo, tarjeta), cada una con su saldo, su moneda y sus traspasos. Los datos los aporta la persona: no hay conexión con el banco.",
+    "- Inmuebles con su valor, su hipoteca y su alquiler: el patrimonio suma la parte propia y resta las deudas. En viviendas de España el valor se puede estimar con el Índice de Precios de Vivienda del INE; no es una tasación.",
     "- Categorías personalizables y presupuestos mensuales por categoría.",
-    "- Resúmenes de en qué se va el dinero cada mes.",
+    "- Resúmenes de en qué se va el dinero cada mes y cierre de cada mes terminado: qué categorías suben o bajan, qué suscripciones han cambiado de precio y qué queda por revisar.",
+    "- Reglas que ponen la categoría, las etiquetas y el nombre del comercio.",
+    "- Cobros y pagos recurrentes, que se confirman o se apuntan solos, y una agenda con lo que viene.",
+    "- Objetivos de ahorro con cifra y fecha.",
+    "- Pagos con Apple Pay, con una automatización de la app Atajos del iPhone: llegan a una bandeja y la persona los confirma.",
+    "- Servidor MCP para consultar los propios datos desde un asistente compatible y, con un permiso aparte, apuntar gastos e ingresos. La persona marca los permisos y los retira cuando quiere.",
+    "- Exportación a Excel, con una hoja por tema, y también en CSV y JSON.",
     "",
     `### ${pillars[0].title}`,
     "",
@@ -106,7 +173,7 @@ export function buildLlmsFullTxt(): string {
     "",
     pillars[1].summary,
     "",
-    "- Activos admitidos: criptomonedas, acciones, fondos cotizados (ETF) y fondos.",
+    "- Activos admitidos: criptomonedas, acciones, fondos cotizados (ETF) y fondos, con precio; depósitos, letras y bonos, planes de pensiones, crowdfunding, opciones y metales físicos. Se apuntan también los dividendos e intereses cobrados.",
     `- Precios de fuentes públicas: ${marketDataSources.join("; ")}.`,
     "- Las consultas de precios salen del servidor de la aplicación y solo contienen símbolos de cotización: ningún dato personal.",
     "- Los precios pueden llegar con retraso o contener errores; se muestran como referencia.",
@@ -123,6 +190,10 @@ export function buildLlmsFullTxt(): string {
     "## Cómo funciona",
     "",
     ...steps.map((s, i) => `${i + 1}. **${s.title}**: ${s.body}`),
+    "",
+    "## Demo sin registro",
+    "",
+    `En ${abs(routes.demo)} se puede recorrer la aplicación con las cuentas de una persona inventada: movimientos con filtros y etiquetas, recurrentes y agenda, objetivos, cuentas (una compartida), inversiones con dividendos, inmuebles y deudas, y gastos divididos. Se pueden apuntar gastos de prueba y los totales cambian. No pide cuenta ni correo, no envía ni guarda lo que se hace y al recargar vuelve al principio. Los precios de las inversiones son inventados.`,
     "",
     "## Precio",
     "",
@@ -153,7 +224,7 @@ export function buildLlmsFullTxt(): string {
       .map((c) => c.name)
       .join(", ")}). Dentro de la app no hay cookies de publicidad ni analítica de terceros; las guías públicas pueden mostrar anuncios a quien no ha iniciado sesión.`,
     "",
-    `Derechos: desde Ajustes → Tus datos se puede descargar toda la información en JSON o CSV y borrar la cuenta de forma inmediata e irreversible, fotos incluidas. También por correo a ${legal.email}. Reclamaciones ante la Agencia Española de Protección de Datos (www.aepd.es).`,
+    `Derechos: desde Ajustes → Tus datos se puede descargar toda la información en Excel, CSV o JSON y borrar la cuenta de forma inmediata e irreversible, fotos incluidas. También por correo a ${legal.email}. Reclamaciones ante la Agencia Española de Protección de Datos (www.aepd.es).`,
     "",
     "Edad mínima: 14 años.",
     "",
@@ -161,22 +232,26 @@ export function buildLlmsFullTxt(): string {
     "",
     "## Funciones en detalle",
     "",
-    ...guides.flatMap((guide) => [
-      `### ${guide.heading}`,
-      "",
-      `Página: ${abs(guide.path)} (actualizada el ${guide.updated})`,
-      "",
-      guide.intro,
-      "",
-      ...guide.sections.flatMap((section) => [
-        `#### ${section.title}`,
-        "",
-        ...(section.paragraphs ?? []).flatMap((text) => [text, ""]),
-        ...(section.steps ? [...section.steps.map((text, i) => `${i + 1}. ${text}`), ""] : []),
-        ...(section.list ? [...section.list.map((text) => `- ${text}`), ""] : []),
-      ]),
-      ...guide.faq.flatMap((item) => [`#### ${item.question}`, "", item.answer, ""]),
-    ]),
+    ...guides.flatMap((guide) => pageMd(guide)),
+    "## Calculadoras sin registro",
+    "",
+    "Se usan sin cuenta. Todo se calcula en el navegador: lo que se escribe no se envía ni se guarda. El resultado es orientativo y no es asesoramiento.",
+    "",
+    ...calculators.flatMap((page) => pageMd(page, consultedMd(page))),
+    "## Bancos compatibles",
+    "",
+    ...pageMd({ ...bankIndex.es, path: routes.banks }, [...banks.map(({ name, page, note }) => `- ${name}: ${page?.summary ?? note ?? "se reconoce su archivo."}`), ""]),
+    ...banks.flatMap(({ page, headers }) => (page ? pageMd(page, [...headers.map((titles) => `Títulos que se reconocen: ${titles.join(", ")}.`), "", ...consultedMd(page)]) : [])),
+    "## Comparativas",
+    "",
+    comparisonIndex.es.intro,
+    "",
+    ...comparisonsFor("es").flatMap((page) => pageMd(page, consultedMd(page))),
+    "## Modelos 720 y 721",
+    "",
+    "Es información general, no asesoramiento fiscal. Las normas cambian: antes de presentar nada hay que comprobarlo en la Agencia Tributaria o con un asesor.",
+    "",
+    ...taxGuidesFor("es").flatMap((page) => pageMd(page, consultedMd(page))),
     "## Preguntas frecuentes",
     "",
     ...faq.flatMap((f) => [`### ${f.question}`, "", f.answer, ""]),

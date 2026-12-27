@@ -4,10 +4,12 @@ Velora envía avisos push y vienen **activados de serie**: al entrar, cada dispo
 
 | Aviso | Cuándo sale |
 | --- | --- |
-| Cargos recurrentes | El día antes del cobro |
+| Cargos recurrentes | El día antes del cobro. Los ingresos no avisan |
+| Recurrentes por confirmar | En la revisión diaria del día que toca, solo los que piden confirmación. Los que se apuntan solos no avisan: la misma tarea los apunta justo antes |
 | Cuentas compartidas | Al momento: alguien se une o apunta un movimiento |
+| Gastos divididos | Al momento: alguien pulsa «Ya he pagado» en el enlace de un reparto. Queda pendiente hasta que lo confirmas |
 | Presupuestos | En la revisión diaria: al llegar al 85 % y al pasarse, una vez al mes cada uno |
-| Resumen del mes | El día 1 (hasta el 3 si algún día falló), solo si hubo movimientos |
+| Cierre del mes | El día 1 (hasta el 3 si algún día falló, o si para la persona aún no ha empezado el mes), una vez por mes y solo si hubo movimientos. Abre `/app/cierre` con el mes que ha terminado (`src/features/month-review/notice.ts`) |
 | Cerrar el día de ayer | **Apagado** mientras `DAILY_ENABLED` (`src/lib/site.ts`) sea `false`. En la revisión diaria, a quien usa las metas diarias y aún no ha entrado ese día; tras tres seguidos sin entrar, silencio hasta que vuelva |
 | Recordatorio para apuntar | A los 7 días sin apuntar nada y a los 14; después, silencio hasta que se apunte algo |
 | Investor | En la revisión diaria: alertas de precio, reparto fuera de tu margen y modelo 721. Solo lo ve quien tiene el plan |

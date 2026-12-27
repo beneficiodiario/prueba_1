@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/host/link";
 import { Settings2 } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { categoryName, type Category } from "@/lib/categories";

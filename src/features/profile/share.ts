@@ -11,6 +11,11 @@ export const MAX_SHARED_WALLETS = 150;
 /** Perfiles de cuando las wallets se encendían en bloque: vale por todas hasta que toque alguna. */
 const ALL_WALLETS = "todas";
 
+/** Los que se pueden enseñar. Una opción no: su nombre lleva el precio de ejercicio y, vendida, su valor resta. */
+export const SHAREABLE_KINDS = ASSET_KINDS.filter((kind) => kind !== "option");
+/** Los que había cuando las inversiones se encendían en bloque. Los de después nacen apagados. */
+const BLOCK_KINDS: readonly AssetKind[] = ["crypto", "stock", "etf", "fund", "commodity", "custom"];
+
 /** Lo que ha elegido enseñar. Todo apagado mientras no diga lo contrario. */
 export interface ShareSettings {
   /** Ids de sus cuentas (y `LOOSE_ACCOUNT_ID`). */
@@ -38,7 +43,7 @@ export function parseShareSettings(raw: unknown): ShareSettings {
     accounts: idList(r.accounts, MAX_SHARED_ACCOUNTS),
     concepts: r.concepts === true,
     // `true`: de cuando las inversiones y las wallets se encendían en bloque.
-    investments: ASSET_KINDS.filter((kind) => r.investments === true || kinds.includes(kind)),
+    investments: SHAREABLE_KINDS.filter((kind) => (r.investments === true ? BLOCK_KINDS : kinds).includes(kind)),
     operations: r.operations === true,
     wallets: r.wallets === true ? [ALL_WALLETS] : idList(r.wallets, MAX_SHARED_WALLETS),
   };
@@ -102,6 +107,8 @@ export interface SharedAccount extends Pick<MoneyAccount, "name" | "kind" | "col
   id: string;
   /** null en los movimientos sin cuenta: no hay saldo que enseñar. */
   balanceCents: number | null;
+  /** Repartida por porcentajes con otras personas: las cifras son solo su parte y los movimientos no se enseñan. */
+  split: boolean;
   /** Del mes más antiguo al actual ("YYYY-MM"). */
   months: { month: string; incomeCents: number; expenseCents: number }[];
   /** En qué ha gastado en esos meses, de más a menos. */
@@ -117,7 +124,8 @@ export interface SharedPosition {
   symbol: string;
   kind: AssetKind;
   logoUrl: string | null;
-  units: number;
+  /** null si no se cuenta en unidades (lo que se presta y los planes sin valor liquidativo). */
+  units: number | null;
   /** Precio actual en `quoteCurrency`; null si no se conoce. */
   price: number | null;
   quoteCurrency: string;
@@ -180,13 +188,13 @@ export const hasSharedData = ({ accounts, investments, wallets }: SharedNumbers)
 
 /** Los números sin los movimientos, que solo se mandan al abrir cada cuenta. */
 export interface SharedOverview extends Omit<SharedNumbers, "accounts"> {
-  accounts: Pick<SharedAccount, "id" | "name" | "kind" | "color" | "currency" | "balanceCents" | "months">[];
+  accounts: Pick<SharedAccount, "id" | "name" | "kind" | "color" | "currency" | "balanceCents" | "split" | "months">[];
 }
 
 export function toOverview({ accounts, ...numbers }: SharedNumbers): SharedOverview {
   return {
     ...numbers,
-    accounts: accounts.map(({ id, name, kind, color, currency, balanceCents, months }) => ({ id, name, kind, color, currency, balanceCents, months })),
+    accounts: accounts.map(({ id, name, kind, color, currency, balanceCents, split, months }) => ({ id, name, kind, color, currency, balanceCents, split, months })),
   };
 }
 

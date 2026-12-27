@@ -7,7 +7,7 @@ import { ownerDescriptionFor, routes, site } from "@/lib/site";
 
 /** Traducción de cortesía de `page.tsx`: mismas secciones, en el mismo orden y con los mismos ids. */
 
-const { aiProvider, chainDataSources, infrastructureProviders, marketDataSources, pushServices, storedData } = legalDataFor("en");
+const { aiProvider, assistantAccess, brokerServices, chainDataSources, infrastructureProviders, marketDataSources, pushServices, storedData } = legalDataFor("en");
 
 export const title = "Privacy policy";
 export const description = `What data ${site.name} processes, what for, on what legal basis, where it is stored, who it is shared with, how long it is kept and how to exercise your rights (GDPR and LOPDGDD).`;
@@ -72,16 +72,51 @@ export const sections: LegalSection[] = [
             Expenses and income: amount, currency, date, time of purchase (if you enter it or it is on the receipt), category,
             merchant, payment method, taxes and any notes you add.
           </li>
-          <li>Categories and budgets you create.</li>
+          <li>
+            If you import your bank statement, the file is read on your device and is not uploaded. We only store the
+            transactions you confirm and which ones were in the last import, so that you can undo it.
+          </li>
+          <li>
+            Categories, tags, budgets and savings goals you create, and the rules you set up to sort your transactions.
+          </li>
+          <li>
+            Recurring expenses and income: name, amount, how often, account and, for a mortgage or a loan, what is left to pay
+            and its interest rate.
+          </li>
+          <li>
+            Properties you add: name, type, region (we don’t ask for the address), purchase, which share is yours, valuations,
+            mortgage and rental.
+          </li>
           <li>
             Accounts you create to divide up your money: name, type, currency, balance and transfers between them. You enter
             them yourself; the application does not connect to your bank or ask you for any account number.
           </li>
           <li>
-            If you share an account: with whom, under the name that person chose when joining, and who added each
-            transaction. If you join someone else&apos;s, which one it is and who invited you.
+            If you share an account: with whom, under the name that person chose when joining, their permission, their
+            percentage if you set one, who added each transaction and the payments between you that you mark as done. If you
+            join someone else&apos;s, which one it is, who invited you and whether you count your share in your total.
           </li>
-          <li>Investment trades: asset (for example, its ticker symbol), quantity, price, fees and date.</li>
+          <li>
+            Bills you split: description, total, date, the names you enter (a first name or a nickname is enough), each
+            person’s share and who has paid you. If you create a link so each person can see theirs, also the name and note you
+            add to it, when it expires and who has said they have paid. The code in the link is stored transformed with a hash
+            function.
+          </li>
+          <li>
+            Investment trades: asset (for example, its ticker symbol), quantity, price, fees and date. For some types, also
+            their terms, such as the interest rate, the maturity date or the platform.
+          </li>
+          <li>Dividends and interest you record as received: amount, tax withheld, date and the account they went to.</li>
+          <li>
+            If you connect a broker or an exchange, which you decide in each case: the read-only key you create on its website,
+            which we store encrypted; the trades, dividends and interest we read with it; how much it says you hold of each
+            investment, and when we read it. We do not store your name, your contact details or your bank accounts.
+          </li>
+          <li>
+            If you import your broker’s file, it is read on your device and is not uploaded: only its trades, dividends and
+            interest reach our server. We store the ones you confirm and which ones were in the last import, so that you can
+            undo it.
+          </li>
           <li>
             Read-only wallets: network, public address or extended public key (xpub), the label you give it, its declared
             source (for example, “Ledger”) and the latest balances read from the blockchain. Bear in mind that an address or
@@ -89,6 +124,24 @@ export const sections: LegalSection[] = [
             <strong>
               We never process seed phrases or private keys; the application has no field for them.
             </strong>
+          </li>
+        </UL>
+        <H3>Phone payments</H3>
+        <UL>
+          <li>
+            Only if you turn them on. On Android, the application reads Google Wallet&apos;s payment notifications, even when it
+            is closed. The permission Android asks you for covers all notifications, but the application discards those of any
+            other app without looking at their content. Only the amount with its currency, the merchant and the date leave your
+            phone: the text of the notification is neither stored nor sent.
+          </li>
+          <li>
+            On iPhone, whatever is sent by the shortcut you set up in the Shortcuts app: the amount and merchant of each
+            payment, or the amount and description you dictate. What you say to Siri is processed by Apple under its own terms.
+          </li>
+          <li>
+            For each connected phone: the name you give it, its time zone, when it was last used and its access code,
+            transformed with a hash function. That code can only be used to leave payments in your inbox,
+            where you review them.
           </li>
         </UL>
         <H3>Receipt photos</H3>
@@ -161,10 +214,20 @@ export const sections: LegalSection[] = [
             language even before you sign in.
           </li>
           <li>
+            If you have a recurring item that records itself, your device’s time zone, so that it is recorded on your day and
+            not ours. It is deleted when none are left.
+          </li>
+          <li>
             In your browser (not on our servers): the light or dark theme, your choice in the cookie notice, whether you
             have dismissed the invitation to install the app, and whether you have turned on or declined notifications on that device. The
             details are in the{" "}
             <Link href={routes.legal.cookies}>Cookie policy</Link>.
+          </li>
+          <li>
+            In the Android app, only on your phone: whether you ask for your fingerprint or face to open it and, if you add the
+            summary widget and choose to show the amounts, the month’s expenses and your money, which are deleted when you sign
+            out. Your fingerprint and face are checked by Android: Velora does not receive or store them. This lock covers the
+            screen; it does not encrypt your data.
           </li>
         </UL>
         <H3>Notifications on your devices</H3>
@@ -175,8 +238,8 @@ export const sections: LegalSection[] = [
             Velora offers them when you sign in and they are not turned on unless you accept.
           </li>
           <li>
-            Notifications may name a recurring payment, a category, a merchant, a shared account or the person who added something
-            to it. <strong>They never include amounts, balances or totals</strong>, because they show on your lock screen.
+            Notifications may name a recurring payment, a category, a merchant, a shared account, the person who added
+            something to it, or a split bill and the person who says they have paid you. <strong>They never include amounts, balances or totals</strong>, because they show on your lock screen.
           </li>
         </UL>
         <H3>Technical and security data</H3>
@@ -260,7 +323,8 @@ export const sections: LegalSection[] = [
         </UL>
         <P>
           It is read-only: nobody can change anything from your profile. If you show an account that you share with other
-          people, the transactions they add to it are also shown, without saying who added them.
+          people, the transactions they add to it are also shown, without saying who added them. If you split it by
+          percentages, only your share of the balance, income and expenses is shown, and no transactions.
         </P>
         <P>
           It never shows your email, your notes, your receipt photos, the addresses or names of your wallets, or internal
@@ -304,6 +368,11 @@ export const sections: LegalSection[] = [
               "Consent (art. 6(1)(a)), which you can withdraw at any time in Settings",
             ],
             [
+              "Collect the payments you make with your phone and suggest the expense to you. Optional and off by default. They are not used for advertising or shared.",
+              "Amount, currency, merchant and date of each payment; name, time zone and last use of each phone",
+              "Consent (art. 6(1)(a)), which you withdraw by removing the phone in “Phone payments”",
+            ],
+            [
               "Personalise your profile (name, photo and frames) and calculate your milestones.",
               "Profile data and profile photo; usage counts, without amounts",
               "Performance of the contract (art. 6(1)(b))",
@@ -324,6 +393,11 @@ export const sections: LegalSection[] = [
               "Performance of the contract (art. 6(1)(b))",
             ],
             [
+              "Show a split bill to anyone who has the link you create, and let you know who says they have paid. Optional.",
+              "Description, date, names, the share of the person chosen, and the name and note you add to the link; from whoever opens it, their payment notice and their IP address, to curb abuse",
+              "Performance of the contract with you (art. 6(1)(b)); for people who appear in it or open it without an account, legitimate interest in letting you settle up with them and in preventing abuse (art. 6(1)(f))",
+            ],
+            [
               "Invitations: count the people who join with your code and prevent abuse (new accounts only, once per account).",
               "Invite code and link between the two accounts",
               "Performance of the contract (art. 6(1)(b)) and legitimate interest in preventing abuse (art. 6(1)(f))",
@@ -334,7 +408,7 @@ export const sections: LegalSection[] = [
               "Legitimate interest in removing abusive content and protecting users (art. 6(1)(f))",
             ],
             [
-              "Send you notifications: recurring payments, shared accounts, budgets, monthly summary, reminders and application news. Optional: we offer it when you sign in and it is only turned on if you accept; you then receive all of them. Never used to promote other companies.",
+              "Send you notifications: recurring payments, shared accounts, split bills, budgets, monthly summary, reminders and application news. Optional: we offer it when you sign in and it is only turned on if you accept; you then receive all of them. Never used to promote other companies.",
               "Delivery address and language of each device; the names that appear in the notification, without amounts",
               "Consent (art. 6(1)(a)), which you can withdraw at any time, on each device, in Settings",
             ],
@@ -346,6 +420,11 @@ export const sections: LegalSection[] = [
             [
               "Read the public balance of the wallets you add.",
               "Public address, or the addresses derived from the xpub",
+              "Performance of the contract (art. 6(1)(b))",
+            ],
+            [
+              "Bring in your trades, positions and payments from the brokers and exchanges you connect, when you ask for it and once a day. Optional.",
+              "Read-only key, trades, positions, dividends and interest",
               "Performance of the contract (art. 6(1)(b))",
             ],
             [
@@ -382,15 +461,34 @@ export const sections: LegalSection[] = [
       <>
         <P>
           <strong>If you share an account</strong>, the people who join with your link see its name, its balance, all of its
-          transactions (including those from before the invitation, with their notes) and the names of those taking part, and
-          they can add, edit and delete transactions in it. They do not see your other accounts, your receipts, your
-          investments or your email address. The link works only once, expires after 7 days and can be cancelled; you can
-          remove someone who has already joined whenever you like.
+          transactions (including those from before the invitation, with their notes) and the names of those taking part, with
+          their percentage and what they owe each other if you split the account. Depending on the permission you choose, they
+          can only view it, add transactions and change their own, or edit and delete everyone&apos;s. They do not see your
+          other accounts, your receipts, your investments or your email address. The link works only once, expires after 7 days
+          and can be cancelled; you can change the permission of someone who has already joined, or remove them, whenever you
+          like.
+        </P>
+        <P>
+          <strong>If you send the link to a split bill</strong>, anyone who has it can see, without signing up, the description,
+          the date, the names of those taking part, the name and note you have added to it and, once they choose a name, that
+          person’s share and whether it has been paid. They do not see the total, your email address, your category, your
+          account, your private note or your other expenses. If someone forwards it, whoever receives it can open it too. It
+          expires after 30 days, and you can cancel it or replace it with another.
         </P>
         <P>
           <strong>If you make your profile public</strong>, whatever you choose to show can be seen by anyone who has the
           link, as explained in “Public profile”.
         </P>
+        <P>
+          <strong>If you connect an external assistant</strong>, such as Claude or ChatGPT, you give it access to part of your
+          data so it can answer your questions about it. It is off until you connect it, and the legal basis is your consent
+          (art. 6(1)(a) GDPR), which you give by ticking each permission:
+        </P>
+        <UL>
+          {assistantAccess.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </UL>
         <P>
           We do not disclose your data to third parties except where legally required. The following providers are involved in
           delivering the service; they process the data on our behalf as data processors (art. 28 GDPR) under their terms of
@@ -417,8 +515,8 @@ export const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Market data sources</strong>: {marketDataSources.join("; ")}. Queries are made from our server and only
-            contain asset and currency symbols: <strong>they do not receive any of your data</strong>, not even your IP address
-            (they see the server’s).
+            contain asset symbols, currencies or the code of a statistic: <strong>they do not receive any of your data</strong>,
+            not even your IP address (they see the server’s).
           </li>
           <li>
             <strong>Public blockchain services</strong>, to read the balance of your wallets: {chainDataSources.join("; ")}.
@@ -427,6 +525,12 @@ export const sections: LegalSection[] = [
             server’s). They are independent services that process those queries under their own terms; the legal basis for
             sending them the address is the performance of the contract (art. 6(1)(b)), because without that query we cannot
             show you the balance you request.
+          </li>
+          <li>
+            <strong>Your broker or exchange</strong>, only if you connect it: {brokerServices.join("; ")}. From our server we send
+            it the key you gave us, and nothing else, to read your data. We do not tell it who you are in {site.name}, although
+            the key tells it which customer the query is about. We do not ask it to buy, sell or move anything. It processes that
+            query as an independent controller, under the terms you have with it.
           </li>
         </UL>
         <P>
@@ -497,6 +601,7 @@ export const sections: LegalSection[] = [
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), only if you turn on AI reading.
           </li>
           <li>The services that deliver notifications mentioned in the previous section, only if you turn them on.</li>
+          <li>The company behind the external assistant you connect, only if you connect it and under the terms you have with it.</li>
           <li>
             Some of the price sources and blockchain services mentioned in the previous section, which may be outside the EEA.
             They only receive asset symbols or public wallet addresses, never your name, your email or your IP.
@@ -528,6 +633,10 @@ export const sections: LegalSection[] = [
             <strong>Data you delete</strong> (an expense, a receipt, a wallet, your profile photo): removed immediately.
           </li>
           <li>
+            <strong>Broker and exchange keys</strong>: until you disconnect or change the key. They are then removed immediately,
+            as they are when you delete the account. You choose whether to keep the trades they brought in.
+          </li>
+          <li>
             <strong>Profile, frames and invitations</strong>: for as long as you keep the account. When you delete it, your
             profile and your photo are removed, your public address and your invite code are released, and the invitation link
             disappears from both accounts: whoever invited you no longer counts you, and the people you invited are no longer
@@ -544,8 +653,22 @@ export const sections: LegalSection[] = [
             but the transactions you added stay, because they are part of its records.
           </li>
           <li>
+            <strong>Split bills</strong>: with their names and payment notices, until whoever created them deletes them or
+            deletes their user account. The link stops working at that point, when it is cancelled or when it expires. If you
+            appear in one without having an account, you can ask that person to remove you or write to us at <LegalEmail />.
+          </li>
+          <li>
+            <strong>Phone payments</strong>: each payment, until you confirm or discard it and for {retention.phonePaymentDays}{" "}
+            more days, so it isn&apos;t repeated; it is removed the next time another one arrives or you open that screen. The
+            data of each phone, until you remove it or reset your password.
+          </li>
+          <li>
             <strong>Notifications</strong>: the data of each device, until you turn them off on it, sign out or its browser stops
             accepting them. We do not store the notifications sent, only which ones you have already been sent.
+          </li>
+          <li>
+            <strong>Connected assistants</strong>: until you withdraw their access, they go unused for {retention.assistantDays}{" "}
+            days, you change or reset your password or you delete your account.
           </li>
           <li>
             <strong>Access codes</strong>: they expire after {retention.accessCodeMinutes} minutes and can only be used once.
@@ -607,14 +730,14 @@ export const sections: LegalSection[] = [
             <strong>Not to be subject to automated decisions</strong> with legal or significant effects (we do not make any).
           </li>
           <li>
-            <strong>Withdraw your consent</strong> to AI reading or to notifications whenever you want, without affecting the lawfulness of prior
+            <strong>Withdraw your consent</strong> to AI reading, to phone payments or to notifications whenever you want, without affecting the lawfulness of prior
             processing.
           </li>
         </UL>
         <H3>Directly in the application</H3>
         <P>
           Most rights can be exercised instantly, without waiting for anyone: in <strong>{settingsPath}</strong> you can download
-          all your information as JSON or CSV (access and portability) and delete your account (erasure). To delete it we will
+          all your information as Excel, CSV or JSON (access and portability) and delete your account (erasure). To delete it we will
           ask for your password or, if you do not have one, that you have signed in within the last 24 hours (you can sign in
           again with a code). You can correct or delete any item of data from the screen where it appears (rectification), and AI
           reading is turned on or off in Settings (consent).
@@ -685,6 +808,11 @@ export const sections: LegalSection[] = [
             and the original file is never served.
           </li>
           <li>Read-only wallets: there is no way to enter private keys.</li>
+          <li>
+            Broker and exchange keys encrypted in the database (AES-256-GCM) with a master key that is kept separately. They are
+            never shown again, are not included when you export your data and are only sent to the server of whoever issued them.
+            If we can tell that a key is able to trade, we reject it.
+          </li>
         </UL>
         <P>
           No system is infallible. If we detect a security breach affecting your data, we will notify the AEPD within a maximum

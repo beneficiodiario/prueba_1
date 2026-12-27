@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { CHART_COLORS } from "@/components/charts/palette";
 import { getAccountsOverview, saveAccount } from "@/features/accounts/service";
+import { createTagForUser } from "@/features/rules/server/tags";
 import { buildExportJson } from "@/features/settings/export";
 import { collectUserData } from "@/features/settings/export-data";
 import { addDays, todayISO } from "@/lib/dates";
@@ -49,6 +50,15 @@ describe("importar", () => {
     expect(saved[0]).toMatchObject({ userId: u, amountCents: 300, taxCents: 50, paymentMethod: "bizum", note: "nota", time: "21:40", accountId: account.id, receiptId: null });
     expect(saved[1].time).toBeNull();
     expect(await balanceOf(u, account.id)).toBe(100_000 - 300 + 5000 - 200);
+  });
+
+  it("guarda las etiquetas propias y deja fuera las que no lo son", async () => {
+    const [u, other] = [await createTestUser(), await createTestUser()];
+    const mine = await createTagForUser(u, { name: "Trabajo" });
+    const theirs = await createTagForUser(other, { name: "Ajena" });
+    await importTransactionsForUser(u, batch([row({ merchant: "A", tagIds: [mine.id, theirs.id] }), row({ merchant: "B", tagIds: [theirs.id] }), row({ merchant: "C" })]));
+    const saved = await tables.transactions.all(u);
+    expect(Object.fromEntries(saved.map((tx) => [tx.merchant, tx.tagIds]))).toEqual({ A: [mine.id], B: undefined, C: undefined });
   });
 
   it("de más antiguo a más reciente también respeta el orden", async () => {

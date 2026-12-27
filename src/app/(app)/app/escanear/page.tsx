@@ -7,6 +7,7 @@ import { ReceiptScanner } from "@/features/receipts/components/receipt-scanner";
 import { isAiOcrConfigured } from "@/features/receipts/server/ai";
 import { listRecentReceipts } from "@/features/receipts/server/service";
 import type { CategoryOption } from "@/features/receipts/types";
+import { listRules } from "@/features/rules/server/rules";
 import { getUserCategories } from "@/features/transactions/queries";
 import { categoryName } from "@/lib/categories";
 import { getI18n } from "@/server/i18n";
@@ -21,11 +22,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ScanPage() {
   const { t, lang } = await getI18n();
   const user = await requireUser();
-  const [settings, allCategories, accounts, receipts] = await Promise.all([
+  const [settings, allCategories, accounts, receipts, rules] = await Promise.all([
     getUserSettings(user.id),
     getUserCategories(user.id),
     listAccounts(user.id),
     listRecentReceipts(user.id, 20),
+    listRules(user.id),
   ]);
   const categories: CategoryOption[] = allCategories
     .filter((c) => c.kind === "expense")
@@ -40,6 +42,7 @@ export default async function ScanPage() {
       <ReceiptScanner
         categories={categories}
         accounts={accounts.map(toAccountOption)}
+        rules={rules}
         baseCurrency={settings.baseCurrency}
         aiAvailable={isAiOcrConfigured()}
         aiConsent={settings.aiOcrConsent}

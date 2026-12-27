@@ -58,7 +58,7 @@ export function investorPlanText(lang: Lang): PlanText {
       t("Dividendos cobrados y previstos", "Dividends received and expected"),
       t("Alertas de precio y de reparto", "Price and allocation alerts"),
       t("Aviso del modelo 721", "Form 721 reminder"),
-      t("Importa y exporta en CSV", "Import and export as CSV"),
+      t("Importa el extracto de tu banco y exporta a Excel o CSV", "Import your bank statement and export to Excel or CSV"),
       t(`Informe de la renta aparte, ${report} por ejercicio`, `Tax report sold separately, ${report} per tax year`),
     ],
   };

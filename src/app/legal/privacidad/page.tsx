@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   aiProvider,
+  assistantAccess,
+  brokerServices,
   chainDataSources,
   infrastructureProviders,
   marketDataSources,
@@ -83,18 +85,51 @@ const sections: LegalSection[] = [
             Gastos e ingresos: importe, moneda, fecha, hora de la compra (si la pones o sale en el ticket), categoría,
             comercio, método de pago, impuestos y notas que añadas.
           </li>
-          <li>Categorías y presupuestos que crees.</li>
+          <li>
+            Si importas el extracto de tu banco, el archivo se lee en tu dispositivo y no se sube. Solo guardamos los
+            movimientos que confirmes y cuáles fueron los de la última importación, para que puedas deshacerla.
+          </li>
+          <li>
+            Categorías, etiquetas, presupuestos y objetivos de ahorro que crees, y las reglas que pones para ordenar tus
+            movimientos.
+          </li>
+          <li>
+            Gastos e ingresos que se repiten: nombre, importe, cada cuánto, cuenta y, en una hipoteca o un préstamo, lo que
+            queda por pagar y su interés.
+          </li>
+          <li>
+            Inmuebles que añadas: nombre, tipo, comunidad autónoma (no pedimos la dirección), compra, qué parte es tuya,
+            valoraciones, hipoteca y alquiler.
+          </li>
           <li>
             Cuentas que crees para repartir tu dinero: nombre, tipo, moneda, saldo y traspasos entre ellas. Los apuntas
             tú; la aplicación no se conecta a tu banco ni te pide ningún número de cuenta.
           </li>
           <li>
-            Si compartes una cuenta: con quién, con el nombre que esa persona eligió al unirse, y quién ha apuntado cada
-            movimiento. Si te unes a la de otra persona, cuál es y quién te invitó.
+            Si compartes una cuenta: con quién, con el nombre que esa persona eligió al unirse, su permiso, su porcentaje si
+            se lo pones, quién ha apuntado cada movimiento y los pagos entre vosotros que marquéis como hechos. Si te unes a
+            la de otra persona, cuál es, quién te invitó y si sumas tu parte en tu total.
+          </li>
+          <li>
+            Gastos que divides: concepto, total, fecha, los nombres que escribas (basta con el de pila o un mote), la parte
+            de cada persona y quién te ha pagado. Si creas un enlace para que cada una vea la suya, también el nombre y la
+            nota que pongas en él, cuándo caduca y quién ha avisado de que ya ha pagado. El código del enlace se guarda
+            transformado con una función hash.
           </li>
           <li>
             Operaciones de inversión: activo (por ejemplo, su símbolo de cotización), cantidad, precio, comisiones y
-            fecha.
+            fecha. En algunos tipos, también sus condiciones, como el interés, el vencimiento o la plataforma.
+          </li>
+          <li>Dividendos e intereses que apuntes como cobrados: importe, retenciones, fecha y cuenta de destino.</li>
+          <li>
+            Si conectas un bróker o un exchange, algo que decides tú y en cada caso: la clave de solo lectura que creas en su
+            web, que guardamos cifrada; las operaciones, los dividendos y los intereses que leemos con ella; cuánto dice que
+            tienes de cada inversión, y cuándo lo leímos. No guardamos tu nombre, tus datos de contacto ni tus cuentas bancarias.
+          </li>
+          <li>
+            Si importas el archivo de tu bróker, se lee en tu dispositivo y no se sube: a nuestro servidor solo llegan sus
+            operaciones, dividendos e intereses. Guardamos los que confirmes y cuáles fueron los de la última importación,
+            para que puedas deshacerla.
           </li>
           <li>
             Wallets en modo solo lectura: red, dirección pública o clave pública extendida (xpub), la etiqueta que le
@@ -104,6 +139,24 @@ const sections: LegalSection[] = [
             <strong>
               Nunca tratamos frases semilla ni claves privadas; la aplicación no tiene ningún campo para ellas.
             </strong>
+          </li>
+        </UL>
+        <H3>Pagos con el móvil</H3>
+        <UL>
+          <li>
+            Solo si lo activas. En Android, la aplicación lee los avisos de pago de Google Wallet, también cuando está
+            cerrada. El permiso que te pide Android vale para todas las notificaciones, pero la aplicación descarta las de
+            cualquier otra sin mirar su contenido. De tu móvil salen solo el importe con su moneda, el comercio y la fecha:
+            el texto del aviso no se guarda ni se envía.
+          </li>
+          <li>
+            En iPhone, lo que envíe el atajo que tú prepares en la app Atajos: el importe y el comercio de cada pago, o el
+            importe y el concepto que dictes. Lo que dices a Siri lo trata Apple según sus condiciones.
+          </li>
+          <li>
+            De cada móvil conectado: el nombre que le pongas, su zona horaria, cuándo se usó por última vez y su código de
+            acceso, transformado con una función hash. Ese código solo sirve para dejar pagos en tu
+            bandeja, donde tú los revisas.
           </li>
         </UL>
         <H3>Fotos de tickets</H3>
@@ -177,9 +230,18 @@ const sections: LegalSection[] = [
             idioma también antes de entrar.
           </li>
           <li>
+            Si tienes algún recurrente que se apunta solo, la zona horaria de tu dispositivo, para apuntarlo en tu día y no en
+            el nuestro. Se borra cuando ya no queda ninguno.
+          </li>
+          <li>
             En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies, si
             has descartado la invitación a instalar la app y si has activado o rechazado los avisos en ese dispositivo. Lo detalla la{" "}
             <Link href={routes.legal.cookies}>Política de cookies</Link>.
+          </li>
+          <li>
+            En la app de Android, solo en tu móvil: si pides la huella o la cara al abrirla y, si pones el widget de resumen
+            y eliges ver los importes, el gasto del mes y tu dinero, que se borran al cerrar sesión. La huella y la cara las comprueba Android:
+            Velora no las recibe ni las guarda. Este bloqueo tapa la pantalla; no cifra tus datos.
           </li>
         </UL>
         <H3>Avisos en tus dispositivos</H3>
@@ -189,8 +251,8 @@ const sections: LegalSection[] = [
             cifrado, el navegador y el sistema operativo, el idioma y la fecha, y qué avisos se te han enviado ya. Velora te los propone al entrar y no se activan si no aceptas.
           </li>
           <li>
-            Los avisos pueden nombrar un gasto recurrente, una categoría, un comercio, una cuenta compartida o a quien ha apuntado
-            algo en ella. <strong>Nunca llevan importes, saldos ni totales</strong>, porque se ven con la pantalla bloqueada.
+            Los avisos pueden nombrar un gasto recurrente, una categoría, un comercio, una cuenta compartida, a quien ha apuntado algo
+            en ella o un gasto dividido y a quien dice que ya te ha pagado. <strong>Nunca llevan importes, saldos ni totales</strong>, porque se ven con la pantalla bloqueada.
           </li>
         </UL>
         <H3>Datos técnicos y de seguridad</H3>
@@ -276,7 +338,8 @@ const sections: LegalSection[] = [
         </UL>
         <P>
           Es solo lectura: nadie puede cambiar nada desde tu perfil. Si enseñas una cuenta que compartes con otras personas,
-          también se ven los movimientos que ellas apunten en ella, sin decir quién los apuntó.
+          también se ven los movimientos que ellas apunten en ella, sin decir quién los apuntó. Si la repartís por
+          porcentajes, solo se ve tu parte del saldo, los ingresos y los gastos, y ningún movimiento.
         </P>
         <P>
           Nunca muestra tu correo, tus notas, las fotos de tus tickets, las direcciones ni los nombres de tus wallets, ni
@@ -321,6 +384,11 @@ const sections: LegalSection[] = [
               "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento en Ajustes",
             ],
             [
+              "Recoger los pagos que haces con el móvil y proponerte el gasto. Opcional y desactivado por defecto. No se usan para publicidad ni se comparten.",
+              "Importe, moneda, comercio y fecha de cada pago; nombre, zona horaria y último uso de cada móvil",
+              "Consentimiento (art. 6.1.a), que retiras quitando el móvil en «Pagos con el móvil»",
+            ],
+            [
               "Personalizar tu perfil (nombre, foto y marcos) y calcular tus hitos.",
               "Datos del perfil y foto de perfil; recuentos de uso, sin importes",
               "Ejecución del contrato (art. 6.1.b)",
@@ -351,7 +419,12 @@ const sections: LegalSection[] = [
               "Ejecución del contrato (art. 6.1.b)",
             ],
             [
-              "Enviarte avisos: cargos recurrentes, cuentas compartidas, presupuestos, resumen del mes, recordatorios y novedades de la aplicación. Opcional: te lo proponemos al entrar y solo se activa si aceptas; entonces los recibes todos. Nunca se usan para promocionar a otras empresas.",
+              "Enseñar un gasto dividido a quien tenga el enlace que tú crees y avisarte de quién dice que ya ha pagado. Opcional.",
+              "Concepto, fecha, nombres, parte de la persona elegida y el nombre y la nota que pongas en el enlace; de quien lo abre, su aviso de pago y su dirección IP, para limitar abusos",
+              "Ejecución del contrato contigo (art. 6.1.b); para quienes aparecen o abren el enlace sin tener cuenta, interés legítimo en que puedas arreglar cuentas con ellos y en evitar abusos (art. 6.1.f)",
+            ],
+            [
+              "Enviarte avisos: cargos recurrentes, cuentas compartidas, gastos divididos, presupuestos, resumen del mes, recordatorios y novedades de la aplicación. Opcional: te lo proponemos al entrar y solo se activa si aceptas; entonces los recibes todos. Nunca se usan para promocionar a otras empresas.",
               "Dirección de envío e idioma de cada dispositivo; los nombres que aparecen en el aviso, sin importes",
               "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento, en cada dispositivo, en Ajustes",
             ],
@@ -363,6 +436,11 @@ const sections: LegalSection[] = [
             [
               "Leer el saldo público de las wallets que añades.",
               "Dirección pública, o las direcciones que se derivan de la xpub",
+              "Ejecución del contrato (art. 6.1.b)",
+            ],
+            [
+              "Traer tus operaciones, posiciones y cobros de los brókers y exchanges que conectes, al pedirlo tú y una vez al día. Opcional.",
+              "Clave de solo lectura, operaciones, posiciones, dividendos e intereses",
               "Ejecución del contrato (art. 6.1.b)",
             ],
             [
@@ -400,15 +478,33 @@ const sections: LegalSection[] = [
       <>
         <P>
           <strong>Si compartes una cuenta</strong>, las personas que se unan con tu enlace ven su nombre, su saldo, todos
-          sus movimientos (también los anteriores a la invitación, con sus notas) y el nombre de quienes participan, y
-          pueden añadir, editar y borrar movimientos en ella. No ven tus otras cuentas, tus tickets, tus inversiones ni tu
-          correo. El enlace sirve una sola vez, caduca a los 7 días y puedes anularlo; a una persona que ya está dentro
-          puedes quitarla cuando quieras.
+          sus movimientos (también los anteriores a la invitación, con sus notas) y el nombre de quienes participan, con su
+          porcentaje y lo que se deben entre sí si repartís la cuenta. Según el permiso que elijas, solo pueden verla, apuntar
+          movimientos y cambiar los suyos, o editar y borrar los de todos. No ven tus otras cuentas, tus tickets, tus
+          inversiones ni tu correo. El enlace sirve una sola vez, caduca a los 7 días y puedes anularlo; a una persona que ya
+          está dentro puedes cambiarle el permiso o quitarla cuando quieras.
+        </P>
+        <P>
+          <strong>Si envías el enlace de un gasto dividido</strong>, cualquiera que lo tenga ve, sin registrarse, el concepto,
+          la fecha, los nombres de quienes participan, el nombre y la nota que hayas puesto en él y, al elegir un nombre, la
+          parte de esa persona y si está pagada. No ve el total, tu correo, tu categoría, tu cuenta, tu nota privada ni tus
+          otros gastos. Si alguien se lo reenvía a otra persona, esa persona también puede abrirlo. Caduca a los 30 días y
+          puedes anularlo o cambiarlo por otro.
         </P>
         <P>
           <strong>Si haces público tu perfil</strong>, lo que elijas enseñar lo ve quien tenga el enlace, como se explica en
           «Perfil público».
         </P>
+        <P>
+          <strong>Si conectas un asistente externo</strong>, como Claude o ChatGPT, le das acceso a parte de tus datos para que te
+          responda sobre ellos. Está apagado hasta que tú lo conectas, y la base jurídica es tu consentimiento (art. 6.1.a RGPD),
+          que das al marcar cada permiso:
+        </P>
+        <UL>
+          {assistantAccess.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </UL>
         <P>
           No cedemos tus datos a terceros salvo obligación legal. Para prestar el servicio intervienen los siguientes
           proveedores, que tratan los datos por nuestra cuenta como encargados del tratamiento (art. 28 RGPD) según sus
@@ -436,8 +532,8 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Fuentes de datos de mercado</strong>: {marketDataSources.join("; ")}. Las consultas salen de nuestro
-            servidor y solo contienen símbolos de activos y divisas: <strong>no reciben ningún dato tuyo</strong>, ni
-            siquiera tu dirección IP (ven la del servidor).
+            servidor y solo contienen símbolos de activos, divisas o el código de una estadística:{" "}
+            <strong>no reciben ningún dato tuyo</strong>, ni siquiera tu dirección IP (ven la del servidor).
           </li>
           <li>
             <strong>Servicios públicos de cadenas de bloques</strong>, para leer el saldo de tus wallets:{" "}
@@ -446,6 +542,12 @@ const sections: LegalSection[] = [
             nombre, tu correo ni tu dirección IP (ven la del servidor). Son servicios independientes que tratan esas
             consultas según sus propias condiciones; la base jurídica para enviarles la dirección es la ejecución del
             contrato (art. 6.1.b), porque sin esa consulta no podemos mostrarte el saldo que pides.
+          </li>
+          <li>
+            <strong>Tu bróker o exchange</strong>, solo si lo conectas: {brokerServices.join("; ")}. Desde nuestro servidor le
+            enviamos la clave que nos diste, y nada más, para leer tus datos. No le decimos quién eres en {site.name}, aunque por
+            la clave sabe de qué cliente es la consulta. No le pedimos que compre, venda ni mueva nada. Trata esa consulta como
+            responsable independiente, según las condiciones que tienes con él.
           </li>
         </UL>
         <P>
@@ -516,6 +618,7 @@ const sections: LegalSection[] = [
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), solo si activas la lectura con IA.
           </li>
           <li>Los servicios que entregan los avisos citados en el apartado anterior, solo si los activas.</li>
+          <li>La empresa del asistente externo que conectes, solo si lo conectas y según las condiciones que tengas con ella.</li>
           <li>
             Algunas fuentes de precios y servicios de cadenas de bloques citados en el apartado anterior, que pueden
             estar fuera del EEE. A ellos solo les llegan símbolos de activos o direcciones públicas de wallets, nunca tu
@@ -549,6 +652,10 @@ const sections: LegalSection[] = [
             el momento.
           </li>
           <li>
+            <strong>Claves de brókers y exchanges</strong>: hasta que desconectas o cambias la clave. Entonces se eliminan en el
+            momento, igual que al borrar la cuenta. Tú eliges si se conservan las operaciones que trajeron.
+          </li>
+          <li>
             <strong>Perfil, marcos e invitaciones</strong>: mientras mantengas la cuenta. Al borrarla se eliminan tu perfil
             y tu foto, se liberan tu dirección pública y tu código de invitación, y desaparece el vínculo de invitación en
             las dos cuentas: quien te invitó deja de contarte y las personas a las que invitaste dejan de constar como
@@ -565,8 +672,22 @@ const sections: LegalSection[] = [
             de ella, pero los movimientos que apuntaste se quedan, porque forman parte de sus cuentas.
           </li>
           <li>
+            <strong>Gastos divididos</strong>: con los nombres y los avisos de pago, hasta que quien los creó los borra o
+            elimina su cuenta de usuario. Su enlace deja de funcionar en ese momento, al anularlo o al caducar. Si apareces en
+            uno sin tener cuenta, puedes pedirle a esa persona que te quite o escribirnos a <LegalEmail />.
+          </li>
+          <li>
+            <strong>Pagos con el móvil</strong>: cada pago, hasta que lo confirmas o lo descartas y{" "}
+            {retention.phonePaymentDays} días más, para no repetirlo; se elimina la siguiente vez que llega otro o abres esa
+            pantalla. Los datos de cada móvil, hasta que lo quitas o restableces tu contraseña.
+          </li>
+          <li>
             <strong>Avisos</strong>: los datos de cada dispositivo, hasta que los apagas en él, cierras sesión o su navegador deja
             de aceptarlos. No guardamos los avisos enviados, solo cuáles se te han enviado ya.
+          </li>
+          <li>
+            <strong>Asistentes conectados</strong>: hasta que les retiras el acceso, pasan {retention.assistantDays} días sin
+            usarse, cambias o restableces tu contraseña o borras la cuenta.
           </li>
           <li>
             <strong>Códigos de acceso</strong>: caducan a los {retention.accessCodeMinutes} minutos y solo sirven una vez.
@@ -630,14 +751,14 @@ const sections: LegalSection[] = [
             tomamos).
           </li>
           <li>
-            <strong>Retirar tu consentimiento</strong> a la lectura con IA o a los avisos cuando quieras, sin que ello afecte a la
+            <strong>Retirar tu consentimiento</strong> a la lectura con IA, a los pagos con el móvil o a los avisos cuando quieras, sin que ello afecte a la
             licitud del tratamiento anterior.
           </li>
         </UL>
         <H3>Directamente en la aplicación</H3>
         <P>
           La mayoría de los derechos se ejercen al instante, sin esperar a nadie: en <strong>{settingsPath}</strong>{" "}
-          puedes descargar toda tu información en JSON o CSV (acceso y portabilidad) y borrar tu cuenta (supresión). Para
+          puedes descargar toda tu información en Excel, CSV o JSON (acceso y portabilidad) y borrar tu cuenta (supresión). Para
           borrarla te pediremos tu contraseña o, si no tienes, que hayas entrado hace menos de 24 horas (puedes volver a
           entrar con un código). Cualquier dato puedes corregirlo o borrarlo desde la propia pantalla donde aparece
           (rectificación) y la lectura con IA se activa o desactiva en Ajustes (consentimiento).
@@ -717,6 +838,11 @@ const sections: LegalSection[] = [
             servidor y nunca se sirve el archivo original.
           </li>
           <li>Wallets en solo lectura: no existe forma de introducir claves privadas.</li>
+          <li>
+            Claves de brókers y exchanges cifradas en la base de datos (AES-256-GCM) con una clave maestra que se guarda aparte.
+            No vuelven a mostrarse, no salen en la exportación de tus datos y solo se envían al servidor de quien las emitió. Si
+            podemos comprobar que una clave permite operar, la rechazamos.
+          </li>
         </UL>
         <P>
           Ningún sistema es infalible. Si detectamos una violación de seguridad que afecte a tus datos, la notificaremos

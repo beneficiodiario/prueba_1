@@ -11,7 +11,7 @@ import { formatMoney, formatUnits } from "@/lib/money";
 import { detectSecret } from "@/server/chains/secrets";
 import { CHAINS, detectChains, getChainMeta, validateForChain } from "@/server/chains/validate";
 import { ChainLogo } from "./chain-logo";
-import { ClientApiError, walletsApi } from "./client-api";
+import { ClientApiError, useWalletsApi } from "./client-api";
 import { getSource, sources } from "./sources";
 import { ALL_EVM, type AddWalletResponse, type WalletSource } from "./types";
 
@@ -32,6 +32,7 @@ function chainLabel(id: string, lang: Lang): string {
 
 export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) {
   const { t, lang, locale } = useI18n();
+  const api = useWalletsApi();
   const reduced = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<WalletSource>("ledger");
@@ -141,7 +142,7 @@ export function AddWalletSheet({ open, onClose, onAdded }: AddWalletSheetProps) 
     setSubmitting(true);
     setError(null);
     try {
-      const response = await walletsApi(lang).add({ chain, address: validation.normalized, label: label.trim() || undefined, source });
+      const response = await api.add({ chain, address: validation.normalized, label: label.trim() || undefined, source });
       setResult(response);
       onAdded(response);
     } catch (err) {

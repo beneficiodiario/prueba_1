@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { utils, write } from "@e965/xlsx";
+import { makePdf, rightAligned, type PdfText } from "../src/features/transactions/import/fixtures/pdf";
 
 // Todos los extractos son inventados. Con el usuario principal: nombres e importes únicos en cada ejecución.
 const TODAY = new Date();
@@ -29,14 +31,16 @@ const amount = () => {
 /** "1234,56" como lo pinta la app: "1.234,56 €", con el punto opcional. */
 const money = (value: string) => new RegExp(`^${value.replace(/\B(?=(\d{3})+,)/g, "\\.?")}\\s€$`);
 
-async function chooseCsv(page: Page, content: string | Buffer, name = "movimientos.csv") {
-  const input = page.getByLabel("Archivo CSV");
+async function chooseFile(page: Page, content: string | Uint8Array, name: string, mimeType = "") {
+  const input = page.getByLabel("Archivo del banco");
   await expect(async () => {
-    await input.setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(content) });
+    await input.setInputFiles({ name, mimeType, buffer: Buffer.from(content) });
     // La página vacía el campo al leerlo: si sigue lleno, aún no estaba lista.
     expect(await input.evaluateAll((inputs) => inputs.every((i) => !(i as HTMLInputElement).value))).toBe(true);
   }).toPass();
 }
+
+const chooseCsv = (page: Page, content: string | Uint8Array, name = "movimientos.csv") => chooseFile(page, content, name, "text/csv");
 
 test("importa el CSV del banco, avisa de lo repetido, enseña el saldo y se deshace entero", async ({ page }) => {
   const tag = Date.now().toString(36);
@@ -54,8 +58,8 @@ test("importa el CSV del banco, avisa de lo repetido, enseña el saldo y se desh
   await form.getByRole("button", { name: "Guardar gasto" }).click();
   await expect(form).toBeHidden();
 
-  await main.getByRole("link", { name: "Importar CSV" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Importar CSV" })).toBeVisible();
+  await main.getByRole("link", { name: "Importar movimientos" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Importar movimientos" })).toBeVisible();
 
   // Windows-1252, punto y coma, coma decimal y cabecera del banco antes de la tabla.
   const csv = [
@@ -122,9 +126,6 @@ test("se pueden corregir las columnas y las categorías antes de guardar", async
   const tag = Date.now().toString(36);
   const main = page.locator("main");
   await page.goto("/app/movimientos/importar");
-
-  await chooseCsv(page, "%PDF-1.7 inventado", "extracto.pdf");
-  await expect(main.getByRole("alert")).toContainText("No leemos PDF");
 
   // Cargo y abono en columnas separadas, sin cabecera: no se puede saber cuál es cuál.
   await chooseCsv(page, [`${day(3)},Librería ${tag},12.50,`, `${day(4)},Librería ${tag},7.25,`, `${day(5)},Devolución ${tag},,3.00`].join("\n"));
@@ -274,4 +275,172 @@ test("si se pierde la respuesta o hay otra pestaña, no se duplica nada", async 
   await expect(main.getByText("Importado: 2 movimientos")).toBeVisible();
   await page.goto(`/app/movimientos?periodo=todo&q=${tag}`);
   await expect(main.getByText("4 movimientos", { exact: true }).last()).toBeVisible();
+});
+
+/** Una fecha como la guarda una hoja de cálculo: días desde 1900. */
+const serial = (daysAgo: number) => Date.parse(`${iso(daysAgo)}T00:00:00Z`) / 86_400_000 + 25_569;
+
+type Rows = (string | number | null)[][];
+
+/** Libro inventado. Los números de la primera columna son fechas. */
+function workbook(sheets: Record<string, Rows>, bookType: "xlsx" | "xls" = "xlsx"): Buffer {
+  const book = utils.book_new();
+  for (const [name, rows] of Object.entries(sheets)) {
+    const sheet = utils.aoa_to_sheet(rows);
+    for (const [ref, cell] of Object.entries(sheet)) if (/^A\d/.test(ref) && cell.t === "n") cell.z = "dd/mm/yyyy";
+    utils.book_append_sheet(book, sheet, name);
+  }
+  return write(book, { type: "buffer", bookType }) as Buffer;
+}
+
+test("un Excel con varias hojas se importa de principio a fin y se puede deshacer", async ({ page }) => {
+  const tag = Date.now().toString(36);
+  const account = `Excel ${tag}`;
+  const main = page.locator("main");
+  const rows = main.getByRole("listitem");
+  await createAccount(page, account, "1000");
+
+  const [rent, wage, card] = [amount(), amount(), amount()];
+  const cents = (value: string) => Number(value.replace(",", "."));
+  const file = workbook({
+    Resumen: [["BANCO INVENTADO"], ["Saldo disponible", 1234.5]],
+    Cuenta: [
+      ["BANCO INVENTADO"],
+      ["Titular", "PERSONA INVENTADA"],
+      [],
+      ["Fecha operación", "Fecha valor", "Concepto", "Importe", "Saldo"],
+      [serial(1), day(1), `ALQUILER ${tag}`, -cents(rent), 900],
+      [serial(2), day(2), `NÓMINA ${tag}`, cents(wage), 1200],
+      [serial(3), day(3), `Agua ${tag}`, 0, 900],
+      ["Total", null, null, 4321, null],
+    ],
+    Tarjeta: [["Fecha", "Comercio", "Cargo", "Abono"], [serial(4), `Tienda ${tag}`, cents(card), null]],
+  });
+
+  await page.goto("/app/movimientos/importar");
+  await chooseFile(page, file, "movimientos.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  // La hoja con más movimientos primero; el resumen no tiene ninguno.
+  const sheet = main.getByLabel("Hoja del archivo");
+  await expect(sheet.locator("option")).toHaveCount(2);
+  await expect(sheet.locator("option:checked")).toContainText("Cuenta");
+  await expect(rows.filter({ hasText: `ALQUILER ${tag}` })).toContainText(rent.slice(-6));
+  await main.getByRole("button", { name: /^Con error/ }).click();
+  await expect(rows.filter({ hasText: "Fila 8" })).toBeVisible();
+  await main.getByRole("button", { name: /^Todos/ }).click();
+
+  await sheet.selectOption({ index: 1 });
+  await expect(rows.filter({ hasText: `Tienda ${tag}` })).toBeVisible();
+  await expect(sheet).toBeFocused();
+  await sheet.selectOption({ index: 0 });
+
+  await main.getByLabel("Cuenta de destino").selectOption({ label: account });
+  await expect(page.getByTestId("import-totals").locator("dd").first()).toHaveText(money(wage));
+  await main.getByRole("button", { name: "Importar 2 movimientos" }).click();
+  await expect(main.getByText("Importado: 2 movimientos")).toBeVisible();
+
+  // El mismo extracto, ahora en .xls: ya está todo apuntado.
+  await main.getByRole("button", { name: "Importar otro archivo" }).click();
+  const again = workbook({ Cuenta: [["Fecha", "Concepto", "Importe", "Saldo"], [serial(1), `ALQUILER ${tag}`, -cents(rent), 900], [serial(2), `NÓMINA ${tag}`, cents(wage), 1200]] }, "xls");
+  await chooseFile(page, again, "movimientos.xls", "application/vnd.ms-excel");
+  await main.getByLabel("Cuenta de destino").selectOption({ label: account });
+  await expect(main.getByRole("button", { name: "Nada que importar" })).toBeDisabled();
+  await main.getByRole("button", { name: "Quitar este archivo" }).click();
+
+  await main.getByRole("button", { name: "Deshacer importación" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(page.getByText("Importación deshecha").first()).toBeVisible();
+  await page.goto(`/app/movimientos?periodo=todo&q=${tag}`);
+  await expect(main.getByText(`ALQUILER ${tag}`)).toHaveCount(0);
+});
+
+/** Una página de extracto inventado, con las fechas sin año, como en muchos PDF. */
+function statementPage(tag: string, movements: readonly { daysAgo: number; concept: string; debit?: string; credit?: string }[]): PdfText[] {
+  const title = (x: number, text: string): PdfText => ({ x, y: 120, text });
+  return [
+    { x: 40, y: 40, text: "BANCO INVENTADO S.A.", size: 14 },
+    { x: 40, y: 70, text: `Extracto del ${day(20)} al ${day(0)}` },
+    title(40, "Fecha"),
+    title(110, "Concepto"),
+    rightAligned(380, 120, "Cargo"),
+    rightAligned(460, 120, "Abono"),
+    rightAligned(540, 120, "Saldo"),
+    ...movements.flatMap(({ daysAgo, concept, debit, credit }, i) => {
+      const y = 140 + i * 24;
+      return [
+        { x: 40, y, text: day(daysAgo).slice(0, 5) },
+        { x: 110, y, text: `${concept} ${tag}` },
+        { x: 110, y: y + 10, text: `Ref. ${i}` },
+        ...(debit ? [rightAligned(380, y, debit)] : []),
+        ...(credit ? [rightAligned(460, y, credit)] : []),
+        rightAligned(540, y, "1.000,00"),
+      ];
+    }),
+    { x: 40, y: 800, text: "Página 1 de 1" },
+  ];
+}
+
+test("un PDF con texto se importa de principio a fin", async ({ page }) => {
+  const tag = Date.now().toString(36);
+  const main = page.locator("main");
+  const rows = main.getByRole("listitem");
+  const totals = page.getByTestId("import-totals");
+  const [light, bizum] = [amount(), amount()];
+  await page.goto("/app/movimientos/importar");
+
+  const uploads: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() !== "GET") uploads.push(request.url());
+  });
+  await chooseFile(page, makePdf([statementPage(tag, [{ daysAgo: 1, concept: "RECIBO LUZ", debit: light }, { daysAgo: 3, concept: "BIZUM RECIBIDO", credit: bizum }])]), "extracto.pdf", "application/pdf");
+
+  // Las filas se han deducido por su sitio en la página: se avisa antes de guardar.
+  await expect(main.getByText("Compara los importes con el documento antes de importar.")).toBeVisible();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText(`RECIBO LUZ ${tag} Ref. 0`);
+  await expect(totals.locator("dd").first()).toHaveText(money(bizum));
+  await expect(totals).toContainText(light.slice(-6));
+  expect(uploads.filter((url) => url.includes("importar"))).toEqual([]);
+
+  if ((await main.getByLabel("Cuenta de destino").count()) > 0) await main.getByLabel("Cuenta de destino").selectOption("");
+  await main.getByRole("button", { name: "Importar 2 movimientos" }).click();
+  await expect(main.getByText("Importado: 2 movimientos")).toBeVisible();
+  await page.goto(`/app/movimientos?periodo=todo&q=${tag}`);
+  await expect(main.getByText("2 movimientos", { exact: true }).last()).toBeVisible();
+
+  await page.goto("/app/movimientos/importar");
+  await main.getByRole("button", { name: "Deshacer importación" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(page.getByText("Importación deshecha").first()).toBeVisible();
+});
+
+test("explica por qué no puede leer un archivo", async ({ page }) => {
+  const main = page.locator("main");
+  const alert = main.getByRole("alert");
+  await page.goto("/app/movimientos/importar");
+  const cases: [content: string | Uint8Array, name: string, message: string][] = [
+    [makePdf([[]]), "escaneado.pdf", "es una imagen escaneada"],
+    [makePdf([[{ x: 40, y: 40, text: "Secreto" }]], { locked: true }), "protegido.pdf", "tiene contraseña"],
+    ["%PDF-1.7 inventado", "roto.pdf", "incompleto o dañado"],
+    [makePdf([[{ x: 40, y: 40, text: "Condiciones del contrato" }]]), "contrato.pdf", "No encontramos movimientos"],
+    [workbook({ Hoja: [["Lista de la compra"], ["Pan"]] }), "compra.xlsx", "No encontramos movimientos"],
+    ["", "vacio.csv", "está vacío"],
+  ];
+  for (const [content, name, message] of cases) {
+    await chooseFile(page, content, name);
+    await expect(alert).toContainText(message);
+  }
+});
+
+test.describe("sin service worker", () => {
+  // Con él puesto, las descargas no pasan por la página y no se pueden cortar desde aquí.
+  test.use({ serviceWorkers: "block" });
+
+  test("sin conexión no culpa al archivo de no poder descargar el lector", async ({ page }) => {
+    const alert = page.locator("main").getByRole("alert");
+    await page.goto("/app/movimientos/importar");
+    await page.waitForLoadState("networkidle");
+    await page.route("**/_next/static/**", (route) => route.abort());
+    await chooseFile(page, workbook({ Hoja: [["Fecha", "Importe"], ["01/12/2026", 1]] }), "movimientos.xlsx");
+    await expect(alert).toContainText("Comprueba tu conexión");
+  });
 });

@@ -52,16 +52,9 @@ const config: CapacitorConfig = {
     androidScheme: "https",
     // Página local si el servidor no responde (sin red, servidor caído).
     errorPath: "offline.html",
-    // Solo el propio dominio (y X, por si se activa algún día). El acceso social no está
-    // habilitado; Google bloquea su OAuth dentro de WebViews ("disallowed_useragent"),
-    // por eso no se incluye. Ver docs/movil.md.
-    allowNavigation: [
-      ...(host ? [host] : []),
-      "x.com",
-      "*.x.com",
-      "twitter.com",
-      "*.twitter.com",
-    ],
+    // Solo el propio dominio: Capacitor da a cada uno de estos acceso a los plugins nativos
+    // (pagos con el móvil, widgets, bloqueo). Ver docs/movil.md.
+    allowNavigation: host ? [host] : [],
   },
   plugins: {
     // Con la app abierta, Android no enseña los avisos salvo que se pida.

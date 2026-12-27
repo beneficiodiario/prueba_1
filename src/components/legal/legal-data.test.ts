@@ -11,6 +11,7 @@ import { CONSENT_STORAGE_KEY } from "./consent-store";
 import * as legalData from "./legal-data";
 import {
   aiProvider,
+  brokerServices,
   cookieInventory,
   infrastructureProviders,
   marketDataSources,
@@ -67,6 +68,13 @@ describe("dónde están los datos", () => {
     expect(aiProvider.name).toBe("Anthropic");
   });
 
+  it("los servidores de brókers y exchanges publicados son los que se consultan, y nada más", () => {
+    const hosts = [...source("src/features/connections/server/http.ts").matchAll(/^ {2}\w+: "https:\/\/([^"]+)",$/gm)].map((m) => m[1]);
+    expect(brokerServices.map((s) => /\(([^)]+)\)$/.exec(s)?.[1])).toEqual(hosts);
+    expect(hosts).toHaveLength(5);
+    expect(storedData.join(" ")).toMatch(/clave de solo lectura cifrada/);
+  });
+
   it("las fotos de los tickets están en la base de datos (no hay otro almacén por defecto)", () => {
     expect(source("src/server/storage.ts")).toMatch(/return env\.STORAGE_DRIVER\?\.trim\(\)\.toLowerCase\(\) === "disk" \? "disk" : "kv";/);
     expect(storedData.some((d) => d.includes("fotos de los tickets") && d.includes("EXIF"))).toBe(true);
@@ -87,13 +95,20 @@ describe("dónde están los datos", () => {
     expect(source("src/app/legal/privacidad/content-en.tsx")).toContain("expires after 7 days");
   });
 
+  it("los gastos divididos y su enlace figuran entre lo guardado, con el plazo real", () => {
+    expect(storedData.some((d) => d.includes("gastos que divides") && d.includes("hash"))).toBe(true);
+    expect(source("src/features/splits/calc.ts")).toContain("export const SPLIT_LINK_DAYS = 30;");
+    expect(source("src/app/legal/privacidad/page.tsx")).toMatch(/caduca a los 30 días/i);
+    expect(source("src/app/legal/privacidad/content-en.tsx")).toMatch(/expires after 30 days/i);
+  });
+
   it("los correos los envía Brevo cuando hay clave", () => {
     expect(source("src/server/mailer.ts")).toContain('if (env.BREVO_API_KEY?.trim()) return "brevo";');
   });
 });
 
 describe("inventario de cookies y almacenamiento", () => {
-  it("es exactamente lo que guarda la app en el navegador", () => {
+  it("es exactamente lo que guarda la app en el navegador y en el móvil", () => {
     expect(cookieInventory.map((c) => c.name)).toEqual([
       "controldiario.session_token",
       LANG_COOKIE,
@@ -103,7 +118,9 @@ describe("inventario de cookies y almacenamiento", () => {
       PUSH_STORAGE_KEY,
       PUSH_ANSWER_KEY,
       "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
+      "velora_device",
     ]);
+    expect(source("android/app/src/main/java/com/beneficiodiario/controldiario/DeviceStore.java")).toContain('FILE = "velora_device"');
     const layout = source("src/app/layout.tsx");
     expect(layout).toContain('localStorage.getItem("theme")');
     expect(cookieInventory[0].duration).toMatch(/^30 días/);

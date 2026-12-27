@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accesos rápidos uno encima de otro. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:baselineAligned="false"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="10dp"
+    tools:targetApi="s">
+
+    <LinearLayout
+        android:id="@+id/quick_expense"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_button"
+        android:contentDescription="@string/widget_quick_expense_description"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_quick_expense" />
+
+        <TextView
+            android:id="@+id/quick_expense_label"
+            android:layout_width="match_parent"
+            android:layout_height="24sp"
+            android:layout_marginStart="12dp"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/widget_quick_expense"
+            android:textColor="@color/device_text" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quick_income"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_button"
+        android:contentDescription="@string/widget_quick_income_description"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_quick_income" />
+
+        <TextView
+            android:id="@+id/quick_income_label"
+            android:layout_width="match_parent"
+            android:layout_height="24sp"
+            android:layout_marginStart="12dp"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/widget_quick_income"
+            android:textColor="@color/device_text" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quick_scan"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_button"
+        android:contentDescription="@string/widget_quick_scan_description"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_quick_scan" />
+
+        <TextView
+            android:id="@+id/quick_scan_label"
+            android:layout_width="match_parent"
+            android:layout_height="24sp"
+            android:layout_marginStart="12dp"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/widget_quick_scan"
+            android:textColor="@color/device_text" />
+    </LinearLayout>
+</LinearLayout>

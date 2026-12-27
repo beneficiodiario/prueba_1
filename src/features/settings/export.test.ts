@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
-import { DAILY_KEY, userKey } from "@/lib/db";
-import type { DailyState, Transaction } from "@/lib/db/schema";
+import { emptyState } from "@/features/connections/plan";
+import { DAILY_KEY, LAST_BROKER_IMPORT_KEY, userKey } from "@/lib/db";
+import type { BrokerImport, DailyState, Property, Transaction } from "@/lib/db/schema";
 import { updateUserSettings } from "@/server/settings";
 import { createTransaction } from "@/server/transactions";
 import { site } from "@/lib/site";
@@ -103,7 +104,7 @@ describe("CSV: escapado y fórmulas", () => {
   it("construye el CSV completo con BOM, cabecera, ; y CRLF", () => {
     const csv = buildTransactionsCsv(
       [
-        tx({ merchant: "=cmd|' /C calc'!A0", note: 'Compra "semanal"; frutas', paymentMethod: "card", taxCents: 417, accountId: "acc-1", time: "09:05" }),
+        tx({ merchant: "=cmd|' /C calc'!A0", note: 'Compra "semanal"; frutas', paymentMethod: "card", taxCents: 417, accountId: "acc-1", time: "09:05", tagIds: ["e2", "e1", "borrada"] }),
         tx({ id: "t2", kind: "income", amountCents: 200000, categoryId: "nomina", merchant: "@Empresa", date: "2026-11-28" }),
         tx({ id: "t3", categoryId: "cat-propia", merchant: "-10", paymentMethod: "bizum" }),
         tx({ id: "t4", categoryId: "ya-no-existe", note: "+ multilínea\r\nsegunda" }),
@@ -120,12 +121,17 @@ describe("CSV: escapado y fórmulas", () => {
         },
       ],
       [{ id: "acc-1", name: "Nómina" }],
+      "es",
+      [
+        { id: "e1", name: "Casa" },
+        { id: "e2", name: "Viaje" },
+      ],
     );
     expect(csv.startsWith(CSV_BOM)).toBe(true);
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv.endsWith("\r\n")).toBe(true);
     const lines = csv.slice(1).split("\r\n");
-    expect(lines[0]).toBe("fecha;tipo;importe;moneda;categoría;comercio;nota;método de pago;IVA;cuenta;hora");
+    expect(lines[0]).toBe("fecha;tipo;importe;moneda;categoría;comercio;nota;método de pago;IVA;cuenta;hora;etiquetas");
 
     const rows = parseCsv(csv);
     expect(rows[0]).toEqual([...CSV_HEADERS]);
@@ -141,8 +147,9 @@ describe("CSV: escapado y fórmulas", () => {
       "4,17",
       "Nómina",
       "09:05",
+      "Casa, Viaje",
     ]);
-    expect(rows[2]).toEqual(["2026-11-28", "Ingreso", "2000,00", "EUR", "Nómina", "'@Empresa", "", "", "", "", ""]);
+    expect(rows[2]).toEqual(["2026-11-28", "Ingreso", "2000,00", "EUR", "Nómina", "'@Empresa", "", "", "", "", "", ""]);
     expect(rows[3][4]).toBe("Gimnasio");
     expect(rows[3][5]).toBe("'-10");
     expect(rows[3][7]).toBe("Bizum");
@@ -157,7 +164,7 @@ describe("CSV: escapado y fórmulas", () => {
   it("en inglés usa coma, punto decimal y textos en inglés", () => {
     const csv = buildTransactionsCsv([tx({ merchant: "Bar, Pepe", paymentMethod: "card", taxCents: 417 })], [], [], "en");
     const [header, row] = csv.slice(1).split("\r\n");
-    expect(header).toBe("date,type,amount,currency,category,merchant,note,payment method,VAT,account,time");
+    expect(header).toBe("date,type,amount,currency,category,merchant,note,payment method,VAT,account,time,tags");
     expect(row).toMatch(/^2026-11-30,Expense,45\.90,EUR,Groceries,"Bar, Pepe",/);
     expect(row).toContain(",Card,4.17,");
   });
@@ -261,6 +268,24 @@ describe("exportación JSON (con base de datos)", () => {
       note: null,
       createdAt: t0,
     });
+    const maturityDate = "2027-10-01";
+    await tables.assets.put(ana, {
+      id: "fixed-ana",
+      userId: ana,
+      kind: "fixed",
+      provider: "manual",
+      providerId: "fixed-ana",
+      symbol: "",
+      name: "Depósito",
+      quoteCurrency: "EUR",
+      manualPrice: 1,
+      logoUrl: null,
+      details: { kind: "fixed", type: "deposit", annualRate: 0.03, maturityDate, payout: "maturity" },
+      createdAt: t0,
+    });
+    const interest = { type: "interest" as const, date: "2026-11-20", currency: "EUR", baseCurrency: "EUR", baseRate: 1, accountId: null, transactionId: null, receivedCents: null, createdAt: t0, updatedAt: t0 };
+    await tables.dividends.put(ana, { ...interest, id: "pay-ana", userId: ana, assetId: "fixed-ana", grossCents: 1000, originTaxCents: 0, spainTaxCents: 190, note: "Cupón" });
+    await tables.dividends.put(luis, { ...interest, id: "pay-luis", userId: luis, assetId: "x", grossCents: 1, originTaxCents: 0, spainTaxCents: 0, note: "SECRETO-LUIS" });
     await tables.wallets.put(ana, { id: "w-ana", userId: ana, chain: "bitcoin", address: "bc1qana", label: "Ledger", source: "ledger", lastSyncedAt: null, lastError: null, createdAt: t0 });
     await tables.walletBalances.put(ana, {
       id: "wb-ana",
@@ -298,7 +323,10 @@ describe("exportación JSON (con base de datos)", () => {
     expect(json.receipts).toHaveLength(1);
     expect(json.receipts[0].imageUrl).toBe("https://caudal.example/api/receipts/rec-ana/image");
     expect(json.receipts[0]).not.toHaveProperty("storageKey");
-    expect(json.investments.assets.map((a) => a.symbol)).toEqual(["BTC"]);
+    expect(json.investments.assets.map((a) => a.symbol)).toEqual(["BTC", ""]);
+    expect(json.investments.assets[1].details).toMatchObject({ kind: "fixed", annualRate: 0.03, maturityDate });
+    expect(json.investments.income).toEqual([expect.objectContaining({ id: "pay-ana", grossCents: 1000, spainTaxCents: 190, note: "Cupón", createdAt: "2026-11-01T08:00:00.000Z" })]);
+    expect(json.investments.income[0]).not.toHaveProperty("userId");
     expect(json.investments.operations).toHaveLength(1);
     expect(json.wallets).toHaveLength(1);
     expect(json.wallets[0].balances[0]).toMatchObject({ symbol: "BTC", amount: 0.5, updatedAt: "2026-11-30T00:00:00.000Z" });
@@ -313,6 +341,60 @@ describe("exportación JSON (con base de datos)", () => {
     const csv = buildTransactionsCsv(data.transactions, data.categories);
     expect(csv).toContain("Mercadona");
     expect(csv).not.toContain("SECRETO-LUIS");
+  });
+
+  it("los asistentes conectados salen con sus permisos, sin identificadores ni nada que sirva para entrar", async () => {
+    const leo = await createTestUser({ name: "Leo" });
+    const at = Date.UTC(2026, 11, 1, 8);
+    const grant = { id: "permiso-interno", userId: leo, name: "Claude", clientId: "programa-interno", host: "claude.ai", scopes: ["summary:read"], createdAt: at, lastUsedAt: null, expiresAt: at + 1000 };
+    await tables.assistantGrants.put(leo, grant);
+    await tables.assistantGrants.put("otra-persona", { ...grant, userId: "otra-persona", name: "Ajeno" });
+    const json = buildExportJson(await collectUserData(leo), { generatedAt: new Date(at), baseUrl: "https://caudal.example/", appName: site.name });
+    expect(json.assistants).toEqual([
+      { name: "Claude", address: "claude.ai", permissions: ["summary:read"], connectedAt: "2026-12-01T08:00:00.000Z", lastUsedAt: null, expiresAt: "2026-12-01T08:00:01.000Z" },
+    ]);
+  });
+
+  it("los inmuebles salen con sus valoraciones, su deuda y su alquiler, y solo los propios", async () => {
+    const eva = await createTestUser({ name: "Eva" });
+    const at = Date.UTC(2026, 11, 1, 8);
+    const property: Property = {
+      id: "piso-eva",
+      userId: eva,
+      name: "Piso",
+      kind: "rental",
+      region: "CT",
+      currency: "EUR",
+      purchaseCents: 150_000_00,
+      purchaseCostsCents: 15_000_00,
+      purchaseDate: "2019-05-01",
+      ownershipPercent: 50,
+      autoValue: true,
+      valuations: [{ date: "2026-01-01", cents: 190_000_00 }],
+      debt: { type: "recurring", recurringId: "hipoteca", shared: true },
+      rental: { monthlyRentCents: 900_00, communityMonthlyCents: 0, ibiYearlyCents: 0, insuranceYearlyCents: 0, repairsYearlyCents: 0 },
+      createdAt: at,
+      updatedAt: at,
+    };
+    await tables.properties.put(eva, property);
+    await tables.properties.put("otra-persona", { ...property, id: "piso-ajeno", userId: "otra-persona" });
+    const { properties } = buildExportJson(await collectUserData(eva), { generatedAt: new Date(at), baseUrl: "https://caudal.example/", appName: site.name });
+    expect(properties).toHaveLength(1);
+    expect(properties[0]).toMatchObject({ id: "piso-eva", valuations: property.valuations, debt: property.debt, rental: property.rental, createdAt: "2026-12-01T08:00:00.000Z" });
+  });
+
+  it("las conexiones con brókers salen sin la clave", async () => {
+    const eva = await createTestUser({ name: "Eva" });
+    const at = Date.UTC(2026, 11, 1, 8);
+    await tables.connections.put(eva, { id: "con-eva", userId: eva, provider: "bitvavo", secret: "CLAVE-CIFRADA", lastReadAt: at, lastTryAt: at, problem: null, busyUntil: null, skipped: 0, createdAt: at, updatedAt: at });
+    await tables.connectionStates.put(eva, { ...emptyState("con-eva"), seen: ["bitvavo-1"], holdings: [{ assetId: "x", units: 2, cost: null, currency: "EUR" }], staged: "LECTURA-A-MEDIAS" });
+    await kv.set(userKey(eva, LAST_BROKER_IMPORT_KEY), { id: "i", digest: "RESUMEN", broker: "degiro", opIds: ["a", "b"], paymentIds: [], createdAt: at } satisfies BrokerImport);
+    const json = buildExportJson(await collectUserData(eva), { generatedAt: new Date(at), baseUrl: "https://caudal.example/", appName: site.name });
+    expect(json.investments.connections).toEqual([
+      expect.objectContaining({ provider: "bitvavo", lastReadAt: "2026-12-01T08:00:00.000Z", read: 1, holdings: [{ assetId: "x", asset: null, units: 2, unitCost: null, currency: "EUR" }] }),
+    ]);
+    expect(json.investments.lastBrokerImport).toEqual({ broker: "degiro", operations: 2, payments: 0, createdAt: "2026-12-01T08:00:00.000Z" });
+    expect(JSON.stringify(json)).not.toMatch(/CLAVE-CIFRADA|LECTURA-A-MEDIAS|RESUMEN|secret/);
   });
 
   it("las metas diarias salen con su texto, en el idioma y la moneda de la persona", async () => {

@@ -3,6 +3,7 @@ package com.beneficiodiario.controldiario;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
+import com.beneficiodiario.controldiario.payments.PhonePaymentsPlugin;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -15,6 +16,8 @@ public class MainActivity extends BridgeActivity {
             getIntent().setData(null);
             getIntent().replaceExtras((Bundle) null);
         }
+        registerPlugin(PhonePaymentsPlugin.class);
+        registerPlugin(DevicePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

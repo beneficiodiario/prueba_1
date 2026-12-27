@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Check, Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import { useRouter } from "@/components/host/navigation";
+import { Check, Link2, Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import { useAction, useAllows } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import {
   AmountInput,
@@ -29,14 +30,15 @@ import { AccountSelect } from "@/features/accounts/components/account-select";
 import { OwnAvatar } from "@/features/profile/components/own-avatar";
 import { FALLBACK_CATEGORY, categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
-import type { SplitExpense } from "@/lib/db/schema";
 import { formatDate, type ISODate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
-import { deleteSplitAction, recordSplitAction, saveSplitAction, setPaidAction } from "../actions";
-import { balance, equalShares } from "../calc";
+import type { ActionResult } from "@/lib/result";
+import { createSplitLinkAction, deleteSplitAction, recordSplitAction, resolveClaimAction, saveSplitAction, setPaidAction } from "../actions";
+import { balance, equalShares, pendingClaims, type SplitView } from "../calc";
+import { SplitLinkSheet } from "./split-link-sheet";
 
 export interface SplitsViewProps {
-  splits: SplitExpense[];
+  splits: SplitView[];
   /** Ya convertidos a `currency`. */
   totals: { owedCents: number; openCount: number; approximate: boolean };
   /** Categorías de gasto. */
@@ -44,14 +46,17 @@ export interface SplitsViewProps {
   accounts: AccountOption[];
   currency: string;
   today: ISODate;
+  /** Nombre que se propone para el enlace de un reparto. */
+  payerName: string;
 }
 
-export function SplitsView({ splits, totals, categories, accounts, currency, today }: SplitsViewProps) {
+export function SplitsView({ splits, totals, categories, accounts, currency, today, payerName }: SplitsViewProps) {
   const { t, locale } = useI18n();
-  const [editing, setEditing] = useState<{ open: boolean; split: SplitExpense | null; key: number }>({ open: false, split: null, key: 0 });
-  const open = (split: SplitExpense | null) => setEditing((e) => ({ open: true, split, key: e.key + 1 }));
+  const [editing, setEditing] = useState<{ open: boolean; split: SplitView | null; key: number }>({ open: false, split: null, key: 0 });
+  const open = (split: SplitView | null) => setEditing((e) => ({ open: true, split, key: e.key + 1 }));
   const openSplits = splits.filter((s) => !balance(s).settled);
   const settled = splits.filter((s) => balance(s).settled);
+  const claims = pendingClaims(splits);
 
   return (
     <>
@@ -91,16 +96,19 @@ export function SplitsView({ splits, totals, categories, accounts, currency, tod
                 </p>
               )}
             </div>
-            <Badge tone={totals.openCount ? "warning" : "success"}>
-              {totals.openCount ? `${totals.openCount} ${totals.openCount === 1 ? t("cuenta abierta", "open bill") : t("cuentas abiertas", "open bills")}` : t("Todo cobrado", "All settled")}
-            </Badge>
+            <div className="flex flex-wrap gap-2">
+              {claims > 0 && <Badge tone="info">{t(`${claims} por confirmar`, `${claims} to confirm`)}</Badge>}
+              <Badge tone={totals.openCount ? "warning" : "success"}>
+                {totals.openCount ? `${totals.openCount} ${totals.openCount === 1 ? t("cuenta abierta", "open bill") : t("cuentas abiertas", "open bills")}` : t("Todo cobrado", "All settled")}
+              </Badge>
+            </div>
           </Card>
 
           <h2 className="sr-only">{t("Por cobrar", "Open")}</h2>
           <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2 [&>*]:min-w-0">
             {openSplits.map((s) => (
               <li key={s.id}>
-                <SplitCard split={s} onEdit={() => open(s)} />
+                <SplitCard split={s} payerName={payerName} onEdit={() => open(s)} />
               </li>
             ))}
           </ul>
@@ -110,7 +118,7 @@ export function SplitsView({ splits, totals, categories, accounts, currency, tod
               <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2 [&>*]:min-w-0">
                 {settled.map((s) => (
                   <li key={s.id}>
-                    <SplitCard split={s} onEdit={() => open(s)} />
+                    <SplitCard split={s} payerName={payerName} onEdit={() => open(s)} />
                   </li>
                 ))}
               </ul>
@@ -133,20 +141,27 @@ export function SplitsView({ splits, totals, categories, accounts, currency, tod
   );
 }
 
-function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void }) {
+function SplitCard({ split, payerName, onEdit }: { split: SplitView; payerName: string; onEdit: () => void }) {
+  const setPaid = useAction(setPaidAction);
+  const resolveClaim = useAction(resolveClaimAction);
+  const recordSplit = useAction(recordSplitAction);
+  const allows = useAllows();
   const { t, locale } = useI18n();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
   const b = balance(split);
   const others = split.participants.filter((p) => !p.isMe);
   const othersTotal = b.owedCents + b.collectedCents;
 
-  async function toggle(participantId: string, paid: boolean) {
+  /** Marca, desmarca o responde a un aviso, y dice si ha entrado un ingreso. */
+  async function change(participantId: string, action: Promise<ActionResult<SplitView>>) {
     setBusy(participantId);
-    const result = await setPaidAction({ splitId: split.id, participantId, paid });
+    const result = await action;
     setBusy(null);
     if (!result.ok) {
       toast.error(result.error);
+      router.refresh();
       return;
     }
     const person = result.data.participants.find((p) => p.id === participantId);
@@ -157,9 +172,12 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
     router.refresh();
   }
 
+  const toggle = (participantId: string, paid: boolean) => change(participantId, setPaid({ splitId: split.id, participantId, paid }));
+  const answer = (participantId: string, accept: boolean) => change(participantId, resolveClaim({ splitId: split.id, participantId, accept }));
+
   async function record() {
     setBusy(split.id);
-    const result = await recordSplitAction(split.id);
+    const result = await recordSplit(split.id);
     setBusy(null);
     if (!result.ok) {
       toast.error(result.error);
@@ -205,16 +223,53 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
         </div>
       )}
 
+      {others.length > 0 && (!b.settled || split.link?.live) && (
+        <div className="flex items-center justify-between gap-3 px-4 pb-3 sm:px-5">
+          <p className="min-w-0 text-sm text-fg-muted">
+            {split.link?.live
+              ? t("Hay un enlace activo para ver cada parte.", "There's an active link to see each share.")
+              : t("Envía un enlace para que cada uno vea su parte.", "Send a link so everyone can see their share.")}
+          </p>
+          <Button
+            variant="soft"
+            size="sm"
+            leftIcon={<Link2 />}
+            aria-label={t(`Enlace de ${split.title}`, `Link for ${split.title}`)}
+            onClick={() => allows(createSplitLinkAction) && setSharing(true)}
+            className="shrink-0"
+          >
+            {t("Enlace", "Link")}
+          </Button>
+        </div>
+      )}
+
       <ul className="mt-auto divide-y divide-line border-t border-line">
         {split.participants.map((p) => (
-          <li key={p.id} className="flex min-h-14 items-center gap-3 px-4 py-2 sm:px-5">
+          <li key={p.id} className="flex min-h-14 flex-wrap items-center gap-x-3 px-4 py-2 sm:px-5">
             {p.isMe ? <OwnAvatar name={t("Yo", "Me")} size={32} /> : <Avatar name={p.name} size="sm" decorative />}
             <span className={cn("min-w-0 flex-1 truncate text-[15px] font-medium", p.paid && !p.isMe ? "text-fg-muted line-through decoration-1" : "text-fg")}>
               {p.isMe ? t("Yo", "Me") : p.name}
+              {!p.paid && p.claim?.status === "rejected" && <span className="block truncate text-xs font-normal text-fg-subtle">{t("Rechazaste su aviso", "You declined their notice")}</span>}
             </span>
             <span className="money text-[15px] font-semibold text-fg">{formatMoney(p.shareCents, split.currency, { locale })}</span>
             {p.isMe ? (
               <span className="w-11 text-center text-xs text-fg-subtle">{t("tú", "you")}</span>
+            ) : !p.paid && p.claim?.status === "pending" ? (
+              <div className="flex w-full flex-wrap items-center gap-2 pb-1 pl-11 pt-1">
+                <p className="w-full text-sm font-medium text-info-fg">{t("Dice que ya ha pagado", "Says they've paid")}</p>
+                <Button size="sm" loading={busy === p.id} onClick={() => answer(p.id, true)} aria-label={t(`Confirmar el pago de ${p.name}`, `Confirm ${p.name}'s payment`)}>
+                  {t("Confirmar", "Confirm")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy === p.id}
+                  onClick={() => answer(p.id, false)}
+                  aria-label={t(`No me ha llegado el pago de ${p.name}`, `Not received: ${p.name}'s payment`)}
+                >
+                  {t("No me ha llegado", "Not received")}
+                </Button>
+              </div>
             ) : (
               <button
                 type="button"
@@ -239,6 +294,7 @@ function SplitCard({ split, onEdit }: { split: SplitExpense; onEdit: () => void 
         ))}
       </ul>
       {others.length > 0 && b.settled && <p className="bg-success/10 px-4 py-2 text-center text-sm font-medium text-success-fg sm:px-5">{t("Todo cobrado", "All settled")}</p>}
+      <SplitLinkSheet open={sharing} onClose={() => setSharing(false)} split={split} defaultPayerName={payerName} />
     </Card>
   );
 }
@@ -263,13 +319,15 @@ function SplitSheet({
   onClose,
 }: {
   open: boolean;
-  split: SplitExpense | null;
+  split: SplitView | null;
   categories: Category[];
   accounts: AccountOption[];
   baseCurrency: string;
   today: ISODate;
   onClose: () => void;
 }) {
+  const saveSplit = useAction(saveSplitAction);
+  const deleteSplit = useAction(deleteSplitAction);
   const { t, lang, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -308,7 +366,7 @@ function SplitSheet({
 
   function submit() {
     startTransition(async () => {
-      const result = await saveSplitAction(split?.id ?? null, {
+      const result = await saveSplit(split?.id ?? null, {
         title,
         totalCents,
         currency,
@@ -334,7 +392,7 @@ function SplitSheet({
 
   async function remove() {
     if (!split) return;
-    const result = await deleteSplitAction(split.id);
+    const result = await deleteSplit(split.id);
     if (!result.ok) {
       toast.error(result.error);
       return;

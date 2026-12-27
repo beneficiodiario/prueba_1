@@ -1,4 +1,5 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
+import { RESOLVED_DAYS } from "@/features/captures/limits";
 import { PUSH_ANSWER_KEY, PUSH_LATER_DAYS, PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE } from "@/lib/i18n";
@@ -26,6 +27,10 @@ export const retention = {
   sessionDays: 30,
   /** Validez del enlace para restablecer la contraseña (resetPasswordTokenExpiresIn). */
   resetLinkHours: 1,
+  /** Un asistente conectado que no se usa deja de tener acceso (REFRESH_TOKEN_SECONDS, en src/features/assistants). */
+  assistantDays: 30,
+  /** Pagos con el móvil ya confirmados o descartados (RESOLVED_DAYS). */
+  phonePaymentDays: RESOLVED_DAYS,
 } as const;
 
 // ── Infraestructura ──────────────────────────────────────────────────────────
@@ -83,19 +88,36 @@ export const pushServices = {
   android: "Firebase Cloud Messaging, de Google",
 } as const;
 
+/**
+ * Asistentes externos (src/features/assistants): solo reciben datos si la persona los conecta y
+ * únicamente de los permisos que marca. Qué se comparte, con quién y cómo se retira.
+ */
+export const assistantAccess = [
+  "Qué se comparte: lo que consulte de los permisos que marques, uno a uno (patrimonio y saldos, movimientos, recurrentes, objetivos e inversiones). Con el permiso de apuntar, que va aparte, también puede añadir gastos e ingresos. Nunca recibe tu contraseña, tu correo, los nombres de las personas con las que compartes cuentas o gastos (salvo que los escribas tú en un concepto o una nota), tus fotos ni las direcciones de tus wallets.",
+  "Con quién: con la empresa del asistente que tú conectas, por ejemplo Anthropic (Claude) u OpenAI (ChatGPT). No trabaja por nuestra cuenta: trata lo que recibe como responsable independiente, según las condiciones que tengas con ella, y puede hacerlo fuera del Espacio Económico Europeo.",
+  "Cómo se retira: en Ajustes → Asistentes, en cualquier momento y con efecto inmediato. Lo que ya haya leído queda en el asistente y tienes que borrarlo allí.",
+] as const;
+
 /** Qué guarda la base de datos (Upstash Redis). No hay otro almacenamiento de ficheros. */
 export const storedData = [
   "tu cuenta: nombre, correo electrónico y, solo si decides crear una, la contraseña transformada en un hash",
   "los códigos de acceso de un solo uso, también como hash, hasta que caducan",
   "tus sesiones iniciadas",
-  "gastos e ingresos, categorías y presupuestos",
+  "gastos e ingresos, categorías, presupuestos, etiquetas y las reglas que crees para ordenarlos",
   "las cuentas de dinero que crees (nombre, tipo, moneda y saldo) y los traspasos entre ellas",
-  "las cuentas que compartes: con quién (el nombre que eligió al unirse), quién apuntó cada movimiento, a qué cuentas de otras personas te has unido y los enlaces de invitación sin usar, como hash, hasta que se usan o caducan",
-  "operaciones de inversión",
+  `si conectas un móvil para apuntar pagos: su nombre, su zona horaria, cuándo se usó por última vez y su código, como hash; y de cada pago que llega, el importe con su moneda, el comercio (o lo que dictes) y la fecha, hasta que lo confirmas o descartas y ${retention.phonePaymentDays} días más, para no repetirlo`,
+  "los gastos e ingresos que se repiten y, en hipotecas y préstamos, lo que queda por pagar",
+  "tus objetivos de ahorro: nombre, cantidad, fecha y lo que apartas para cada uno",
+  "los inmuebles que añadas: nombre, tipo, comunidad autónoma (no pedimos la dirección), precio y fecha de compra, qué parte es tuya, sus valoraciones, la hipoteca y el alquiler",
+  "las cuentas que compartes: con quién (el nombre que eligió al unirse), su permiso y su porcentaje, quién apuntó cada movimiento, los pagos entre vosotros que marquéis, a qué cuentas de otras personas te has unido y los enlaces de invitación sin usar, como hash, hasta que se usan o caducan",
+  "los gastos que divides: los nombres que escribes, la parte de cada persona, quién ha pagado o dice que ya ha pagado y, si creas un enlace, el nombre y la nota que pones en él, su caducidad y su código, como hash",
+  "operaciones de inversión, y los dividendos e intereses que apuntes",
+  "si conectas un bróker o un exchange: cuál es, tu clave de solo lectura cifrada, cuándo se leyó, lo que dice que tienes y lo que queda por decidir; y qué operaciones trajo la última importación de un archivo, para poder deshacerla",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",
   "si usas las herramientas de Investor, los ajustes y las alertas que configures en ellas; y, si compras un plan, qué compraste, cuándo, el importe y el identificador del cobro, sin los datos de tu tarjeta",
   "si activas los avisos, de cada dispositivo: la dirección a la que se envían, que le da su navegador o Android, el navegador y el sistema operativo, el idioma y la fecha; y qué avisos se te han enviado ya, para no repetirlos",
+  "si conectas un asistente externo: el nombre que da, la dirección a la que vuelve, los permisos que le diste, cuándo lo conectaste y cuándo se usó por última vez, y sus códigos de acceso, como hash, hasta que caducan o se lo retiras",
   "el link que pongas en la vista previa de «Comparte tus links»: solo lo ves tú y se borra a los 30 días de tu último cambio",
   "las fotos de los tickets, recomprimidas y sin metadatos EXIF ni ubicación GPS",
   "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado, qué datos eliges enseñar en él y tu código de invitación",
@@ -106,12 +128,13 @@ export const storedData = [
 
 // ── Fuentes externas ─────────────────────────────────────────────────────────
 
-/** Fuentes de precios que consulta el servidor (src/server/market). Solo reciben símbolos. */
+/** Fuentes de precios que consulta el servidor (src/server/market y src/features/property). Solo reciben símbolos y códigos de serie. */
 export const marketDataSources = [
   "CoinGecko (criptomonedas)",
   "Yahoo Finance (acciones, ETF y fondos)",
   "Frankfurter, con los tipos de referencia del Banco Central Europeo (divisas)",
   "las API públicas de Coinbase y Binance (precios de criptomonedas cuando CoinGecko no responde)",
+  "el Instituto Nacional de Estadística, www.ine.es (Índice de Precios de Vivienda, para estimar el valor de un inmueble)",
 ] as const;
 
 /** Redes de wallets admitidas (src/server/chains/catalog.ts). */
@@ -127,6 +150,15 @@ export const chainDataSources = [
   "nodos RPC públicos de Solana",
   "servidores públicos del XRP Ledger",
   "TronGrid (Tron)",
+] as const;
+
+/** Brókers y exchanges que se pueden conectar, con el servidor al que se pregunta (src/features/connections/server/adapters). */
+export const brokerServices = [
+  "Interactive Brokers (ndcdyn.interactivebrokers.com)",
+  "Trading 212 (live.trading212.com)",
+  "Indexa Capital (api.indexacapital.com)",
+  "Bitvavo (api.bitvavo.com)",
+  "Bit2Me (gateway.bit2me.com)",
 ] as const;
 
 // ── Cookies y almacenamiento ─────────────────────────────────────────────────
@@ -211,6 +243,16 @@ export const cookieInventory: readonly CookieEntry[] = [
       "Caché del service worker con el código de la app, los iconos, el motor de lectura de tickets y la página sin conexión, para que cargue más rápido. No contiene datos personales ni financieros.",
     type: "Almacenamiento de caché del navegador (Cache Storage), técnico necesario",
     duration: "Hasta que se publique una versión nueva de la app o la borres desde el navegador",
+    owner: own,
+  },
+  {
+    // DeviceStore.java
+    name: "velora_device",
+    purpose:
+      "Solo en la app de Android: si pides la huella o la cara al abrirla y cada cuánto, y el idioma de los widgets. Si pones el widget de resumen, también un código que identifica tu cuenta, sin tu correo ni tu nombre, y, solo si eliges verlos, el gasto del mes, tu dinero y su fecha. Se queda en el móvil y no contiene tu sesión.",
+    type: "Almacenamiento de la app en tu móvil, preferencia solicitada por ti",
+    duration:
+      "Lo del widget de resumen, hasta que cierres sesión, elimines la cuenta o quites el widget (los importes, también al ocultarlos). El resto, hasta que borres los datos de la app o la desinstales",
     owner: own,
   },
 ];

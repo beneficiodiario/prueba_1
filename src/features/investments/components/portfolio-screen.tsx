@@ -1,19 +1,25 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useAllows } from "@/components/host/host";
+import { useRouter } from "@/components/host/navigation";
 import { motion } from "motion/react";
-import { Plus, Sprout } from "lucide-react";
+import { Cable, FileUp, Plus, Sprout } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
 import { DonutChart, Sparkline, colorAt } from "@/components/charts";
 import { useI18n } from "@/components/i18n/provider";
-import { AnimatedNumber, Button, Card, CardHeader, CardTitle, Delta, EmptyState, Money, PageHeader, SegmentedControl } from "@/components/ui";
+import { AnimatedNumber, Button, Card, CardHeader, CardTitle, Delta, EmptyState, IconTile, ListGroup, ListRow, Money, PageHeader, SegmentedControl } from "@/components/ui";
+import { BROKER_IMPORT_PATH } from "@/features/connections/paths";
 import { cn } from "@/lib/cn";
+import { todayISO } from "@/lib/dates";
 import type { Translate } from "@/lib/i18n";
 import { formatMoney, formatPercent, formatPrice, formatUnits } from "@/lib/money";
 import { routes } from "@/lib/site";
 import type { AssetKind } from "@/lib/db/schema/investments";
+import { addOperationAction } from "../actions";
+import { IncomeCard, type IncomeSummary } from "../dividends/components/income-section";
+import { positionText } from "../product-text";
 import { kindLabel, type Portfolio, type PositionView } from "../types";
 import { AddInvestmentSheet } from "./add-investment-sheet";
 import { AssetLogo, LiveIndicator, MarketDisclaimer, PnlPill } from "./bits";
@@ -27,12 +33,13 @@ const sortOptions = (t: Translate): { value: SortKey; label: string }[] => [
   { value: "name", label: t("Nombre", "Name") },
 ];
 
-/** `tools`: accesos a las herramientas de Investor. Los pinta el servidor, para que nadie más los descargue. */
-export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfolio; openAdd: boolean; tools?: ReactNode }) {
+/** `connections`: si se puede conectar con brókers. `tools`: accesos a las herramientas de Investor. Los pinta el servidor, para que nadie más los descargue. */
+export function PortfolioScreen({ initial, income, openAdd, connections, tools }: { initial: Portfolio; income: IncomeSummary | null; openAdd: boolean; connections: boolean; tools?: ReactNode }) {
   const { t } = useI18n();
   const router = useRouter();
   const { data, isValidating, mutate } = usePortfolio(initial);
   const p = data ?? initial;
+  const allows = useAllows();
   const [sheetOpen, setSheetOpen] = useState(openAdd);
   const [prevOpenAdd, setPrevOpenAdd] = useState(openAdd);
   // `?nueva=1` puede llegar estando ya en la pantalla (navegación de cliente).
@@ -40,6 +47,10 @@ export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfoli
     setPrevOpenAdd(openAdd);
     if (openAdd) setSheetOpen(true);
   }
+
+  const openSheet = () => {
+    if (allows(addOperationAction)) setSheetOpen(true);
+  };
 
   const closeSheet = () => {
     setSheetOpen(false);
@@ -62,7 +73,7 @@ export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfoli
         subtitle={empty ? undefined : <LiveIndicator asOf={p.asOf} stale={p.stale} validating={isValidating} />}
         actions={
           empty ? undefined : (
-            <Button onClick={() => setSheetOpen(true)} leftIcon={<Plus />} className="max-sm:hidden">
+            <Button onClick={openSheet} leftIcon={<Plus />} className="max-sm:hidden">
               {t("Añadir inversión", "Add investment")}
             </Button>
           )
@@ -81,7 +92,7 @@ export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfoli
               "Tell us how much you put in and when, and we’ll show you what it’s worth today: crypto, stocks, ETFs or anything else.",
             )}
             action={
-              <Button size="lg" onClick={() => setSheetOpen(true)} leftIcon={<Plus />}>
+              <Button size="lg" onClick={openSheet} leftIcon={<Plus />}>
                 {t("Añadir inversión", "Add investment")}
               </Button>
             }
@@ -89,16 +100,19 @@ export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfoli
         </Card>
       ) : (
         <>
-          <HeroCard portfolio={p} />
+          <HeroCard portfolio={p} incomeCents={income?.totalNetCents ?? 0} />
+          {income && <IncomeCard summary={income} currency={initial.baseCurrency} />}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
             <PositionsCard positions={p.positions} base={base} />
             <AllocationCard portfolio={p} />
           </div>
-          <Button size="lg" fullWidth onClick={() => setSheetOpen(true)} leftIcon={<Plus />} className="sm:hidden">
+          <Button size="lg" fullWidth onClick={openSheet} leftIcon={<Plus />} className="sm:hidden">
             {t("Añadir inversión", "Add investment")}
           </Button>
         </>
       )}
+
+      <BrokerLinks connections={connections} />
 
       <MarketDisclaimer />
 
@@ -107,7 +121,32 @@ export function PortfolioScreen({ initial, openAdd, tools }: { initial: Portfoli
   );
 }
 
-function HeroCard({ portfolio: p }: { portfolio: Portfolio }) {
+/** Traer las operaciones en vez de escribirlas. */
+function BrokerLinks({ connections }: { connections: boolean }) {
+  const { t } = useI18n();
+  return (
+    <ListGroup label={t("Traer tus operaciones", "Bring in your transactions")}>
+      {connections && (
+        <ListRow
+          href={routes.connections}
+          leading={<IconTile icon={<Cable />} size="sm" />}
+          title={t("Conectar brókers y exchanges", "Connect brokers and exchanges")}
+          subtitle={t("Solo lectura, y se actualiza cada día", "Read-only, and updated every day")}
+          chevron
+        />
+      )}
+      <ListRow
+        href={BROKER_IMPORT_PATH}
+        leading={<IconTile icon={<FileUp />} size="sm" />}
+        title={t("Importar un archivo de tu bróker", "Import a file from your broker")}
+        subtitle={t("El historial que descargas en CSV o Excel", "The history you download as CSV or Excel")}
+        chevron
+      />
+    </ListGroup>
+  );
+}
+
+function HeroCard({ portfolio: p, incomeCents }: { portfolio: Portfolio; incomeCents: number }) {
   const { t, locale } = useI18n();
   const base = p.baseCurrency;
   const totals = p.totals;
@@ -143,6 +182,9 @@ function HeroCard({ portfolio: p }: { portfolio: Portfolio }) {
                   ` · sales: ${formatMoney(totals.realizedCents, base, { signed: true, locale })} realised`,
                 )
               : ""}
+            {incomeCents > 0
+              ? t(` · cobros: ${formatMoney(incomeCents, base, { signed: true, locale })} netos`, ` · payments: ${formatMoney(incomeCents, base, { signed: true, locale })} net`)
+              : ""}
           </p>
         </div>
         <ValueChart baseCurrency={base} liveValueCents={totals.valueCents} height={190} />
@@ -152,8 +194,8 @@ function HeroCard({ portfolio: p }: { portfolio: Portfolio }) {
 }
 
 function sortPositions(list: PositionView[], key: SortKey, locale: string): PositionView[] {
-  const open = list.filter((p) => p.units > 0);
-  const closed = list.filter((p) => p.units <= 0);
+  const open = list.filter((p) => p.units !== 0);
+  const closed = list.filter((p) => p.units === 0);
   const cmp: Record<SortKey, (a: PositionView, b: PositionView) => number> = {
     value: (a, b) => b.valueCents - a.valueCents,
     pnl: (a, b) => (b.pnlRatio ?? -Infinity) - (a.pnlRatio ?? -Infinity),
@@ -194,7 +236,7 @@ function PositionsCard({ positions, base }: { positions: PositionView[]; base: s
 
 function PositionRow({ pos, base }: { pos: PositionView; base: string }) {
   const { t, locale } = useI18n();
-  const closed = pos.units <= 0;
+  const closed = pos.units === 0;
   const manual = pos.provider === "manual";
   return (
     <Link
@@ -212,9 +254,11 @@ function PositionRow({ pos, base }: { pos: PositionView; base: string }) {
         </span>
         <span className="mt-0.5 block truncate text-sm text-fg-muted">
           {closed
-            ? t("Posición cerrada", "Closed position")
-            : manual
-              ? t("Valor fijado a mano", "Value set manually")
+            ? pos.opsCount > 0
+              ? t("Posición cerrada", "Closed position")
+              : t("Solo cobros", "Payments only")
+            : manual || pos.details
+              ? positionText(pos, todayISO(), locale, t)
               : `${formatUnits(pos.units, locale)} · ${pos.price !== null ? formatPrice(pos.price, pos.quoteCurrency, locale) : t("sin precio", "no price")}`}
         </span>
       </span>
@@ -297,6 +341,11 @@ function AllocationCard({ portfolio: p }: { portfolio: Portfolio }) {
           </li>
         ))}
       </ul>
+      {p.positions.some((pos) => pos.valueCents < 0) && (
+        <p className="mt-4 text-xs leading-relaxed text-fg-subtle">
+          {t("Las opciones vendidas restan del total, pero no salen en el reparto.", "Options you’ve sold are taken off the total but aren’t part of the allocation.")}
+        </p>
+      )}
     </Card>
   );
 }

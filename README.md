@@ -36,9 +36,21 @@ Sin `.env.local` la app también arranca: usa un almacén en fichero (`./data/kv
 | Área | Qué puedes hacer |
 | --- | --- |
 | Inicio | Saldo del mes, flujo de ingresos y gastos, gráficas y accesos rápidos. |
-| Movimientos | Añadir, editar y borrar gastos e ingresos con categorías, filtros y búsqueda. |
+| Movimientos | Añadir, editar y borrar gastos e ingresos con categorías, etiquetas, filtros y búsqueda. Reglas que ponen categoría, etiquetas y nombre de comercio solas. |
+| Cierre del mes | Un repaso de cada mes terminado: qué ha cambiado frente al anterior, qué ha pasado con las suscripciones y qué queda por revisar. |
+| Importar extractos | Excel, CSV o PDF del banco, leídos en el dispositivo: reconoce los bancos más comunes, avisa de lo que ya estaba apuntado y se puede deshacer. |
+| Pagos con el móvil | Google Wallet en Android y Apple Pay con la app Atajos en iPhone, o un gasto dictado a Siri: llegan a una bandeja y se confirman, corrigen o descartan ([cómo funciona](docs/movil.md#pagos-con-el-móvil)). |
+| Exportar | Un Excel con una hoja por tema, de todo o de un periodo, o solo los movimientos filtrados. También en CSV y JSON. |
+| Cuentas | Banco, ahorro, efectivo o tarjeta, con saldos y traspasos. Se comparten con permisos y porcentajes, y dice quién debe a quién. |
+| Recurrentes y agenda | Suscripciones, seguros, nómina, hipotecas y préstamos, que se pueden apuntar solos. La agenda reúne lo que viene y cómo quedará el saldo. |
+| Objetivos | Metas de ahorro con cifra y fecha, ligadas a una cuenta o con aportaciones a mano. |
+| Dividir gastos | Reparto de una cena o un viaje, con un enlace para que cada persona vea su parte sin registrarse. |
+| Calculadoras | Páginas públicas en `/calculadoras`, sin cuenta: funcionan en el navegador y no guardan nada. |
+| Bancos, comparativas y guías | Páginas públicas en `/bancos` (la lista sale del importador), `/comparativas`, `/modelo-720` y `/modelo-721`, con sus fuentes. Los datos fiscales se comprueban antes de cada campaña. |
 | Escanear ticket | Foto con la cámara (o desde la galería) → importe, fecha, hora y comercio leídos por OCR en el dispositivo (Tesseract, gratis y privado); opcionalmente con Claude (IA) si configuras la clave. |
-| Inversiones | Cripto, acciones, ETF y fondos con precio en vivo, rentabilidad y evolución. |
+| Inmuebles | Valor (el tuyo o una estimación con el índice de precios del INE), hipoteca, parte ya tuya y rentabilidad del alquiler. Suman al patrimonio y las deudas restan ([criterios](docs/inmuebles.md)). |
+| Asistentes | Consultar tus datos desde Claude, ChatGPT u otro cliente MCP y, si lo permites, apuntar gastos e ingresos, con permisos uno a uno ([detalles](docs/asistentes.md)). |
+| Inversiones | Cripto, acciones, ETF y fondos con precio en vivo, rentabilidad y evolución. También planes de pensiones, crowdfunding, depósitos, letras y bonos, opciones y metales físicos, y los dividendos e intereses que cobras. |
 | Carteras | Saldo de wallets (Bitcoin, redes EVM, Solana, XRP, Tron…) a partir de la dirección o xpub pública. Solo lectura: la app bloquea cualquier frase semilla o clave privada. |
 
 ---
@@ -131,6 +143,14 @@ Por defecto el ticket se lee en el dispositivo con Tesseract y la foto solo lleg
 | --- | --- | --- | --- |
 | `COINGECKO_API_KEY` | Clave «demo» gratuita de CoinGecko para ampliar el límite de peticiones. | Opcional | No |
 
+### Conexiones con brókers y exchanges
+
+| Variable | Qué hace | Vercel | Local |
+| --- | --- | --- | --- |
+| `CONNECTIONS_KEY` | Clave maestra que cifra (AES-256-GCM) las claves de solo lectura de cada persona. Sin ella, la pantalla de conexiones no aparece; importar el archivo de un bróker funciona igual. Cómo generarla y rotarla: [docs/despliegue.md](docs/despliegue.md#conexiones-con-brókers-y-exchanges). | Para ofrecer conexiones | Solo para probarlas |
+
+La lectura diaria va dentro de `/api/cron/avisos`, así que también necesita `CRON_SECRET`.
+
 ### Avisos push
 
 Las genera `npm run avisos:claves`. Guía: [docs/notificaciones.md](docs/notificaciones.md).
@@ -180,7 +200,9 @@ Nombre visible: **Velora**, una app de BeneficioDiario. Logo en `public/brand/` 
 
 - **«Por dónde empezar»** (`src/features/onboarding`): en una cuenta vacía es lo primero del inicio, con «Apuntar un gasto» como acción principal y sin cifras a cero. Con algo ya apuntado encoge y marca lo hecho. Se va al completar los tres pasos (gasto, inversión y wallet) o al ocultarla, y queda guardado en `onboardingDone`.
 - Las cuentas anteriores a `GUIDE_SINCE` (`guide.ts`) solo la ven si están vacías.
-- **Vista de ejemplo** (`/app/ejemplo`): datos inventados en `sample.ts`, que se calculan al pintar. No lee ni escribe en la cuenta.
+- **Vista de ejemplo** (`/app/ejemplo`): datos inventados en `sample-book.ts`, que se calculan al pintar. No lee ni escribe en la cuenta.
+- **Demo pública** (`/demo`, `src/features/demo`): los mismos datos, sin cuenta y con las pantallas de verdad. Lo que se toca vive en la memoria de la página y al recargar vuelve al principio. Las pantallas no llaman por su cuenta al servidor: `src/components/host` les da los enlaces (`Link`, `useRouter`), las acciones (`useAction`) y las lecturas (`useReader`), y la demo responde en su lugar. Una acción sin su manejador en `demo/actions.ts` contesta que en la demo no se puede. `src/proxy.ts` quita la sesión de la petición.
+- `parity.test.ts` compara cada pantalla de la demo con la de la aplicación e `isolation.test.ts` falla si alguna llama al servidor directamente.
 
 ---
 
@@ -235,12 +257,25 @@ Para este basta el *Readonly Token* de la consola de Upstash: ponlo en `.env.loc
 
 ## Cuentas compartidas
 
-Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para que otra persona vea esa cuenta, y solo esa, y apunte gastos e ingresos en ella.
+Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para que otra persona vea esa cuenta, y solo esa, con el permiso y el porcentaje que se elijan al invitarla.
 
 - La cuenta y sus movimientos no se mueven ni se duplican: siguen en los datos de su titular. Quien se une recibe una membresía (`mbr`, en los datos del titular, que es la que manda) y un puntero (`shm`, en los suyos).
 - `src/features/accounts/sharing.ts` es la **única** puerta a datos de otra persona. Comprueba la membresía bajo el cerrojo del titular y nunca devuelve nombres de otras cuentas, categorías propias que la cuenta no usa, tickets ni ids de usuario. Si añades algo a esa pantalla, pásalo por ahí y amplía el test de fugas de `sharing.test.ts`.
 - El enlace vale una vez, caduca a los 7 días y solo se guarda su hash. Uno pendiente por cuenta, 5 personas por cuenta y 20 cuentas ajenas por persona.
-- El saldo de una cuenta ajena no suma en los totales, presupuestos ni gráficos de quien se une.
+- **Permisos** (`permissions.ts`): solo ver, ver y apuntar (cambia solo lo suyo) y gestionar (también lo de los demás). Invitar, quitar a alguien, cambiar permisos o porcentajes y borrar la cuenta es siempre del titular. Se leen de la fila del titular en cada lectura y cada escritura; una fila sin permiso es de antes de que los hubiera y vale como «gestionar», que es lo que se podía hacer. Cada nivel se prueba en `sharing-permissions.test.ts`, también llamando directamente a las acciones.
+- **Porcentajes** (`shares.ts`): opcionales, en centésimas de punto; suman 100 como mucho, contando la invitación pendiente, y lo que falta es del titular. Con ellos, `getAccountsOverview` y `getAccountsHistory` suman solo su parte (`partCents`; el saldo entero sigue en `balanceCents`). Quien se une decide si suma la suya en su total (`inTotal`, en su puntero): sin eso, el saldo de una cuenta ajena no suma en sus totales. Nunca entra en sus presupuestos ni en sus gráficos de gastos.
+- **Quién debe a quién** (`sharing-balance.ts`): cada gasto cuenta como pagado por quien lo apunta y se reparte con el porcentaje de su día. La fila `asp` del titular guarda desde cuándo se cuenta, los porcentajes de cada periodo y los pagos marcados, que no son gastos, ingresos ni traspasos.
+
+---
+
+## Enlace de un gasto dividido
+
+Desde **Dividir gastos**, **Enlace** crea una página pública (`/reparto/<código>`) que cualquiera abre sin registrarse para ver su parte y avisar de que ya ha pagado. Es un enlace por reparto: se manda una vez al grupo y cada persona elige su nombre.
+
+- `src/features/splits/share.ts` es la **única** puerta pública a un reparto. `openSplitLink` solo devuelve concepto, fecha, nombres, el nombre y la nota escritos para el enlace y la parte de la persona elegida. Si añades algo a esa página, pásalo por ahí y amplía el test de fugas de `share.test.ts`.
+- «Ya he pagado» no marca nada: deja un aviso (`claim`) que confirma o rechaza quien creó el reparto. El ingreso se apunta al confirmar, bajo su cerrojo y una sola vez.
+- El código solo se guarda como hash, caduca a los 30 días y deja de valer al anularlo, al crear otro y al borrar el reparto o la cuenta. Un enlace caducado, anulado o inventado responde lo mismo.
+- La página es `noindex`, no envía `Referer`, tiene límite por IP y por enlace (`src/server/public-limit.ts`) y su vista previa en mensajería es siempre la misma, sin nombres ni importes.
 
 ---
 
@@ -322,7 +357,7 @@ npm run cap:ios       # solo en un Mac
 
 ## Seguridad y privacidad
 
-- Cada consulta filtra por el usuario de la sesión; nunca por ids que lleguen del navegador. Única excepción, las cuentas compartidas (ver [Cuentas compartidas](#cuentas-compartidas)).
+- Cada consulta filtra por el usuario de la sesión; nunca por ids que lleguen del navegador. Únicas excepciones, las [cuentas compartidas](#cuentas-compartidas) y el [enlace de un gasto dividido](#enlace-de-un-gasto-dividido).
 - Sesiones en cookies `HttpOnly` y `Secure` (en https); códigos de acceso guardados con hash, caducan a los 10 minutos y mueren a los 5 fallos; límite de uso por IP en Redis, común a todas las funciones.
 - Topes contra el abuso: 5 correos cada 15 minutos y 12 al día por dirección y conexión, 30 al día por conexión y 280 al día en total; 120 tickets con foto y 20 MB por persona, 150 MB de fotos en total; una sola cuenta por correo aunque dos altas lleguen a la vez.
 - El modo demo («Ver mi código») solo existe en local: nunca en Vercel, ni con correo real, ni en un servidor con dirección pública o con la base de datos en la nube en modo producción.

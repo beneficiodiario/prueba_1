@@ -11,7 +11,9 @@ import { SUPPORTED_CURRENCIES } from "@/lib/money";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { MOVEMENTS_LOCK_SCOPE, loadTransactions } from "@/server/transactions";
+import { loadJoinedParts, loadMembers, membersOf, partOf, type JoinedPart } from "./access";
 import { computeBalances, type AccountBalance } from "./calc";
+import { OWNER, sharesOf, type Share } from "./shares";
 import { revokeAccountOps } from "./sharing-store";
 
 /**
@@ -89,12 +91,20 @@ export async function assertAccountForUser(userId: string, accountId: string | n
   if (message) throw new ApiError(400, message, { accountId: message });
 }
 
-export type AccountWithBalance = MoneyAccount & AccountBalance;
+export interface AccountWithBalance extends MoneyAccount, AccountBalance {
+  /** Parte de cada persona si la cuenta se comparte con porcentajes; null = es entera del titular. */
+  shares: Share[] | null;
+  /** Lo que es suyo del saldo de hoy: el saldo entero si no hay porcentajes. */
+  partCents: number;
+}
 
 export interface AccountsOverview {
+  /** Cuentas propias, cada una con su saldo entero. */
   accounts: AccountWithBalance[];
   transfers: MoneyTransfer[];
-  /** Suma de los saldos en la moneda base. */
+  /** Cuentas de otras personas de las que ha decidido sumar su parte. */
+  joined: JoinedPart[];
+  /** Suma en la moneda base de lo que es suyo: su parte de las cuentas propias y de las de `joined`. */
   totalCents: number;
   /** Faltaba algún tipo de cambio: el total es aproximado. */
   approximate: boolean;
@@ -106,26 +116,32 @@ export async function getAccountsOverview(
   baseCurrency: string,
   transactions?: readonly Transaction[],
 ): Promise<AccountsOverview> {
-  const [rows, transfers, txs] = await Promise.all([
+  const [rows, transfers, txs, members, joined] = await Promise.all([
     listAccounts(userId),
     tables.transfers.all(userId),
     transactions ?? loadTransactions(userId),
+    loadMembers(userId),
+    loadJoinedParts(userId),
   ]);
-  const balances = computeBalances(rows, txs, transfers, todayISO());
+  const today = todayISO();
+  const balances = computeBalances(rows, txs, transfers, today);
   const fx = createFxConverter(baseCurrency);
   const accounts: AccountWithBalance[] = [];
   let totalCents = 0;
   for (const row of rows) {
     const balance = balances.get(row.id) ?? { balanceCents: row.openingCents, upcomingCents: 0 };
-    accounts.push({ ...row, ...balance });
-    totalCents += await fx.convert(balance.balanceCents, row.currency);
+    const shares = sharesOf(membersOf(members, row.id));
+    const partCents = partOf(balance.balanceCents, shares, OWNER);
+    accounts.push({ ...row, ...balance, shares, partCents });
+    totalCents += await fx.convert(partCents, row.currency);
   }
-  return { accounts, transfers, totalCents, approximate: fx.approximate };
+  for (const part of joined) totalCents += await fx.convert(part.partOn(today), part.currency);
+  return { accounts, transfers, joined, totalCents, approximate: fx.approximate };
 }
 
-/** Suma de los saldos en la moneda base en cada fecha (a los tipos de cambio de hoy). */
+/** Lo que era suyo en la moneda base en cada fecha (a los tipos de cambio y con los porcentajes de hoy). */
 export async function getAccountsHistory(
-  { accounts, transfers }: Pick<AccountsOverview, "accounts" | "transfers">,
+  { accounts, transfers, joined }: Pick<AccountsOverview, "accounts" | "transfers" | "joined">,
   transactions: readonly Transaction[],
   baseCurrency: string,
   dates: readonly string[],
@@ -134,7 +150,10 @@ export async function getAccountsHistory(
   return Promise.all(
     dates.map(async (date) => {
       const balances = computeBalances(accounts, transactions, transfers, date);
-      const converted = await Promise.all(accounts.map((a) => fx.convert(balances.get(a.id)?.balanceCents ?? 0, a.currency)));
+      const converted = await Promise.all([
+        ...accounts.map((a) => fx.convert(partOf(balances.get(a.id)?.balanceCents ?? 0, a.shares, OWNER), a.currency)),
+        ...joined.map((j) => fx.convert(j.partOn(date), j.currency)),
+      ]);
       return { date, valueCents: converted.reduce((sum, cents) => sum + cents, 0) };
     }),
   );

@@ -27,6 +27,10 @@ describe("avisos", () => {
     expect(read("android/app/src/main/res/values/colors.xml")).toContain('name="notification"');
   });
 
+  it("solo la propia web entra en la app: a lo demás no llegan los plugins nativos", () => {
+    expect(capacitor.server?.allowNavigation).toEqual([new URL(capacitor.server?.url ?? "").hostname]);
+  });
+
   it("el plugin está sincronizado y enseña los avisos con la app abierta", () => {
     expect(read("android/app/capacitor.build.gradle")).toContain(":capacitor-push-notifications");
     expect(capacitor.plugins?.PushNotifications?.presentationOptions).toContain("alert");

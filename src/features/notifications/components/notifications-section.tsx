@@ -31,8 +31,8 @@ function supportText(support: PushSupport | null, t: Translate): string {
       return t("Este navegador no los admite.", "This browser doesn’t support them.");
     default:
       return t(
-        "Cargos, cuentas compartidas, presupuestos, resúmenes, recordatorios y novedades de Velora. Como se ven con la pantalla bloqueada, nunca llevan importes ni saldos.",
-        "Payments, shared accounts, budgets, summaries, reminders and Velora news. As they show on your lock screen, they never include amounts or balances.",
+        "Cargos, cuentas compartidas, gastos divididos, presupuestos, resúmenes, recordatorios y novedades de Velora. Como se ven con la pantalla bloqueada, nunca llevan importes ni saldos.",
+        "Payments, shared accounts, split bills, budgets, summaries, reminders and Velora news. As they show on your lock screen, they never include amounts or balances.",
       );
   }
 }

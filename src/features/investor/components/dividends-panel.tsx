@@ -115,8 +115,8 @@ export function DividendsPanel({ view, today }: { view: DividendsView; today: st
         </p>
         <p>
           {t(
-            "Los próximos son una estimación: suponen que cada empresa repita lo que pagó en los últimos 12 meses. Nadie lo garantiza.",
-            "Upcoming ones are an estimate: they assume each company repeats what it paid over the last 12 months. Nobody guarantees that.",
+            "Los próximos son una estimación: suponen que cada empresa repita lo que pagó en los últimos 12 meses. Nadie lo garantiza. Los que ya has apuntado como cobrados no salen.",
+            "Upcoming ones are an estimate: they assume each company repeats what it paid over the last 12 months. Nobody guarantees that. The ones you’ve already recorded as received aren’t shown.",
           )}
         </p>
       </Notes>

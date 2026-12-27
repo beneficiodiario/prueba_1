@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { assertAccountForUser } from "@/features/accounts/service";
 import { notifyOwnMovement } from "@/features/notifications/shared";
 import { receiptPhotoLimit } from "@/features/plans/limits";
+import { ownTagIds, ruleTagIds } from "@/features/rules/server/labels";
 import { getUserCategories } from "@/features/transactions/queries";
 import { DEFAULT_CATEGORIES, isDefaultCategoryId } from "@/lib/categories";
 import { tables, withUserLock } from "@/lib/db";
@@ -155,7 +156,9 @@ export async function saveScannedReceipt(userId: string, image: Uint8Array, rawF
   try {
     const photoSkipped = await saveReceiptPhoto(userId, receiptId, key, normalized.data);
     fileSaved = photoSkipped === null;
-    const createExpense = () =>
+    // La categoría y el comercio ya salen con las reglas puestas en la revisión; aquí van las etiquetas.
+    const wantedTags = await ruleTagIds(userId, { ...fields, kind: "expense" }, fields.parsed?.merchant);
+    const createExpense = async () =>
       createTransaction(userId, {
         kind: "expense",
         amountCents: fields.amountCents,
@@ -169,10 +172,11 @@ export async function saveScannedReceipt(userId: string, image: Uint8Array, rawF
         paymentMethod: fields.paymentMethod ?? null,
         taxCents: fields.taxCents ?? null,
         receiptId: fileSaved ? receiptId : null,
+        tagIds: await ownTagIds(userId, wantedTags),
       }, fileSaved ? {} : { id: receiptId });
-    // Con una categoría propia o una cuenta, el gasto se crea bajo el mismo cerrojo que usa su borrado
+    // Con una categoría propia, una cuenta o etiquetas, el gasto se crea bajo el mismo cerrojo que usa su borrado
     // y se vuelve a comprobar que siguen existiendo: así nunca queda apuntando a algo eliminado.
-    const tx = isDefaultCategoryId(fields.categoryId) && !fields.accountId
+    const tx = isDefaultCategoryId(fields.categoryId) && !fields.accountId && !wantedTags
       ? await createExpense()
       : await withUserLock(userId, MOVEMENTS_LOCK_SCOPE, async () => {
           await assertExpenseCategory(userId, fields.categoryId);

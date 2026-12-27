@@ -4,19 +4,19 @@ import { useState } from "react";
 import { CircleAlert } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Checkbox, Chip, EmptyState, Money, Sheet } from "@/components/ui";
+import { TagLine } from "@/features/rules/components/tag-dot";
+import { tagsOf, type TagOption } from "@/features/rules/types";
 import { categoryName, findCategory, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { CategoryPicker } from "../../components/category-picker";
 import { CategoryTile } from "../../components/category-tile";
-import type { ImportRow, RowIssue, RowProblem } from "../rows";
+import type { SuggestedRow } from "../match";
+import type { ReadFile } from "../read-file";
+import type { RowIssue, RowProblem } from "../rows";
 
-export interface ReviewRow extends ImportRow {
-  /** Filas que comparten categoría al cambiarla. */
-  group: string;
+export interface ReviewRow extends Omit<SuggestedRow, "suggestion" | "categoryId"> {
   categoryId: string;
-  /** La categoría sale de movimientos anteriores del mismo comercio. */
-  suggested: boolean;
   /** Fecha del apunte al que se parece, o null. */
   repeatedOn: string | null;
   selected: boolean;
@@ -29,14 +29,16 @@ const PAGE = 50;
 export interface ImportListProps {
   rows: ReviewRow[];
   issues: RowIssue[];
+  source: ReadFile["source"];
   categories: Category[];
+  tags: TagOption[];
   disabled: boolean;
   onMark: (indexes: number[], value: boolean) => void;
   onCategory: (group: string, categoryId: string) => void;
 }
 
 /** Vista previa: qué se importa, qué parece repetido y qué filas no se han podido leer. */
-export function ImportList({ rows, issues, categories, disabled, onMark, onCategory }: ImportListProps) {
+export function ImportList({ rows, issues, source, categories, tags, disabled, onMark, onCategory }: ImportListProps) {
   const { t, locale } = useI18n();
   const [wanted, setFilter] = useState<Filter>("all");
   const [shown, setShown] = useState(PAGE);
@@ -97,12 +99,13 @@ export function ImportList({ rows, issues, categories, disabled, onMark, onCateg
       ) : (
         <ul className="divide-y divide-line/80 overflow-hidden rounded-card border border-line bg-surface shadow-e1">
           {filter === "issues"
-            ? issues.slice(0, shown).map((issue) => <IssueRow key={issue.line} issue={issue} />)
+            ? issues.slice(0, shown).map((issue, i) => <IssueRow key={i} issue={issue} source={source} />)
             : visible.slice(0, shown).map((row) => (
                 <PreviewRow
                   key={row.index}
                   row={row}
                   category={findCategory(row.categoryId, categories, row.kind)}
+                  tags={tagsOf(row.tagIds, tags)}
                   disabled={disabled}
                   onMark={onMark}
                   onEdit={() => setEditing({ open: true, row })}
@@ -142,12 +145,13 @@ export function ImportList({ rows, issues, categories, disabled, onMark, onCateg
 interface PreviewRowProps {
   row: ReviewRow;
   category: Category;
+  tags: TagOption[];
   disabled: boolean;
   onMark: ImportListProps["onMark"];
   onEdit: () => void;
 }
 
-function PreviewRow({ row, category, disabled, onMark, onEdit }: PreviewRowProps) {
+function PreviewRow({ row, category, tags, disabled, onMark, onEdit }: PreviewRowProps) {
   const { t, locale, lang } = useI18n();
   const name = categoryName(category, lang);
   const title = row.merchant ?? name;
@@ -173,8 +177,10 @@ function PreviewRow({ row, category, disabled, onMark, onEdit }: PreviewRowProps
         <p className={cn("line-clamp-2 break-words text-[15px] font-medium leading-snug", row.selected ? "text-fg" : "text-fg-muted")}>{title}</p>
         <p className="text-sm text-fg-muted">
           {formatDate(row.date, "medium", locale)} · {name}
-          {row.suggested && ` (${t("sugerida", "suggested")})`}
+          {row.suggestedBy === "history" && ` (${t("sugerida", "suggested")})`}
+          {row.suggestedBy === "rule" && ` (${t("por una regla", "from a rule")})`}
         </p>
+        {tags.length > 0 && <TagLine tags={tags} className="mt-0.5" />}
         {row.repeatedOn && (
           <Badge tone="warning" size="sm" className="mt-1">
             {row.repeated
@@ -193,23 +199,26 @@ function PreviewRow({ row, category, disabled, onMark, onEdit }: PreviewRowProps
   );
 }
 
-function IssueRow({ issue }: { issue: RowIssue }) {
+function IssueRow({ issue, source }: { issue: RowIssue; source: ReadFile["source"] }) {
   const { t } = useI18n();
   const problems: Record<RowProblem, string> = {
     date: t("No entendemos la fecha", "We can't read the date"),
+    total: t("Es un total o un saldo, no un movimiento", "It's a total or a balance, not a transaction"),
     amount: t("No entendemos el importe", "We can't read the amount"),
     zero: t("El importe es cero", "The amount is zero"),
     both: t("Tiene cargo y abono a la vez", "It has both money out and money in"),
     currency: t("No conocemos la moneda", "We don't know the currency"),
     kind: t("No sabemos si es un gasto o un ingreso", "We can't tell if it's an expense or income"),
+    status: t("No se completó: está pendiente, rechazado o anulado", "It wasn't completed: it's pending, declined or reversed"),
     cells: t("Tiene más columnas que la cabecera", "It has more columns than the header"),
   };
+  const place = { csv: t("Línea", "Line"), sheet: t("Fila", "Row"), pdf: t("Página", "Page") }[source];
   return (
     <li className="flex items-start gap-3 px-4 py-3">
       <CircleAlert aria-hidden className="mt-0.5 size-[18px] shrink-0 text-danger-fg" />
       <div className="min-w-0">
         <p className="text-[15px] font-medium text-fg">
-          {t("Línea", "Line")} {issue.line}: {problems[issue.problem]}
+          {place} {issue.line}: {problems[issue.problem]}
         </p>
         <p className="break-words text-sm text-fg-muted">{issue.text}</p>
       </div>

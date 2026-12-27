@@ -27,7 +27,7 @@ vi.mock("./send", () => ({
   }),
 }));
 
-import { budgetAlerts, dueReminder, pendingGoals, runDailyNotifications, secondsLeftToday } from "./daily";
+import { budgetAlerts, dueConfirmations, dueReminder, pendingGoals, runDailyNotifications, secondsLeftToday } from "./daily";
 
 const TODAY = "2026-12-22";
 const at = (day: string) => new Date(`${day}T12:00:00+01:00`).getTime();
@@ -111,6 +111,33 @@ describe("cargos recurrentes", () => {
   });
 });
 
+describe("recurrentes por confirmar", () => {
+  const DUE_TODAY = 22;
+
+  it("avisa el día que toca, una vez, sin importes, y solo de los que piden confirmación", async () => {
+    await recurring("Nómina", DUE_TODAY, { kind: "salary", mode: "ask", since: "2026-12-01" });
+    await recurring("De siempre", DUE_TODAY);
+    await runDailyNotifications(TODAY);
+    await runDailyNotifications(TODAY);
+    const confirm = sent.filter((s) => s.message.tag === "recurring-confirm");
+    expect(confirm.map((s) => [s.message.title, s.message.url])).toEqual([["Confirma Nómina", "/app/agenda"]]);
+    expect(confirm[0].message.body).not.toMatch(/\d/);
+  });
+
+  it("los ingresos no avisan la víspera", async () => {
+    await recurring("Nómina", 23, { kind: "salary", mode: "ask", since: "2026-12-01" });
+    await run();
+    expect(sent).toEqual([]);
+  });
+
+  it("si un día no hubo revisión, avisa de lo de en medio y no repite lo ya avisado", () => {
+    const row = { id: "r", kind: "subscription", name: "Gimnasio", monthlyCents: 999, chargeDay: 20, startDate: "2026-01-20", endDate: null, pendingCents: null, annualRate: null, lastPaidMonth: null, mode: "ask", since: "2026-12-01" } as RecurringExpense;
+    expect(dueConfirmations([row], "2026-12-22", "2026-12-19")).toEqual(["Gimnasio"]);
+    expect(dueConfirmations([row], "2026-12-22", "2026-12-20")).toEqual([]);
+    expect(dueConfirmations([{ ...row, log: [{ date: "2026-12-20", status: "skipped" }] }], "2026-12-22", "2026-12-19")).toEqual([]);
+  });
+});
+
 describe("presupuestos", () => {
   beforeEach(() => tables.budgets.put(ana, { id: "b1", userId: ana, categoryId: "supermercado", monthlyLimitCents: 10_000, currency: "EUR", createdAt: 1, updatedAt: 1 }));
 
@@ -142,13 +169,13 @@ describe("presupuestos", () => {
   });
 });
 
-describe("resumen del mes", () => {
+describe("cierre del mes", () => {
   it("sale el día 1 con lo apuntado el mes anterior, y hasta el 3 si falló", async () => {
     await spend(100, "2026-11-10");
     await spend(100, "2026-11-20");
     await run("2026-12-02");
-    expect(titles()).toEqual(["Tu resumen de noviembre está listo"]);
-    expect(sent[0].message.url).toBe("/app/movimientos?mes=2026-11");
+    expect(titles()).toEqual(["Ya puedes repasar noviembre"]);
+    expect(sent[0].message.url).toBe("/app/cierre?mes=2026-11");
     await run("2026-12-03");
     expect(titles()).toEqual([]);
   });

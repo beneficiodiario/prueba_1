@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Velora está bloqueada</string>
+    <string name="lock_text">Usa tu huella, tu cara o el código del móvil.</string>
+    <string name="lock_button">Desbloquear</string>
+    <string name="lock_prompt_title">Desbloquea Velora</string>
+    <string name="lock_confirm_title">Confirma que eres tú</string>
+
+    <string name="widget_quick_name">Accesos rápidos</string>
+    <string name="widget_quick_about">Apunta un gasto o un ingreso, o escanea un ticket.</string>
+    <string name="widget_quick_expense">Gasto</string>
+    <string name="widget_quick_income">Ingreso</string>
+    <string name="widget_quick_scan">Escanear</string>
+    <string name="widget_quick_expense_description">Apuntar un gasto</string>
+    <string name="widget_quick_income_description">Apuntar un ingreso</string>
+    <string name="widget_quick_scan_description">Escanear un ticket</string>
+
+    <string name="widget_summary_name">Resumen del mes</string>
+    <string name="widget_summary_about">Lo que has gastado este mes y el dinero que tienes. Los importes van ocultos hasta que elijas verlos.</string>
+    <string name="widget_spent">Gastos de este mes</string>
+    <string name="widget_balance">Todo tu dinero</string>
+    <string name="widget_hidden_short">Ocultos</string>
+    <string name="widget_hidden_note">Ocultos: se activan en Ajustes</string>
+    <string name="widget_hidden_description">Velora: resumen del mes con los importes ocultos. Puedes enseñarlos desde los Ajustes de la app.</string>
+    <string name="widget_summary_note">Datos del %1$s</string>
+    <string name="widget_summary_description">Velora. %1$s: %2$s. %3$s: %4$s. Datos del %5$s.</string>
+    <string name="widget_summary_empty">Abre Velora para ver aquí tu resumen</string>
+</resources>

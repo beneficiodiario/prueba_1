@@ -3,10 +3,13 @@ import { z } from "zod";
 import { newId, tables, type UserLockScope } from "@/lib/db";
 import type { Transaction } from "@/lib/db/schema";
 import { isClockTime, isISODate } from "@/lib/dates";
-import { foldText } from "@/lib/fold";
 import { activateReferralOnFirstMovement } from "@/features/profile/server/activation";
+import { MAX_TAGS_PER_TRANSACTION } from "@/features/rules/limits";
+import { filterTransactions, matchesSearch, sortTransactions, type TransactionFilter } from "@/features/transactions/filter";
 import { ApiError } from "./api";
 import { tr } from "./i18n";
+
+export { filterTransactions, matchesSearch, sortTransactions, type TransactionFilter };
 
 /**
  * Núcleo de datos de movimientos (gastos e ingresos).
@@ -40,6 +43,13 @@ export const transactionInputSchema = z.object({
   taxCents: z.number().int().min(0).max(1_000_000_000_00).nullish(),
   receiptId: z.string().trim().max(64).nullish(),
   accountId: z.string().trim().max(64).nullish(),
+  tagIds: z
+    .array(z.string().trim().min(1).max(64))
+    .transform((ids) => [...new Set(ids)])
+    .refine((ids) => ids.length <= MAX_TAGS_PER_TRANSACTION, {
+      error: () => tr(`Hasta ${MAX_TAGS_PER_TRANSACTION} etiquetas por movimiento.`, `Up to ${MAX_TAGS_PER_TRANSACTION} tags per transaction.`),
+    })
+    .optional(),
 });
 
 export type TransactionInput = z.input<typeof transactionInputSchema>;
@@ -101,6 +111,7 @@ export async function createTransaction(
     receiptId: emptyToNull(data.receiptId),
     accountId: emptyToNull(data.accountId),
     ...(opts.createdBy ? { createdBy: opts.createdBy } : {}),
+    ...(data.tagIds?.length ? { tagIds: data.tagIds } : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -136,6 +147,7 @@ export async function updateTransaction(
   if (data.taxCents !== undefined) patch.taxCents = data.taxCents ?? null;
   if (data.receiptId !== undefined) patch.receiptId = emptyToNull(data.receiptId);
   if (data.accountId !== undefined) patch.accountId = emptyToNull(data.accountId);
+  if (data.tagIds !== undefined) patch.tagIds = data.tagIds;
 
   const current = await tables.transactions.get(userId, id);
   if (!current) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
@@ -143,7 +155,10 @@ export async function updateTransaction(
     patch.amountCents ?? current.amountCents,
     patch.taxCents !== undefined ? patch.taxCents : current.taxCents,
   );
+  // Quien lo apuntó lo hizo en la otra cuenta: en la nueva no está, o es otra persona a efectos del balance.
+  if (patch.accountId !== undefined && patch.accountId !== (current.accountId ?? null) && current.createdBy) patch.createdBy = null;
   const next: Transaction = { ...current, ...patch, id: current.id, userId, updatedAt: Date.now() };
+  if (next.tagIds?.length === 0) delete next.tagIds;
   // Solo si sigue existiendo: si otra petición lo borró entre la lectura y aquí, 404 (no se resucita).
   if (!(await tables.transactions.replaceIfExists(userId, next))) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
   return next;
@@ -151,47 +166,6 @@ export async function updateTransaction(
 
 export async function deleteTransaction(userId: string, id: string): Promise<void> {
   if (!(await tables.transactions.delete(userId, id))) throw new ApiError(404, tr("No encontramos ese movimiento.", "We couldn't find that transaction."));
-}
-
-export interface TransactionFilter {
-  /** Inclusivo, "YYYY-MM-DD". */
-  from?: string;
-  /** Inclusivo, "YYYY-MM-DD". */
-  to?: string;
-  kind?: "expense" | "income";
-  categoryId?: string;
-  /** Busca en comercio y nota. */
-  search?: string;
-  limit?: number;
-  offset?: number;
-}
-
-/**
- * ¿Aparece el texto buscado en el comercio o en la nota? No distingue mayúsculas ni
- * tildes, y trata cualquier carácter que escriba el usuario (%, _, *…) como texto literal.
- */
-export function matchesSearch(tx: Pick<Transaction, "merchant" | "note">, search: string | null | undefined): boolean {
-  const term = search?.trim();
-  if (!term) return true;
-  const needle = foldText(term);
-  return (tx.merchant !== null && foldText(tx.merchant).includes(needle)) || (tx.note !== null && foldText(tx.note).includes(needle));
-}
-
-/** Aplica el filtro (sin paginar ni ordenar) a un array ya cargado. */
-export function filterTransactions(rows: readonly Transaction[], filter: TransactionFilter = {}): Transaction[] {
-  return rows.filter(
-    (tx) =>
-      (!filter.from || tx.date >= filter.from) &&
-      (!filter.to || tx.date <= filter.to) &&
-      (!filter.kind || tx.kind === filter.kind) &&
-      (!filter.categoryId || tx.categoryId === filter.categoryId) &&
-      matchesSearch(tx, filter.search),
-  );
-}
-
-/** Del más reciente al más antiguo (por fecha y, dentro del día, por momento de alta). */
-export function sortTransactions(rows: Transaction[]): Transaction[] {
-  return rows.sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt || (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1));
 }
 
 /** Lista movimientos, del más reciente al más antiguo. Pasa `rows` si ya los has cargado. */

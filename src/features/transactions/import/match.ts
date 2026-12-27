@@ -1,9 +1,11 @@
+import { isCardCaptureTx } from "@/features/captures/ids";
+import type { RuleChanges, RuleEngine } from "@/features/rules/apply";
 import { FALLBACK_CATEGORY } from "@/lib/categories";
 import type { MoneyTransfer, Transaction, TransactionKind } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
 import type { ImportRow } from "./rows";
 
-/** Compara las filas de un CSV con lo ya apuntado: categoría del mismo comercio y posibles repetidos. Módulo puro. */
+/** Compara las filas de un archivo con lo ya apuntado: categoría del mismo comercio y posibles repetidos. Módulo puro. */
 
 /** Palabras con las que el banco envuelve el comercio ("COMPRA TARJ. … EN MERCADONA, VALENCIA"). */
 const NOISE = new Set(
@@ -27,7 +29,7 @@ export function merchantKey(text: string | null | undefined): string {
 }
 
 /** ¿Hablan del mismo comercio? Iguales, o uno contiene al otro como palabras enteras. */
-function sameMerchant(a: string, b: string): boolean {
+export function sameMerchant(a: string, b: string): boolean {
   if (!a || !b) return false;
   if (a === b) return true;
   const [short, long] = a.length < b.length ? [a, b] : [b, a];
@@ -92,20 +94,45 @@ export function categorySuggester(history: readonly MerchantCategory[]): (key: s
   };
 }
 
+/** Lo que las reglas de la persona ponen a cada fila (por `index`). La categoría que ya trae el archivo no se pisa. */
+export function labelRows(rows: readonly ImportRow[], label: RuleEngine, accountId: string | null): Map<number, RuleChanges> {
+  const labels = new Map<number, RuleChanges>();
+  for (const row of rows) {
+    const { changes } = label({ ...row, accountId }, { category: row.categoryId !== null });
+    if (Object.keys(changes).length > 0) labels.set(row.index, changes);
+  }
+  return labels;
+}
+
 export interface SuggestedRow extends ImportRow {
   /** Filas que comparten categoría al cambiarla. */
   group: string;
-  /** Categoría de los movimientos anteriores del mismo comercio, o null. */
+  /** La que pone una regla o, si no, la de los movimientos anteriores del mismo comercio. */
   suggestion: string | null;
+  suggestedBy: "rule" | "history" | null;
 }
 
-/** Añade a cada fila su grupo y la categoría que sugiere el historial. */
-export function withSuggestions(rows: readonly ImportRow[], suggest: (key: string, kind: TransactionKind) => string | null): SuggestedRow[] {
+/** Añade a cada fila su grupo, lo que ponen las reglas y la categoría que sugiere el historial. */
+export function withSuggestions(
+  rows: readonly ImportRow[],
+  suggest: (key: string, kind: TransactionKind) => string | null,
+  labels: ReadonlyMap<number, RuleChanges> = new Map(),
+): SuggestedRow[] {
   return rows.map((row) => {
-    const key = merchantKey(row.merchant);
+    const { categoryId: byRule = null, merchant = row.merchant, tagIds = row.tagIds } = labels.get(row.index) ?? {};
+    const key = merchantKey(merchant);
+    // Con el nombre limpio de una regla, el historial puede tener cualquiera de los dos.
+    const byHistory = byRule ? null : (suggest(key, row.kind) ?? (merchant === row.merchant ? null : suggest(merchantKey(row.merchant), row.kind)));
     // Mismo comercio y mismo tipo comparten categoría; sin comercio, cada fila va por su cuenta. El tipo va
     // siempre en la clave: al cambiarlo, la categoría elegida antes ya no sirve.
-    return { ...row, group: key ? `${row.kind}:${key}` : `#${row.kind}:${row.index}`, suggestion: suggest(key, row.kind) };
+    return {
+      ...row,
+      merchant,
+      tagIds,
+      group: key ? `${row.kind}:${key}` : `#${row.kind}:${row.index}`,
+      suggestion: byRule ?? byHistory,
+      suggestedBy: byRule ? "rule" : byHistory ? "history" : null,
+    };
   });
 }
 
@@ -119,6 +146,10 @@ export interface ExistingEntry {
   currency: string;
   key: string;
   accountId: string | null;
+  /** Lo apuntó la aplicación en la fecha prevista (un recurrente), que puede no ser la del banco. */
+  expected?: true;
+  /** Salió de un pago con el móvil: es seguro que se pagó, pero el banco lo carga después y con otro nombre. */
+  phone?: true;
 }
 
 /** Movimientos y traspasos ya apuntados (en el banco, un traspaso es un movimiento más de cada cuenta). */
@@ -130,6 +161,8 @@ export function existingEntries(transactions: readonly Transaction[], transfers:
       currency: tx.currency,
       key: merchantKey(tx.merchant),
       accountId: tx.accountId ?? null,
+      ...(tx.id.startsWith("rec-") ? { expected: true as const } : {}),
+      ...(isCardCaptureTx(tx.id) ? { phone: true as const } : {}),
     })),
     ...transfers.flatMap((t) => [
       ...(t.fromAccountId ? [{ date: t.date, cents: -t.amountCents, currency: t.currency, key: "", accountId: t.fromAccountId }] : []),
@@ -138,17 +171,28 @@ export function existingEntries(transactions: readonly Transaction[], transfers:
   ];
 }
 
+/** Lo que se mira de una fila para compararla. */
+export type ComparedRow = Pick<ImportRow, "index" | "date" | "kind" | "amountCents" | "currency" | "merchant" | "repeated">;
+
 /** El banco puede fechar una compra uno o dos días después de hacerla. */
 const NEARBY_DAYS = 2;
+/** Lo que puede tardar en cargar un pago con el móvil, con un fin de semana o un festivo por medio. */
+const CHARGE_DAYS = 5;
 const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
 
 /**
  * Filas que parecen ya apuntadas, con la fecha del apunte al que se parecen. Coinciden el importe y
- * el día; o el importe, el comercio y una fecha cercana. Cada apunte solo explica una fila: si hay
- * dos billetes de metro iguales en el archivo y uno apuntado, el segundo no es un repetido. Lo que
- * está en otra cuenta no cuenta.
+ * el día; o el importe, una fecha cercana y el comercio (si es un recurrente, con cualquier nombre: «Alquiler»
+ * en Velora es «TRANSFERENCIA A…» en el banco). Un pago con el móvil se reconoce, con cualquier nombre, hasta
+ * `CHARGE_DAYS` después. Cada apunte solo explica una fila: si hay dos billetes de metro iguales en el archivo
+ * y uno apuntado, el segundo no es un repetido. Lo que está en otra cuenta no cuenta. `labels`: con el nombre que pone una regla se guardó la otra vez.
  */
-export function findRepeated(rows: readonly ImportRow[], existing: readonly ExistingEntry[], accountId: string | null): Map<number, string> {
+export function findRepeated(
+  rows: readonly ComparedRow[],
+  existing: readonly ExistingEntry[],
+  accountId: string | null,
+  labels: ReadonlyMap<number, RuleChanges> = new Map(),
+): Map<number, string> {
   const byAmount = new Map<string, ExistingEntry[]>();
   for (const entry of existing) {
     if (accountId && entry.accountId && entry.accountId !== accountId) continue;
@@ -160,19 +204,23 @@ export function findRepeated(rows: readonly ImportRow[], existing: readonly Exis
   const repeated = new Map<number, string>();
   for (const row of rows) if (row.repeated) repeated.set(row.index, row.date);
 
-  const claim = (matches: (entry: ExistingEntry, row: ImportRow, key: string) => boolean) => {
+  const claim = (matches: (entry: ExistingEntry, row: ComparedRow, isSame: boolean) => boolean) => {
     for (const row of rows) {
       if (repeated.has(row.index)) continue;
       const candidates = byAmount.get(`${row.kind === "income" ? row.amountCents : -row.amountCents}${row.currency}`);
       if (!candidates?.length) continue;
-      const key = merchantKey(row.merchant);
-      const at = candidates.findIndex((entry) => matches(entry, row, key));
+      const keys = [row.merchant, labels.get(row.index)?.merchant].map(merchantKey);
+      const at = candidates.findIndex((entry) => matches(entry, row, keys.some((key) => sameMerchant(entry.key, key))));
       if (at !== -1) repeated.set(row.index, candidates.splice(at, 1)[0].date);
     }
   };
   // De la coincidencia más clara a la menos: así una fila no se queda con el apunte de otra.
-  claim((entry, row, key) => entry.date === row.date && sameMerchant(entry.key, key));
+  claim((entry, row, isSame) => isSame && entry.date === row.date);
   claim((entry, row) => entry.date === row.date);
-  claim((entry, row, key) => Math.abs(dayNumber(entry.date) - dayNumber(row.date)) <= NEARBY_DAYS && sameMerchant(entry.key, key));
+  const daysLater = (entry: ExistingEntry, row: ComparedRow) => dayNumber(row.date) - dayNumber(entry.date);
+  const isNearby = (entry: ExistingEntry, row: ComparedRow) => Math.abs(daysLater(entry, row)) <= NEARBY_DAYS;
+  const isCharge = (entry: ExistingEntry, row: ComparedRow) => entry.phone === true && daysLater(entry, row) >= 0 && daysLater(entry, row) <= CHARGE_DAYS;
+  claim((entry, row, isSame) => isSame && (isNearby(entry, row) || isCharge(entry, row)));
+  claim((entry, row) => (entry.expected === true && isNearby(entry, row)) || isCharge(entry, row));
   return repeated;
 }

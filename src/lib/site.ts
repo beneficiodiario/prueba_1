@@ -55,7 +55,7 @@ export const legal = {
   ownerUrl: "https://beneficiodiario.com",
   email: "beneficiodiarioficial@gmail.com",
   /** Fecha de última revisión de los textos legales (ISO). */
-  lastUpdated: "2026-12-25",
+  lastUpdated: "2026-12-27",
 } as const;
 
 /** Lema y descripción en el idioma pedido (`site` guarda los españoles). */
@@ -106,6 +106,8 @@ export const routes = {
   app: "/app",
   /** La aplicación con datos inventados, para enseñarla a quien acaba de llegar. */
   sample: "/app/ejemplo",
+  /** Lo mismo sin registrarse. */
+  demo: "/demo",
   transactions: "/app/movimientos",
   scan: "/app/escanear",
   investments: "/app/inversiones",
@@ -118,6 +120,24 @@ export const routes = {
   acceptAccountInvite: "/app/unirse",
   recurring: "/app/recurrentes",
   splits: "/app/dividir",
+  /** Página pública de un gasto dividido, para quien recibe el enlace (`/reparto/<código>`). */
+  sharedSplit: "/reparto",
+  /** Calendario de cobros y pagos. */
+  agenda: "/app/agenda",
+  goals: "/app/objetivos",
+  properties: "/app/inmuebles",
+  /** Reglas y etiquetas de los movimientos. */
+  rules: "/app/reglas",
+  /** Brókers y exchanges conectados en solo lectura. */
+  connections: "/app/conexiones",
+  /** Conectar ChatGPT, Claude y otros asistentes. */
+  assistants: "/app/asistentes",
+  /** Pantalla en la que se decide qué permisos se dan a un asistente. */
+  assistantsAuthorize: "/app/asistentes/autorizar",
+  /** Apuntar lo que se paga con el móvil (Google Wallet, Apple Pay). */
+  phonePayments: "/app/pagos-movil",
+  /** Resumen de un mes ya cerrado. */
+  monthReview: "/app/cierre",
   collection: "/app/coleccion",
   links: "/app/links",
   settings: "/app/ajustes",
@@ -133,6 +153,27 @@ export const routes = {
     investments: "/seguimiento-de-inversiones",
     splits: "/dividir-gastos",
   },
+  /** Calculadoras públicas, sin cuenta (contenido en `marketing/calculators.ts`). */
+  calculators: {
+    index: "/calculadoras",
+    mortgage: "/calculadoras/hipoteca",
+    form721: "/calculadoras/modelo-721",
+    fifo: "/calculadoras/ganancias-fifo",
+  },
+  /** Entidades cuyo extracto reconoce el importador (contenido en `marketing/banks.ts`). Cada una cuelga del índice. */
+  banks: "/bancos",
+  /** Formas de llevar las cuentas, comparadas (contenido en `marketing/comparisons.ts`). */
+  comparisons: {
+    index: "/comparativas",
+    spreadsheet: "/comparativas/hoja-de-calculo-o-aplicacion",
+    connection: "/comparativas/conectar-el-banco-o-importar-el-extracto",
+    manual: "/comparativas/apuntar-a-mano-o-importar",
+  },
+  /** Guías de los modelos informativos (contenido en `marketing/tax-guides.ts`). */
+  taxGuides: {
+    form720: "/modelo-720",
+    form721: "/modelo-721",
+  },
   legal: {
     privacy: "/legal/privacidad",
     terms: "/legal/terminos",
@@ -145,3 +186,6 @@ export const routes = {
 
 /** Enlace que se envía para compartir una cuenta. */
 export const accountInviteUrl = (origin: string, token: string) => `${origin}${routes.accountInvite}/${encodeURIComponent(token)}`;
+
+/** Enlace que se envía para que cada cual vea su parte de un gasto dividido. */
+export const splitShareUrl = (origin: string, token: string) => `${origin}${routes.sharedSplit}/${encodeURIComponent(token)}`;

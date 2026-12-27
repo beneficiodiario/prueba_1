@@ -33,7 +33,7 @@ export interface PushState {
   lastDay?: string;
   /** Nivel avisado de cada categoría este mes: 1 = cerca del límite, 2 = superado. */
   budgets?: { month: string; levels: Record<string, 1 | 2> };
-  /** Último mes ("YYYY-MM") cuyo resumen se ha enviado. */
+  /** Último mes ("YYYY-MM") de cuyo cierre se ha avisado. */
   summaryMonth?: string;
   /** Recordatorios enviados desde lo último que se apuntó, y el día en que se contaba y el del último envío ("YYYY-MM-DD"). */
   reminders?: { since: string; count: number; sentOn: string };

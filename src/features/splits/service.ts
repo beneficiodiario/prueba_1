@@ -5,12 +5,13 @@ import { defaultAccount } from "@/features/accounts/calc";
 import { assertCategoryForUser, createTransactionForUser } from "@/features/transactions/service";
 import { getUserCategories } from "@/features/transactions/queries";
 import { FALLBACK_CATEGORY } from "@/lib/categories";
-import { newId, tables, withUserLock } from "@/lib/db";
+import { kv, newId, tables, withUserLock } from "@/lib/db";
 import type { SplitExpense, SplitParticipant } from "@/lib/db/schema";
 import { isISODate } from "@/lib/dates";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
-import { equalShares, sumShares } from "./calc";
+import { buildParticipants } from "./build";
+import { revokeLinkOps } from "./link-store";
 import { deleteMovement, expenseInput, forgetDeletedMovements, paymentInput, updateMovement } from "./movements";
 
 const MAX_ROWS = 500;
@@ -43,37 +44,11 @@ const inputSchema = z
     note: z.string().trim().max(300).nullable().default(null),
   });
 
-/** Construye los participantes con sus partes y conserva quién había pagado ya (si se edita). */
-function buildParticipants(data: z.output<typeof inputSchema>, previous: SplitParticipant[] = []): SplitParticipant[] {
-  const prevById = new Map(previous.map((p) => [p.id, p]));
-  const names = data.includeMe ? [{ id: "me", name: tr("Yo", "Me") }, ...data.people] : data.people;
-  let shares: number[];
-  if (data.mode === "equal") {
-    shares = equalShares(data.totalCents, names.length);
-  } else {
-    shares = [...(data.includeMe ? [data.myShareCents ?? 0] : []), ...data.people.map((p) => p.shareCents ?? 0)];
-    if (sumShares(shares.map((shareCents) => ({ shareCents }))) !== data.totalCents) {
-      throw new ApiError(400, tr("Las partes no suman el total.", "The shares don't add up to the total."), {
-        people: tr("Las partes tienen que sumar el total.", "The shares must add up to the total."),
-      });
-    }
-  }
-  return names.map((person, i) => {
-    const isMe = data.includeMe && i === 0;
-    const id = isMe ? "me" : person.id && prevById.has(person.id) ? person.id : newId();
-    const prev = prevById.get(id);
-    // Un cambio de importe quita la marca de pagado (y con ella el ingreso apuntado).
-    const stillPaid = !isMe && Boolean(prev?.paid && prev.shareCents === shares[i]);
-    return {
-      id,
-      name: isMe ? tr("Yo", "Me") : person.name,
-      shareCents: shares[i],
-      isMe,
-      // Tu parte cuenta como pagada.
-      paid: isMe || stillPaid,
-      paidAt: stillPaid ? (prev?.paidAt ?? null) : null,
-      paymentTxId: stillPaid ? (prev?.paymentTxId ?? null) : null,
-    };
+function participantsOf(data: z.output<typeof inputSchema>, previous: readonly SplitParticipant[] = []): SplitParticipant[] {
+  const participants = buildParticipants(data, previous, tr, newId);
+  if (participants) return participants;
+  throw new ApiError(400, tr("Las partes no suman el total.", "The shares don't add up to the total."), {
+    people: tr("Las partes tienen que sumar el total.", "The shares must add up to the total."),
   });
 }
 
@@ -83,7 +58,7 @@ export async function listSplits(userId: string): Promise<SplitExpense[]> {
 }
 
 /** Lee el reparto sin los enlaces a movimientos que ya se borraron en Movimientos. */
-async function getSplit(userId: string, id: string): Promise<SplitExpense> {
+export async function getSplit(userId: string, id: string): Promise<SplitExpense> {
   const row = await tables.splits.get(userId, id);
   if (!row) throw new ApiError(404, tr("Ese gasto compartido ya no existe.", "That split bill no longer exists."));
   return (await forgetDeletedMovements(userId, [row]))[0];
@@ -130,7 +105,7 @@ export async function saveSplit(userId: string, id: string | null, input: unknow
           userId,
           ...base,
           currency: data.currency,
-          participants: buildParticipants(data),
+          participants: participantsOf(data),
           createdAt: now,
           updatedAt: now,
         });
@@ -141,7 +116,7 @@ export async function saveSplit(userId: string, id: string | null, input: unknow
       const current = await getSplit(userId, id);
       await assertCategoryForUser(userId, data.categoryId, "expense");
       await assertAccountForUser(userId, data.accountId, current.currency);
-      const row: SplitExpense = { ...current, ...base, participants: buildParticipants(data, current.participants), updatedAt: now };
+      const row: SplitExpense = { ...current, ...base, participants: participantsOf(data, current.participants), updatedAt: now };
       if (current.expenseTxId) await updateMovement(userId, current.expenseTxId, expenseInput(current), expenseInput(row));
       for (const before of current.participants) {
         if (!before.paymentTxId) continue;
@@ -197,24 +172,57 @@ export async function setParticipantPaid(userId: string, input: unknown): Promis
   const { splitId, participantId, paid } = parseOrThrow(toggleSchema, input);
   return withUserLock(userId, "herramientas", async () => {
     const current = await getSplit(userId, splitId);
-    const person = current.participants.find((p) => p.id === participantId && !p.isMe);
-    if (!person) throw new ApiError(404, tr("Esa persona ya no está en el reparto.", "That person is no longer part of this split."));
+    const person = otherPerson(current, participantId);
     // Un segundo toque igual (o un reintento de red) no apunta el ingreso dos veces.
-    if (person.paid === paid) return current;
-    if (person.paymentTxId) await deleteMovement(userId, person.paymentTxId);
-    let row: SplitExpense = {
-      ...current,
-      participants: current.participants.map((p) => (p.id === participantId ? { ...p, paid, paidAt: paid ? Date.now() : null, paymentTxId: null } : p)),
-      updatedAt: Date.now(),
-    };
-    // Sin el gasto apuntado, el ingreso suelto descuadraría las cuentas: `recordSplit` añade los dos.
-    if (paid && row.expenseTxId) row = await recordPayment(userId, row, participantId);
+    return person.paid === paid ? current : writePaid(userId, current, person, paid);
+  });
+}
+
+const claimSchema = z.object({ splitId: z.string().min(1).max(64), participantId: z.string().min(1).max(64), accept: z.boolean() });
+
+/**
+ * Responde a quien ha dicho desde el enlace que ya ha pagado. Al confirmar se marca su parte y se
+ * apunta el ingreso; al rechazar no se mueve nada y esa persona puede volver a avisar.
+ */
+export async function resolveClaim(userId: string, input: unknown): Promise<SplitExpense> {
+  const { splitId, participantId, accept } = parseOrThrow(claimSchema, input);
+  return withUserLock(userId, "herramientas", async () => {
+    const current = await getSplit(userId, splitId);
+    const person = otherPerson(current, participantId);
+    // Repetir la misma respuesta (dos toques, dos pestañas) no cambia nada ni apunta otro ingreso.
+    if (accept ? person.paid : person.claim?.status === "rejected") return current;
+    // La pantalla estaba anticuada: ya se respondió lo contrario o ha cambiado lo que le toca pagar.
+    if (person.claim?.status !== "pending") throw new ApiError(409, tr("Ese aviso ya no está pendiente.", "That notice is no longer pending."));
+    if (accept) return writePaid(userId, current, person, true);
+    const row = withPerson(current, participantId, { claim: { status: "rejected", at: Date.now() } });
     await tables.splits.put(userId, row);
     return row;
   });
 }
 
-/** Borra el reparto junto con el gasto y los ingresos que apuntó. */
+function otherPerson(split: SplitExpense, participantId: string): SplitParticipant {
+  const person = split.participants.find((p) => p.id === participantId && !p.isMe);
+  if (!person) throw new ApiError(404, tr("Esa persona ya no está en el reparto.", "That person is no longer part of this split."));
+  return person;
+}
+
+export const withPerson = (split: SplitExpense, participantId: string, patch: Partial<SplitParticipant>): SplitExpense => ({
+  ...split,
+  participants: split.participants.map((p) => (p.id === participantId ? { ...p, ...patch } : p)),
+  updatedAt: Date.now(),
+});
+
+/** Cambia la marca de pagado junto con su ingreso. Bajo el cerrojo, y solo si la marca cambia de verdad. */
+async function writePaid(userId: string, current: SplitExpense, person: SplitParticipant, paid: boolean): Promise<SplitExpense> {
+  if (person.paymentTxId) await deleteMovement(userId, person.paymentTxId);
+  let row = withPerson(current, person.id, { paid, paidAt: paid ? Date.now() : null, paymentTxId: null, claim: null });
+  // Sin el gasto apuntado, el ingreso suelto descuadraría las cuentas: `recordSplit` añade los dos.
+  if (paid && row.expenseTxId) row = await recordPayment(userId, row, person.id);
+  await tables.splits.put(userId, row);
+  return row;
+}
+
+/** Borra el reparto junto con el gasto y los ingresos que apuntó. Su enlace deja de valer. */
 export async function deleteSplit(userId: string, id: string): Promise<void> {
   await withUserLock(
     userId,
@@ -224,7 +232,7 @@ export async function deleteSplit(userId: string, id: string): Promise<void> {
       for (const txId of [current.expenseTxId, ...current.participants.map((p) => p.paymentTxId)]) {
         if (txId) await deleteMovement(userId, txId);
       }
-      await tables.splits.delete(userId, id);
+      await kv.atomic([tables.splits.deleteOp(userId, id), ...revokeLinkOps(current)]);
     },
     { ttlMs: LOCK_TTL_MS },
   );

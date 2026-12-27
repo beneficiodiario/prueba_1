@@ -35,19 +35,22 @@ function valueOn(points: readonly HistoryPoint[], date: ISODate): number {
 }
 
 /**
- * Cuentas + inversiones + carteras en cada fecha. De las carteras solo se conoce el saldo de hoy,
- * así que suman lo mismo en todas. El último punto es el total en vivo, para que cuadre con la cifra grande.
+ * Cuentas + inversiones + carteras + (inmuebles − deudas) en cada fecha. De las carteras solo se conoce
+ * el saldo de hoy, así que suman lo mismo en todas. El último punto es el total en vivo, para que cuadre
+ * con la cifra grande.
  */
 export function netWorthSeries(input: {
   accounts: readonly HistoryPoint[];
   /** Ordenados por fecha. */
   investments: readonly HistoryPoint[];
+  /** Inmuebles menos deudas, por fecha. Sin ellos no cambia nada. */
+  estate?: readonly HistoryPoint[];
   walletsCents: number;
   totalCents: number;
 }): HistoryPoint[] {
   return input.accounts.map(({ date, valueCents }, i, all) => ({
     date,
-    valueCents: i === all.length - 1 ? input.totalCents : valueCents + valueOn(input.investments, date) + input.walletsCents,
+    valueCents: i === all.length - 1 ? input.totalCents : valueCents + valueOn(input.investments, date) + valueOn(input.estate ?? [], date) + input.walletsCents,
   }));
 }
 

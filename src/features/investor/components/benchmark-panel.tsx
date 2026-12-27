@@ -138,8 +138,8 @@ export function BenchmarkPanel({ view, benchmarkId, range }: { view: BenchmarkVi
         {typeof view === "object" && view.dividendsCents > 0 && (
           <p>
             {t(
-              `Has cobrado ${money(view.dividendsCents)} brutos en dividendos. No están en el valor de tu cartera, así que los sacamos también del índice, el mismo día.`,
-              `You’ve received ${money(view.dividendsCents)} gross in dividends. They aren’t part of your portfolio’s value, so we take them out of the index too, on the same day.`,
+              `Has cobrado ${money(view.dividendsCents)} brutos en dividendos e intereses. No están en el valor de tu cartera, así que los sacamos también del índice, el mismo día.`,
+              `You’ve received ${money(view.dividendsCents)} gross in dividends and interest. They aren’t part of your portfolio’s value, so we take them out of the index too, on the same day.`,
             )}
           </p>
         )}

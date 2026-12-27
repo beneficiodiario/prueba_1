@@ -39,6 +39,18 @@ describe("cabeceras de seguridad (next.config.ts)", () => {
     expect(crossOrigin.filter((s) => s.startsWith("/api/"))).toEqual(["/api/public/avatar/:handle"]);
   });
 
+  it("el enlace de un gasto dividido no sale como Referer ni se indexa: su regla va después de la general y la pisa", async () => {
+    vi.resetModules();
+    const { default: config } = await import("../../next.config");
+    const rules = (await config.headers?.()) ?? [];
+    const own = rules.findIndex((r) => r.source === "/reparto/:path*");
+    expect(own).toBeGreaterThan(rules.findIndex((r) => r.source === "/:path*"));
+    expect(rules[own].headers).toEqual([
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ]);
+  });
+
   it("desarrollo: no envía HSTS (fijaría HTTPS para localhost en el navegador)", async () => {
     const h = await headersFor("development");
     expect(h.has("Strict-Transport-Security")).toBe(false);

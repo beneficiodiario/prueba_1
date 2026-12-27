@@ -5,9 +5,13 @@ import { listAccounts } from "@/features/accounts/service";
 import { computeBalances } from "@/features/accounts/calc";
 import { assertCsvAllowed } from "@/features/plans/limits";
 import { activateReferralOnFirstMovement } from "@/features/profile/server/activation";
+import { ownTagIds } from "@/features/rules/server/labels";
+import { listRules } from "@/features/rules/server/rules";
+import { listTags } from "@/features/rules/server/tags";
+import { toTagOption, type TagOption } from "@/features/rules/types";
 import { mergeCategories, isDefaultCategoryId, type Category } from "@/lib/categories";
 import { LAST_IMPORT_KEY, kv, tables, userKey, withUserLock, type KVOp } from "@/lib/db";
-import type { ImportBatch, Transaction } from "@/lib/db/schema";
+import type { ImportBatch, Transaction, TransactionRule } from "@/lib/db/schema";
 import { dateInTimeZone, isISODate, todayISO } from "@/lib/dates";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
@@ -18,7 +22,7 @@ import { categoryHistory, existingEntries, type ExistingEntry, type MerchantCate
 import { balanceEffect } from "./rows";
 
 /**
- * Importación de movimientos desde un CSV. El archivo se lee en el navegador: aquí solo llegan los
+ * Importación de movimientos desde un archivo del banco. El archivo se lee en el navegador: aquí solo llegan los
  * movimientos confirmados, que se validan uno a uno y se guardan todos o ninguno.
  */
 
@@ -87,7 +91,7 @@ function alreadyImported(last: ImportBatch | null, data: z.output<typeof importS
 }
 
 /** Lanza 400 si alguna fila usa una categoría que no existe o es del otro tipo. */
-function assertCategories(rows: readonly Pick<Transaction, "categoryId" | "kind">[], categories: readonly Category[]): void {
+export function assertCategories(rows: readonly Pick<Transaction, "categoryId" | "kind">[], categories: readonly Category[]): void {
   const kinds = new Map(categories.map((c) => [c.id, c.kind]));
   if (rows.some((row) => kinds.get(row.categoryId) !== row.kind)) {
     throw new ApiError(400, tr("Una de las categorías ya no existe. Recarga la página y vuelve a elegirla.", "One of the categories no longer exists. Reload the page and choose it again."));
@@ -96,8 +100,8 @@ function assertCategories(rows: readonly Pick<Transaction, "categoryId" | "kind"
 
 /**
  * Guarda los movimientos en una sola operación atómica, junto con lo necesario para deshacerla.
- * Órdenes: cerrojo (2), última importación, recuento, cuenta y categorías propias (solo si se usan)
- * y un MULTI con una orden por cada 50 filas.
+ * Órdenes: cerrojo (2), última importación, recuento, cuenta, categorías y etiquetas propias (solo
+ * si se usan) y un MULTI con una orden por cada 50 filas.
  */
 export async function importTransactionsForUser(userId: string, input: unknown): Promise<ImportBatch> {
   const data = parseOrThrow(importSchema, input);
@@ -107,11 +111,12 @@ export async function importTransactionsForUser(userId: string, input: unknown):
     userId,
     MOVEMENTS_LOCK_SCOPE,
     async () => {
-      const [last, existing, account, custom] = await Promise.all([
+      const [last, existing, account, custom, tagIds] = await Promise.all([
         readLastImport(userId),
         tables.transactions.count(userId),
         data.accountId ? tables.accounts.get(userId, data.accountId) : null,
         data.rows.every((row) => isDefaultCategoryId(row.categoryId)) ? [] : tables.categories.all(userId),
+        ownTagIds(userId, data.rows.flatMap((row) => row.tagIds ?? [])),
       ]);
       const saved = alreadyImported(last, data, digest);
       if (saved) return saved;
@@ -136,10 +141,11 @@ export async function importTransactionsForUser(userId: string, input: unknown):
 
       const now = Date.now();
       const count = data.rows.length;
+      const ownTags = new Set(tagIds);
       // Dentro de un mismo día se ordena por alta: se respeta el orden del archivo, venga como venga.
       const newestFirst = data.rows[0].date >= data.rows[count - 1].date;
       const rows = data.rows.map(
-        (row, i): Transaction => ({
+        ({ tagIds: rowTags = [], ...row }, i): Transaction => ({
           id: rowId(data.id, i),
           userId,
           kind: row.kind,
@@ -154,6 +160,8 @@ export async function importTransactionsForUser(userId: string, input: unknown):
           taxCents: row.taxCents ?? null,
           receiptId: null,
           accountId: account?.id ?? null,
+          // Una etiqueta borrada mientras se revisaba no impide importar: solo se queda fuera.
+          ...(rowTags.some((id) => ownTags.has(id)) ? { tagIds: rowTags.filter((id) => ownTags.has(id)) } : {}),
           createdAt: now - (newestFirst ? i : count - 1 - i),
           updatedAt: now,
         }),
@@ -217,6 +225,9 @@ export interface ImportPageData {
   categories: Category[];
   existing: ExistingEntry[];
   history: MerchantCategory[];
+  /** Las reglas activas: se aplican al revisar, y se guarda lo que se ve. */
+  rules: TransactionRule[];
+  tags: TagOption[];
   /** Movimientos que caben antes de llegar al tope. */
   room: number;
   /** La última importación, si se puede deshacer. */
@@ -225,15 +236,17 @@ export interface ImportPageData {
   previousId: string | null;
 }
 
-/** Todo lo que necesita la pantalla de importar: 6 órdenes a Redis, tenga lo que tenga el usuario. */
+/** Todo lo que necesita la pantalla de importar: 8 órdenes a Redis, tenga lo que tenga el usuario. */
 export async function loadImportPage(userId: string): Promise<ImportPageData> {
-  const [settings, accounts, transactions, transfers, custom, last] = await Promise.all([
+  const [settings, accounts, transactions, transfers, custom, last, rules, tags] = await Promise.all([
     getUserSettings(userId),
     listAccounts(userId),
     loadTransactions(userId),
     tables.transfers.all(userId),
     tables.categories.all(userId),
     readLastImport(userId),
+    listRules(userId),
+    listTags(userId),
   ]);
   const balances = computeBalances(accounts, transactions, transfers, todayISO());
   return {
@@ -249,6 +262,8 @@ export async function loadImportPage(userId: string): Promise<ImportPageData> {
     categories: mergeCategories(custom),
     existing: existingEntries(transactions, transfers),
     history: categoryHistory(transactions),
+    rules: rules.filter((rule) => rule.enabled),
+    tags: tags.map(toTagOption),
     room: Math.max(0, MAX_TRANSACTIONS_PER_USER - transactions.length),
     lastImport: last?.undone ? null : last,
     previousId: last?.id ?? null,

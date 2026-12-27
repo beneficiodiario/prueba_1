@@ -384,6 +384,9 @@ export function FinalCta({ lang }: { lang: Lang }) {
               {t("Ya tengo cuenta", "I already have an account")}
             </ReferralLink>
           </div>
+          <ReferralLink href={routes.demo} className="mt-4 inline-flex min-h-11 items-center text-[15px] font-medium text-white underline underline-offset-4">
+            {t("O prueba antes la demo, sin cuenta", "Or try the demo first, no account needed")}
+          </ReferralLink>
         </div>
       </div>
     </section>

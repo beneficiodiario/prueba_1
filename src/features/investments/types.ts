@@ -1,10 +1,14 @@
 /** Tipos serializables de inversiones (compartidos entre servidor y cliente). */
 
-import type { AssetKind, OpSide, PriceProvider } from "@/lib/db/schema/investments";
+import type { AssetDetails, AssetKind, OpClosing, OpSide, PriceProvider } from "@/lib/db/schema/investments";
 import type { Lang } from "@/lib/i18n";
+import { routes } from "@/lib/site";
 import type { AllocationSlice, PortfolioTotals, ValuePoint } from "./calc";
 
 export type { AllocationSlice, PortfolioTotals, ValuePoint };
+
+/** Dividendos e intereses cobrados. */
+export const INCOME_PATH = `${routes.investments}/cobros`;
 
 export interface PositionView {
   assetId: string;
@@ -16,14 +20,19 @@ export interface PositionView {
   logoUrl: string | null;
   /** Moneda de cotización del activo. */
   quoteCurrency: string;
+  /** Campos propios de su tipo; null en los que no tienen. */
+  details: AssetDetails | null;
+  /** En negativo, una opción vendida (contratos que se deben). */
   units: number;
   /** Precio medio de compra (quote) de las unidades en cartera. */
   avgPrice: number | null;
   /** Precio actual (quote). */
   price: number | null;
   change24h: number | null;
-  /** Coste de las unidades en cartera (base, céntimos). */
+  /** Coste de las unidades en cartera (base, céntimos). En negativo en una opción vendida: es la prima cobrada. */
   investedCents: number;
+  /** Todo lo puesto para abrir la posición, también lo ya cerrado: sobre esto va la rentabilidad total. */
+  openedCents: number;
   valueCents: number;
   pnlCents: number;
   pnlRatio: number | null;
@@ -71,6 +80,8 @@ export interface OperationView {
   fxRate: number;
   feeCents: number;
   note: string | null;
+  closing: OpClosing | null;
+  premiumCents: number | null;
 }
 
 export type ChartRange = "1M" | "3M" | "6M" | "1Y" | "MAX";
@@ -108,6 +119,11 @@ export const KIND_LABELS: Record<AssetKind, string> = {
   etf: "ETF",
   fund: "Fondos",
   commodity: "Materias primas",
+  pension: "Planes de pensiones",
+  crowdfunding: "Crowdfunding",
+  fixed: "Depósitos y bonos",
+  option: "Opciones",
+  metal: "Metales físicos",
   custom: "Otros",
 };
 
@@ -120,6 +136,11 @@ const KIND_LABELS_EN: Record<AssetKind, string> = {
   etf: "ETFs",
   fund: "Funds",
   commodity: "Commodities",
+  pension: "Pension plans",
+  crowdfunding: "Crowdfunding",
+  fixed: "Deposits and bonds",
+  option: "Options",
+  metal: "Physical metals",
   custom: "Other",
 };
 
