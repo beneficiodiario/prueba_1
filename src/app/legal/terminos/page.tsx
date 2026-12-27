@@ -193,7 +193,9 @@ const sections: LegalSection[] = [
           <li>
             <strong>Cuentas compartidas.</strong> Compartir una cuenta de dinero da acceso a sus apuntes en la aplicación,
             no a ningún dinero ni a tu banco. Envía el enlace solo a la persona con la que quieras compartirla: cualquiera
-            que lo tenga puede usarlo, una vez. Quien se une puede cambiar y borrar los movimientos de esa cuenta.
+            que lo tenga puede usarlo, una vez. Tú decides si quien se une solo ve la cuenta, apunta en ella o también cambia y
+            borra los movimientos de los demás. El reparto por porcentajes y el aviso de quién debe a quién son un cálculo
+            orientativo con lo que habéis apuntado: la aplicación no mueve dinero ni reclama deudas.
           </li>
           <li>
             <strong>Tienda.</strong> Algunos marcos aparecen como «Próximamente»: la tienda aún no está abierta y no se

@@ -203,7 +203,9 @@ export const sections: LegalSection[] = [
           <li>
             <strong>Shared accounts.</strong> Sharing a money account gives access to its records in the application, not to
             any money or to your bank. Send the link only to the person you want to share it with: anyone who has it can use
-            it, once. Whoever joins can change and delete the transactions in that account.
+            it, once. You decide whether whoever joins can only view the account, add to it, or also change and delete other
+            people&apos;s transactions. The split by percentages and the summary of who owes whom are a guide based on what you
+            have entered: the application does not move money or claim debts.
           </li>
           <li>
             <strong>Shop.</strong> Some frames are shown as “Coming soon”: the shop is not open yet and nothing can be

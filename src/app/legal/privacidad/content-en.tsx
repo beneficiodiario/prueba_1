@@ -78,8 +78,9 @@ export const sections: LegalSection[] = [
             them yourself; the application does not connect to your bank or ask you for any account number.
           </li>
           <li>
-            If you share an account: with whom, under the name that person chose when joining, and who added each
-            transaction. If you join someone else&apos;s, which one it is and who invited you.
+            If you share an account: with whom, under the name that person chose when joining, their permission, their
+            percentage if you set one, who added each transaction and the payments between you that you mark as done. If you
+            join someone else&apos;s, which one it is, who invited you and whether you count your share in your total.
           </li>
           <li>Investment trades: asset (for example, its ticker symbol), quantity, price, fees and date.</li>
           <li>
@@ -382,10 +383,12 @@ export const sections: LegalSection[] = [
       <>
         <P>
           <strong>If you share an account</strong>, the people who join with your link see its name, its balance, all of its
-          transactions (including those from before the invitation, with their notes) and the names of those taking part, and
-          they can add, edit and delete transactions in it. They do not see your other accounts, your receipts, your
-          investments or your email address. The link works only once, expires after 7 days and can be cancelled; you can
-          remove someone who has already joined whenever you like.
+          transactions (including those from before the invitation, with their notes) and the names of those taking part, with
+          their percentage and what they owe each other if you split the account. Depending on the permission you choose, they
+          can only view it, add transactions and change their own, or edit and delete everyone&apos;s. They do not see your
+          other accounts, your receipts, your investments or your email address. The link works only once, expires after 7 days
+          and can be cancelled; you can change the permission of someone who has already joined, or remove them, whenever you
+          like.
         </P>
         <P>
           <strong>If you make your profile public</strong>, whatever you choose to show can be seen by anyone who has the

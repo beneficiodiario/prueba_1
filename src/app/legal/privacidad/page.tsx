@@ -89,8 +89,9 @@ const sections: LegalSection[] = [
             tú; la aplicación no se conecta a tu banco ni te pide ningún número de cuenta.
           </li>
           <li>
-            Si compartes una cuenta: con quién, con el nombre que esa persona eligió al unirse, y quién ha apuntado cada
-            movimiento. Si te unes a la de otra persona, cuál es y quién te invitó.
+            Si compartes una cuenta: con quién, con el nombre que esa persona eligió al unirse, su permiso, su porcentaje si
+            se lo pones, quién ha apuntado cada movimiento y los pagos entre vosotros que marquéis como hechos. Si te unes a
+            la de otra persona, cuál es, quién te invitó y si sumas tu parte en tu total.
           </li>
           <li>
             Operaciones de inversión: activo (por ejemplo, su símbolo de cotización), cantidad, precio, comisiones y
@@ -400,10 +401,11 @@ const sections: LegalSection[] = [
       <>
         <P>
           <strong>Si compartes una cuenta</strong>, las personas que se unan con tu enlace ven su nombre, su saldo, todos
-          sus movimientos (también los anteriores a la invitación, con sus notas) y el nombre de quienes participan, y
-          pueden añadir, editar y borrar movimientos en ella. No ven tus otras cuentas, tus tickets, tus inversiones ni tu
-          correo. El enlace sirve una sola vez, caduca a los 7 días y puedes anularlo; a una persona que ya está dentro
-          puedes quitarla cuando quieras.
+          sus movimientos (también los anteriores a la invitación, con sus notas) y el nombre de quienes participan, con su
+          porcentaje y lo que se deben entre sí si repartís la cuenta. Según el permiso que elijas, solo pueden verla, apuntar
+          movimientos y cambiar los suyos, o editar y borrar los de todos. No ven tus otras cuentas, tus tickets, tus
+          inversiones ni tu correo. El enlace sirve una sola vez, caduca a los 7 días y puedes anularlo; a una persona que ya
+          está dentro puedes cambiarle el permiso o quitarla cuando quieras.
         </P>
         <P>
           <strong>Si haces público tu perfil</strong>, lo que elijas enseñar lo ve quien tenga el enlace, como se explica en
