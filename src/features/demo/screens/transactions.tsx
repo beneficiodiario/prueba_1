@@ -2,9 +2,10 @@ import { toAccountOption } from "@/features/accounts/calc";
 import { SAMPLE_CURRENCY } from "@/features/onboarding/sample-book";
 import { cashflow, categoryTotals, sum } from "@/features/onboarding/sample-totals";
 import { NO_TAG, toTagOption } from "@/features/rules/types";
-import { MovementsView, type InitialSheet, type KindFilter, type MovementsViewProps } from "@/features/transactions/components/movements-view";
+import { MovementsView, type InitialSheet, type MovementsViewProps } from "@/features/transactions/components/movements-view";
 import { filterTransactions, type TransactionFilter } from "@/features/transactions/filter";
-import { monthRange, resolvePeriod } from "@/features/transactions/period";
+import { readMovementsParams } from "@/features/transactions/filters";
+import { monthRange } from "@/features/transactions/period";
 import type { DateRange, TagTotal } from "@/features/transactions/queries";
 import { toTransactionDTO, type DayTotal } from "@/features/transactions/types";
 import { mergeCategories } from "@/lib/categories";
@@ -59,22 +60,18 @@ function sheetOf(transactions: readonly Transaction[], params: URLSearchParams):
 
 export function movementsProps(state: DemoState, { today, lang }: View, params: URLSearchParams): MovementsViewProps {
   const { transactions: all, accounts, tags } = state;
-  const period = resolvePeriod({ periodo: params.get("periodo") ?? undefined, mes: params.get("mes") ?? undefined }, today, lang);
-  const tipo = params.get("tipo");
-  const kindFilter: KindFilter = tipo === "gastos" || tipo === "ingresos" ? tipo : "todos";
-  const kind = kindFilter === "gastos" ? "expense" : kindFilter === "ingresos" ? "income" : undefined;
-  const q = (params.get("q") ?? "").trim().slice(0, 80);
+  const { period, kindFilter, kind, rawCategory, rawAccount, rawTag, q } = readMovementsParams((name) => params.get(name) ?? undefined, today, lang);
   const pageParam = Number.parseInt(params.get("pagina") ?? "1", 10);
   const page = Number.isFinite(pageParam) ? Math.min(Math.max(pageParam, 1), MAX_PAGES) : 1;
 
-  const known = (id: string | null, none: string, rows: readonly { id: string }[]) => (id === none || rows.some((r) => r.id === id) ? id : null);
-  const accountId = known(params.get("cuenta"), NO_ACCOUNT, accounts);
-  const tagId = known(params.get("etiqueta"), NO_TAG, tags);
+  const known = (id: string | null | undefined, none: string, rows: readonly { id: string }[]) => (id && (id === none || rows.some((r) => r.id === id)) ? id : null);
+  const accountId = known(rawAccount, NO_ACCOUNT, accounts);
+  const tagId = known(rawTag, NO_TAG, tags);
   // Con una cuenta o una etiqueta elegida, toda la pantalla habla de ella (menos los presupuestos).
   const inAccount = accountId ? all.filter((tx) => (tx.accountId ?? NO_ACCOUNT) === accountId) : all;
   const transactions = tagId ? inAccount.filter((tx) => (tagId === NO_TAG ? !tx.tagIds?.length : tx.tagIds?.includes(tagId))) : inAccount;
 
-  const category = CATEGORIES.find((c) => c.id === params.get("categoria") && (!kind || c.kind === kind));
+  const category = CATEGORIES.find((c) => c.id === rawCategory && (!kind || c.kind === kind));
   const filter: TransactionFilter = { from: period.from, to: period.to, kind, categoryId: category?.id, search: q || undefined };
   const filtered = filterTransactions(transactions, filter);
   const shown = filtered.slice(0, PAGE_SIZE * page);
@@ -92,6 +89,8 @@ export function movementsProps(state: DemoState, { today, lang }: View, params: 
     summary: cashflow(transactions, period),
     breakdown: categoryTotals(transactions, period, "expense"),
     budgets: budgetTotals(state.budgets, all, monthKey(today)),
+    // La demo no tiene el cierre del mes: sin mes, su enlace no sale.
+    reviewMonth: null,
     transactions: shown.map(toTransactionDTO),
     dayTotals: dayTotalsOf(filtered, shown),
     total: filtered.length,

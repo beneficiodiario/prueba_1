@@ -305,7 +305,8 @@ describe("el resto de hojas", () => {
     await tables.cards.put(ana, { id: "k1", userId: ana, game: "pokemon", externalId: "x-1", name: "Carta de prueba", setName: "Base", number: "1/100", rarity: null, imageBase: null, quantity: 2, finish: "holo", purchaseCents: 12_50, ...at });
     // Lo que nunca debe salir.
     await tables.accountInvites.put(ana, { id: banco, userId: ana, accountId: banco, tokenHash: "SECRETO-cuenta", ownerName: "Ana", createdAt: 1, expiresAt: 2 });
-    await tables.captureDevices.put(ana, { id: "cd1", userId: ana, name: "Móvil", tokenHash: "SECRETO-movil", createdAt: 1 });
+    await tables.captureDevices.put(ana, { id: "cd1", userId: ana, name: "Móvil", platform: "android", tokenHash: "SECRETO-movil", timeZone: "Europe/Madrid", createdAt: 1, lastUsedAt: null });
+    await tables.connections.put(ana, { id: "co1", userId: ana, provider: "bitvavo", secret: "SECRETO-broker", lastReadAt: null, lastTryAt: null, problem: null, busyUntil: null, skipped: 0, ...at });
     await tables.pushDevices.put(ana, { id: "pd1", userId: ana, endpoint: "https://push.example.test/SECRETO-aviso", p256dh: "SECRETO-p256dh", auth: "SECRETO-auth" } as never);
   });
 

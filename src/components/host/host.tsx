@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { downloadFile } from "@/lib/download";
 import type { ActionResult } from "@/lib/result";
 
 /**
@@ -8,7 +9,7 @@ import type { ActionResult } from "@/lib/result";
  * página (`src/features/demo`). Quien las aloja así pone un `AppHost`: resuelve él los enlaces, las
  * acciones y las lecturas, y nada llega al servidor. Sin él —en la aplicación— todo es lo de siempre.
  *
- * Por eso las pantallas usan `Link`, `useRouter`, `useAction` y `useReader` de esta carpeta.
+ * Por eso las pantallas usan `Link`, `useRouter`, `useAction`, `useReader` y `useDownload` de esta carpeta.
  */
 
 export type ServerAction<Args extends unknown[], T> = (...args: Args) => Promise<ActionResult<T>>;
@@ -58,4 +59,10 @@ export function useAllows(): (action: object) => boolean {
 export function useReader(read: <T>(url: string) => Promise<T>): <T>(url: string) => Promise<T> {
   const host = useHost();
   return host ? <T,>(url: string) => host.read(url) as Promise<T> : read;
+}
+
+/** Descarga de un fichero de `/api`: la de la aplicación o, si alguien aloja la pantalla, por qué ahí no se puede. */
+export function useDownload(download: typeof downloadFile): typeof downloadFile {
+  const host = useHost();
+  return host ? async () => host.unavailable : download;
 }

@@ -64,7 +64,8 @@ describe("bloqueo y widgets de Android", () => {
   });
 
   it("el móvil no guarda la sesión ni llama al servidor", () => {
-    const code = readdirSync(JAVA).map((file) => read(`${JAVA}/${file}`)).join("\n");
+    // Los pagos con el móvil sí llaman: están aparte, en su carpeta, y tienen sus propias pruebas.
+    const code = readdirSync(JAVA).filter((file) => file.endsWith(".java")).map((file) => read(`${JAVA}/${file}`)).join("\n");
     expect(code).not.toMatch(/CookieManager|HttpURLConnection|OkHttp|WorkManager|AlarmManager/);
   });
 });

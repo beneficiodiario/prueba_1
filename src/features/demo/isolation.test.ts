@@ -151,7 +151,11 @@ describe("lo que carga la demo", () => {
       };
       visit(source);
     }
-    expect([...found].sort()).toEqual(["features/investments/components/data.ts", "features/wallets/client-api.ts"]);
+    expect([...found].sort()).toEqual(["features/investments/components/data.ts", "features/wallets/client-api.ts", "lib/download.ts"]);
+    const downloads = all.flatMap(([file, { source, imports }]) =>
+      imports.some(({ names }) => names.includes("downloadFile")) ? usesOf(source, "downloadFile").flatMap(receivers).map((to) => `${nameOf(file)} → ${to}`) : [],
+    );
+    expect(downloads).toEqual(["features/transactions/components/movements-view.tsx → useDownload"]);
     // Esta usa `useWalletsApi`, que ya le pregunta.
     expect(direct).toEqual(["features/wallets/wallets-screen.tsx"]);
   });

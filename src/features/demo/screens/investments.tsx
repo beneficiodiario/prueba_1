@@ -28,6 +28,7 @@ export function portfolioProps(state: DemoState, { today, lang }: View): Compone
     initial: samplePortfolio(state, today, lang),
     income: { year, yearNetCents: incomeTotals(payments.filter((p) => yearOf(p) === year)).netCents, totalNetCents: incomeTotals(payments).netCents },
     openAdd: false,
+    connections: false,
   };
 }
 

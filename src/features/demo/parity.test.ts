@@ -162,11 +162,19 @@ const portfolioOf = ({ initial, income }: { initial: Portfolio; income: unknown 
   positions: initial.positions.map((p) => ({ ...p, sparkline: null, priceAsOf: null, logoUrl: null })),
 });
 
+/** El cierre del mes y los pagos del móvil no están en la demo: sus accesos solo los pone la página de la aplicación. */
+const movementsOf = ({ notice, reviewMonth, ...rest }: Props): Props => {
+  expect(notice).toBeTruthy();
+  // null si ese mes no hay nada que repasar.
+  if (reviewMonth !== null) expect(reviewMonth).toMatch(/^\d{4}-\d{2}$/);
+  return { ...rest, reviewMonth: null };
+};
+
 async function fromServer(ids: { goals: string[]; accounts: string[]; assets: string[]; properties: string[] }): Promise<Props> {
   const id = (value: string) => ({ params: params({ id: value }), searchParams: params({}) });
   const { suggestions, ...recurringPage } = propsOf(await pages.recurring());
   return {
-    movements: await Promise.all(searches.map(async (search) => propsOf(await pages.movements({ searchParams: params(search) })))),
+    movements: await Promise.all(searches.map(async (search) => movementsOf(propsOf(await pages.movements({ searchParams: params(search) }))))),
     recurring: recurringPage,
     suggestions: await (suggestions as Promise<Suggestion[]>),
     agenda: await Promise.all(["2026-10", "2026-12", "2027-02"].map(async (mes) => propsOf(await pages.agenda({ searchParams: params({ mes, vista: "mes" }) })))),

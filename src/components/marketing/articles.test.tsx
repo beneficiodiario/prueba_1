@@ -69,6 +69,7 @@ const known = new Set<string>([
   routes.home,
   routes.register,
   routes.login,
+  routes.demo,
   ...Object.values(routes.guides),
   ...Object.values(routes.calculators),
   ...Object.keys(pages),

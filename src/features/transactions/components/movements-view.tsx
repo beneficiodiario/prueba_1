@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useDownload } from "@/components/host/host";
 import Link from "@/components/host/link";
 import { useReplaceUrl, useRouter } from "@/components/host/navigation";
 import { FileSpreadsheet, FileUp, FilterX, ListChecks, PiggyBank, Plus, ReceiptText, Search, Smartphone, Wallet, Wand2, X } from "lucide-react";
@@ -128,11 +129,12 @@ export function MovementsView(props: MovementsViewProps) {
 
   // ── Excel con todo lo que cumple los filtros, no solo lo cargado ──
   const [exporting, setExporting] = useState(false);
+  const download = useDownload(downloadFile);
   const exportExcel = async () => {
     if (exporting) return;
     setExporting(true);
     const params = new URLSearchParams({ format: "xlsx", scope: "movements", ...movementsParams(filters, period) });
-    const error = await downloadFile(`/api/export?${params}`, "movimientos.xlsx", t);
+    const error = await download(`/api/export?${params}`, "movimientos.xlsx", t);
     setExporting(false);
     if (error) toast.error(error);
     else toast.success(t("Movimientos exportados", "Transactions exported"));

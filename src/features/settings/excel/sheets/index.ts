@@ -38,8 +38,9 @@ export const EXCLUDED_TABLES: Partial<Record<TableName, string>> = {
   receipts: "El texto leído y el enlace a la foto van en la copia en JSON; el movimiento de cada ticket ya sale en su hoja.",
   accountInvites: "Enlaces de invitación pendientes: solo se guarda el hash de su código.",
   pushDevices: "Dispositivos con avisos: son direcciones de envío y claves.",
-  connections: "Pendiente de su función.",
-  captureDevices: "Pendiente de su función.",
-  capturedPayments: "Pendiente de su función.",
-  assistantGrants: "Pendiente de su función.",
+  connections: "Llevan claves cifradas. En la copia en JSON sale que existen; lo que han traído ya sale en Operaciones y Dividendos.",
+  connectionStates: "Estado interno de la lectura de los brókers.",
+  captureDevices: "Móviles que apuntan pagos: en la copia en JSON salen sin su código.",
+  capturedPayments: "Los confirmados ya salen en Movimientos; la bandeja va en la copia en JSON.",
+  assistantGrants: "Asistentes conectados: salen en la copia en JSON, sin sus claves.",
 };

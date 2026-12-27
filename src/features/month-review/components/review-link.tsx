@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { CalendarCheck2, ChevronRight } from "lucide-react";
+import Link from "@/components/host/link";
 import { useI18n } from "@/components/i18n/provider";
 import { IconTile } from "@/components/ui";
 import { monthReviewHref } from "../links";
