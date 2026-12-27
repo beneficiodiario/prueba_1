@@ -12,7 +12,7 @@ import { assertCategories } from "@/features/transactions/import/service";
 import { toTransactionDTO, type TransactionDTO } from "@/features/transactions/types";
 import { FALLBACK_CATEGORY, isDefaultCategoryId, mergeCategories, type Category } from "@/lib/categories";
 import { kv, tables, withUserLock } from "@/lib/db";
-import type { CaptureStatus, CapturedPayment, MoneyAccount, Tag, Transaction, TransactionRule } from "@/lib/db/schema";
+import type { CaptureStatus, MoneyAccount, Tag, Transaction } from "@/lib/db/schema";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { getUserSettings } from "@/server/settings";
@@ -21,7 +21,7 @@ import { toDeviceDTO } from "./devices";
 import { capturedTxId, isCardCaptureTx } from "./ids";
 import { MAX_PENDING_PAYMENTS } from "./limits";
 import { expiredOps } from "./receive";
-import type { CaptureDeviceDTO, PendingPayment } from "./types";
+import { paymentMethodOf, type CaptureDeviceDTO, type PendingPayment } from "./types";
 
 /** La bandeja: pagos por confirmar con lo que se propone para cada uno, y lo que la persona decide sobre ellos. */
 
@@ -34,7 +34,6 @@ export interface CapturePageData {
   categories: Category[];
   accounts: MoneyAccount[];
   tags: Tag[];
-  rules: TransactionRule[];
 }
 
 /** Todo lo de /app/pagos-movil: 3 órdenes a Redis, y 6 más solo si hay algo por confirmar. */
@@ -47,7 +46,7 @@ export async function loadCapturePage(userId: string, now: number = Date.now()):
     devices: devices.sort((a, b) => a.createdAt - b.createdAt).map(toDeviceDTO),
   };
   const pending = rows.filter((row) => row.status === "pending").sort((a, b) => b.paidAt - a.paidAt);
-  if (pending.length === 0) return { ...page, payments: [], categories: [], accounts: [], tags: [], rules: [] };
+  if (pending.length === 0) return { ...page, payments: [], categories: [], accounts: [], tags: [] };
 
   const [accounts, transactions, transfers, custom, rules, tags] = await Promise.all([
     listAccounts(userId),
@@ -91,11 +90,8 @@ export async function loadCapturePage(userId: string, now: number = Date.now()):
       repeatedOn: repeated.get(index) ?? null,
     };
   });
-  return { ...page, payments, categories, accounts, tags, rules };
+  return { ...page, payments, categories, accounts, tags };
 }
-
-/** Un gasto dictado puede haberse pagado de cualquier forma. */
-const paymentMethodOf = ({ source }: Pick<CapturedPayment, "source">) => (source === "card" ? "card" : null);
 
 /** Cuántos pagos hay por confirmar (una orden). */
 export async function countPending(userId: string): Promise<number> {
@@ -120,8 +116,6 @@ const confirmSchema = z
   .min(1)
   .max(MAX_PENDING_PAYMENTS)
   .refine((items) => new Set(items.map((item) => item.id)).size === items.length);
-
-export type ConfirmInput = z.input<typeof confirmSchema>;
 
 const alreadyDone = () => new ApiError(409, tr("Esos pagos ya estaban confirmados o descartados.", "Those payments had already been confirmed or discarded."));
 

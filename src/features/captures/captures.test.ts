@@ -10,7 +10,7 @@ import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
 import { createCaptureDevice, removeCaptureDevice } from "./devices";
 import { confirmPayments, countPending, discardPayments, loadCapturePage, restorePayments } from "./inbox";
 import { MAX_CAPTURE_DEVICES, MAX_PENDING_PAYMENTS } from "./limits";
-import type { PendingPayment } from "./types";
+import { proposedMovement, type PendingPayment } from "./types";
 
 vi.mock("@/server/market", () => ({
   getFxRate: vi.fn(async () => {
@@ -55,23 +55,7 @@ async function phone(input: object = {}) {
 }
 
 /** Lo que manda la pantalla al confirmar un pago tal como se propone. */
-const asProposed = (p: PendingPayment, over: object = {}) => ({
-  id: p.id,
-  data: {
-    kind: "expense" as const,
-    amountCents: p.amountCents,
-    currency: p.currency,
-    date: p.date,
-    time: p.time,
-    categoryId: p.categoryId,
-    merchant: p.merchant,
-    note: null,
-    paymentMethod: p.source === "card" ? ("card" as const) : null,
-    accountId: p.accountId,
-    tagIds: p.tagIds,
-    ...over,
-  },
-});
+const asProposed = (p: PendingPayment, over: object = {}) => ({ id: p.id, data: { ...proposedMovement(p), ...over } });
 
 describe("código de cada móvil", () => {
   it("tiene 256 bits, solo se guarda su hash y no sale al leer los móviles", async () => {

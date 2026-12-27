@@ -7,8 +7,8 @@ import { routes } from "@/lib/site";
 import { runAction } from "@/server/api";
 import { requireUser } from "@/server/session";
 import { createCaptureDevice, removeCaptureDevice } from "./devices";
-import { confirmPayments, discardPayments, restorePayments, type ConfirmInput } from "./inbox";
-import type { CaptureDeviceDTO } from "./types";
+import { confirmPayments, discardPayments, restorePayments } from "./inbox";
+import type { CaptureDeviceDTO, NewDeviceInput } from "./types";
 
 /** Server Actions de los pagos con el móvil: sesión y revalidación. La lógica está en `devices.ts` e `inbox.ts`. */
 
@@ -28,7 +28,7 @@ function run<T>(movements: boolean, fn: (userId: string) => Promise<T>): Promise
 }
 
 /** Devuelve el código del móvil: es la única vez que se puede ver. */
-export async function createCaptureDeviceAction(input: { name: string; platform: "android" | "iphone"; timeZone: string | null }): Promise<ActionResult<{ device: CaptureDeviceDTO; token: string }>> {
+export async function createCaptureDeviceAction(input: NewDeviceInput): Promise<ActionResult<{ device: CaptureDeviceDTO; token: string }>> {
   return run(false, (userId) => createCaptureDevice(userId, input));
 }
 
@@ -36,7 +36,7 @@ export async function removeCaptureDeviceAction(id: string): Promise<ActionResul
   return run(false, (userId) => removeCaptureDevice(userId, id));
 }
 
-export async function confirmPaymentsAction(items: ConfirmInput): Promise<ActionResult<TransactionDTO[]>> {
+export async function confirmPaymentsAction(items: { id: string; data: unknown }[]): Promise<ActionResult<TransactionDTO[]>> {
   return run(true, (userId) => confirmPayments(userId, items));
 }
 
