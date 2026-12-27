@@ -33,10 +33,12 @@ import type { SplitExpense } from "@/lib/db/schema";
 import { formatDate, type ISODate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { deleteSplitAction, recordSplitAction, saveSplitAction, setPaidAction } from "../actions";
-import { balance, equalShares, summarizeSplits } from "../calc";
+import { balance, equalShares } from "../calc";
 
 export interface SplitsViewProps {
   splits: SplitExpense[];
+  /** Ya convertidos a `currency`. */
+  totals: { owedCents: number; openCount: number; approximate: boolean };
   /** Categorías de gasto. */
   categories: Category[];
   accounts: AccountOption[];
@@ -44,11 +46,10 @@ export interface SplitsViewProps {
   today: ISODate;
 }
 
-export function SplitsView({ splits, categories, accounts, currency, today }: SplitsViewProps) {
+export function SplitsView({ splits, totals, categories, accounts, currency, today }: SplitsViewProps) {
   const { t, locale } = useI18n();
   const [editing, setEditing] = useState<{ open: boolean; split: SplitExpense | null; key: number }>({ open: false, split: null, key: 0 });
   const open = (split: SplitExpense | null) => setEditing((e) => ({ open: true, split, key: e.key + 1 }));
-  const totals = summarizeSplits(splits);
   const openSplits = splits.filter((s) => !balance(s).settled);
   const settled = splits.filter((s) => balance(s).settled);
 
@@ -84,6 +85,11 @@ export function SplitsView({ splits, categories, accounts, currency, today }: Sp
             <div>
               <p className="text-sm text-fg-muted">{t("Te deben en total", "You're owed in total")}</p>
               <p className="money text-3xl font-extrabold text-fg">{formatMoney(totals.owedCents, currency, { locale })}</p>
+              {totals.approximate && (
+                <p className="mt-1 text-sm text-fg-muted">
+                  {t("Hay repartos en otra moneda sin tipo de cambio disponible: el total es aproximado.", "Some bills are in a currency with no exchange rate available, so the total is approximate.")}
+                </p>
+              )}
             </div>
             <Badge tone={totals.openCount ? "warning" : "success"}>
               {totals.openCount ? `${totals.openCount} ${totals.openCount === 1 ? t("cuenta abierta", "open bill") : t("cuentas abiertas", "open bills")}` : t("Todo cobrado", "All settled")}

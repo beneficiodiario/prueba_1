@@ -5,25 +5,80 @@
 
 import type { Lang } from "./i18n";
 
+/**
+ * Monedas que se pueden elegir. Todas tienen tipo de cambio en `server/market/fx.ts`. Las de tres
+ * decimales (dinar kuwaití, tunecino…) no están: aquí la unidad menor tiene dos o ninguno.
+ */
 export const SUPPORTED_CURRENCIES = [
   { code: "EUR", name: "Euro", nameEn: "Euro", symbol: "€" },
   { code: "USD", name: "Dólar estadounidense", nameEn: "US dollar", symbol: "$" },
   { code: "GBP", name: "Libra esterlina", nameEn: "Pound sterling", symbol: "£" },
-  { code: "CHF", name: "Franco suizo", nameEn: "Swiss franc", symbol: "CHF" },
-  { code: "MXN", name: "Peso mexicano", nameEn: "Mexican peso", symbol: "$" },
-  { code: "ARS", name: "Peso argentino", nameEn: "Argentine peso", symbol: "$" },
-  { code: "COP", name: "Peso colombiano", nameEn: "Colombian peso", symbol: "$" },
-  { code: "CLP", name: "Peso chileno", nameEn: "Chilean peso", symbol: "$" },
-  { code: "PEN", name: "Sol peruano", nameEn: "Peruvian sol", symbol: "S/" },
-  { code: "BRL", name: "Real brasileño", nameEn: "Brazilian real", symbol: "R$" },
   { code: "JPY", name: "Yen japonés", nameEn: "Japanese yen", symbol: "¥" },
-  { code: "CAD", name: "Dólar canadiense", nameEn: "Canadian dollar", symbol: "$" },
+  { code: "CHF", name: "Franco suizo", nameEn: "Swiss franc", symbol: "CHF" },
+  { code: "CNY", name: "Yuan chino", nameEn: "Chinese yuan", symbol: "¥" },
+  { code: "AED", name: "Dírham de los Emiratos", nameEn: "UAE dirham", symbol: "AED" },
+  { code: "ARS", name: "Peso argentino", nameEn: "Argentine peso", symbol: "$" },
   { code: "AUD", name: "Dólar australiano", nameEn: "Australian dollar", symbol: "$" },
-  { code: "SEK", name: "Corona sueca", nameEn: "Swedish krona", symbol: "kr" },
-  { code: "NOK", name: "Corona noruega", nameEn: "Norwegian krone", symbol: "kr" },
+  { code: "BAM", name: "Marco bosnio", nameEn: "Bosnian mark", symbol: "KM" },
+  { code: "BDT", name: "Taka bangladesí", nameEn: "Bangladeshi taka", symbol: "৳" },
+  { code: "BOB", name: "Boliviano", nameEn: "Bolivian boliviano", symbol: "Bs" },
+  { code: "BRL", name: "Real brasileño", nameEn: "Brazilian real", symbol: "R$" },
+  { code: "CAD", name: "Dólar canadiense", nameEn: "Canadian dollar", symbol: "$" },
+  { code: "CLP", name: "Peso chileno", nameEn: "Chilean peso", symbol: "$" },
+  { code: "COP", name: "Peso colombiano", nameEn: "Colombian peso", symbol: "$" },
+  { code: "CRC", name: "Colón costarricense", nameEn: "Costa Rican colón", symbol: "₡" },
+  { code: "CZK", name: "Corona checa", nameEn: "Czech koruna", symbol: "Kč" },
   { code: "DKK", name: "Corona danesa", nameEn: "Danish krone", symbol: "kr" },
+  { code: "DOP", name: "Peso dominicano", nameEn: "Dominican peso", symbol: "RD$" },
+  { code: "EGP", name: "Libra egipcia", nameEn: "Egyptian pound", symbol: "E£" },
+  { code: "GEL", name: "Lari georgiano", nameEn: "Georgian lari", symbol: "₾" },
+  { code: "GHS", name: "Cedi ghanés", nameEn: "Ghanaian cedi", symbol: "GH₵" },
+  { code: "GTQ", name: "Quetzal guatemalteco", nameEn: "Guatemalan quetzal", symbol: "Q" },
+  { code: "HKD", name: "Dólar de Hong Kong", nameEn: "Hong Kong dollar", symbol: "HK$" },
+  { code: "HNL", name: "Lempira hondureño", nameEn: "Honduran lempira", symbol: "L" },
+  { code: "HUF", name: "Forinto húngaro", nameEn: "Hungarian forint", symbol: "Ft" },
+  { code: "IDR", name: "Rupia indonesia", nameEn: "Indonesian rupiah", symbol: "Rp" },
+  { code: "ILS", name: "Séquel israelí", nameEn: "Israeli shekel", symbol: "₪" },
+  { code: "INR", name: "Rupia india", nameEn: "Indian rupee", symbol: "₹" },
+  { code: "ISK", name: "Corona islandesa", nameEn: "Icelandic króna", symbol: "kr" },
+  { code: "KES", name: "Chelín keniano", nameEn: "Kenyan shilling", symbol: "KSh" },
+  { code: "KRW", name: "Won surcoreano", nameEn: "South Korean won", symbol: "₩" },
+  { code: "KZT", name: "Tenge kazajo", nameEn: "Kazakhstani tenge", symbol: "₸" },
+  { code: "LKR", name: "Rupia de Sri Lanka", nameEn: "Sri Lankan rupee", symbol: "Rs" },
+  { code: "MAD", name: "Dírham marroquí", nameEn: "Moroccan dirham", symbol: "DH" },
+  { code: "MDL", name: "Leu moldavo", nameEn: "Moldovan leu", symbol: "L" },
+  { code: "MKD", name: "Denar macedonio", nameEn: "Macedonian denar", symbol: "ден" },
+  { code: "MXN", name: "Peso mexicano", nameEn: "Mexican peso", symbol: "$" },
+  { code: "MYR", name: "Ringgit malasio", nameEn: "Malaysian ringgit", symbol: "RM" },
+  { code: "NGN", name: "Naira nigeriano", nameEn: "Nigerian naira", symbol: "₦" },
+  { code: "NIO", name: "Córdoba nicaragüense", nameEn: "Nicaraguan córdoba", symbol: "C$" },
+  { code: "NOK", name: "Corona noruega", nameEn: "Norwegian krone", symbol: "kr" },
+  { code: "NZD", name: "Dólar neozelandés", nameEn: "New Zealand dollar", symbol: "$" },
+  { code: "PEN", name: "Sol peruano", nameEn: "Peruvian sol", symbol: "S/" },
+  { code: "PHP", name: "Peso filipino", nameEn: "Philippine peso", symbol: "₱" },
+  { code: "PKR", name: "Rupia pakistaní", nameEn: "Pakistani rupee", symbol: "Rs" },
   { code: "PLN", name: "Esloti polaco", nameEn: "Polish zloty", symbol: "zł" },
+  { code: "PYG", name: "Guaraní paraguayo", nameEn: "Paraguayan guaraní", symbol: "₲" },
+  { code: "QAR", name: "Riyal catarí", nameEn: "Qatari riyal", symbol: "QR" },
+  { code: "RON", name: "Leu rumano", nameEn: "Romanian leu", symbol: "lei" },
+  { code: "RSD", name: "Dinar serbio", nameEn: "Serbian dinar", symbol: "din" },
+  { code: "RUB", name: "Rublo ruso", nameEn: "Russian rouble", symbol: "₽" },
+  { code: "SAR", name: "Riyal saudí", nameEn: "Saudi riyal", symbol: "SR" },
+  { code: "SEK", name: "Corona sueca", nameEn: "Swedish krona", symbol: "kr" },
+  { code: "SGD", name: "Dólar de Singapur", nameEn: "Singapore dollar", symbol: "S$" },
+  { code: "THB", name: "Baht tailandés", nameEn: "Thai baht", symbol: "฿" },
+  { code: "TRY", name: "Lira turca", nameEn: "Turkish lira", symbol: "₺" },
+  { code: "TWD", name: "Dólar taiwanés", nameEn: "New Taiwan dollar", symbol: "NT$" },
+  { code: "UAH", name: "Grivna ucraniana", nameEn: "Ukrainian hryvnia", symbol: "₴" },
+  { code: "UYU", name: "Peso uruguayo", nameEn: "Uruguayan peso", symbol: "$U" },
+  { code: "VND", name: "Dong vietnamita", nameEn: "Vietnamese dong", symbol: "₫" },
+  { code: "XAF", name: "Franco CFA de África Central", nameEn: "Central African CFA franc", symbol: "FCFA" },
+  { code: "XOF", name: "Franco CFA de África Occidental", nameEn: "West African CFA franc", symbol: "CFA" },
+  { code: "ZAR", name: "Rand sudafricano", nameEn: "South African rand", symbol: "R" },
 ] as const;
+
+/** Las más usadas: salen las primeras en los selectores. */
+export const MAIN_CURRENCIES: readonly string[] = ["EUR", "USD", "GBP", "JPY", "CHF", "CNY"];
 
 /** Nombre de la moneda en el idioma pedido (el propio código si no está en la lista). */
 export function currencyName(code: string, lang: Lang = "es"): string {
@@ -38,7 +93,7 @@ export const DEFAULT_CURRENCY = "EUR";
 export const DEFAULT_LOCALE = "es-ES";
 
 /** Monedas sin decimales (su unidad menor es la propia unidad). */
-const ZERO_DECIMAL = new Set(["JPY", "CLP", "KRW", "VND", "ISK", "HUF"]);
+const ZERO_DECIMAL = new Set(["JPY", "CLP", "KRW", "VND", "ISK", "HUF", "PYG", "XAF", "XOF"]);
 
 export function minorUnitDigits(currency: string): number {
   return ZERO_DECIMAL.has(currency.toUpperCase()) ? 0 : 2;
@@ -60,6 +115,15 @@ export function toCents(amount: number, currency: string = DEFAULT_CURRENCY): nu
 /** 1234 → 12.34 */
 export function fromCents(cents: number, currency: string = DEFAULT_CURRENCY): number {
   return cents / 10 ** minorUnitDigits(currency);
+}
+
+/**
+ * El mismo número escrito, en la unidad menor de otra moneda (12,50 € → 13 ¥, no 1250 ¥). Es lo que
+ * toca al cambiar la moneda de un importe ya puesto: no lo convierte, solo evita que cambie de tamaño.
+ */
+export function rescaleCents<T extends number | null>(cents: T, from: string | undefined, to: string | undefined): T;
+export function rescaleCents(cents: number | null, from: string | undefined, to: string | undefined): number | null {
+  return cents === null ? null : toCents(fromCents(cents, from), to);
 }
 
 export interface FormatMoneyOptions {

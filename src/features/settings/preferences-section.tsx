@@ -1,19 +1,18 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { CurrencyOptions } from "@/components/currency-options";
 import { LanguageControl } from "@/components/i18n/language-switch";
 import { useI18n } from "@/components/i18n/provider";
-import { ListGroup, SegmentedControl, Select, toast } from "@/components/ui";
+import { ListGroup, SegmentedControl, Select } from "@/components/ui";
 import { useTheme, type ThemePreference } from "@/components/shell/theme";
-import { SUPPORTED_CURRENCIES, currencyName } from "@/lib/money";
-import { updateBaseCurrencyAction } from "./actions";
+import { useBaseCurrency } from "./use-base-currency";
 
 export function PreferencesSection({ baseCurrency }: { baseCurrency: string }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { preference, setTheme } = useTheme();
-  const [currency, setCurrency] = useState(baseCurrency);
-  const [pending, startTransition] = useTransition();
+  const { currency, pending, change } = useBaseCurrency(baseCurrency);
   const currencyId = useId();
   const currencyHintId = useId();
   const themeOptions = [
@@ -21,20 +20,6 @@ export function PreferencesSection({ baseCurrency }: { baseCurrency: string }) {
     { value: "dark" as const, label: t("Oscuro", "Dark"), icon: <Moon aria-hidden /> },
     { value: "system" as const, label: t("Sistema", "System"), icon: <Monitor aria-hidden /> },
   ];
-
-  function changeCurrency(next: string) {
-    const previous = currency;
-    setCurrency(next);
-    startTransition(async () => {
-      const result = await updateBaseCurrencyAction({ baseCurrency: next });
-      if (result.ok) {
-        toast.success(`${t("Moneda principal", "Main currency")}: ${currencyName(result.data.baseCurrency, lang)}`);
-      } else {
-        setCurrency(previous);
-        toast.error(result.error);
-      }
-    });
-  }
 
   return (
     <section aria-labelledby="ajustes-preferencias" className="flex flex-col gap-3">
@@ -69,13 +54,9 @@ export function PreferencesSection({ baseCurrency }: { baseCurrency: string }) {
             value={currency}
             disabled={pending}
             aria-busy={pending || undefined}
-            onChange={(e) => changeCurrency(e.target.value)}
+            onChange={(e) => change(e.target.value)}
           >
-            {SUPPORTED_CURRENCIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {currencyName(c.code, lang)} ({c.code})
-              </option>
-            ))}
+            <CurrencyOptions current={currency} />
           </Select>
         </div>
         <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">

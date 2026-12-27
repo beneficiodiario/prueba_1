@@ -102,16 +102,23 @@ export function parseKind(text: string): TransactionKind | null {
   return KIND_WORDS.income.includes(word) ? "income" : null;
 }
 
-const CURRENCY_WORDS: Record<string, string> = { euro: "EUR", euros: "EUR", us$: "USD", $: "USD" };
+const CURRENCY_WORDS: Record<string, string> = { euro: "EUR", euros: "EUR", us$: "USD", $: "USD", "¥": "JPY" };
 
-/** Código, símbolo o nombre de una moneda. Un símbolo compartido ("$", "kr") es la `preferred` si lo usa. */
+/**
+ * Código, símbolo o nombre de una moneda. Un símbolo compartido ("$", "kr") es la `preferred` si lo usa.
+ * Uno hecho solo de letras ("R", "km") también puede ser otra palabra: vale únicamente si es el de la `preferred`.
+ */
 export function parseCurrency(text: string, preferred: string): string | null {
-  const clean = text.trim();
-  if (/^[A-Za-z]{3}$/.test(clean)) return clean.toUpperCase();
-  const word = clean.toLowerCase();
+  const word = text.trim().toLowerCase();
+  const code = /^[a-z]{3}$/.test(word) ? word.toUpperCase() : null;
+  if (code && SUPPORTED_CURRENCIES.some((c) => c.code === code)) return code;
   const matches = SUPPORTED_CURRENCIES.filter((c) => c.symbol.toLowerCase() === word).map((c): string => c.code);
   if (matches.includes(preferred)) return preferred;
-  return CURRENCY_WORDS[word] ?? (matches.length === 1 ? matches[0] : null);
+  // Símbolos de tres letras que solo son de una moneda: "lei", "din", "KSh", "CFA".
+  if (code) return matches.length === 1 ? matches[0] : code;
+  // "C$" es de Nicaragua y también de Canadá: si no es la de la persona, no se adivina.
+  if (word === "c$") return preferred === "CAD" ? "CAD" : null;
+  return CURRENCY_WORDS[word] ?? (matches.length === 1 && !/^[a-z]+$/.test(word) ? matches[0] : null);
 }
 
 /** Moneda escrita junto a un importe ("-100,00 USD", "€ 3"): undefined si no lleva, null si no se conoce. */

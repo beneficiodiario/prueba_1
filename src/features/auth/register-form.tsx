@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Mail } from "lucide-react";
-import type { Lang } from "@/lib/i18n";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Checkbox, Field, FieldError, Input } from "@/components/ui";
 import { applyReferralAction } from "@/features/profile/actions";
@@ -36,11 +35,6 @@ export interface RegisterFormProps {
   oauthError: string | null;
   /** Código de invitación de la URL (`?ref=`), ya validado; se aplica justo tras crear la cuenta. */
   referral?: string | null;
-}
-
-/** Nombre opcional (acceso con código): solo se valida la longitud. */
-function validateOptionalName(value: string, lang: Lang): string | undefined {
-  return value.trim() ? validateName(value, lang) : undefined;
 }
 
 export function RegisterForm({ methods, next, oauthError, referral = null }: RegisterFormProps) {
@@ -83,9 +77,9 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
     return true;
   }
 
-  /** Paso 1 del código: nombre (opcional) y casillas. El correo lo valida `CodeSignIn`. */
+  /** Paso 1 del código: nombre y casillas. El correo lo valida `CodeSignIn`. */
   function validateCodeExtras(focus: boolean): boolean {
-    const found: Partial<Record<Fields, string>> = { name: validateOptionalName(name, lang), ...consentErrors() };
+    const found: Partial<Record<Fields, string>> = { name: validateName(name, lang), ...consentErrors() };
     setErrors(found);
     setFormError(null);
     const ok = !Object.values(found).some(Boolean);
@@ -93,10 +87,9 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
     return ok;
   }
 
-  async function afterCodeSignIn() {
-    const trimmed = name.trim();
-    // Primera vez con código: la cuenta se crea sin nombre. Si lo ha escrito, se guarda ahora.
-    if (trimmed) await callAuth(() => authClient.updateUser({ name: trimmed }));
+  async function afterCodeSignIn(account: { name: string }) {
+    // Ese correo ya tenía cuenta, pero sin nombre.
+    if (!account.name.trim()) await callAuth(() => authClient.updateUser({ name: name.trim() }));
     await applyReferralBestEffort(referral, applyReferralAction);
     router.replace(next);
     router.refresh();
@@ -145,11 +138,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
   }
 
   const nameField = (
-    <Field
-      label={mode === "code" ? t("Nombre (opcional)", "Name (optional)") : t("Nombre", "Name")}
-      error={errors.name}
-      id={`${prefix}-name`}
-    >
+    <Field label={t("Nombre", "Name")} error={errors.name} id={`${prefix}-name`}>
       <Input
         name="name"
         autoComplete="name"
@@ -158,7 +147,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
         maxLength={MAX_NAME}
         value={name}
         onChange={(e) => setName(e.target.value)}
-        required={mode === "password"}
+        required
       />
     </Field>
   );
@@ -225,6 +214,7 @@ export function RegisterForm({ methods, next, oauthError, referral = null }: Reg
             idPrefix={CODE_ID}
             demo={methods.demo}
             onSignedIn={afterCodeSignIn}
+            newAccountName={name.trim()}
             onStepChange={setStep}
             beforeEmail={nameField}
             afterEmail={consentFields}

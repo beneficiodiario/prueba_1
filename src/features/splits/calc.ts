@@ -32,14 +32,9 @@ export function sumShares(participants: Pick<SplitParticipant, "shareCents">[]):
   return participants.reduce((s, p) => s + p.shareCents, 0);
 }
 
-/** Totales de varias cuentas para la cabecera. */
-export function summarizeSplits(splits: Split[]) {
-  let owedCents = 0;
-  let openCount = 0;
-  for (const s of splits) {
-    const b = balance(s);
-    owedCents += b.owedCents;
-    if (!b.settled) openCount++;
-  }
-  return { owedCents, openCount };
+/** Totales de varias cuentas para la cabecera, en la moneda a la que pasa `convert`: cada una guarda la suya. */
+export async function summarizeSplits(splits: (Split & { currency: string })[], convert: (cents: number, currency: string) => Promise<number>) {
+  const open = splits.map((s) => ({ currency: s.currency, ...balance(s) })).filter((s) => !s.settled);
+  const owed = await Promise.all(open.map((s) => convert(s.owedCents, s.currency)));
+  return { owedCents: owed.reduce((sum, cents) => sum + cents, 0), openCount: open.length };
 }

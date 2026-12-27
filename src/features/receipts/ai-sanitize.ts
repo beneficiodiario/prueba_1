@@ -19,7 +19,9 @@ export interface AiReceiptOutput {
 
 export const EXPENSE_CATEGORY_IDS = DEFAULT_CATEGORIES.filter((c) => c.kind === "expense").map((c) => c.id);
 
-const MAX_CENTS = 50_000_00;
+/** Por encima, la lectura es absurda. En la mayoría de monedas 50.000 es una compra normal (COP, IDR…), así que solo se corta mucho más arriba. */
+const MAX_UNITS = 50_000_000;
+const MAX_UNITS_BY_CURRENCY: Record<string, number> = { EUR: 50_000, USD: 50_000, GBP: 50_000, CHF: 50_000 };
 const CURRENCY_CODES: readonly string[] = SUPPORTED_CURRENCIES.map((c) => c.code);
 
 /** Quita caracteres de control y de formato (incl. marcas bidi que invierten el texto) de un texto de la IA. */
@@ -34,11 +36,13 @@ export function stripControlChars(s: string): string {
 export function sanitizeAiReceipt(raw: AiReceiptOutput, opts: { today?: string } = {}): ParsedReceipt {
   const today = opts.today && isISODate(opts.today) ? opts.today : todayISO();
   const code = typeof raw.currency === "string" ? raw.currency.trim().toUpperCase() : "";
-  const currency = CURRENCY_CODES.includes(code) ? code : "EUR";
+  // Un "$" sin país lo resuelve `settleCurrency` con la moneda de la persona.
+  const currency = CURRENCY_CODES.includes(code) || code === "$" || code === "¥" ? code : null;
+  const maxUnits = MAX_UNITS_BY_CURRENCY[currency ?? "EUR"] ?? MAX_UNITS;
   const money = (v: number | null): number | null => {
-    if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) return null;
-    const cents = toCents(v, currency);
-    return cents > 0 && cents <= MAX_CENTS ? cents : null;
+    if (typeof v !== "number" || !Number.isFinite(v) || v <= 0 || v > maxUnits) return null;
+    const cents = toCents(v, currency ?? undefined);
+    return cents > 0 ? cents : null;
   };
   const totalCents = money(raw.total);
   let taxCents = money(raw.tax);
@@ -53,7 +57,7 @@ export function sanitizeAiReceipt(raw: AiReceiptOutput, opts: { today?: string }
     .slice(0, 60)
     .map((i) => ({
       description: stripControlChars(i.description).slice(0, 80),
-      amountCents: typeof i.amount === "number" && Number.isFinite(i.amount) && Math.abs(i.amount) * 100 <= MAX_CENTS ? toCents(i.amount, currency) : null,
+      amountCents: typeof i.amount === "number" && Number.isFinite(i.amount) && Math.abs(i.amount) <= maxUnits ? toCents(i.amount, currency ?? undefined) : null,
     }));
   const confidence =
     Math.round(

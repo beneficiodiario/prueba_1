@@ -7,7 +7,7 @@ import { isDirectionUnclear, readCsv, type ReadCsv } from "./detect";
 import { MAX_COLUMNS, MAX_FILE_ROWS } from "./limits";
 import { categoryHistory, categorySuggester, existingEntries, findRepeated, merchantKey, withSuggestions } from "./match";
 import { balanceEffect, buildRows, coverageOf, fileAccounts, netUntil, totalsByCurrency } from "./rows";
-import { parseDate, parseSignedCents } from "./values";
+import { currencyOfAmount, parseCurrency, parseDate, parseSignedCents } from "./values";
 
 /** Todos los archivos son inventados: nunca extractos reales en el repositorio. */
 
@@ -472,5 +472,28 @@ describe("saldo de la cuenta", () => {
     expect(coverageOf(rows, "2026-12-01")).toBe("none");
     expect(coverageOf(rows, "2026-12-30")).toBe("all");
     expect(coverageOf([], "2026-12-15")).toBe("none");
+  });
+});
+
+describe("monedas escritas con su símbolo", () => {
+  it("un símbolo compartido es la moneda de la cuenta si lo usa; el yen gana al yuan", () => {
+    expect(parseCurrency("$", "EUR")).toBe("USD");
+    expect(parseCurrency("$", "MXN")).toBe("MXN");
+    expect(parseCurrency("¥", "EUR")).toBe("JPY");
+    expect(parseCurrency("¥", "CNY")).toBe("CNY");
+    expect(currencyOfAmount("-100,00 zł", "EUR")).toBe("PLN");
+  });
+
+  it("un símbolo hecho de letras no se confunde con otra palabra", () => {
+    expect(parseCurrency("R", "EUR")).toBeNull();
+    expect(parseCurrency("R", "ZAR")).toBe("ZAR");
+    for (const [symbol, code] of [["lei", "RON"], ["din", "RSD"], ["KSh", "KES"], ["CFA", "XOF"]]) {
+      expect(parseCurrency(symbol, code)).toBe(code);
+      expect(parseCurrency(symbol, "EUR")).toBe(code);
+    }
+    expect(parseCurrency("C$", "NIO")).toBe("NIO");
+    expect(parseCurrency("C$", "CAD")).toBe("CAD");
+    expect(parseCurrency("C$", "EUR")).toBeNull();
+    expect(parseCurrency("usd", "EUR")).toBe("USD");
   });
 });

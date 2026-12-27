@@ -1,5 +1,6 @@
 import type { PaymentMethod } from "@/lib/db/schema";
-import type { OcrEngine, ParsedReceipt } from "@/lib/db/schema/receipts";
+import type { OcrEngine } from "@/lib/db/schema/receipts";
+import type { SettledReceipt } from "./currency";
 import type { Certainty } from "./parser";
 
 /** Categoría serializable que la página pasa al cliente. */
@@ -36,7 +37,7 @@ export interface ReviewCertainty {
 export interface ScanData {
   engine: OcrEngine;
   ocrText: string;
-  parsed: ParsedReceipt;
+  parsed: SettledReceipt;
   certainty: ReviewCertainty;
   storeBlob: Blob;
   previewUrl: string;

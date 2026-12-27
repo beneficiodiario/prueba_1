@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { toAccountOption } from "@/features/accounts/calc";
 import { listAccounts } from "@/features/accounts/service";
 import { RecurringView } from "@/features/recurring/components/recurring-view";
-import { listRecurring } from "@/features/recurring/service";
-import { getUserCategories } from "@/features/transactions/queries";
+import { listRecurring, recurringTotals } from "@/features/recurring/service";
+import { createFxConverter, getUserCategories } from "@/features/transactions/queries";
 import { todayISO } from "@/lib/dates";
 import { getI18n } from "@/server/i18n";
 import { requireUser } from "@/server/session";
@@ -24,13 +24,15 @@ export default async function RecurringPage() {
     listAccounts(user.id),
     getUserSettings(user.id),
   ]);
+  const today = todayISO();
   return (
     <RecurringView
       rows={rows}
+      totals={await recurringTotals(rows, today, createFxConverter(settings.baseCurrency))}
       categories={categories}
-      accounts={accounts.filter((a) => a.currency === settings.baseCurrency).map(toAccountOption)}
+      accounts={accounts.map(toAccountOption)}
       currency={settings.baseCurrency}
-      today={todayISO()}
+      today={today}
     />
   );
 }

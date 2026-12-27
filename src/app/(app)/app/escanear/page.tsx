@@ -40,6 +40,7 @@ export default async function ScanPage() {
       <ReceiptScanner
         categories={categories}
         accounts={accounts.map(toAccountOption)}
+        baseCurrency={settings.baseCurrency}
         aiAvailable={isAiOcrConfigured()}
         aiConsent={settings.aiOcrConsent}
       />

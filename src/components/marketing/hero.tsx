@@ -1,11 +1,8 @@
 import { Check } from "lucide-react";
-import { buttonClasses } from "@/components/ui";
-import { translator, type Lang } from "@/lib/i18n";
-import { routes } from "@/lib/site";
-import { sectionIds } from "./content";
+import type { Lang } from "@/lib/i18n";
 import { landingContent } from "./content-i18n";
+import { HeroActions } from "./hero-actions";
 import { PhoneDemo } from "./phone-demo";
-import { ReferralLink } from "./referral-link";
 
 const TRUST = {
   es: ["Gratis", "App sin rastreadores", "Wallets en solo lectura"],
@@ -24,7 +21,6 @@ export function Backdrop({ className = "" }: { className?: string }) {
 }
 
 export function Hero({ lang }: { lang: Lang }) {
-  const t = translator(lang);
   const { heroCopy } = landingContent(lang);
   const title = heroCopy.title;
   const cut = title.lastIndexOf(" ");
@@ -42,13 +38,8 @@ export function Hero({ lang }: { lang: Lang }) {
           <p className="animate-rise mt-6 max-w-xl text-lg leading-relaxed text-fg-muted [animation-delay:120ms] sm:text-xl">
             {heroCopy.lead}
           </p>
-          <div className="animate-rise mt-8 flex flex-col gap-3 [animation-delay:240ms] min-[440px]:flex-row">
-            <ReferralLink href={routes.register} className={buttonClasses({ size: "lg" })}>
-              {t("Crear cuenta gratis", "Create a free account")}
-            </ReferralLink>
-            <a href={`#${sectionIds.how}`} className={buttonClasses({ size: "lg", variant: "secondary" })}>
-              {t("Ver cómo funciona", "See how it works")}
-            </a>
+          <div className="animate-rise mt-8 flex flex-col gap-3 [animation-delay:240ms] min-[440px]:flex-row min-[440px]:flex-wrap">
+            <HeroActions />
           </div>
           <ul className="animate-rise mt-7 flex flex-wrap gap-x-5 gap-y-2 [animation-delay:360ms]">
             {TRUST[lang].map((point) => (

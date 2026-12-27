@@ -293,7 +293,7 @@ export function ReviewForm({
             {parsed.items.map((item, i) => (
               <li key={i} className="flex justify-between gap-3 py-1.5">
                 <span className="min-w-0 truncate text-fg-muted">{item.description}</span>
-                {item.amountCents !== null && <span className="money shrink-0 text-fg">{formatMoney(item.amountCents, values.currency, { locale })}</span>}
+                {item.amountCents !== null && <span className="money shrink-0 text-fg">{formatMoney(item.amountCents, parsed.currency, { locale })}</span>}
               </li>
             ))}
           </ul>

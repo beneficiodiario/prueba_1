@@ -42,7 +42,7 @@ const SYSTEM_PROMPT = `Extraes los datos de la foto de un ticket o factura simpl
 - time: hora de la compra en formato HH:MM de 24 horas. Si hay entrada y salida, o apertura y cierre, la última. No uses el horario del establecimiento.
 - total: importe final pagado, con decimales (12.50). Si hay propina incluida en el cobro, usa el total cobrado. No uses subtotal, base imponible, entregado ni cambio.
 - tax: suma de las cuotas de IVA, si aparecen.
-- currency: código ISO 4217 (EUR por defecto).
+- currency: código ISO 4217 de la moneda, si el ticket la escribe o queda clara por el país. Si solo lleva "$" o "¥" y no se sabe de qué país es, ese símbolo. null si no lo dice.
 - category: la que mejor encaje entre: ${CATEGORY_GUIDE}.
 - payment_method: card (tarjeta, VISA, contactless…) o cash (efectivo); null si no consta.
 - items: líneas de producto con su importe (máximo 40).

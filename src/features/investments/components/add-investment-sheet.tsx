@@ -4,11 +4,12 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Search } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
+import { CurrencyOptions } from "@/components/currency-options";
+import { rescaleCents } from "@/lib/money";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, SegmentedControl, Select, Sheet, Skeleton, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
 import type { Translate } from "@/lib/i18n";
-import { SUPPORTED_CURRENCIES, currencyName } from "@/lib/money";
 import type { AssetSearchResult } from "@/server/market/types";
 import { addManualAssetAction } from "../actions";
 import { AssetLogo } from "./bits";
@@ -258,7 +259,7 @@ function ManualAssetForm({
   onSubmittingChange: (v: boolean) => void;
   onSaved: (assetId: string) => void;
 }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const today = todayISO();
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState(baseCurrency);
@@ -302,12 +303,15 @@ function ManualAssetForm({
       </Field>
       <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <Field label={t("Moneda", "Currency")}>
-          <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {SUPPORTED_CURRENCIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.code} · {currencyName(c.code, lang)}
-              </option>
-            ))}
+          <Select
+            value={currency}
+            onChange={(e) => {
+              setCurrency(e.target.value);
+              setInvested((cents) => rescaleCents(cents, currency, e.target.value));
+              setCurrent((cents) => rescaleCents(cents, currency, e.target.value));
+            }}
+          >
+            <CurrencyOptions current={currency} />
           </Select>
         </Field>
         <Field label={t("Fecha", "Date")} error={errors.date}>

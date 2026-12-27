@@ -26,15 +26,17 @@ export interface EmailCodeState {
 }
 
 export interface UseEmailCodeOptions {
+  /** Nombre con el que nace la cuenta si el correo es nuevo. En una que ya existe no cambia nada. */
+  newAccountName?: string;
   /** Se llama tras entrar con el código (la cookie de sesión ya está puesta). */
-  onSignedIn: () => Promise<void> | void;
+  onSignedIn: (account: { name: string }) => Promise<void> | void;
 }
 
 /**
  * Lógica del acceso con código de 6 cifras: enviar, reenviar con espera, comprobar
  * (al escribir la sexta cifra), contar fallos y, en modo demo, leer el código en pantalla.
  */
-export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
+export function useEmailCode({ onSignedIn, newAccountName }: UseEmailCodeOptions) {
   const { t, lang } = useI18n();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sentAt, setSentAt] = useState<number | null>(null);
@@ -144,7 +146,7 @@ export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
       setCodeError(null);
       setFormError(null);
       setNotice(null);
-      const { error } = await callAuth(() => authClient.signIn.emailOtp({ email: sentTo, otp: value }));
+      const { data, error } = await callAuth(() => authClient.signIn.emailOtp({ email: sentTo, otp: value, name: newAccountName }));
       if (error) {
         busy.current = false;
         setVerifying(false);
@@ -153,14 +155,14 @@ export function useEmailCode({ onSignedIn }: UseEmailCodeOptions) {
       }
       // Tras entrar se mantiene "comprobando" (y bloqueado) mientras la página navega.
       try {
-        await onSignedInRef.current();
+        await onSignedInRef.current({ name: data?.user.name ?? "" });
       } catch {
         busy.current = false;
         setVerifying(false);
         setFormError(t("El código es correcto, pero algo ha fallado después. Recarga la página.", "The code is right, but something failed afterwards. Reload the page."));
       }
     },
-    [sentTo, needsNewCode, handleVerifyError, t],
+    [sentTo, needsNewCode, newAccountName, handleVerifyError, t],
   );
 
   /** Cambia el valor del campo. Ignora letras; con la sexta cifra comprueba el código solo. */

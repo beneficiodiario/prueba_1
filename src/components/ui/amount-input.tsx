@@ -59,9 +59,15 @@ export function AmountInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(() => toEditable(valueCents, currency, lang));
   const [syncedCents, setSyncedCents] = useState(valueCents);
+  const [syncedCurrency, setSyncedCurrency] = useState(currency);
 
   // Si el valor cambia desde fuera (reset, OCR de ticket…), se refleja en el texto.
-  if (valueCents !== syncedCents) {
+  if (currency !== syncedCurrency) {
+    setSyncedCurrency(currency);
+    setSyncedCents(valueCents);
+    // Al pasar a una moneda con otros decimales, el texto deja de ser lo que se guarda ("12,50" son 13 ¥).
+    if (amountTextToCents(text, syncedCurrency) !== valueCents) setText(toEditable(valueCents, currency, lang));
+  } else if (valueCents !== syncedCents) {
     setSyncedCents(valueCents);
     if (amountTextToCents(text, currency) !== valueCents) setText(toEditable(valueCents, currency, lang));
   }

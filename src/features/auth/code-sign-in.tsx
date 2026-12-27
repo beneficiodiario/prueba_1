@@ -7,14 +7,15 @@ import { useI18n } from "@/components/i18n/provider";
 import { Button, Field, Input } from "@/components/ui";
 import { CodeStep } from "./code-step";
 import { FormAlert, focusFirstInvalid } from "./form-alert";
-import { useEmailCode } from "./use-email-code";
+import { useEmailCode, type UseEmailCodeOptions } from "./use-email-code";
 import { validateEmail } from "./validation";
 
 export interface CodeSignInProps {
   idPrefix: string;
   demo: boolean;
-  /** Se llama tras entrar con el código (p. ej. guardar el nombre y navegar). */
-  onSignedIn: () => Promise<void> | void;
+  /** Se llama tras entrar con el código (p. ej. para navegar). */
+  onSignedIn: UseEmailCodeOptions["onSignedIn"];
+  newAccountName?: string;
   /** Campos antes del correo (p. ej. "Nombre" en el registro). */
   beforeEmail?: ReactNode;
   /** Campos tras el correo (p. ej. las casillas de consentimiento). */
@@ -38,6 +39,7 @@ export function CodeSignIn({
   idPrefix,
   demo,
   onSignedIn,
+  newAccountName,
   beforeEmail,
   afterEmail,
   footnote,
@@ -48,7 +50,7 @@ export function CodeSignIn({
 }: CodeSignInProps) {
   const reduced = useReducedMotion();
   const { t, lang } = useI18n();
-  const controller = useEmailCode({ onSignedIn });
+  const controller = useEmailCode({ onSignedIn, newAccountName });
   const { state, send, reset } = controller;
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string | undefined>();

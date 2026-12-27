@@ -44,7 +44,7 @@ export const guides: readonly Guide[] = [
       "Apunta gastos e ingresos, ponles categoría y presupuesto y mira en qué se va el dinero cada mes. Gratis y sin dar acceso a tu banco.",
     heading: "Control de gastos sin conectar tu banco",
     intro: `${site.name} es una app gratuita para apuntar gastos e ingresos y ver en qué se va tu dinero cada mes. No se conecta a tu banco: los datos los pones tú, a mano, con una foto del ticket o con el CSV que descargas de tu banco.`,
-    updated: "2026-12-22",
+    updated: "2026-12-27",
     sections: [
       {
         title: "Qué puedes llevar",
@@ -53,7 +53,7 @@ export const guides: readonly Guide[] = [
           "24 categorías ya preparadas y las que quieras crear, con su icono y su color.",
           "Cuentas de banco, ahorro, efectivo y tarjeta, cada una con su saldo, y los traspasos entre ellas.",
           "Cargos mensuales, como el alquiler, un préstamo o una suscripción, con la fecha del próximo cobro y lo que te queda por pagar.",
-          "Importes en 17 divisas, con los totales convertidos a tu moneda.",
+          "Importes en 65 divisas, con los totales convertidos a tu moneda.",
         ],
       },
       {
