@@ -56,6 +56,22 @@ describe("la memoria de la demo", () => {
     expect(result).toMatchObject({ ok: false, fieldErrors: { currency: expect.stringContaining("only uses euros") } });
   });
 
+  it("un fallo inesperado se dice, no se queda sin respuesta ni cambia nada", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const store = createDemoStore(TODAY, "es");
+    const { state } = store.get();
+    const broken = {
+      ...expense,
+      get merchant(): string {
+        throw new Error("roto");
+      },
+    };
+    await expect(store.action(createTransactionAction)(broken)).resolves.toEqual({ ok: false, error: "Algo ha fallado. Inténtalo de nuevo." });
+    expect(logged).toHaveBeenCalledOnce();
+    expect(store.get().state).toBe(state);
+    logged.mockRestore();
+  });
+
   it("da siempre la misma función para cada acción", () => {
     const store = createDemoStore(TODAY, "es");
     expect(store.action(createTransactionAction)).toBe(store.action(createTransactionAction));
