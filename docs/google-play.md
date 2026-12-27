@@ -204,7 +204,7 @@ La norma de contenido de usuarios exige denunciar y bloquear dentro de la app. L
 
 ### Funciones financieras
 
-Marca **Stock trading and portfolio management**, que es la única opción que nombra el seguimiento de carteras. No marques préstamos, pagos, casa de cambio, monedero de criptomonedas ni asesoramiento: Velora no hace ninguna. Google no define las opciones; si pide más información, usa el último párrafo de «Acceso a la app».
+Marca **Otro** y describe la app con el último párrafo de «Acceso a la app». No marques «Stock trading and portfolio management»: Google rechazó el envío del 25 de diciembre de 2026 por llevarla en una cuenta personal, porque pide una de organización, y ese mismo día lo aprobó con «Otro». Tampoco préstamos, pagos, casa de cambio, monedero de criptomonedas ni asesoramiento: Velora no hace ninguna.
 
 ### Seguridad de los datos
 
