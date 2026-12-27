@@ -6,13 +6,14 @@ import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { adsCsp, APP_CSP } from "@/lib/csp";
 import { LANG_COOKIE, LANG_COOKIE_MAX_AGE, langFromHeaders, translator } from "@/lib/i18n";
 import { clientIpFrom } from "@/lib/client-ip";
-import { isPublicLimitedPath, takePublicHit } from "@/server/public-limit";
+import { isPublicLimitedPath, takePublicVisit } from "@/server/public-limit";
 
 /**
  * - `/en` y `/es`: puerta de entrada con el idioma ya elegido (para enlazar desde el portal).
  * - Portada desde la app del móvil, que siempre se abre ahí: con sesión, directa a la zona privada.
- * - Páginas públicas sin sesión (perfil, invitación, sus imágenes y la foto pública): límite
- *   por IP en memoria ANTES de pintar nada ni tocar Redis (ver `src/server/public-limit.ts`).
+ * - Páginas públicas sin sesión (perfil, invitación, sus imágenes, la foto pública y los gastos
+ *   divididos, que además se cuentan por enlace): límite por IP en memoria ANTES de pintar nada ni
+ *   tocar Redis (ver `src/server/public-limit.ts`).
  * - Guías públicas: ponen aquí su política de seguridad, porque son las únicas que pueden llevar
  *   anuncios (ver `src/lib/ads.ts`).
  * - Zona privada: comprobación optimista; si no hay cookie de sesión, redirige al login sin
@@ -36,7 +37,7 @@ export function proxy(request: NextRequest) {
     return response;
   }
   if (isPublicLimitedPath(pathname)) {
-    const { ok, retryAfterSec } = takePublicHit(clientIpFrom(request.headers));
+    const { ok, retryAfterSec } = takePublicVisit(pathname, clientIpFrom(request.headers));
     if (ok) return NextResponse.next();
     return new NextResponse(translator(langFromHeaders(request.headers))("Demasiadas peticiones. Espera un momento e inténtalo de nuevo.", "Too many requests. Wait a moment and try again."), {
       status: 429,
@@ -87,6 +88,7 @@ export const config = {
     "/u/:path*",
     "/r/:path*",
     "/unirse/:path*",
+    "/reparto/:path*",
     "/api/public/:path*",
     "/control-de-gastos",
     "/escanear-tickets",

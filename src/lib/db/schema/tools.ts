@@ -80,6 +80,15 @@ export interface RecurringState {
   dismissed?: string[];
 }
 
+/**
+ * Lo que alguien ha dicho desde el enlace público: que ya ha pagado su parte. Es un aviso, no un hecho:
+ * solo cuenta como pagada (`paid`) cuando lo confirma quien creó el reparto.
+ */
+export interface SplitClaim {
+  status: "pending" | "rejected";
+  at: number;
+}
+
 export interface SplitParticipant {
   id: string;
   name: string;
@@ -90,6 +99,19 @@ export interface SplitParticipant {
   isMe: boolean;
   /** Ingreso apuntado en Movimientos al marcar que pagó. Puede apuntar a uno que ya se borró allí. */
   paymentTxId?: string | null;
+  claim?: SplitClaim | null;
+}
+
+/** Enlace público de un reparto (`src/features/splits/share.ts`). Solo hay uno a la vez. */
+export interface SplitLink {
+  /** SHA-256 del código. El código en claro solo lo tiene quien recibe el enlace. */
+  tokenHash: string;
+  /** Con qué nombre sale quien pagó, el que haya querido poner. "" si ninguno. */
+  payerName: string;
+  /** Cómo pagarle. La ve cualquiera que tenga el enlace. */
+  note: string | null;
+  createdAt: number;
+  expiresAt: number;
 }
 
 /** Gasto compartido: una cena, un viaje… y quién ha pagado ya su parte. */
@@ -108,6 +130,7 @@ export interface SplitExpense {
   accountId?: string | null;
   /** Gasto apuntado en Movimientos por el total. Puede apuntar a uno que ya se borró allí. */
   expenseTxId?: string | null;
+  link?: SplitLink | null;
   createdAt: number;
   updatedAt: number;
 }

@@ -31,7 +31,7 @@ import { FirstSteps } from "@/features/onboarding/components/first-steps";
 import { AskName } from "@/features/profile/components/ask-name";
 import { CurrencyPicker } from "@/features/settings/currency-picker";
 import { guideStatus, type GuideSteps } from "@/features/onboarding/guide";
-import { summarizeSplits } from "@/features/splits/calc";
+import { pendingClaims, summarizeSplits } from "@/features/splits/calc";
 import { listSplits } from "@/features/splits/service";
 import { tables } from "@/lib/db";
 import { getPortfolioSummary } from "@/features/investments/service";
@@ -238,6 +238,7 @@ export default async function DashboardPage() {
   const fx = createFxConverter(currency);
   const [recurringTotals, splitTotals] = await Promise.all([sumRecurring(recurring, today, fx), summarizeSplits(splits, fx.convert)]);
   const recurringExpenses = recurring.filter((r) => !isIncome(r));
+  const splitClaims = pendingClaims(splits);
   const nextRecurring = recurringExpenses
     .map((r) => ({ r, date: nextCharge(r, today) }))
     .filter((x): x is { r: (typeof recurring)[number]; date: string } => x.date !== null)
@@ -283,7 +284,9 @@ export default async function DashboardPage() {
       icon: <Users className="size-5" />,
       color: "var(--success)",
       title: t("Dividir gastos", "Split bills"),
-      text: splitTotals.owedCents > 0 ? `${t("Te deben", "You're owed")} ${formatMoney(splitTotals.owedCents, currency, { locale, trimZeros: true })}` : t("Reparte una cena y marca quién ha pagado", "Split a dinner and tick off who has paid"),
+      text: splitClaims > 0
+        ? t(`${splitClaims} ${splitClaims === 1 ? "pago" : "pagos"} por confirmar`, `${splitClaims} ${splitClaims === 1 ? "payment" : "payments"} to confirm`)
+        : splitTotals.owedCents > 0 ? `${t("Te deben", "You're owed")} ${formatMoney(splitTotals.owedCents, currency, { locale, trimZeros: true })}` : t("Reparte una cena y marca quién ha pagado", "Split a dinner and tick off who has paid"),
     },
     ...(COLLECTION_ENABLED
       ? [

@@ -216,7 +216,7 @@ export const guidesEn: readonly Guide[] = [
       "Split a dinner, a present or a trip you've paid for, equally or with different amounts, and keep a note of who has paid you back. Free of charge.",
     heading: "Split a bill and note who has paid you back",
     intro: `You've paid for dinner and it's time to split it. In ${site.name} you enter the total and the names, the app works out how much each person owes and you tick off who has paid you. The others don't need an account or to install anything.`,
-    updated: UPDATED,
+    updated: "2026-12-27",
     sections: [
       {
         title: "How to split a bill",
@@ -226,6 +226,13 @@ export const guidesEn: readonly Guide[] = [
           "Split it equally or enter by hand what each person owes.",
           "Save it: the total is added to your transactions as an expense.",
           "Tick off people as they pay you. Each payment is added as income and you see what you've collected, what's still pending and the total you're owed.",
+        ],
+      },
+      {
+        title: "Send everyone their share with a link",
+        paragraphs: [
+          "If you like, create a link and send it to the group. Each person opens it without signing up, chooses their name and sees how much they owe. They don't see the total or whether the others have paid.",
+          "When someone taps “I've paid”, we let you know so you can confirm it. Nothing is recorded until you do. The link expires after 30 days and you can cancel it sooner.",
         ],
       },
       {
@@ -252,7 +259,7 @@ export const guidesEn: readonly Guide[] = [
     faq: [
       {
         question: "Do my friends have to create an account?",
-        answer: "No. You just enter their names. They don't see the split or receive any notice.",
+        answer: "No. You just enter their names. If you send them the link, they can see their share and tell you they've paid, without signing up.",
       },
       {
         question: "Can I split by percentages?",
@@ -260,7 +267,7 @@ export const guidesEn: readonly Guide[] = [
       },
       {
         question: "Can people pay through the app?",
-        answer: "No. The app only keeps count: you tick off by hand who has paid you.",
+        answer: "No. The app only keeps count: you tick off who has paid you, or confirm it when they tell you.",
       },
     ],
   },

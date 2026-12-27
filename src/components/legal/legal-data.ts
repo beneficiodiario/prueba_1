@@ -92,6 +92,7 @@ export const storedData = [
   "las cuentas de dinero que crees (nombre, tipo, moneda y saldo) y los traspasos entre ellas",
   "los inmuebles que añadas: nombre, tipo, comunidad autónoma (no pedimos la dirección), precio y fecha de compra, qué parte es tuya, sus valoraciones, la hipoteca y el alquiler",
   "las cuentas que compartes: con quién (el nombre que eligió al unirse), su permiso y su porcentaje, quién apuntó cada movimiento, los pagos entre vosotros que marquéis, a qué cuentas de otras personas te has unido y los enlaces de invitación sin usar, como hash, hasta que se usan o caducan",
+  "los gastos que divides: los nombres que escribes, la parte de cada persona, quién ha pagado o dice que ya ha pagado y, si creas un enlace, el nombre y la nota que pones en él, su caducidad y su código, como hash",
   "operaciones de inversión",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",

@@ -83,6 +83,12 @@ export const sections: LegalSection[] = [
             join someone else&apos;s, which one it is, who invited you and whether you count your share in your total.
           </li>
           <li>
+            Bills you split: description, total, date, the names you enter (a first name or a nickname is enough), each
+            person’s share and who has paid you. If you create a link so each person can see theirs, also the name and note you
+            add to it, when it expires and who has said they have paid. The code in the link is stored transformed with a hash
+            function.
+          </li>
+          <li>
             Investment trades: asset (for example, its ticker symbol), quantity, price, fees and date. For some types, also
             their terms, such as the interest rate, the maturity date or the platform.
           </li>
@@ -184,8 +190,8 @@ export const sections: LegalSection[] = [
             Velora offers them when you sign in and they are not turned on unless you accept.
           </li>
           <li>
-            Notifications may name a recurring payment, a category, a merchant, a shared account or the person who added something
-            to it. <strong>They never include amounts, balances or totals</strong>, because they show on your lock screen.
+            Notifications may name a recurring payment, a category, a merchant, a shared account, the person who added
+            something to it, or a split bill and the person who says they have paid you. <strong>They never include amounts, balances or totals</strong>, because they show on your lock screen.
           </li>
         </UL>
         <H3>Technical and security data</H3>
@@ -333,6 +339,11 @@ export const sections: LegalSection[] = [
               "Performance of the contract (art. 6(1)(b))",
             ],
             [
+              "Show a split bill to anyone who has the link you create, and let you know who says they have paid. Optional.",
+              "Description, date, names, the share of the person chosen, and the name and note you add to the link; from whoever opens it, their payment notice and their IP address, to curb abuse",
+              "Performance of the contract with you (art. 6(1)(b)); for people who appear in it or open it without an account, legitimate interest in letting you settle up with them and in preventing abuse (art. 6(1)(f))",
+            ],
+            [
               "Invitations: count the people who join with your code and prevent abuse (new accounts only, once per account).",
               "Invite code and link between the two accounts",
               "Performance of the contract (art. 6(1)(b)) and legitimate interest in preventing abuse (art. 6(1)(f))",
@@ -343,7 +354,7 @@ export const sections: LegalSection[] = [
               "Legitimate interest in removing abusive content and protecting users (art. 6(1)(f))",
             ],
             [
-              "Send you notifications: recurring payments, shared accounts, budgets, monthly summary, reminders and application news. Optional: we offer it when you sign in and it is only turned on if you accept; you then receive all of them. Never used to promote other companies.",
+              "Send you notifications: recurring payments, shared accounts, split bills, budgets, monthly summary, reminders and application news. Optional: we offer it when you sign in and it is only turned on if you accept; you then receive all of them. Never used to promote other companies.",
               "Delivery address and language of each device; the names that appear in the notification, without amounts",
               "Consent (art. 6(1)(a)), which you can withdraw at any time, on each device, in Settings",
             ],
@@ -397,6 +408,13 @@ export const sections: LegalSection[] = [
           other accounts, your receipts, your investments or your email address. The link works only once, expires after 7 days
           and can be cancelled; you can change the permission of someone who has already joined, or remove them, whenever you
           like.
+        </P>
+        <P>
+          <strong>If you send the link to a split bill</strong>, anyone who has it can see, without signing up, the description,
+          the date, the names of those taking part, the name and note you have added to it and, once they choose a name, that
+          person’s share and whether it has been paid. They do not see the total, your email address, your category, your
+          account, your private note or your other expenses. If someone forwards it, whoever receives it can open it too. It
+          expires after 30 days, and you can cancel it or replace it with another.
         </P>
         <P>
           <strong>If you make your profile public</strong>, whatever you choose to show can be seen by anyone who has the
@@ -553,6 +571,11 @@ export const sections: LegalSection[] = [
             <strong>Shared accounts</strong>: the account belongs to whoever created it. If they delete it, or delete their
             user account, it disappears for everyone. If you leave or delete your user account, your name is removed from it,
             but the transactions you added stay, because they are part of its records.
+          </li>
+          <li>
+            <strong>Split bills</strong>: with their names and payment notices, until whoever created them deletes them or
+            deletes their user account. The link stops working at that point, when it is cancelled or when it expires. If you
+            appear in one without having an account, you can ask that person to remove you or write to us at <LegalEmail />.
           </li>
           <li>
             <strong>Notifications</strong>: the data of each device, until you turn them off on it, sign out or its browser stops

@@ -131,6 +131,17 @@ export function movementMessage(who: string, movement: { kind: TransactionKind; 
   };
 }
 
+/** Alguien ha avisado desde el enlace de un gasto dividido. Una etiqueta por persona: que una no tape a otra. */
+export function splitClaimMessage(who: string, title: string, tag: string, lang: Lang): PushMessage {
+  const t = translator(lang);
+  return {
+    title: t(`${who} dice que ya ha pagado`, `${who} says they’ve paid`),
+    body: t(`Su parte de «${title}». Confírmalo cuando te llegue.`, `Their share of “${title}”. Confirm it once you’ve received it.`),
+    url: routes.splits,
+    tag,
+  };
+}
+
 export function testMessage(lang: Lang): PushMessage {
   const t = translator(lang);
   return { title: t("Los avisos funcionan", "Notifications are working"), body: t("Así los verás en este dispositivo.", "This is how you’ll see them on this device."), url: routes.settings, tag: "test" };

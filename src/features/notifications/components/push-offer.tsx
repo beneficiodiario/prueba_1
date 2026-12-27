@@ -63,8 +63,8 @@ export function PushOffer({ support, channels, account }: PushOfferProps) {
       onClose={busy ? () => undefined : postpone}
       title={t("Activa los avisos", "Turn on notifications")}
       description={t(
-        "Cargos, cuentas compartidas, presupuestos, resúmenes, recordatorios y novedades de Velora. Nunca llevan importes ni saldos, y puedes apagarlos cuando quieras en Ajustes.",
-        "Payments, shared accounts, budgets, summaries, reminders and Velora news. They never include amounts or balances, and you can turn them off at any time in Settings.",
+        "Cargos, cuentas compartidas, gastos divididos, presupuestos, resúmenes, recordatorios y novedades de Velora. Nunca llevan importes ni saldos, y puedes apagarlos cuando quieras en Ajustes.",
+        "Payments, shared accounts, split bills, budgets, summaries, reminders and Velora news. They never include amounts or balances, and you can turn them off at any time in Settings.",
       )}
       footer={
         <div className="flex flex-col gap-2">

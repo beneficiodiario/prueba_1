@@ -94,6 +94,12 @@ const sections: LegalSection[] = [
             la de otra persona, cuál es, quién te invitó y si sumas tu parte en tu total.
           </li>
           <li>
+            Gastos que divides: concepto, total, fecha, los nombres que escribas (basta con el de pila o un mote), la parte
+            de cada persona y quién te ha pagado. Si creas un enlace para que cada una vea la suya, también el nombre y la
+            nota que pongas en él, cuándo caduca y quién ha avisado de que ya ha pagado. El código del enlace se guarda
+            transformado con una función hash.
+          </li>
+          <li>
             Operaciones de inversión: activo (por ejemplo, su símbolo de cotización), cantidad, precio, comisiones y
             fecha. En algunos tipos, también sus condiciones, como el interés, el vencimiento o la plataforma.
           </li>
@@ -195,8 +201,8 @@ const sections: LegalSection[] = [
             cifrado, el navegador y el sistema operativo, el idioma y la fecha, y qué avisos se te han enviado ya. Velora te los propone al entrar y no se activan si no aceptas.
           </li>
           <li>
-            Los avisos pueden nombrar un gasto recurrente, una categoría, un comercio, una cuenta compartida o a quien ha apuntado
-            algo en ella. <strong>Nunca llevan importes, saldos ni totales</strong>, porque se ven con la pantalla bloqueada.
+            Los avisos pueden nombrar un gasto recurrente, una categoría, un comercio, una cuenta compartida, a quien ha apuntado algo
+            en ella o un gasto dividido y a quien dice que ya te ha pagado. <strong>Nunca llevan importes, saldos ni totales</strong>, porque se ven con la pantalla bloqueada.
           </li>
         </UL>
         <H3>Datos técnicos y de seguridad</H3>
@@ -357,7 +363,12 @@ const sections: LegalSection[] = [
               "Ejecución del contrato (art. 6.1.b)",
             ],
             [
-              "Enviarte avisos: cargos recurrentes, cuentas compartidas, presupuestos, resumen del mes, recordatorios y novedades de la aplicación. Opcional: te lo proponemos al entrar y solo se activa si aceptas; entonces los recibes todos. Nunca se usan para promocionar a otras empresas.",
+              "Enseñar un gasto dividido a quien tenga el enlace que tú crees y avisarte de quién dice que ya ha pagado. Opcional.",
+              "Concepto, fecha, nombres, parte de la persona elegida y el nombre y la nota que pongas en el enlace; de quien lo abre, su aviso de pago y su dirección IP, para limitar abusos",
+              "Ejecución del contrato contigo (art. 6.1.b); para quienes aparecen o abren el enlace sin tener cuenta, interés legítimo en que puedas arreglar cuentas con ellos y en evitar abusos (art. 6.1.f)",
+            ],
+            [
+              "Enviarte avisos: cargos recurrentes, cuentas compartidas, gastos divididos, presupuestos, resumen del mes, recordatorios y novedades de la aplicación. Opcional: te lo proponemos al entrar y solo se activa si aceptas; entonces los recibes todos. Nunca se usan para promocionar a otras empresas.",
               "Dirección de envío e idioma de cada dispositivo; los nombres que aparecen en el aviso, sin importes",
               "Consentimiento (art. 6.1.a), que puedes retirar en cualquier momento, en cada dispositivo, en Ajustes",
             ],
@@ -411,6 +422,13 @@ const sections: LegalSection[] = [
           movimientos y cambiar los suyos, o editar y borrar los de todos. No ven tus otras cuentas, tus tickets, tus
           inversiones ni tu correo. El enlace sirve una sola vez, caduca a los 7 días y puedes anularlo; a una persona que ya
           está dentro puedes cambiarle el permiso o quitarla cuando quieras.
+        </P>
+        <P>
+          <strong>Si envías el enlace de un gasto dividido</strong>, cualquiera que lo tenga ve, sin registrarse, el concepto,
+          la fecha, los nombres de quienes participan, el nombre y la nota que hayas puesto en él y, al elegir un nombre, la
+          parte de esa persona y si está pagada. No ve el total, tu correo, tu categoría, tu cuenta, tu nota privada ni tus
+          otros gastos. Si alguien se lo reenvía a otra persona, esa persona también puede abrirlo. Caduca a los 30 días y
+          puedes anularlo o cambiarlo por otro.
         </P>
         <P>
           <strong>Si haces público tu perfil</strong>, lo que elijas enseñar lo ve quien tenga el enlace, como se explica en
@@ -570,6 +588,11 @@ const sections: LegalSection[] = [
             <strong>Cuentas compartidas</strong>: la cuenta pertenece a quien la creó. Si la elimina, o borra su cuenta de
             usuario, desaparece para todas las personas. Si sales tú o borras tu cuenta de usuario, se elimina tu nombre
             de ella, pero los movimientos que apuntaste se quedan, porque forman parte de sus cuentas.
+          </li>
+          <li>
+            <strong>Gastos divididos</strong>: con los nombres y los avisos de pago, hasta que quien los creó los borra o
+            elimina su cuenta de usuario. Su enlace deja de funcionar en ese momento, al anularlo o al caducar. Si apareces en
+            uno sin tener cuenta, puedes pedirle a esa persona que te quite o escribirnos a <LegalEmail />.
           </li>
           <li>
             <strong>Avisos</strong>: los datos de cada dispositivo, hasta que los apagas en él, cierras sesión o su navegador deja
