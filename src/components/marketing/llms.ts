@@ -117,6 +117,7 @@ export function buildLlmsFullTxt(): string {
     "- Registro manual de gastos e ingresos con importe, fecha, categoría, comercio, método de pago y notas.",
     "- Importación de movimientos desde el archivo que la persona descarga de su banco (Excel, CSV o PDF con texto): se lee en su dispositivo, se revisa antes de guardar y se puede deshacer la última importación. No lee Norma 43 ni PDF escaneados.",
     "- Varias cuentas (banco, ahorro, efectivo, tarjeta), cada una con su saldo, su moneda y sus traspasos. Los datos los aporta la persona: no hay conexión con el banco.",
+    "- Inmuebles con su valor, su hipoteca y su alquiler: el patrimonio suma la parte propia y resta las deudas. En viviendas de España el valor se puede estimar con el Índice de Precios de Vivienda del INE; no es una tasación.",
     "- Categorías personalizables y presupuestos mensuales por categoría.",
     "- Resúmenes de en qué se va el dinero cada mes.",
     "",

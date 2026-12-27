@@ -4,6 +4,7 @@ import {
   ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
+  Building2,
   CalendarClock,
   CalendarDays,
   ChevronRight,
@@ -57,6 +58,7 @@ const PRIMARY_NAV: NavItem[] = [
 /** Herramientas: en el lateral (escritorio) y en la hoja de "Añadir" (móvil, donde no caben en la barra). */
 const TOOLS_NAV: NavItem[] = [
   { href: routes.accounts, label: { es: "Cuentas", en: "Accounts" }, icon: Landmark },
+  { href: routes.properties, label: { es: "Inmuebles", en: "Property" }, icon: Building2 },
   { href: routes.goals, label: { es: "Objetivos", en: "Goals" }, icon: Target },
   { href: routes.recurring, label: { es: "Recurrentes", en: "Recurring" }, icon: CalendarClock },
   { href: routes.agenda, label: { es: "Agenda", en: "Calendar" }, icon: CalendarDays },

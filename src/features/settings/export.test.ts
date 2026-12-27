@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestUser, kv, setupTestDb, tables } from "@/test/db";
 import { DAILY_KEY, userKey } from "@/lib/db";
-import type { DailyState, Transaction } from "@/lib/db/schema";
+import type { DailyState, Property, Transaction } from "@/lib/db/schema";
 import { updateUserSettings } from "@/server/settings";
 import { createTransaction } from "@/server/transactions";
 import { site } from "@/lib/site";
@@ -319,6 +319,34 @@ describe("exportación JSON (con base de datos)", () => {
     const csv = buildTransactionsCsv(data.transactions, data.categories);
     expect(csv).toContain("Mercadona");
     expect(csv).not.toContain("SECRETO-LUIS");
+  });
+
+  it("los inmuebles salen con sus valoraciones, su deuda y su alquiler, y solo los propios", async () => {
+    const eva = await createTestUser({ name: "Eva" });
+    const at = Date.UTC(2026, 11, 1, 8);
+    const property: Property = {
+      id: "piso-eva",
+      userId: eva,
+      name: "Piso",
+      kind: "rental",
+      region: "CT",
+      currency: "EUR",
+      purchaseCents: 150_000_00,
+      purchaseCostsCents: 15_000_00,
+      purchaseDate: "2019-05-01",
+      ownershipPercent: 50,
+      autoValue: true,
+      valuations: [{ date: "2026-01-01", cents: 190_000_00 }],
+      debt: { type: "recurring", recurringId: "hipoteca", shared: true },
+      rental: { monthlyRentCents: 900_00, communityMonthlyCents: 0, ibiYearlyCents: 0, insuranceYearlyCents: 0, repairsYearlyCents: 0 },
+      createdAt: at,
+      updatedAt: at,
+    };
+    await tables.properties.put(eva, property);
+    await tables.properties.put("otra-persona", { ...property, id: "piso-ajeno", userId: "otra-persona" });
+    const { properties } = buildExportJson(await collectUserData(eva), { generatedAt: new Date(at), baseUrl: "https://caudal.example/", appName: site.name });
+    expect(properties).toHaveLength(1);
+    expect(properties[0]).toMatchObject({ id: "piso-eva", valuations: property.valuations, debt: property.debt, rental: property.rental, createdAt: "2026-12-01T08:00:00.000Z" });
   });
 
   it("las metas diarias salen con su texto, en el idioma y la moneda de la persona", async () => {

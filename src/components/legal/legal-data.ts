@@ -90,6 +90,7 @@ export const storedData = [
   "tus sesiones iniciadas",
   "gastos e ingresos, categorías, presupuestos, etiquetas y las reglas que crees para ordenarlos",
   "las cuentas de dinero que crees (nombre, tipo, moneda y saldo) y los traspasos entre ellas",
+  "los inmuebles que añadas: nombre, tipo, comunidad autónoma (no pedimos la dirección), precio y fecha de compra, qué parte es tuya, sus valoraciones, la hipoteca y el alquiler",
   "las cuentas que compartes: con quién (el nombre que eligió al unirse), quién apuntó cada movimiento, a qué cuentas de otras personas te has unido y los enlaces de invitación sin usar, como hash, hasta que se usan o caducan",
   "operaciones de inversión",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
@@ -106,12 +107,13 @@ export const storedData = [
 
 // ── Fuentes externas ─────────────────────────────────────────────────────────
 
-/** Fuentes de precios que consulta el servidor (src/server/market). Solo reciben símbolos. */
+/** Fuentes de precios que consulta el servidor (src/server/market y src/features/property). Solo reciben símbolos y códigos de serie. */
 export const marketDataSources = [
   "CoinGecko (criptomonedas)",
   "Yahoo Finance (acciones, ETF y fondos)",
   "Frankfurter, con los tipos de referencia del Banco Central Europeo (divisas)",
   "las API públicas de Coinbase y Binance (precios de criptomonedas cuando CoinGecko no responde)",
+  "el Instituto Nacional de Estadística, www.ine.es (Índice de Precios de Vivienda, para estimar el valor de un inmueble)",
 ] as const;
 
 /** Redes de wallets admitidas (src/server/chains/catalog.ts). */

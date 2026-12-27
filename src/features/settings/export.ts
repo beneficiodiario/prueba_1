@@ -15,6 +15,7 @@ import type {
   InvestorSettings,
   PlanRecord,
   PriceAlert,
+  Property,
   MoneyAccount,
   MoneyTransfer,
   PushDevice,
@@ -96,6 +97,7 @@ export interface ExportSource {
   moneyAccounts?: MoneyAccount[];
   transfers?: MoneyTransfer[];
   goals?: SavingsGoal[];
+  properties?: Property[];
   /** Cuentas compartidas: con quién, enlaces pendientes y cuentas ajenas a las que se ha unido. */
   accountMembers?: AccountMember[];
   accountInvites?: AccountInvite[];
@@ -324,6 +326,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),
     transfers: (source.transfers ?? []).map(exportToolRow),
     goals: (source.goals ?? []).map(exportGoal),
+    properties: (source.properties ?? []).map(exportToolRow),
     investor: {
       alerts: (source.priceAlerts ?? []).map((a) => ({ ...exportToolRow(a), triggeredAt: iso(a.triggeredAt) })),
       settings: source.investorSettings ? { ...source.investorSettings, updatedAt: iso(source.investorSettings.updatedAt) } : null,

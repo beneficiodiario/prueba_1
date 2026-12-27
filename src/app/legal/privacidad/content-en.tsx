@@ -421,8 +421,8 @@ export const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Market data sources</strong>: {marketDataSources.join("; ")}. Queries are made from our server and only
-            contain asset and currency symbols: <strong>they do not receive any of your data</strong>, not even your IP address
-            (they see the server’s).
+            contain asset symbols, currencies or the code of a statistic: <strong>they do not receive any of your data</strong>,
+            not even your IP address (they see the server’s).
           </li>
           <li>
             <strong>Public blockchain services</strong>, to read the balance of your wallets: {chainDataSources.join("; ")}.

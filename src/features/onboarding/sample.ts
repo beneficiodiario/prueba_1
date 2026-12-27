@@ -2,6 +2,7 @@ import { SAMPLE_ASSETS, simulateHolding, type SampleAsset } from "@/components/m
 import { CHART_COLORS } from "@/components/charts/palette";
 import type { DonutSegment } from "@/components/charts";
 import { buildGoalViews, type GoalView } from "@/features/goals/calc";
+import { ownShare } from "@/features/property/calc";
 import type { TransactionDTO } from "@/features/transactions/types";
 import { categoryName, findCategory } from "@/lib/categories";
 import { addDays, addMonths, parseISODate, startOfMonth, type ISODate } from "@/lib/dates";
@@ -35,6 +36,16 @@ export interface SampleWallet {
   valueCents: number;
 }
 
+export interface SampleProperty {
+  name: string;
+  /** Del inmueble entero. */
+  valueCents: number;
+  pendingCents: number;
+  ownershipPercent: number;
+  /** Su parte del valor menos su parte de la deuda. */
+  equityCents: number;
+}
+
 export interface SampleData {
   transactions: TransactionDTO[];
   incomeCents: number;
@@ -48,6 +59,7 @@ export interface SampleData {
   wallets: SampleWallet[];
   walletsCents: number;
   goals: GoalView[];
+  property: SampleProperty;
 }
 
 type Entry = Pick<TransactionDTO, "kind" | "amountCents" | "categoryId" | "paymentMethod"> & { daysAgo: number; merchant: string };
@@ -88,6 +100,9 @@ const GOALS: readonly { id: string; name: Record<Lang, string>; icon: string; ta
   { id: "imprevistos", name: { es: "Imprevistos", en: "Emergency fund" }, icon: "shield", targetCents: 300_000, monthlyCents: 10_000, months: 12, dueInMonths: null },
   { id: "portatil", name: { es: "Portátil", en: "Laptop" }, icon: "laptop", targetCents: 80_000, monthlyCents: 10_000, months: 8, dueInMonths: null },
 ];
+
+/** A medias con otra persona, que también paga la mitad de la hipoteca. */
+const PROPERTY = { valueCents: 128_000_00, pendingCents: 46_000_00, ownershipPercent: 50 } as const;
 
 const sampleAsset = (id: SampleAsset["id"]): SampleAsset => {
   const asset = SAMPLE_ASSETS.find((a) => a.id === id);
@@ -169,5 +184,10 @@ export function buildSample(today: ISODate, lang: Lang): SampleData {
     wallets,
     walletsCents: sum(wallets, (w) => w.valueCents),
     goals,
+    property: {
+      ...PROPERTY,
+      name: t("Piso en la playa", "Beach flat"),
+      equityCents: ownShare(PROPERTY.valueCents, PROPERTY.ownershipPercent) - ownShare(PROPERTY.pendingCents, PROPERTY.ownershipPercent),
+    },
   };
 }
