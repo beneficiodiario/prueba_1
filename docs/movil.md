@@ -201,7 +201,7 @@ El identificador es `com.beneficiodiario.controldiario`. Si quieres uno propio (
 
 ### Acceso dentro de la app nativa
 
-El acceso es el **código de 6 cifras por correo**: se escribe el correo, llega el código (Brevo) y se introduce. Funciona dentro del WebView sin OAuth, así que no hay nada especial que hacer. El acceso social (Google, X) **no está habilitado**. Si algún día se activa, Google bloquea su OAuth en WebViews (`403 disallowed_useragent`), por eso `capacitor.config.ts` no incluye sus dominios en `allowNavigation`, y haría falta un flujo con el navegador del sistema.
+El acceso es el **código de 6 cifras por correo**: se escribe el correo, llega el código (Brevo) y se introduce. Funciona dentro del WebView sin OAuth, así que no hay nada especial que hacer. El acceso social (Google, X) **no está habilitado**. Si algún día se activa, Google bloquea su OAuth en WebViews (`403 disallowed_useragent`), y a cualquier dominio de `allowNavigation` Capacitor le da acceso a los plugins nativos. Por eso `capacitor.config.ts` no incluye ninguno de los dos, y haría falta un flujo con el navegador del sistema.
 
 ### Publicar en las tiendas: checklist
 
