@@ -139,6 +139,8 @@ test("dos objetivos en una cuenta se reparten el saldo, y al borrar la cuenta no
   await expectNoSidewaysScroll(page);
 
   await main.getByRole("link", { name: new RegExp(account) }).click();
+  // La ficha del objetivo también tiene «Editar»: hay que estar ya en la de la cuenta.
+  await expect(page.getByRole("heading", { level: 1, name: account })).toBeVisible();
   await page.getByRole("button", { name: "Editar", exact: true }).click();
   await page.getByRole("button", { name: "Eliminar cuenta" }).click();
   await page.getByRole("button", { name: "Eliminar", exact: true }).click();
