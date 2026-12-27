@@ -10,6 +10,7 @@ import { isPublicLimitedPath, takePublicHit } from "@/server/public-limit";
 
 /**
  * - `/en` y `/es`: puerta de entrada con el idioma ya elegido (para enlazar desde el portal).
+ * - Portada desde la app del móvil, que siempre se abre ahí: con sesión, directa a la zona privada.
  * - Páginas públicas sin sesión (perfil, invitación, sus imágenes y la foto pública): límite
  *   por IP en memoria ANTES de pintar nada ni tocar Redis (ver `src/server/public-limit.ts`).
  * - Guías públicas: ponen aquí su política de seguridad, porque son las únicas que pueden llevar
@@ -21,6 +22,12 @@ import { isPublicLimitedPath, takePublicHit } from "@/server/public-limit";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isAdPath(pathname)) return guideResponse(request);
+  if (pathname === "/") {
+    if (!isNativeApp(request) || !hasSessionCookie(request)) return NextResponse.next();
+    const url = request.nextUrl.clone();
+    url.pathname = "/app";
+    return NextResponse.redirect(url);
+  }
   if (pathname === "/en" || pathname === "/es") {
     const url = request.nextUrl.clone();
     url.pathname = "/";
@@ -49,9 +56,10 @@ export function proxy(request: NextRequest) {
 
 const hasSessionCookie = (request: NextRequest): boolean => Boolean(getSessionCookie(request, { cookiePrefix: AUTH_COOKIE_PREFIX }));
 
+const isNativeApp = (request: NextRequest): boolean => request.headers.get("user-agent")?.includes(NATIVE_UA_MARKER) ?? false;
+
 function guideResponse(request: NextRequest): NextResponse {
-  const native = request.headers.get("user-agent")?.includes(NATIVE_UA_MARKER) ?? false;
-  const withAds = adSlot() !== null && !native && !hasSessionCookie(request);
+  const withAds = adSlot() !== null && !isNativeApp(request) && !hasSessionCookie(request);
   const headers = new Headers(request.headers);
   // Nunca se acepta la que llegue de fuera.
   headers.delete(ADS_NONCE_HEADER);
@@ -71,6 +79,8 @@ function guideResponse(request: NextRequest): NextResponse {
 // Los valores tienen que ser literales: Next los lee al compilar. Un test comprueba que están todas las guías.
 export const config = {
   matcher: [
+    // Solo la app del móvil: la portada de los demás no pasa por aquí.
+    { source: "/", has: [{ type: "header", key: "user-agent", value: ".*ControlDiarioApp.*" }] },
     "/en",
     "/es",
     "/app/:path*",
