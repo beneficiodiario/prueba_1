@@ -4,6 +4,9 @@
 # citarse indicando la fuente. Las directivas de indexación (noindex de la 404)
 # van en cada página, no aquí: bloquear una URL impediría leer su noindex.
 #
+# Excepción: los navegadores automatizados y los agentes de IA que manejan un
+# navegador reciben un 403 del servidor. Los rastreadores de abajo no.
+#
 # Guía para modelos de lenguaje: https://beneficiodiario.com/llms.txt
 # Texto completo en un archivo:  https://beneficiodiario.com/llms-full.txt
 
