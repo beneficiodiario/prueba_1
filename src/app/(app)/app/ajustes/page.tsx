@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/server/i18n";
 import { PageHeader } from "@/components/ui";
+import { AssistantsSettingsSection } from "@/features/assistants/components/assistants-settings-section";
 import { ConnectionsSettingsSection } from "@/features/connections/components/connections-settings-section";
 import { getSecurityOverview } from "@/features/settings/account-data";
 import { isAiOcrAvailable } from "@/features/settings/ai";
@@ -57,6 +58,7 @@ export default async function SettingsPage() {
           />
         )}
         <InstallSection />
+        <AssistantsSettingsSection />
         <AiSection available={aiAvailable} consent={settings.aiOcrConsent} />
         <SecuritySection hasPassword={security.hasPassword} codeLogin={security.codeLogin} sessions={security.sessions} />
         <DataSection

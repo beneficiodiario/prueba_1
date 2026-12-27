@@ -16,7 +16,8 @@ import { kv, type KVOp } from "@/lib/kv";
  * Las sesiones no pasan por aquí: van al almacenamiento secundario (`ba:ss:*`).
  */
 
-type Row = Record<string, unknown>;
+export type AuthRow = Record<string, unknown>;
+type Row = AuthRow;
 
 const INDEXED: Record<string, readonly string[]> = {
   user: ["email"],
@@ -84,7 +85,7 @@ function evalClause(record: Row, clause: CleanedWhere): boolean {
   }
 }
 
-function matches(record: Row, where: CleanedWhere[] | undefined): boolean {
+export function matches(record: Row, where: CleanedWhere[] | undefined): boolean {
   if (!where || where.length === 0) return true;
   let result = evalClause(record, where[0]);
   for (const clause of where.slice(1)) {
@@ -119,7 +120,7 @@ async function candidateIds(model: string, where: CleanedWhere[] | undefined): P
   return { ids: await kv.smembers(key), from: key };
 }
 
-async function find(model: string, where: CleanedWhere[] | undefined): Promise<Row[]> {
+export async function find(model: string, where: CleanedWhere[] | undefined): Promise<Row[]> {
   const { ids, from } = await candidateIds(model, where);
   if (ids.length === 0) return [];
   const records = await kv.mget<Row>(ids.map((id) => recKey(model, id)));

@@ -21,6 +21,7 @@ import {
   takeSendFailure,
   type SendFailure,
 } from "@/server/mailer";
+import { cutOffAssistants } from "@/features/assistants/purge";
 import { removeAllDevices } from "@/features/notifications/devices";
 import { purgeUserData, sweepUserData } from "@/server/purge";
 import { updateUserSettings } from "@/server/settings";
@@ -212,10 +213,16 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
-    // Restablecerla cierra todas las sesiones: esos dispositivos tampoco deben seguir recibiendo avisos.
+    // Restablecerla cierra todas las sesiones: esos dispositivos tampoco deben seguir recibiendo avisos, ni los
+    // asistentes conectados seguir leyendo la cuenta (puede haberlos conectado otra persona).
     // La contraseña ya está cambiada: si esto falla se anota, pero no se le dice a la persona que no ha funcionado.
-    onPasswordReset: ({ user }) =>
-      removeAllDevices(user.id).catch((error: unknown) => console.error("[avisos] no se pudieron quitar los dispositivos:", error instanceof Error ? error.name : "error")),
+    onPasswordReset: async ({ user }) => {
+      const failed = (what: string) => (error: unknown) => console.error(what, error instanceof Error ? error.name : "error");
+      await Promise.all([
+        removeAllDevices(user.id).catch(failed("[avisos] no se pudieron quitar los dispositivos:")),
+        cutOffAssistants(user.id).catch(failed("[asistentes] no se pudieron desconectar:")),
+      ]);
+    },
     sendResetPassword: async ({ user, url }, request) => {
       await sendMail(resetPasswordMail(user.email, user.name || "", url, langFromHeaders(request?.headers)));
     },

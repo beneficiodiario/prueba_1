@@ -7,7 +7,7 @@ import { ownerDescriptionFor, routes, site } from "@/lib/site";
 
 /** Traducción de cortesía de `page.tsx`: mismas secciones, en el mismo orden y con los mismos ids. */
 
-const { aiProvider, brokerServices, chainDataSources, infrastructureProviders, marketDataSources, pushServices, storedData } = legalDataFor("en");
+const { aiProvider, assistantAccess, brokerServices, chainDataSources, infrastructureProviders, marketDataSources, pushServices, storedData } = legalDataFor("en");
 
 export const title = "Privacy policy";
 export const description = `What data ${site.name} processes, what for, on what legal basis, where it is stored, who it is shared with, how long it is kept and how to exercise your rights (GDPR and LOPDGDD).`;
@@ -451,6 +451,16 @@ export const sections: LegalSection[] = [
           link, as explained in “Public profile”.
         </P>
         <P>
+          <strong>If you connect an external assistant</strong>, such as Claude or ChatGPT, you give it access to part of your
+          data so it can answer your questions about it. It is off until you connect it, and the legal basis is your consent
+          (art. 6(1)(a) GDPR), which you give by ticking each permission:
+        </P>
+        <UL>
+          {assistantAccess.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </UL>
+        <P>
           We do not disclose your data to third parties except where legally required. The following providers are involved in
           delivering the service; they process the data on our behalf as data processors (art. 28 GDPR) under their terms of
           service and data processing terms, or act independently where indicated:
@@ -562,6 +572,7 @@ export const sections: LegalSection[] = [
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), only if you turn on AI reading.
           </li>
           <li>The services that deliver notifications mentioned in the previous section, only if you turn them on.</li>
+          <li>The company behind the external assistant you connect, only if you connect it and under the terms you have with it.</li>
           <li>
             Some of the price sources and blockchain services mentioned in the previous section, which may be outside the EEA.
             They only receive asset symbols or public wallet addresses, never your name, your email or your IP.
@@ -620,6 +631,10 @@ export const sections: LegalSection[] = [
           <li>
             <strong>Notifications</strong>: the data of each device, until you turn them off on it, sign out or its browser stops
             accepting them. We do not store the notifications sent, only which ones you have already been sent.
+          </li>
+          <li>
+            <strong>Connected assistants</strong>: until you withdraw their access, they go unused for {retention.assistantDays}{" "}
+            days, you reset your password or you delete your account.
           </li>
           <li>
             <strong>Access codes</strong>: they expire after {retention.accessCodeMinutes} minutes and can only be used once.
