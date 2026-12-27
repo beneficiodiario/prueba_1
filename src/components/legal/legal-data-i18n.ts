@@ -73,6 +73,7 @@ const en: LegalData = {
     "expenses and income, categories and budgets",
     "the money accounts you create (name, type, currency and balance) and the transfers between them",
     "the accounts you share: with whom (the name they chose when joining), who added each transaction, which accounts of other people you have joined, and unused invite links, as a hash, until they are used or expire",
+    "the bills you split: the names you enter, each person’s share, who has paid or says they have paid and, if you create a link, the name and note you add to it, its expiry date and its code, as a hash",
     "investment trades",
     "the public addresses or xpubs of your wallets, with the latest balances read",
     "your preferences",

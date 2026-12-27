@@ -244,7 +244,7 @@ export const guides: readonly Guide[] = [
       "Reparte una cena, un regalo o un viaje que has pagado tú, a partes iguales o con importes distintos, y apunta quién te ha pagado. Gratis.",
     heading: "Divide un gasto y apunta quién te ha pagado",
     intro: `Has pagado la cena y toca repartir. En ${site.name} escribes el total y los nombres, la app calcula cuánto debe cada uno y tú marcas quién te ha pagado. Los demás no necesitan cuenta ni instalar nada.`,
-    updated: UPDATED,
+    updated: "2026-12-27",
     sections: [
       {
         title: "Cómo se divide un gasto",
@@ -254,6 +254,13 @@ export const guides: readonly Guide[] = [
           "Reparte a partes iguales o pon a mano lo que toca a cada uno.",
           "Guarda: el total se apunta como gasto en tus movimientos.",
           "Marca quién te va pagando. Cada pago se apunta como ingreso y ves lo cobrado, lo que falta por cobrar y el total que te deben.",
+        ],
+      },
+      {
+        title: "Envía a cada uno su parte con un enlace",
+        paragraphs: [
+          "Si quieres, crea un enlace y mándalo al grupo. Cada persona lo abre sin registrarse, elige su nombre y ve cuánto le toca. No ve el total ni si los demás han pagado.",
+          "Cuando alguien pulsa «Ya he pagado», te avisamos para que lo confirmes. Hasta entonces no se apunta nada. El enlace caduca a los 30 días y puedes anularlo antes.",
         ],
       },
       {
@@ -280,7 +287,7 @@ export const guides: readonly Guide[] = [
     faq: [
       {
         question: "¿Mis amigos tienen que crear una cuenta?",
-        answer: "No. Solo escribes su nombre. Ellos no ven el reparto ni reciben avisos.",
+        answer: "No. Solo escribes su nombre. Si les envías el enlace, ven su parte y pueden avisarte de que ya han pagado, sin registrarse.",
       },
       {
         question: "¿Puedo dividir por porcentajes?",
@@ -288,7 +295,7 @@ export const guides: readonly Guide[] = [
       },
       {
         question: "¿Se puede pagar desde la app?",
-        answer: "No. La app solo lleva la cuenta: marcas a mano quién te ha pagado.",
+        answer: "No. La app solo lleva la cuenta: marcas tú quién te ha pagado o lo confirmas cuando te avisa.",
       },
     ],
   },

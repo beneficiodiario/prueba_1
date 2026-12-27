@@ -87,6 +87,13 @@ describe("dónde están los datos", () => {
     expect(source("src/app/legal/privacidad/content-en.tsx")).toContain("expires after 7 days");
   });
 
+  it("los gastos divididos y su enlace figuran entre lo guardado, con el plazo real", () => {
+    expect(storedData.some((d) => d.includes("gastos que divides") && d.includes("hash"))).toBe(true);
+    expect(source("src/features/splits/calc.ts")).toContain("export const SPLIT_LINK_DAYS = 30;");
+    expect(source("src/app/legal/privacidad/page.tsx")).toMatch(/caduca a los 30 días/i);
+    expect(source("src/app/legal/privacidad/content-en.tsx")).toMatch(/expires after 30 days/i);
+  });
+
   it("los correos los envía Brevo cuando hay clave", () => {
     expect(source("src/server/mailer.ts")).toContain('if (env.BREVO_API_KEY?.trim()) return "brevo";');
   });

@@ -91,6 +91,7 @@ export const storedData = [
   "gastos e ingresos, categorías y presupuestos",
   "las cuentas de dinero que crees (nombre, tipo, moneda y saldo) y los traspasos entre ellas",
   "las cuentas que compartes: con quién (el nombre que eligió al unirse), quién apuntó cada movimiento, a qué cuentas de otras personas te has unido y los enlaces de invitación sin usar, como hash, hasta que se usan o caducan",
+  "los gastos que divides: los nombres que escribes, la parte de cada persona, quién ha pagado o dice que ya ha pagado y, si creas un enlace, el nombre y la nota que pones en él, su caducidad y su código, como hash",
   "operaciones de inversión",
   "las direcciones públicas o xpub de tus wallets, con los últimos saldos leídos",
   "tus preferencias",

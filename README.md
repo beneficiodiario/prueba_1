@@ -244,6 +244,17 @@ Desde una cuenta propia, **Compartir** crea un enlace (`/unirse/<código>`) para
 
 ---
 
+## Enlace de un gasto dividido
+
+Desde **Dividir gastos**, **Enlace** crea una página pública (`/reparto/<código>`) que cualquiera abre sin registrarse para ver su parte y avisar de que ya ha pagado. Es un enlace por reparto: se manda una vez al grupo y cada persona elige su nombre.
+
+- `src/features/splits/share.ts` es la **única** puerta pública a un reparto. `openSplitLink` solo devuelve concepto, fecha, nombres, el nombre y la nota escritos para el enlace y la parte de la persona elegida. Si añades algo a esa página, pásalo por ahí y amplía el test de fugas de `share.test.ts`.
+- «Ya he pagado» no marca nada: deja un aviso (`claim`) que confirma o rechaza quien creó el reparto. El ingreso se apunta al confirmar, bajo su cerrojo y una sola vez.
+- El código solo se guarda como hash, caduca a los 30 días y deja de valer al anularlo, al crear otro y al borrar el reparto o la cuenta. Un enlace caducado, anulado o inventado responde lo mismo.
+- La página es `noindex`, no envía `Referer`, tiene límite por IP y por enlace (`src/server/public-limit.ts`) y su vista previa en mensajería es siempre la misma, sin nombres ni importes.
+
+---
+
 ## Arquitectura
 
 - **Redis, sin SQL.** Todo vive en Upstash Redis. Cada usuario tiene sus propias claves (`u:<userId>:tx`, `:cat`, `:bud`, `:rcp`, `:ast`, `:ops`, `:wal`, `:wbal`, `:settings`, y las fotos en `:img:<fichero>` con su índice `:imgs`): hashes `id → fila`, de modo que una consulta nunca puede tocar datos de otra persona (salvo en una cuenta compartida, a través de `src/features/accounts/sharing.ts`). Hay claves globales para cuentas y sesiones (`ba:*`), caché de precios (`pc:*`), límites de uso (`rl:*`), cerrojos (`lock:*`), el contador de espacio de fotos (`stats:img:bytes`), los clics en los links de interés por enlace y día, sin quién pulsa (`links:clicks`) y el buzón del modo demo (`outbox:*`). Todas llevan delante `KV_PREFIX`.
@@ -322,7 +333,7 @@ npm run cap:ios       # solo en un Mac
 
 ## Seguridad y privacidad
 
-- Cada consulta filtra por el usuario de la sesión; nunca por ids que lleguen del navegador. Única excepción, las cuentas compartidas (ver [Cuentas compartidas](#cuentas-compartidas)).
+- Cada consulta filtra por el usuario de la sesión; nunca por ids que lleguen del navegador. Únicas excepciones, las [cuentas compartidas](#cuentas-compartidas) y el [enlace de un gasto dividido](#enlace-de-un-gasto-dividido).
 - Sesiones en cookies `HttpOnly` y `Secure` (en https); códigos de acceso guardados con hash, caducan a los 10 minutos y mueren a los 5 fallos; límite de uso por IP en Redis, común a todas las funciones.
 - Topes contra el abuso: 5 correos cada 15 minutos y 12 al día por dirección y conexión, 30 al día por conexión y 280 al día en total; 120 tickets con foto y 20 MB por persona, 150 MB de fotos en total; una sola cuenta por correo aunque dos altas lleguen a la vez.
 - El modo demo («Ver mi código») solo existe en local: nunca en Vercel, ni con correo real, ni en un servidor con dirección pública o con la base de datos en la nube en modo producción.

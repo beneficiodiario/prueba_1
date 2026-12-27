@@ -6,6 +6,7 @@ Velora envía avisos push y vienen **activados de serie**: al entrar, cada dispo
 | --- | --- |
 | Cargos recurrentes | El día antes del cobro |
 | Cuentas compartidas | Al momento: alguien se une o apunta un movimiento |
+| Gastos divididos | Al momento: alguien pulsa «Ya he pagado» en el enlace de un reparto. Queda pendiente hasta que lo confirmas |
 | Presupuestos | En la revisión diaria: al llegar al 85 % y al pasarse, una vez al mes cada uno |
 | Resumen del mes | El día 1 (hasta el 3 si algún día falló), solo si hubo movimientos |
 | Cerrar el día de ayer | **Apagado** mientras `DAILY_ENABLED` (`src/lib/site.ts`) sea `false`. En la revisión diaria, a quien usa las metas diarias y aún no ha entrado ese día; tras tres seguidos sin entrar, silencio hasta que vuelva |
