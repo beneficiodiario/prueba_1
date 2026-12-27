@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, Sheet, toast } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, rescaleCents } from "@/lib/money";
 import { createTransferAction } from "../actions";
 import type { AccountOption } from "../calc";
 import { AccountSelect } from "./account-select";
@@ -32,6 +32,16 @@ export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheet
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, startTransition] = useTransition();
   const exchange = from !== null && to !== null && from.currency !== to.currency;
+
+  function chooseFrom(next: AccountOption | null) {
+    setFrom(next);
+    setAmountCents((cents) => rescaleCents(cents, from?.currency, next?.currency));
+  }
+
+  function chooseTo(next: AccountOption | null) {
+    setTo(next);
+    setReceivedCents((cents) => rescaleCents(cents, to?.currency, next?.currency));
+  }
 
   function submit() {
     const local: Record<string, string> = {};
@@ -87,10 +97,10 @@ export function TransferSheet({ open, onClose, accounts, fromId }: TransferSheet
       >
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label={t("Desde", "From")} error={errors.fromAccountId}>
-            <AccountSelect accounts={accounts} value={from?.id ?? null} onChange={setFrom} emptyLabel={t("Elige una cuenta", "Choose an account")} />
+            <AccountSelect accounts={accounts} value={from?.id ?? null} onChange={chooseFrom} emptyLabel={t("Elige una cuenta", "Choose an account")} />
           </Field>
           <Field label={t("Hacia", "To")} error={errors.toAccountId}>
-            <AccountSelect accounts={accounts} value={to?.id ?? null} onChange={setTo} emptyLabel={t("Elige una cuenta", "Choose an account")} />
+            <AccountSelect accounts={accounts} value={to?.id ?? null} onChange={chooseTo} emptyLabel={t("Elige una cuenta", "Choose an account")} />
           </Field>
         </div>
         <Field label={exchange ? t(`Sale en ${from.currency}`, `Amount sent in ${from.currency}`) : t("Importe", "Amount")} error={errors.amountCents}>

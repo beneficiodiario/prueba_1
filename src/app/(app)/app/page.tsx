@@ -21,9 +21,11 @@ import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
 import { ShareTile } from "@/features/links/components/share-tile";
 import { getSlotView } from "@/features/links/server";
-import { nextCharge, summarize as summarizeRecurring } from "@/features/recurring/calc";
-import { listRecurring } from "@/features/recurring/service";
+import { nextCharge } from "@/features/recurring/calc";
+import { listRecurring, recurringTotals as sumRecurring } from "@/features/recurring/service";
 import { FirstSteps } from "@/features/onboarding/components/first-steps";
+import { AskName } from "@/features/profile/components/ask-name";
+import { CurrencyPicker } from "@/features/settings/currency-picker";
 import { guideStatus, type GuideSteps } from "@/features/onboarding/guide";
 import { summarizeSplits } from "@/features/splits/calc";
 import { listSplits } from "@/features/splits/service";
@@ -31,6 +33,7 @@ import { tables } from "@/lib/db";
 import { getPortfolioSummary } from "@/features/investments/service";
 import type { PortfolioSummary } from "@/features/investments/types";
 import { TransactionRow } from "@/features/transactions/components";
+import { createFxConverter } from "@/features/transactions/queries";
 import { BUDGETS_PATH } from "@/features/transactions/paths";
 import { toTransactionDTO } from "@/features/transactions/types";
 import { STALE_AFTER_MS, getWalletsSummary, syncStaleWallets } from "@/features/wallets/service";
@@ -212,13 +215,13 @@ export default async function DashboardPage() {
   const topPositions = [...portfolio.positions].sort((a, b) => b.valueCents - a.valueCents).slice(0, 4);
   const budgetsAtRisk = [...budgets].sort((a, b) => b.ratio - a.ratio).slice(0, 3);
 
-  // Herramientas: resumen de una línea cada una (sin llamadas a terceros: la colección solo cuenta cartas).
-  const recurringTotals = summarizeRecurring(recurring, today);
+  // Herramientas: resumen de una línea cada una (la colección solo cuenta cartas; los cambios de moneda se piden solo si hay más de una).
+  const fx = createFxConverter(currency);
+  const [recurringTotals, splitTotals] = await Promise.all([sumRecurring(recurring, today, fx), summarizeSplits(splits, fx.convert)]);
   const nextRecurring = recurring
     .map((r) => ({ r, date: nextCharge(r, today) }))
     .filter((x): x is { r: (typeof recurring)[number]; date: string } => x.date !== null)
     .sort((a, b) => a.date.localeCompare(b.date))[0];
-  const splitTotals = summarizeSplits(splits);
   const tools: ToolTile[] = [
     {
       href: routes.accounts,
@@ -347,11 +350,16 @@ export default async function DashboardPage() {
   const homeView = (
     <div className="flex flex-col gap-6 lg:gap-8">
       <header className="flex flex-col gap-0.5">
-        <h1 className="text-[28px] font-extrabold leading-tight sm:text-4xl">
-          {firstName ? `${t("Hola", "Hi")}, ${firstName}` : t("Hola", "Hi")}
-        </h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="min-w-0 text-[28px] font-extrabold leading-tight break-words sm:text-4xl">
+            {firstName ? `${t("Hola", "Hi")}, ${firstName}` : t("Hola", "Hi")}
+          </h1>
+          <CurrencyPicker baseCurrency={currency} />
+        </div>
         <p className="text-fg-muted first-letter:uppercase">{formatDate(today, "long", locale)}</p>
       </header>
+
+      {firstName ? null : <AskName />}
 
       {guide === "start" || guide === "progress" ? <FirstSteps view={guide} steps={steps} /> : null}
 

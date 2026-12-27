@@ -4,7 +4,7 @@ import { yahooHistorical, yahooQuote } from "./yahoo";
 
 /**
  * Tipos de cambio: Frankfurter (referencia del BCE; fines de semana y festivos
- * devuelven el último día hábil) con Yahoo (`EURUSD=X`) como respaldo, que además
+ * devuelven el último día hábil) con Yahoo (`USDEUR=X`) como respaldo, que además
  * cubre monedas que el BCE no publica (ARS, COP, CLP, PEN…).
  */
 
@@ -23,14 +23,20 @@ export async function frankfurterRate(from: string, to: string, date?: string): 
   return parseFrankfurter(json, to)?.rate ?? null;
 }
 
+/** Cuántas unidades de `currency` vale un dólar. */
+async function yahooPerDollar(currency: string, date?: string): Promise<number | null> {
+  if (currency === "USD") return 1;
+  const symbol = `USD${currency}=X`;
+  return date ? ((await yahooHistorical(symbol, date))?.price ?? null) : (await yahooQuote(symbol)).price;
+}
+
+/**
+ * Siempre pasando por el dólar: Yahoo no tiene el par directo entre dos monedas poco negociadas
+ * (`ARSCOP=X`) y el de una moneda muy baja viene redondeado casi a cero (`VNDEUR=X` da 0,0).
+ */
 export async function yahooFxRate(from: string, to: string, date?: string): Promise<number | null> {
-  const symbol = `${from}${to}=X`;
-  if (date) {
-    const h = await yahooHistorical(symbol, date);
-    return h?.price ?? null;
-  }
-  const q = await yahooQuote(symbol);
-  return q.price;
+  const [fromPerDollar, toPerDollar] = await Promise.all([yahooPerDollar(from, date), yahooPerDollar(to, date)]);
+  return fromPerDollar && toPerDollar ? toPerDollar / fromPerDollar : null;
 }
 
 /** Frankfurter primero; si falla o no conoce la moneda, Yahoo. Lanza si ninguno responde. */

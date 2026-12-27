@@ -381,6 +381,13 @@ describe("getHistoricalPrice", () => {
 });
 
 describe("getFxRate", () => {
+  /** Yahoo con solo los pares del dólar: `USDxxx=X`. */
+  const perDollar = (rates: Record<string, number>) => (u: URL) => {
+    const currency = /\/chart\/USD([A-Z]{3})(?:%3D|=)X/.exec(u.pathname)?.[1];
+    const price = currency ? rates[currency] : undefined;
+    return currency && price ? { body: yahooChartBody({ symbol: `USD${currency}=X`, currency, price, points: [["2026-12-01", price]] }) } : null;
+  };
+
   it("misma moneda = 1 sin red; fin de semana usa el día hábil anterior (Frankfurter)", async () => {
     const fn = mockFetch((u) =>
       u.hostname === "api.frankfurter.dev" && u.pathname === "/v1/2024-03-09"
@@ -396,12 +403,19 @@ describe("getFxRate", () => {
   it("si Frankfurter no publica la moneda, usa Yahoo", async () => {
     mockFetch(
       (u) => (u.hostname === "api.frankfurter.dev" ? { status: 404, body: { message: "not found" } } : null),
-      (u) =>
-        u.pathname.includes("/chart/EURARS%3DX") || u.pathname.includes("/chart/EURARS=X")
-          ? { body: yahooChartBody({ symbol: "EURARS=X", currency: "ARS", price: 1754.9, points: [["2026-12-01", 1754.9]] }) }
-          : null,
+      perDollar({ ARS: 1500, EUR: 0.8 }),
     );
-    expect(await getFxRate("EUR", "ARS")).toBe(1754.9);
+    expect(await getFxRate("EUR", "ARS")).toBeCloseTo(1875, 9);
+  });
+
+  it("entre dos monedas poco negociadas, o con una muy baja, pasa por el dólar", async () => {
+    mockFetch(
+      (u) => (u.hostname === "api.frankfurter.dev" ? { status: 404, body: { message: "not found" } } : null),
+      perDollar({ ARS: 1500, COP: 3900, VND: 26000, EUR: 0.8 }),
+    );
+    expect(await getFxRate("ARS", "COP")).toBeCloseTo(2.6, 9);
+    expect(await getFxRate("VND", "EUR")).toBeCloseTo(0.8 / 26000, 12);
+    expect(await getFxRate("COP", "USD")).toBeCloseTo(1 / 3900, 12);
   });
 
   it("caché 1 h para el último cambio y valor caducado si todo falla", async () => {

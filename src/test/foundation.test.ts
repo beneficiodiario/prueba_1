@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { isDemoOutboxEnabled, mailTransport, readDemoOutbox } from "@/server/mailer";
 import { assertRateLimit, rateLimit } from "@/server/rate-limit";
 import { countUserFiles, deleteFile, readStoredFile, saveFile, storageKey } from "@/server/storage";
-import { formatMoney, formatPercent, parseAmountToCents } from "@/lib/money";
+import { MAIN_CURRENCIES, SUPPORTED_CURRENCIES, formatMoney, formatPercent, parseAmountToCents, rescaleCents } from "@/lib/money";
 import { addMonths, endOfMonth, isISODate, periodRange } from "@/lib/dates";
 import { purgeUserData } from "@/server/purge";
 import { getUserSettings, updateUserSettings } from "@/server/settings";
@@ -21,6 +21,24 @@ beforeAll(async () => {
 });
 
 describe("dinero", () => {
+  it("las monedas no se repiten, tienen nombre en los dos idiomas y ninguna usa más decimales de los que se guardan", () => {
+    const codes = SUPPORTED_CURRENCIES.map((c): string => c.code);
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(MAIN_CURRENCIES.every((code) => codes.includes(code))).toBe(true);
+    for (const { code, name, nameEn } of SUPPORTED_CURRENCIES) {
+      expect(name && nameEn, code).toBeTruthy();
+      const { maximumFractionDigits = 0 } = new Intl.NumberFormat("es-ES", { style: "currency", currency: code }).resolvedOptions();
+      expect(maximumFractionDigits, code).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("cambiar la moneda de un importe conserva el número escrito", () => {
+    expect(rescaleCents(1250, "EUR", "JPY")).toBe(13);
+    expect(rescaleCents(1250, "JPY", "EUR")).toBe(125000);
+    expect(rescaleCents(1250, "EUR", "USD")).toBe(1250);
+    expect(rescaleCents(null, "EUR", "JPY")).toBeNull();
+  });
+
   it("interpreta importes en formato español e inglés", () => {
     expect(parseAmountToCents("12,50")).toBe(1250);
     expect(parseAmountToCents("1.234,56")).toBe(123456);

@@ -3,12 +3,13 @@
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { CurrencyOptions } from "@/components/currency-options";
+import { rescaleCents } from "@/lib/money";
 import { useI18n } from "@/components/i18n/provider";
 import { CHART_COLORS } from "@/components/charts";
 import { AmountInput, Button, ConfirmDialog, Field, Input, SegmentedControl, Select, Sheet, Switch, toast } from "@/components/ui";
 import { ColorSwatches } from "@/features/transactions/components/color-swatches";
 import type { MoneyAccount, MoneyAccountKind } from "@/lib/db/schema";
-import { SUPPORTED_CURRENCIES, currencyName } from "@/lib/money";
 import { deleteAccountAction, saveAccountAction } from "../actions";
 import { ACCOUNT_KINDS, accountKind, type AccountBalance } from "../calc";
 
@@ -145,12 +146,15 @@ export function AccountSheet({ open, onClose, account, baseCurrency, count, shar
               </Select>
             </Field>
             <Field label={t("Moneda", "Currency")} error={errors.currency} hint={account ? t("No se puede cambiar.", "This can't be changed.") : undefined}>
-              <Select value={currency} disabled={Boolean(account)} onChange={(e) => setCurrency(e.target.value)}>
-                {SUPPORTED_CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code} · {currencyName(c.code, lang)}
-                  </option>
-                ))}
+              <Select
+                value={currency}
+                disabled={Boolean(account)}
+                onChange={(e) => {
+                  setCurrency(e.target.value);
+                  setAbsCents((cents) => rescaleCents(cents, currency, e.target.value));
+                }}
+              >
+                <CurrencyOptions current={currency} />
               </Select>
             </Field>
           </div>

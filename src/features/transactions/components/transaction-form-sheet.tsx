@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ReceiptText, Trash2 } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
+import { CurrencyOptions } from "@/components/currency-options";
 import { useI18n } from "@/components/i18n/provider";
 import {
   AmountInput,
@@ -28,7 +29,7 @@ import { PAYMENT_METHODS, categoryName, findCategory, paymentMethodName, type Ca
 import { cn } from "@/lib/cn";
 import { addDays, currentTimeOn, todayISO } from "@/lib/dates";
 import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
-import { SUPPORTED_CURRENCIES, currencyName, formatMoney } from "@/lib/money";
+import { formatMoney, rescaleCents } from "@/lib/money";
 import { createTransactionAction, deleteTransactionAction, restoreTransactionAction, updateTransactionAction } from "../actions";
 import type { TransactionDTO } from "../types";
 import { CategoryPicker } from "./category-picker";
@@ -125,6 +126,13 @@ function TransactionFormSheetInner({
     Boolean(transaction && (transaction.note || transaction.taxCents != null || transaction.currency !== baseCurrency)),
   );
   const [errors, setErrors] = useState<Errors>({});
+
+  function changeCurrency(next: string) {
+    setCurrency(next);
+    setAmountCents((cents) => rescaleCents(cents, currency, next));
+    setTaxCents((cents) => rescaleCents(cents, currency, next));
+  }
+
   const [pending, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -150,12 +158,6 @@ function TransactionFormSheetInner({
     if (categoryId && !categories.some((c) => c.id === categoryId && c.kind === next)) setCategoryId(null);
     clearError("categoryId");
   };
-
-  const currencies = useMemo(() => {
-    const list: { code: string; name: string }[] = SUPPORTED_CURRENCIES.map((c) => ({ code: c.code, name: currencyName(c.code, lang) }));
-    if (!list.some((c) => c.code === currency)) list.unshift({ code: currency, name: currency });
-    return list;
-  }, [currency, lang]);
 
   const submitLabel = editing ? t("Guardar cambios", "Save changes") : isExpense ? t("Guardar gasto", "Save expense") : t("Guardar ingreso", "Save income");
 
@@ -330,7 +332,7 @@ function TransactionFormSheetInner({
                 onChange={(account) => {
                   setAccountId(account?.id ?? null);
                   // El importe se apunta en la moneda de la cuenta: se ve en la cifra de arriba.
-                  if (account) setCurrency(account.currency);
+                  if (account) changeCurrency(account.currency);
                   clearError("accountId");
                 }}
               />
@@ -459,12 +461,8 @@ function TransactionFormSheetInner({
                 >
                   <div className="flex flex-col gap-4 px-4 pb-4 pt-1">
                     <Field label={t("Moneda", "Currency")} error={errors.currency} hint={accountId || sharedAccountId ? t("Es la de la cuenta.", "Set by the account.") : undefined}>
-                      <Select value={currency} disabled={accountId !== null || sharedAccountId !== undefined} onChange={(e) => setCurrency(e.target.value)} className="bg-surface">
-                        {currencies.map((c) => (
-                          <option key={c.code} value={c.code}>
-                            {c.code} · {c.name}
-                          </option>
-                        ))}
+                      <Select value={currency} disabled={accountId !== null || sharedAccountId !== undefined} onChange={(e) => changeCurrency(e.target.value)} className="bg-surface">
+                        <CurrencyOptions current={currency} />
                       </Select>
                     </Field>
                     <Field label={t("Nota", "Note")} error={errors.note}>

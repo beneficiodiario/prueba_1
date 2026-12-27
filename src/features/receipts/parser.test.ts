@@ -374,7 +374,7 @@ SNACKS         $3.49
 TOTAL          $5.48
 VISA
 `);
-    expect(r.currency).toBe("USD");
+    expect(r.currency).toBe("$"); // Qué dólar o peso es lo decide `settleCurrency`.
     expect(r.totalCents).toBe(548);
     expect(r.date).toBe("2026-11-20");
   });

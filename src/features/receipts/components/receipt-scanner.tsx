@@ -12,6 +12,7 @@ import { FALLBACK_CATEGORY } from "@/lib/categories";
 import { todayISO } from "@/lib/dates";
 import { setAiOcrConsent } from "../actions";
 import { ReceiptImageError } from "../browser-image";
+import { applyReview, mergeReview, settleCurrency, type SettledReceipt } from "../currency";
 import { scanReceiptFile, terminateOcr, warmUpOcr, type ScanStage } from "../ocr-engine";
 import type { SaveReceiptFields } from "../schemas";
 import type { CategoryOption, ReviewCertainty, ReviewValues, ScanData } from "../types";
@@ -24,6 +25,7 @@ import { SuccessView } from "./success-view";
 interface ReceiptScannerProps {
   categories: CategoryOption[];
   accounts: AccountOption[];
+  baseCurrency: string;
   aiAvailable: boolean;
   aiConsent: boolean;
 }
@@ -36,9 +38,9 @@ type Phase =
 
 const EMPTY_CERTAINTY: ReviewCertainty = { total: "none", date: "none", merchant: "none", category: "none" };
 
-function valuesFrom(parsed: ParsedReceipt, categories: CategoryOption[], accounts: AccountOption[]): ReviewValues {
+function valuesFrom(parsed: SettledReceipt, categories: CategoryOption[], accounts: AccountOption[]): ReviewValues {
   const main = defaultAccount(accounts);
-  const currency = parsed.currency ?? main?.currency ?? "EUR";
+  const { currency } = parsed;
   const categoryId =
     parsed.categoryId && categories.some((c) => c.id === parsed.categoryId) ? parsed.categoryId : FALLBACK_CATEGORY.expense;
   return {
@@ -63,7 +65,7 @@ function aiCertainty(parsed: ParsedReceipt): ReviewCertainty {
   return { total: c(parsed.totalCents), date: c(parsed.date), merchant: c(parsed.merchant), category: c(parsed.categoryId) };
 }
 
-export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: initialConsent }: ReceiptScannerProps) {
+export function ReceiptScanner({ categories, accounts, baseCurrency, aiAvailable, aiConsent: initialConsent }: ReceiptScannerProps) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const reduced = useReducedMotion();
@@ -111,22 +113,25 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         const res = await fetch("/api/receipts/extract", { method: "POST", body: form });
         const body = (await res.json().catch(() => null)) as { parsed?: ParsedReceipt | null } | null;
         if (scanIdRef.current !== scanId) return;
-        const parsed = res.ok ? body?.parsed : null;
-        if (!parsed || parsed.totalCents === null) {
+        const read = res.ok ? body?.parsed : null;
+        if (!read || read.totalCents === null) {
           if (!silent) toast.info(t("La IA no ha podido leer mejor este ticket. Mantenemos la lectura del dispositivo.", "AI couldn’t read this receipt any better. We’ve kept your device’s reading."));
           return;
         }
+        const parsed = settleCurrency(read, data.parsed.currency);
+        // Los importes que leyó el dispositivo solo valen si las dos lecturas coinciden en la moneda.
+        const sameCurrency = parsed.currency === data.parsed.currency;
         // Se combinan: lo que la IA no encuentre se queda como lo leyó el dispositivo.
-        const merged: ParsedReceipt = {
+        const merged: SettledReceipt = {
           merchant: parsed.merchant ?? data.parsed.merchant,
           date: parsed.date ?? data.parsed.date,
           time: parsed.time ?? data.parsed.time,
           totalCents: parsed.totalCents,
-          taxCents: parsed.taxCents ?? data.parsed.taxCents,
-          currency: parsed.currency ?? data.parsed.currency,
+          taxCents: parsed.taxCents ?? (sameCurrency ? data.parsed.taxCents : null),
+          currency: parsed.currency,
           categoryId: parsed.categoryId ?? data.parsed.categoryId,
           paymentMethod: parsed.paymentMethod ?? data.parsed.paymentMethod,
-          items: parsed.items.length > 0 ? parsed.items : data.parsed.items,
+          items: parsed.items.length > 0 || !sameCurrency ? parsed.items : data.parsed.items,
           confidence: Math.max(parsed.confidence, data.parsed.confidence),
         };
         const certainty = aiCertainty(parsed);
@@ -145,10 +150,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         // Lo que la persona ya haya corregido a mano se respeta; el resto se rellena con la IA.
         setValues((prev) => {
           const fromAi = valuesFrom(merged, categories, accounts);
-          if (!prev) return fromAi;
-          const next = { ...fromAi, note: prev.note };
-          for (const key of touchedRef.current) Object.assign(next, { [key]: prev[key] });
-          return next;
+          return prev ? mergeReview(prev, fromAi, touchedRef.current) : fromAi;
         });
         if (!silent) toast.success(t("Lectura mejorada con IA", "Reading improved with AI"));
       } catch {
@@ -181,7 +183,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         if (scanIdRef.current !== scanId) return;
         const previewUrl = URL.createObjectURL(result.storeBlob);
         setPreview(previewUrl);
-        const parsed = result.analysis.parsed;
+        const parsed = settleCurrency(result.analysis.parsed, defaultAccount(accounts)?.currency ?? baseCurrency);
         const nothing = parsed.totalCents === null && parsed.date === null && parsed.merchant === null;
         const data: ScanData = {
           engine: nothing ? "manual" : "tesseract",
@@ -211,7 +213,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
         setPhase({ kind: "capture", error: message });
       }
     },
-    [accounts, aiAvailable, categories, consent, lang, runAi, scrollTop, setPreview, t],
+    [accounts, aiAvailable, baseCurrency, categories, consent, lang, runAi, scrollTop, setPreview, t],
   );
 
   const retake = () => {
@@ -349,7 +351,7 @@ export function ReceiptScanner({ categories, accounts, aiAvailable, aiConsent: i
               values={values}
               onChange={(patch) => {
                 for (const key of Object.keys(patch) as (keyof ReviewValues)[]) touchedRef.current.add(key);
-                setValues((prev) => (prev ? { ...prev, ...patch } : prev));
+                setValues((prev) => (prev ? applyReview(prev, patch) : prev));
                 const keys = Object.keys(patch);
                 if (keys.some((k) => errors[k])) setErrors((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => !keys.includes(k))));
               }}

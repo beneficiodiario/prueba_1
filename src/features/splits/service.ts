@@ -21,7 +21,7 @@ const LOCK_TTL_MS = 30_000;
 const inputSchema = z
   .object({
     title: z.string().trim().min(1, { error: () => tr("Ponle un nombre (Cena, Viaje a Lisboa…).", "Give it a name (Dinner, Trip to Lisbon…).") }).max(80),
-    totalCents: z.number().int().positive({ error: () => tr("Introduce el total.", "Enter the total.") }).max(10_000_000_00),
+    totalCents: z.number().int().positive({ error: () => tr("Introduce el total.", "Enter the total.") }).max(1_000_000_000_00),
     currency: z.string().length(3).default("EUR"),
     date: z.string().refine(isISODate, { error: () => tr("Fecha no válida.", "That date isn't valid.") }),
     mode: z.enum(["equal", "custom"]),

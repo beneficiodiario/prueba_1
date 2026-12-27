@@ -38,23 +38,23 @@ import {
   remainingPayments,
   remainingTotal,
   splitPayment,
-  summarize,
+  type summarize,
 } from "../calc";
 
 export interface RecurringViewProps {
   rows: RecurringExpense[];
+  /** Ya convertidos a `currency`. */
+  totals: ReturnType<typeof summarize> & { approximate: boolean };
   categories: Category[];
-  /** Solo las que están en `currency`: los totales de esta pantalla suman sin convertir. */
   accounts: AccountOption[];
   currency: string;
   today: ISODate;
 }
 
-export function RecurringView({ rows, categories, accounts, currency, today }: RecurringViewProps) {
+export function RecurringView({ rows, totals, categories, accounts, currency, today }: RecurringViewProps) {
   const { t, locale } = useI18n();
   const [editing, setEditing] = useState<{ open: boolean; row: RecurringExpense | null; key: number }>({ open: false, row: null, key: 0 });
   const open = (row: RecurringExpense | null) => setEditing((e) => ({ open: true, row, key: e.key + 1 }));
-  const totals = summarize(rows, today);
   const active = rows.filter((r) => !isFinished(r, today));
   const finished = rows.filter((r) => isFinished(r, today));
 
@@ -96,6 +96,11 @@ export function RecurringView({ rows, categories, accounts, currency, today }: R
             />
             <Stat label={t("Deuda pendiente", "Outstanding debt")} value={totals.debtCents > 0 ? formatMoney(totals.debtCents, currency, { locale }) : "—"} />
           </dl>
+          {totals.approximate && (
+            <p className="px-1 text-sm text-fg-muted">
+              {t("Hay gastos en otra moneda sin tipo de cambio disponible: el total es aproximado.", "Some payments are in a currency with no exchange rate available, so the total is approximate.")}
+            </p>
+          )}
 
           <ul className="flex flex-col gap-3" aria-label={t("Gastos recurrentes activos", "Active recurring payments")}>
             {active.map((row) => (
@@ -126,7 +131,7 @@ export function RecurringView({ rows, categories, accounts, currency, today }: R
         row={editing.row}
         categories={categories.filter((c) => c.kind === "expense")}
         accounts={accounts}
-        currency={currency}
+        baseCurrency={currency}
         today={today}
         onClose={() => setEditing((e) => ({ ...e, open: false }))}
       />
@@ -234,8 +239,8 @@ function RecurringSheet({
   open,
   row,
   categories,
-  accounts,
-  currency,
+  accounts: allAccounts,
+  baseCurrency,
   today,
   onClose,
 }: {
@@ -243,13 +248,16 @@ function RecurringSheet({
   row: RecurringExpense | null;
   categories: Category[];
   accounts: AccountOption[];
-  currency: string;
+  baseCurrency: string;
   today: ISODate;
   onClose: () => void;
 }) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const formId = useId();
+  // Cada gasto conserva su moneda aunque luego se cambie la principal.
+  const currency = row?.currency ?? baseCurrency;
+  const accounts = allAccounts.filter((a) => a.currency === currency);
   const [kind, setKind] = useState<RecurringKind>(row?.kind ?? "mortgage");
   const [name, setName] = useState(row?.name ?? "");
   const [monthlyCents, setMonthlyCents] = useState<number | null>(row?.monthlyCents ?? null);

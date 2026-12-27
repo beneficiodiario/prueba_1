@@ -2,12 +2,13 @@
 
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Info, TrendingDown, TrendingUp } from "lucide-react";
+import { CurrencyOptions } from "@/components/currency-options";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Field, Input, Select, Skeleton, Switch, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatDate, todayISO } from "@/lib/dates";
 import type { Lang } from "@/lib/i18n";
-import { SUPPORTED_CURRENCIES, currencyName, formatMoney, formatPercent, formatPrice, formatUnits } from "@/lib/money";
+import { formatMoney, formatPercent, formatPrice, formatUnits, rescaleCents } from "@/lib/money";
 import type { ActionResult } from "@/lib/result";
 import type { AssetKind, OpSide } from "@/lib/db/schema/investments";
 import { addOperationAction, updateOperationAction } from "../actions";
@@ -174,12 +175,15 @@ export function OperationForm({
 
       <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <Field label={t("Moneda", "Currency")}>
-          <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {SUPPORTED_CURRENCIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.code} · {currencyName(c.code, lang)}
-              </option>
-            ))}
+          <Select
+            value={currency}
+            onChange={(e) => {
+              setCurrency(e.target.value);
+              setAmountCents((cents) => rescaleCents(cents, currency, e.target.value));
+              setFeeCents((cents) => rescaleCents(cents, currency, e.target.value));
+            }}
+          >
+            <CurrencyOptions current={currency} />
           </Select>
         </Field>
         <Field label={t("Fecha", "Date")} error={errors.date}>

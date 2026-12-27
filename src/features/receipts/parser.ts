@@ -1,5 +1,6 @@
 import type { ParsedReceipt } from "@/lib/db/schema/receipts";
 import { isClockTime, isISODate, todayISO } from "@/lib/dates";
+import { SUPPORTED_CURRENCIES } from "@/lib/money";
 
 /**
  * Analizador de tickets españoles a partir del texto del OCR.
@@ -145,11 +146,16 @@ function stripNonAmounts(line: string): string {
 const AMOUNT_RE = /(?<![\d.,])(-\s?)?(\d{1,3}(?:[.,]\d{3})+|\d+)\s?[.,]\s?(\d{2})(?![\d])/g;
 const INT_EUR_RE = /(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d{1,5})\s?(?:€|EUR\b|EUROS\b)/g;
 
+/** Monedas sin decimales, con el símbolo delante: "¥1,250", "₩ 12.500", "¥980". */
+const WHOLE_AMOUNT_RE = /[¥￥₩₫]\s?(\d{1,3}(?:[.,]\d{3})+|\d{1,9})(?!\d|[.,]\d)/g;
+
 interface Amount {
   cents: number;
   index: number;
   /** false si el importe no tenía decimales ("15 €"): más propenso a lecturas erróneas. */
   decimal: boolean;
+  /** Importe de una moneda sin decimales: cifras mucho más altas que en euros son normales. */
+  whole?: boolean;
 }
 
 /** Importes de una línea (ya corregida y en mayúsculas), de izquierda a derecha. */
@@ -161,6 +167,11 @@ function amountsIn(line: string): Amount[] {
     const cents = Number(intPart) * 100 + Number(m[3]);
     if (!Number.isFinite(cents)) continue;
     out.push({ cents: m[1] ? -cents : cents, index: m.index ?? 0, decimal: true });
+  }
+  if (out.length === 0) {
+    for (const m of clean.matchAll(WHOLE_AMOUNT_RE)) {
+      out.push({ cents: Number(m[1].replace(/[.,]/g, "")) * 100, index: m.index ?? 0, decimal: true, whole: true });
+    }
   }
   if (out.length === 0) {
     for (const m of clean.matchAll(INT_EUR_RE)) {
@@ -680,6 +691,7 @@ interface TotalCandidate {
 }
 
 const MAX_PLAUSIBLE_CENTS = 50_000_00;
+const isPlausible = (a: Amount) => Math.abs(a.cents) <= (a.whole ? MAX_PLAUSIBLE_CENTS * 100 : MAX_PLAUSIBLE_CENTS);
 
 /** Línea compuesta casi solo por un importe (para etiquetas con el importe en la línea siguiente). */
 function isAmountOnlyLine(line: string): boolean {
@@ -775,7 +787,7 @@ function findTotal(lines: string[], tax: TaxInfo, table: VatTable | null): { cen
         if (amountsIn(lines[k]).length > 0) break;
       }
     }
-    if (found === null || found.cents <= 0 || found.cents > MAX_PLAUSIBLE_CENTS) return;
+    if (found === null || found.cents <= 0 || !isPlausible(found)) return;
     // Sin decimales ("15 €") nunca alcanza certeza alta: es fácil que el OCR haya perdido "5,".
     const penalty = (found.decimal ? 0 : 3) + (noisy ? 2 : 0);
     // Con cuadro de IVA, lo que se paga es mayor que la base: una cifra igual o menor no es el total.
@@ -827,7 +839,7 @@ function findTotal(lines: string[], tax: TaxInfo, table: VatTable | null): { cen
     // Una línea de IVA ("IVA 21% 2,10") nunca es el total.
     if (IVA_RE.test(line) && !IVA_INCL_RE.test(line)) continue;
     for (const a of amountsIn(line)) {
-      if (a.cents > 0 && a.cents <= MAX_PLAUSIBLE_CENTS && (!fallback || a.cents > fallback.cents)) fallback = { cents: a.cents, line: i };
+      if (a.cents > 0 && isPlausible(a) && (!fallback || a.cents > fallback.cents)) fallback = { cents: a.cents, line: i };
     }
   }
   return fallback ? { cents: fallback.cents, certainty: "low", line: fallback.line } : { cents: null, certainty: "none", line: -1 };
@@ -850,15 +862,29 @@ function findPaymentMethod(lines: string[]): "card" | "cash" | null {
   return card >= cash ? "card" : "cash";
 }
 
-function findCurrency(text: string): string {
+/** Símbolos de dólar que sí dicen de qué moneda son ("R$", "NT$"). "C$" no: es de Nicaragua y también de Canadá. */
+const PREFIXED_DOLLARS = SUPPORTED_CURRENCIES.filter((c) => /^[A-Z]{1,2}\$$/.test(c.symbol) && c.symbol !== "C$").map((c) => ({
+  code: c.code,
+  re: new RegExp(`(?<![A-Z])${c.symbol.replace("$", "\\$")}`),
+}));
+
+/** Moneda que dice el ticket: su código, o el símbolo si lo comparten varias ("$", "¥"). null si no la dice. */
+function findCurrency(text: string): string | null {
   const u = upper(text);
-  const eur = (u.match(/€|\bEUR\b|\bEUROS?\b/g) ?? []).length;
-  const usd = (u.match(/\$|\bUSD\b/g) ?? []).length;
-  const gbp = (u.match(/£|\bGBP\b/g) ?? []).length;
-  if (eur > 0 && eur >= usd && eur >= gbp) return "EUR";
-  if (usd > gbp && usd > 0) return "USD";
-  if (gbp > 0) return "GBP";
-  return "EUR";
+  const count = (re: RegExp) => (u.match(re) ?? []).length;
+  const eur = count(/€|\bEUR\b|\bEUROS?\b/g);
+  const dollar = count(/\$|\bUSD\b/g);
+  const gbp = count(/£|\bGBP\b/g);
+  // Solo con importes sin decimales: un "12,50 ¥" en un ticket de aquí es un € mal leído.
+  const yen = count(/[¥￥]\s?(?:\d{1,3}(?:[.,]\d{3})+|\d{1,9})(?!\d|[.,]\d)/g);
+  if (eur > 0 && eur >= dollar && eur >= gbp && eur >= yen) return "EUR";
+  if (yen > dollar && yen > gbp) return "¥";
+  if (dollar > gbp) {
+    // "TIPO DE CAMBIO USD 18,50" no es la moneda del ticket.
+    if (u.split("\n").some((line) => /\bUSD\b|\bUS\$/.test(line) && !/CAMBIO|EXCHANGE|\bRATE\b/.test(line))) return "USD";
+    return PREFIXED_DOLLARS.find(({ re }) => re.test(u))?.code ?? "$";
+  }
+  return gbp > 0 ? "GBP" : null;
 }
 
 const ITEM_SKIP_RE = kwRegex([
@@ -885,7 +911,7 @@ function findItems(lines: string[], fixed: string[], startLine: number, endLine:
       .trim();
     if ((description.match(/\p{L}/gu) ?? []).length < 3) continue;
     description = description.slice(0, 80);
-    items.push({ description, amountCents: Math.abs(last.cents) <= MAX_PLAUSIBLE_CENTS ? last.cents : null });
+    items.push({ description, amountCents: isPlausible(last) ? last.cents : null });
   }
   return items;
 }

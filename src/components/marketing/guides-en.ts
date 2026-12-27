@@ -16,7 +16,7 @@ export const guidesEn: readonly Guide[] = [
       "Log expenses and income, give them a category and a budget, and see where your money goes each month. Free, and without giving access to your bank.",
     heading: "Track your expenses without connecting your bank",
     intro: `${site.name} is a free app for logging expenses and income and seeing where your money goes each month. It doesn't connect to your bank: you enter the data yourself, by hand, with a photo of the receipt or with the CSV you download from your bank.`,
-    updated: "2026-12-22",
+    updated: "2026-12-27",
     sections: [
       {
         title: "What you can keep track of",
@@ -25,7 +25,7 @@ export const guidesEn: readonly Guide[] = [
           "24 ready-made categories plus any you want to create, each with its own icon and colour.",
           "Bank, savings, cash and card accounts, each with its balance, and the transfers between them.",
           "Monthly charges, such as rent, a loan or a subscription, with the date of the next payment and what you have left to pay.",
-          "Amounts in 17 currencies, with totals converted into yours.",
+          "Amounts in 65 currencies, with totals converted into yours.",
         ],
       },
       {

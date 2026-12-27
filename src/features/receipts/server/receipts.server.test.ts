@@ -644,7 +644,8 @@ describe("respuesta de la IA", () => {
       { today: "2026-12-02" },
     );
     expect(p.merchant).toBe("Bar Pepe");
-    expect(p.currency).toBe("EUR");
+    // Sin moneda reconocible no se supone el euro: la decide `settleCurrency`.
+    expect(p.currency).toBeNull();
     expect(p.items[0].description).toBe("Caf é solo");
   });
 
@@ -665,6 +666,16 @@ describe("respuesta de la IA", () => {
     );
     expect(p).toMatchObject({ merchant: "Mercadona", date: null, time: null, totalCents: 2346, taxCents: null, currency: "EUR", categoryId: null, paymentMethod: "card" });
     expect(p.items).toEqual([{ description: "Leche", amountCents: 120 }]);
+  });
+
+  it("el tope de importe depende de la moneda, y un $ sin país se deja para después", () => {
+    const read = (total: number, currency: string | null) =>
+      sanitizeAiReceipt({ merchant: "Tienda", date: null, time: null, total, tax: null, currency, category: null, payment_method: null, items: [] });
+    expect(read(85_000, "EUR").totalCents).toBeNull();
+    expect(read(85_000, "COP").totalCents).toBe(8_500_000);
+    expect(read(98_400, "JPY").totalCents).toBe(98_400);
+    expect(read(9_000_000_000, "IDR").totalCents).toBeNull();
+    expect(read(250, "$")).toMatchObject({ currency: "$", totalCents: 25_000 });
   });
 
   it("acepta una respuesta correcta", () => {

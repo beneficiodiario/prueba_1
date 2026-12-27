@@ -1,16 +1,17 @@
 import "server-only";
 import { z } from "zod";
 import { assertAccountForUser } from "@/features/accounts/service";
+import type { FxConverter } from "@/features/transactions/queries";
 import { createTransactionForUser } from "@/features/transactions/service";
 import { newId, tables, withUserLock } from "@/lib/db";
 import type { RecurringExpense } from "@/lib/db/schema";
 import { isISODate, monthKey, todayISO } from "@/lib/dates";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { currentLocale, tr } from "@/server/i18n";
-import { nextCharge, recurringKind, splitPayment } from "./calc";
+import { isFinished, nextCharge, recurringKind, splitPayment, summarize } from "./calc";
 
 const MAX_ROWS = 200;
-const MAX_CENTS = 100_000_000_00;
+const MAX_CENTS = 1_000_000_000_00;
 
 const isoDate = z.string().refine(isISODate, { error: () => tr("Fecha no válida.", "That date isn't valid.") });
 
@@ -39,6 +40,19 @@ export type RecurringInput = z.input<typeof inputSchema>;
 export async function listRecurring(userId: string): Promise<RecurringExpense[]> {
   const rows = await tables.recurring.all(userId);
   return rows.sort((a, b) => a.chargeDay - b.chargeDay || a.name.localeCompare(b.name, currentLocale()));
+}
+
+/** Resumen en una sola moneda: cada gasto guarda la suya, que puede no ser la principal de ahora. */
+export async function recurringTotals(rows: RecurringExpense[], today: string, fx: FxConverter) {
+  const converted = await Promise.all(
+    // Los terminados no suman: sin ellos, un cambio que falte tampoco marca el total como aproximado.
+    rows.filter((row) => !isFinished(row, today)).map(async (row) => ({
+      ...row,
+      monthlyCents: await fx.convert(row.monthlyCents, row.currency),
+      pendingCents: row.pendingCents === null ? null : await fx.convert(row.pendingCents, row.currency),
+    })),
+  );
+  return { ...summarize(converted, today), approximate: fx.approximate };
 }
 
 export async function saveRecurring(userId: string, id: string | null, input: unknown): Promise<RecurringExpense> {

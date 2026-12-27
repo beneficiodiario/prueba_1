@@ -10,6 +10,7 @@ export interface ParsedReceipt {
   time?: string | null;
   totalCents: number | null;
   taxCents: number | null;
+  /** Código ISO. Recién leído puede ser un símbolo que comparten varias monedas ("$", "¥"): lo resuelve `settleCurrency`. */
   currency: string | null;
   /** Slug de categoría sugerida. */
   categoryId: string | null;

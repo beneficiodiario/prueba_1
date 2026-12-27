@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
 import type { CollectionCard } from "@/lib/db/schema";
 import { collectionTotals, valueOf } from "./collection/value";
+import type { RecurringExpense } from "@/lib/db/schema";
+import { recurringTotals } from "./recurring/service";
 import { chargeDateIn, nextCharge, paymentsToAmortize, remainingPayments, splitPayment, summarize } from "./recurring/calc";
-import { balance, equalShares } from "./splits/calc";
+import { balance, equalShares, summarizeSplits } from "./splits/calc";
+
+/** Un dólar son 0,90 €; del resto no hay cambio. */
+const toEuros = () => {
+  const fx = {
+    approximate: false,
+    convert: async (cents: number, currency: string) => {
+      if (currency !== "EUR" && currency !== "USD") fx.approximate = true;
+      return currency === "USD" ? Math.round(cents * 0.9) : cents;
+    },
+  };
+  return fx;
+};
 
 describe("dividir gastos", () => {
   it("reparte al céntimo y la suma es el total", () => {
@@ -22,6 +36,18 @@ describe("dividir gastos", () => {
       ],
     };
     expect(balance(split)).toMatchObject({ owedCents: 5000, collectedCents: 2500, pendingCount: 2, settled: false });
+  });
+
+  it("el total pasa cada reparto a la moneda principal y no cuenta los saldados", async () => {
+    const split = (currency: string, paid: boolean) => ({
+      currency,
+      totalCents: 2000,
+      participants: [
+        { id: "me", name: "Yo", shareCents: 1000, paid: true, paidAt: null, isMe: true },
+        { id: "a", name: "Ana", shareCents: 1000, paid, paidAt: null, isMe: false },
+      ],
+    });
+    expect(await summarizeSplits([split("EUR", false), split("USD", false), split("USD", true)], toEuros().convert)).toEqual({ owedCents: 1900, openCount: 2 });
   });
 });
 
@@ -58,6 +84,15 @@ describe("gastos recurrentes", () => {
   it("resume la carga mensual sin contar los terminados", () => {
     const done = { ...base, endDate: "2025-12-31" };
     expect(summarize([base, done], "2026-11-10")).toMatchObject({ activeCount: 1, monthlyCents: 50000, yearlyCents: 600000 });
+  });
+
+  it("el total pasa cada gasto a la moneda principal, y avisa si falta un cambio", async () => {
+    const row = (currency: string) => ({ ...base, currency, kind: "loan", pendingCents: 100000 }) as RecurringExpense;
+    expect(await recurringTotals([row("EUR"), row("USD")], "2026-11-10", toEuros())).toMatchObject({ monthlyCents: 95000, debtCents: 190000, approximate: false });
+    expect(await recurringTotals([row("XAF")], "2026-11-10", toEuros())).toMatchObject({ approximate: true });
+    // Uno ya terminado no suma, así que su cambio tampoco importa.
+    const finished = { ...row("XAF"), endDate: "2026-10-31" };
+    expect(await recurringTotals([row("EUR"), finished], "2026-11-10", toEuros())).toMatchObject({ activeCount: 1, monthlyCents: 50000, approximate: false });
   });
 });
 

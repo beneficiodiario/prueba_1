@@ -111,7 +111,7 @@ export function mergeAnalyses(analyses: ReceiptAnalysis[]): ReceiptAnalysis {
     time: time.value,
     totalCents: total.value,
     taxCents,
-    currency: firstWith("currency") ?? "EUR",
+    currency: firstWith("currency") ?? null,
     categoryId: category.value,
     paymentMethod,
     items: items.slice(0, 60),
