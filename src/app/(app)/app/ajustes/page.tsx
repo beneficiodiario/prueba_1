@@ -8,6 +8,7 @@ import { isPushAdmin, pushChannels, pushEnabled } from "@/features/notifications
 import { accountTagOf } from "@/features/notifications/devices";
 import { getPlanAccess, plansOnSale } from "@/features/plans/access";
 import { PlanSection } from "@/features/plans/components/plan-section";
+import { RulesSettingsSection } from "@/features/rules/components/rules-settings-section";
 import { AiSection } from "@/features/settings/ai-section";
 import { DataSection } from "@/features/settings/data-section";
 import { InstallSection } from "@/features/settings/install-section";
@@ -44,6 +45,7 @@ export default async function SettingsPage() {
         <ProfileSection name={user.name} email={user.email} methods={security.methods} />
         <PlanSection plan={access.plan} until={access.until} onSale={plansOnSale()} from="ajustes" />
         <PreferencesSection baseCurrency={settings.baseCurrency} />
+        <RulesSettingsSection />
         {push && (
           <NotificationsSection
             channels={pushChannels()}

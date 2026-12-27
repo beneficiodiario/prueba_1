@@ -1,6 +1,8 @@
 import "server-only";
 import { readDailyState } from "@/features/daily/server/service";
 import { exportProfile } from "@/features/profile/server/lifecycle";
+import { getLastRuleRun, listRules } from "@/features/rules/server/rules";
+import { listTags } from "@/features/rules/server/tags";
 import { getLastImport } from "@/features/transactions/import/service";
 import { auth } from "@/lib/auth";
 import { INVESTOR_KEY, PLAN_KEY, kv, tables, userKey } from "@/lib/db";
@@ -50,6 +52,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     investorSettings,
     plan,
     daily,
+    tags,
+    rules,
+    lastRuleRun,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
     ctx.internalAdapter.findAccounts(userId),
@@ -78,6 +83,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     kv.get<InvestorSettings>(userKey(userId, INVESTOR_KEY)),
     kv.get<PlanRecord>(userKey(userId, PLAN_KEY)),
     readDailyState(userId),
+    listTags(userId),
+    listRules(userId),
+    getLastRuleRun(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
 
@@ -108,6 +116,9 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     settings,
     transactions: transactions.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt),
     lastImport,
+    tags,
+    rules,
+    lastRuleRun,
     daily,
     categories: categories.sort((a, b) => a.createdAt - b.createdAt),
     budgets: budgets.sort((a, b) => a.createdAt - b.createdAt),

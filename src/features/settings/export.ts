@@ -22,7 +22,10 @@ import type {
   SharedAccountLink,
   SplitExpense,
   Receipt,
+  RuleRun,
+  Tag,
   Transaction,
+  TransactionRule,
   UserSettings,
   Wallet,
   WalletBalance,
@@ -71,6 +74,10 @@ export interface ExportSource {
   transactions: Transaction[];
   /** Última importación de un CSV. Ausente o null si no hay ninguna que deshacer. */
   lastImport?: ImportBatch | null;
+  /** Etiquetas y reglas de movimientos, y la última regla aplicada a los que ya había. */
+  tags?: Tag[];
+  rules?: TransactionRule[];
+  lastRuleRun?: RuleRun | null;
   categories: CustomCategory[];
   budgets: Budget[];
   receipts: Receipt[];
@@ -209,11 +216,17 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
       accountId: t.accountId ?? null,
       /** Quién lo apuntó, si fue alguien con quien compartes la cuenta (ver `sharedAccounts.members`). */
       createdBy: t.createdBy ?? null,
+      tagIds: t.tagIds ?? [],
       createdAt: iso(t.createdAt),
       updatedAt: iso(t.updatedAt),
     })),
     lastImport: source.lastImport
       ? { id: source.lastImport.id, count: source.lastImport.count, accountId: source.lastImport.accountId, createdAt: iso(source.lastImport.createdAt) }
+      : null,
+    tags: (source.tags ?? []).map(exportToolRow),
+    rules: (source.rules ?? []).map(exportToolRow),
+    lastRuleRun: source.lastRuleRun
+      ? { ruleId: source.lastRuleRun.ruleId, rule: source.lastRuleRun.ruleName, count: source.lastRuleRun.count, createdAt: iso(source.lastRuleRun.createdAt) }
       : null,
     customCategories: source.categories.map((c) => ({
       id: c.id,
@@ -352,6 +365,7 @@ const CSV_HEADERS_EN = [
   "VAT",
   "account",
   "time",
+  "tags",
 ] as const;
 
 export const CSV_HEADERS = [
@@ -366,6 +380,7 @@ export const CSV_HEADERS = [
   "IVA",
   "cuenta",
   "hora",
+  "etiquetas",
 ] as const;
 
 const FORMULA_START = /^[=+\-@\t\r]/;
@@ -411,6 +426,7 @@ export function buildTransactionsCsv(
   customCategories: CustomCategory[],
   accounts: Pick<MoneyAccount, "id" | "name">[] = [],
   lang: Lang = "es",
+  tags: readonly Pick<Tag, "id" | "name">[] = [],
 ): string {
   const separator = lang === "en" ? "," : CSV_SEPARATOR;
   const cell = (value: string | number | null | undefined) => csvCell(value, separator);
@@ -433,6 +449,7 @@ export function buildTransactionsCsv(
       typeof t.taxCents === "number" ? decimal(t.taxCents, t.currency) : null,
       t.accountId ? accountNames.get(t.accountId) : null,
       t.time,
+      tags.filter((tag) => t.tagIds?.includes(tag.id)).map((tag) => tag.name).join(", "),
     ];
     lines.push(row.map(cell).join(separator));
   }

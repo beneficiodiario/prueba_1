@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileUp, FilterX, PiggyBank, Plus, ReceiptText, Search, Wallet, X } from "lucide-react";
+import { FileUp, FilterX, ListChecks, PiggyBank, Plus, ReceiptText, Search, Wallet, Wand2, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import {
   Button,
@@ -19,10 +19,14 @@ import {
 } from "@/components/ui";
 import { CategoryIcon } from "@/components/category-icon";
 import type { AccountOption } from "@/features/accounts/calc";
+import { SelectionBar } from "@/features/rules/components/selection-bar";
+import { TagTotals, type TagTotalItem } from "@/features/rules/components/tag-totals";
+import { NO_TAG, type TagOption } from "@/features/rules/types";
 import { categoryName, type Category } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
-import type { TransactionKind } from "@/lib/db/schema";
+import type { TransactionKind, TransactionRule } from "@/lib/db/schema";
+import { routes } from "@/lib/site";
 import { BUDGETS_PATH, IMPORT_PATH } from "../paths";
 import { formatMonthLabel, type PeriodSlug, type ResolvedPeriod } from "../period";
 import type { DayTotal, TransactionDTO } from "../types";
@@ -40,6 +44,11 @@ export interface MovementsViewProps {
   baseCurrency: string;
   categories: Category[];
   accounts: AccountOption[];
+  tags: TagOption[];
+  /** Sumas por etiqueta en el periodo. */
+  tagTotals: TagTotalItem[];
+  /** Reglas de la persona: el formulario propone con ellas categoría y etiquetas. */
+  rules: TransactionRule[];
   today: string;
   currentMonth: string;
   period: ResolvedPeriod;
@@ -54,7 +63,7 @@ export interface MovementsViewProps {
   hasAny: boolean;
   /** Fecha del movimiento más reciente (para avisar si está fuera del periodo que se mira). */
   latestDate: string | null;
-  filters: { kind: KindFilter; categoryId: string | null; /** Id de cuenta o "ninguna". */ accountId: string | null; q: string };
+  filters: { kind: KindFilter; categoryId: string | null; /** Id de cuenta o "ninguna". */ accountId: string | null; /** Id de etiqueta o "ninguna". */ tagId: string | null; q: string };
   page: number;
   pageSize: number;
   /** Última página que el servidor sirve (`?pagina=` se acota a este valor). */
@@ -74,7 +83,7 @@ function sheetFrom(initial: InitialSheet): SheetState {
 }
 
 export function MovementsView(props: MovementsViewProps) {
-  const { baseCurrency, categories, accounts, period, filters, transactions, total, page, pageSize } = props;
+  const { baseCurrency, categories, accounts, tags, period, filters, transactions, total, page, pageSize } = props;
   const { t, locale, lang } = useI18n();
   const router = useRouter();
   const { update, hrefWith, isPending } = useUrlParams();
@@ -100,6 +109,16 @@ export function MovementsView(props: MovementsViewProps) {
     router.replace(hrefWith({ nuevo: null, editar: null, pagina: page > 1 ? String(page) : null }), { scroll: false });
   };
 
+  // ── Selección de varios para etiquetarlos (null = no se está eligiendo) ──
+  const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
+  const selected = selection ? transactions.filter((tx) => selection.has(tx.id)) : [];
+  const toggleSelected = (tx: TransactionDTO) =>
+    setSelection((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(tx.id)) next.add(tx.id);
+      return next;
+    });
+
   // ── Búsqueda con espera (?q=) ──
   // Estado local: no se sobrescribe con la URL para no pisar lo que se está escribiendo.
   const [q, setQ] = useState(filters.q);
@@ -121,7 +140,7 @@ export function MovementsView(props: MovementsViewProps) {
         .map((x) => x.c),
     [categories, kindValue, usage],
   );
-  const hasFilters = filters.kind !== "todos" || Boolean(filters.categoryId) || Boolean(filters.accountId) || Boolean(filters.q);
+  const hasFilters = filters.kind !== "todos" || Boolean(filters.categoryId) || Boolean(filters.accountId) || Boolean(filters.tagId) || Boolean(filters.q);
   const selectedCategory = filters.categoryId ? categories.find((c) => c.id === filters.categoryId) ?? null : null;
 
   const setKind = (k: KindFilter) => {
@@ -130,9 +149,11 @@ export function MovementsView(props: MovementsViewProps) {
     update({ tipo: k === "todos" ? null : k, categoria: keepCategory ? filters.categoryId : null });
   };
   const setCategory = (id: string | null) => update({ categoria: id });
+  const setTag = (id: string | null) => update({ etiqueta: id });
+  const selectedTag = tags.find((tag) => tag.id === filters.tagId);
   const clearFilters = () => {
     setQ("");
-    update({ tipo: null, categoria: null, cuenta: null, q: null });
+    update({ tipo: null, categoria: null, cuenta: null, etiqueta: null, q: null });
   };
   const setPill = (slug: PeriodSlug) => update({ periodo: slug === "este-mes" ? null : slug, mes: null });
   const setMonth = (month: string) =>
@@ -160,6 +181,14 @@ export function MovementsView(props: MovementsViewProps) {
             <PiggyBank aria-hidden className="size-4" />
             <span className="hidden sm:inline">{t("Presupuestos", "Budgets")}</span>
           </Link>
+          <Link
+            href={routes.rules}
+            aria-label={t("Reglas y etiquetas", "Rules and tags")}
+            className={cn(buttonClasses({ variant: "secondary", size: "sm" }), "px-3 sm:px-4", props.hasAny && "max-sm:hidden")}
+          >
+            <Wand2 aria-hidden className="size-4" />
+            <span className="hidden sm:inline">{t("Reglas", "Rules")}</span>
+          </Link>
           {props.hasAny ? (
             <Button size="sm" leftIcon={<Plus strokeWidth={2.6} />} onClick={() => openNew("expense")}>
               {t("Añadir", "Add")}
@@ -180,6 +209,8 @@ export function MovementsView(props: MovementsViewProps) {
       defaultKind={sheet.kind}
       categories={categories}
       accounts={accounts}
+      tags={tags}
+      rules={props.rules}
       defaultAccountId={filters.accountId}
       baseCurrency={baseCurrency}
     />
@@ -230,6 +261,7 @@ export function MovementsView(props: MovementsViewProps) {
             selectedId={filters.categoryId}
             onSelect={setCategory}
           />
+          <TagTotals items={props.tagTotals} tags={tags} currency={baseCurrency} selectedId={filters.tagId} onSelect={setTag} />
           <BudgetTeaser data={props.budgets} currency={baseCurrency} />
         </aside>
 
@@ -254,56 +286,86 @@ export function MovementsView(props: MovementsViewProps) {
                   { value: "ingresos", label: t("Ingresos", "Income") },
                 ]}
               />
-              <div className="relative min-w-0 flex-1">
-                <label htmlFor="mov-search" className="sr-only">
-                  {t("Buscar por comercio o nota", "Search by merchant or note")}
-                </label>
-                <Input
-                  id="mov-search"
-                  type="search"
-                  inputMode="search"
-                  enterKeyHint="search"
-                  autoComplete="off"
-                  leftIcon={<Search />}
-                  placeholder={t("Buscar comercio o nota", "Search merchant or note")}
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") update({ q: q.trim() || null });
-                  }}
-                  className="rounded-pill pr-11 [&::-webkit-search-cancel-button]:hidden"
-                />
-                {q && (
-                  <button
-                    type="button"
-                    aria-label={t("Borrar búsqueda", "Clear search")}
-                    onClick={() => {
-                      setQ("");
-                      update({ q: null });
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="relative min-w-0 flex-1">
+                  <label htmlFor="mov-search" className="sr-only">
+                    {t("Buscar por comercio o nota", "Search by merchant or note")}
+                  </label>
+                  <Input
+                    id="mov-search"
+                    type="search"
+                    inputMode="search"
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    leftIcon={<Search />}
+                    placeholder={t("Buscar comercio o nota", "Search merchant or note")}
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") update({ q: q.trim() || null });
                     }}
-                    className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-fg-subtle hover:bg-surface-sunken hover:text-fg"
-                  >
-                    <X aria-hidden className="size-4" />
-                  </button>
-                )}
+                    className="rounded-pill pr-11 [&::-webkit-search-cancel-button]:hidden"
+                  />
+                  {q && (
+                    <button
+                      type="button"
+                      aria-label={t("Borrar búsqueda", "Clear search")}
+                      onClick={() => {
+                        setQ("");
+                        update({ q: null });
+                      }}
+                      className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-fg-subtle hover:bg-surface-sunken hover:text-fg"
+                    >
+                      <X aria-hidden className="size-4" />
+                    </button>
+                  )}
+                </div>
+                {/* En móvil no cabe en la cabecera sin partirla en dos líneas. */}
+                <Link
+                  href={routes.rules}
+                  aria-label={t("Reglas y etiquetas", "Rules and tags")}
+                  className={cn(buttonClasses({ variant: "secondary", size: "sm" }), "size-12 shrink-0 rounded-full px-0 sm:hidden")}
+                >
+                  <Wand2 aria-hidden className="size-[18px]" />
+                </Link>
               </div>
             </div>
 
-            {accounts.length > 0 && (
-              <Select
-                aria-label={t("Filtrar por cuenta", "Filter by account")}
-                value={filters.accountId ?? ""}
-                onChange={(e) => update({ cuenta: e.target.value || null })}
-                className="h-11 rounded-pill text-sm font-medium"
-              >
-                <option value="">{t("Todas las cuentas", "All accounts")}</option>
-                {accounts.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-                <option value="ninguna">{t("Sin cuenta", "No account")}</option>
-              </Select>
+            {(accounts.length > 0 || tags.length > 0) && (
+              <div className="flex gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                {accounts.length > 0 && (
+                  <Select
+                    aria-label={t("Filtrar por cuenta", "Filter by account")}
+                    value={filters.accountId ?? ""}
+                    onChange={(e) => update({ cuenta: e.target.value || null })}
+                    className="h-11 truncate rounded-pill text-sm font-medium"
+                  >
+                    <option value="">{t("Todas las cuentas", "All accounts")}</option>
+                    {accounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                    <option value="ninguna">{t("Sin cuenta", "No account")}</option>
+                  </Select>
+                )}
+                {tags.length > 0 && (
+                  <Select
+                    aria-label={t("Filtrar por etiqueta", "Filter by tag")}
+                    value={filters.tagId ?? ""}
+                    onChange={(e) => setTag(e.target.value || null)}
+                    className="h-11 truncate rounded-pill text-sm font-medium"
+                  >
+                    <option value="">{t("Todas las etiquetas", "All tags")}</option>
+                    {tags.map((tag) => (
+                      <option key={tag.id} value={tag.id}>
+                        {tag.name}
+                      </option>
+                    ))}
+                    <option value={NO_TAG}>{t("Sin etiquetas", "Untagged")}</option>
+                  </Select>
+                )}
+              </div>
             )}
 
             <div
@@ -327,19 +389,32 @@ export function MovementsView(props: MovementsViewProps) {
             </div>
           </div>
 
-          <div className="flex min-h-6 items-center gap-3 px-1 text-sm text-fg-muted">
-            <span aria-live="polite" className="mr-auto">
+          <div className="flex min-h-6 flex-wrap items-center gap-x-3 px-1 text-sm text-fg-muted">
+            <span aria-live="polite" className="mr-auto min-w-0">
               {total === 0 ? "" : `${total} ${total === 1 ? t("movimiento", "transaction") : t("movimientos", "transactions")}`}
               {selectedCategory ? ` ${t("en", "in")} ${categoryName(selectedCategory, lang)}` : ""}
+              {total > 0 && selectedTag ? ` · ${selectedTag.name}` : ""}
             </span>
             {isPending && <Spinner size="sm" label={t("Actualizando", "Updating")} />}
-            <Link
-              href={IMPORT_PATH}
-              className="-my-2.5 -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 font-medium text-brand-fg transition-colors hover:bg-surface-sunken"
-            >
-              <FileUp aria-hidden className="size-4" />
-              {t("Importar movimientos", "Import transactions")}
-            </Link>
+            <div className="-my-2.5 -mr-2 ml-auto flex">
+              {shown > 0 && !selection && (
+                <button
+                  type="button"
+                  onClick={() => setSelection(new Set())}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 font-medium text-brand-fg transition-colors hover:bg-surface-sunken"
+                >
+                  <ListChecks aria-hidden className="size-4" />
+                  {t("Seleccionar", "Select")}
+                </button>
+              )}
+              <Link
+                href={IMPORT_PATH}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-2 font-medium text-brand-fg transition-colors hover:bg-surface-sunken"
+              >
+                <FileUp aria-hidden className="size-4" />
+                {t("Importar movimientos", "Import transactions")}
+              </Link>
+            </div>
           </div>
 
           <div className={cn("transition-opacity duration-200", isPending && "opacity-60")}>
@@ -348,9 +423,11 @@ export function MovementsView(props: MovementsViewProps) {
                 transactions={transactions}
                 categories={categories}
                 accounts={accounts}
+                tags={tags}
+                selectedIds={selection ?? undefined}
                 baseCurrency={baseCurrency}
                 dayTotals={props.dayTotals}
-                onSelect={openEdit}
+                onSelect={selection ? toggleSelected : openEdit}
                 today={props.today}
               />
             ) : hasFilters ? (
@@ -424,6 +501,17 @@ export function MovementsView(props: MovementsViewProps) {
             </p>
           )}
           {!canLoadMore && !capped && shown > pageSize && <p className="text-center text-xs text-fg-subtle">{t("Ya lo ves todo", "That's everything")}</p>}
+
+          {selection && (
+            <SelectionBar
+              selected={selected}
+              total={shown}
+              tags={tags}
+              onSelectAll={() => setSelection(new Set(transactions.map((tx) => tx.id)))}
+              onClear={() => setSelection(new Set())}
+              onExit={() => setSelection(null)}
+            />
+          )}
         </section>
       </div>
 

@@ -70,7 +70,7 @@ const en: LegalData = {
     "your account: name, email address and, only if you decide to create one, your password transformed into a hash",
     "single-use access codes, also as a hash, until they expire",
     "your active sessions",
-    "expenses and income, categories and budgets",
+    "expenses and income, categories, budgets, tags and the rules you create to sort them",
     "the money accounts you create (name, type, currency and balance) and the transfers between them",
     "the accounts you share: with whom (the name they chose when joining), who added each transaction, which accounts of other people you have joined, and unused invite links, as a hash, until they are used or expire",
     "investment trades",

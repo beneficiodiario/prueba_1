@@ -1,12 +1,17 @@
 import "server-only";
 import { listAccounts } from "@/features/accounts/service";
-import type { MoneyAccount, Transaction } from "@/lib/db/schema";
+import { listRules } from "@/features/rules/server/rules";
+import { listTags } from "@/features/rules/server/tags";
+import { NO_TAG } from "@/features/rules/types";
+import type { MoneyAccount, Tag, Transaction, TransactionRule } from "@/lib/db/schema";
 import type { Category, CategoryKind } from "@/lib/categories";
 import { monthKey } from "@/lib/dates";
 import { getUserSettings } from "@/server/settings";
 import { countTransactions, listTransactions } from "@/server/transactions";
 import type { ResolvedPeriod } from "./period";
 import {
+  computeTagTotals,
+  createFxConverter,
   getBudgetsWithProgress,
   getCashflowSummary,
   getCategoryBreakdown,
@@ -17,6 +22,7 @@ import {
   type CashflowSummary,
   type CategoryBreakdownItem,
   type ListFilter,
+  type TagTotal,
 } from "./queries";
 import type { DayTotal } from "./types";
 
@@ -28,6 +34,8 @@ export interface MovementsPageQuery {
   rawCategory: string | null;
   /** Cuenta pedida en la URL: un id, `NO_ACCOUNT` o nada (se descarta si no existe). */
   rawAccount?: string | null;
+  /** Etiqueta pedida en la URL: un id, `NO_TAG` o nada (se descarta si no existe). */
+  rawTag?: string | null;
   q: string;
   /** Filas a mostrar (tamaño de página × página). */
   limit: number;
@@ -43,6 +51,13 @@ export interface MovementsPageData {
   accounts: MoneyAccount[];
   /** Cuenta por la que se filtra (id o `NO_ACCOUNT`). Afecta también al resumen y a las categorías. */
   accountFilter: string | null;
+  tags: Tag[];
+  /** Etiqueta por la que se filtra (id o `NO_TAG`). Como la cuenta, afecta a toda la pantalla. */
+  tagFilter: string | null;
+  /** Sumas de cada etiqueta en el periodo, sin contar el filtro por etiqueta: sirven para elegirla. */
+  tagTotals: TagTotal[];
+  /** Por prioridad: el formulario propone con ellas categoría y etiquetas. */
+  rules: TransactionRule[];
   categories: Category[];
   category: Category | undefined;
   filter: ListFilter;
@@ -59,30 +74,42 @@ export interface MovementsPageData {
 }
 
 /**
- * Todo lo que necesita /app/movimientos. Cuesta 5 órdenes a Redis (ajustes + cuentas, movimientos,
- * categorías propias y presupuestos, en paralelo) más los tipos de cambio que falten,
+ * Todo lo que necesita /app/movimientos. Cuesta 7 órdenes a Redis (ajustes + cuentas, movimientos,
+ * categorías propias, presupuestos, etiquetas y reglas, en paralelo) más los tipos de cambio que falten,
  * y lo demás se calcula en memoria.
  */
 export async function loadMovementsPage(userId: string, query: MovementsPageQuery): Promise<MovementsPageData> {
-  const { today, period, kind, rawCategory, rawAccount, q, limit, editar } = query;
-  const [settings, accounts, all] = await Promise.all([getUserSettings(userId), listAccounts(userId), loadMovementsData(userId)]);
+  const { today, period, kind, rawCategory, rawAccount, rawTag, q, limit, editar } = query;
+  const [settings, accounts, all, tags, rules] = await Promise.all([
+    getUserSettings(userId),
+    listAccounts(userId),
+    loadMovementsData(userId),
+    listTags(userId),
+    listRules(userId),
+  ]);
   const accountFilter = rawAccount === NO_ACCOUNT || accounts.some((a) => a.id === rawAccount) ? (rawAccount ?? null) : null;
-  // Con una cuenta elegida, toda la pantalla habla de esa cuenta (menos los presupuestos, que son globales).
-  const data = accountFilter
-    ? { ...all, transactions: all.transactions.filter((t) => (t.accountId ?? NO_ACCOUNT) === accountFilter) }
-    : all;
+  const tagFilter = rawTag === NO_TAG || tags.some((t) => t.id === rawTag) ? (rawTag ?? null) : null;
+  // Con una cuenta o una etiqueta elegida, toda la pantalla habla de ella (menos los presupuestos, que son globales).
+  const inAccount = accountFilter ? all.transactions.filter((t) => (t.accountId ?? NO_ACCOUNT) === accountFilter) : all.transactions;
+  const data = {
+    ...all,
+    transactions: tagFilter
+      ? inAccount.filter((t) => (tagFilter === NO_TAG ? !t.tagIds?.length : t.tagIds?.includes(tagFilter)))
+      : inAccount,
+  };
   const baseCurrency = settings.baseCurrency;
   const categories = await getUserCategories(userId, data);
 
   const category = rawCategory ? categories.find((c) => c.id === rawCategory && (!kind || c.kind === kind)) : undefined;
   const filter: ListFilter = { from: period.from, to: period.to, kind, categoryId: category?.id, search: q || undefined };
 
-  const [summary, breakdown, rows, total, budgets] = await Promise.all([
+  const [summary, breakdown, rows, total, budgets, tagTotals] = await Promise.all([
     getCashflowSummary(userId, period, baseCurrency, data),
     getCategoryBreakdown(userId, period, "expense", baseCurrency, data),
     listTransactions(userId, { ...filter, limit }, data.transactions),
     countTransactions(userId, filter, data.transactions),
     getBudgetsWithProgress(userId, monthKey(today), baseCurrency, all),
+    computeTagTotals(inAccount, period, createFxConverter(baseCurrency, all.fxCache)),
   ]);
   const editing = editar ? (all.transactions.find((t) => t.id === editar) ?? null) : null;
   const dayTotals = await getDayTotals(userId, filter, rows.map((t) => t.date), baseCurrency, data);
@@ -90,5 +117,25 @@ export async function loadMovementsPage(userId: string, query: MovementsPageQuer
 
   const latestDate = data.transactions.reduce<string | null>((max, t) => (max === null || t.date > max ? t.date : max), null);
 
-  return { baseCurrency, accounts, accountFilter, categories, category, filter, summary, breakdown, rows, total, budgets, editing, dayTotals, hasAny, latestDate };
+  return {
+    baseCurrency,
+    accounts,
+    accountFilter,
+    tags,
+    tagFilter,
+    tagTotals,
+    rules,
+    categories,
+    category,
+    filter,
+    summary,
+    breakdown,
+    rows,
+    total,
+    budgets,
+    editing,
+    dayTotals,
+    hasAny,
+    latestDate,
+  };
 }
