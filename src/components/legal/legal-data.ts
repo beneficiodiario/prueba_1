@@ -88,7 +88,7 @@ export const storedData = [
   "tu cuenta: nombre, correo electrónico y, solo si decides crear una, la contraseña transformada en un hash",
   "los códigos de acceso de un solo uso, también como hash, hasta que caducan",
   "tus sesiones iniciadas",
-  "gastos e ingresos, categorías y presupuestos",
+  "gastos e ingresos, categorías, presupuestos, etiquetas y las reglas que crees para ordenarlos",
   "las cuentas de dinero que crees (nombre, tipo, moneda y saldo) y los traspasos entre ellas",
   "las cuentas que compartes: con quién (el nombre que eligió al unirse), quién apuntó cada movimiento, a qué cuentas de otras personas te has unido y los enlaces de invitación sin usar, como hash, hasta que se usan o caducan",
   "operaciones de inversión",
