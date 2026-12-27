@@ -149,8 +149,12 @@ export const projects = [
   {
     id: 'onchain', title: 'Onchain.cc', tag: 'PERP DEX · PREDICTIONS', tagColor: '#22c55e', emoji: '🏟️', isNew: true,
     desc: {
-      es: 'Onchain.cc es una terminal de trading autocustodiada con perpetuos, spot, memecoins, mercados de predicción y swaps. Seguimos su programa de recompensas Colosseum Season 2.',
-      en: 'Onchain.cc is a self-custodial trading terminal with perpetuals, spot, memecoins, prediction markets and swaps. We follow its Colosseum Season 2 rewards programme.'
+      es: 'Onchain.cc es una terminal de trading autocustodiada que reúne en un mismo sitio perpetuos, spot, memecoins, mercados de predicción y swaps. Su programa de recompensas Colosseum Season 2 reparte puntos por la actividad de trading, pero el valor, el reparto y la fecha de un posible airdrop no están garantizados ni definidos públicamente. Al ser autocustodiada tus fondos quedan en tu wallet; tú asumes la custodia y el manejo de claves. Revisa comisiones, slippage y reglas oficiales antes de operar: el apalancamiento puede provocar pérdidas rápidas, así que no operes solo para acumular puntos.',
+      en: 'Onchain.cc is a self-custodial trading terminal that bundles perpetuals, spot, memecoins, prediction markets and swaps in one place. Its Colosseum Season 2 rewards programme distributes points based on trading activity, but the value, allocation and date of any potential airdrop are not guaranteed or publicly defined. Being self-custodial, your funds stay in your wallet; you handle custody and keys. Review fees, slippage and official rules before trading: leverage can cause rapid losses, so do not trade solely to accumulate points.'
+    },
+    features: {
+      es: ['Terminal autocustodiada: operas directamente desde tu wallet', 'Perpetuos, spot, memecoins, mercados de predicción y swaps en un mismo panel', 'Programa Colosseum Season 2 activo; consulta las reglas oficiales', 'Referido puede ofrecer ventajas según las condiciones vigentes', 'Dificultad media-alta: requiere entender órdenes, comisiones y perpetuos', 'Airdrop potencial, no garantizado; no es asesoramiento financiero'],
+      en: ['Self-custodial terminal: you trade directly from your wallet', 'Perpetuals, spot, memecoins, prediction markets and swaps in one panel', 'Colosseum Season 2 programme is active; check official rules', 'Referral benefits depend on current terms', 'Medium-high difficulty: understand orders, fees and perpetuals', 'Potential airdrop, not guaranteed; not financial advice']
     },
     stats: { es: { roi: 'Variable', risk: 'Variable', time: 'Diaria', min: '$50' }, en: { roi: 'Variable', risk: 'Variable', time: 'Daily', min: '$50' } },
     gradient: 'linear-gradient(135deg, #064e3b, #22c55e)', image: '/onchain-cover.webp',
