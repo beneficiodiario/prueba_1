@@ -50,6 +50,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     investorSettings,
     plan,
     daily,
+    goals,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
     ctx.internalAdapter.findAccounts(userId),
@@ -78,6 +79,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     kv.get<InvestorSettings>(userKey(userId, INVESTOR_KEY)),
     kv.get<PlanRecord>(userKey(userId, PLAN_KEY)),
     readDailyState(userId),
+    tables.goals.all(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
 
@@ -121,6 +123,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     cards: cards.sort((a, b) => a.createdAt - b.createdAt),
     moneyAccounts: moneyAccounts.sort((a, b) => a.createdAt - b.createdAt),
     transfers: transfers.sort((a, b) => b.date.localeCompare(a.date)),
+    goals: goals.sort((a, b) => a.createdAt - b.createdAt),
     accountMembers: accountMembers.sort((a, b) => a.createdAt - b.createdAt),
     accountInvites,
     sharedWithMe: sharedWithMe.sort((a, b) => a.createdAt - b.createdAt),
