@@ -37,6 +37,9 @@ export function GuideArticle({ guide, lang, unit }: { guide: Guide; lang: Lang; 
             <ReferralLink href={routes.register} className={buttonClasses({ size: "lg" })}>
               {t("Crear cuenta gratis", "Create a free account")}
             </ReferralLink>
+            <ReferralLink href={routes.demo} className={buttonClasses({ size: "lg", variant: "ghost" })}>
+              {t("Probar la demo", "Try the demo")}
+            </ReferralLink>
           </div>
           <p className="mt-5 text-sm text-fg-muted">
             {t("Actualizado el", "Updated on")} <time dateTime={guide.updated}>{updated}</time>

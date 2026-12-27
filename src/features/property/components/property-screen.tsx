@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useRouter } from "@/components/host/navigation";
 import { KeyRound, Landmark, Link2, Pencil, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { AreaChart } from "@/components/charts";
+import { useAction, useAllows } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Badge, Button, Card, CardDescription, CardTitle, ConfirmDialog, Delta, IconButton, PageHeader, ProgressBar, Switch, toast } from "@/components/ui";
 import { sampleDates } from "@/features/investments/calc";
@@ -13,7 +14,7 @@ import { dateInTimeZone, formatDate, type ISODate } from "@/lib/dates";
 import type { PropertyValuation } from "@/lib/db/schema";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { routes } from "@/lib/site";
-import { deleteValuationAction, setAutoValueAction } from "../actions";
+import { deleteValuationAction, saveDebtAction, savePropertyAction, saveRentalAction, saveValuationAction, setAutoValueAction } from "../actions";
 import { propertyKind, quarterOf, rentalSummary, valueAt, type DebtView, type PropertyView } from "../calc";
 import { findRegion } from "../regions";
 import type { LinkableDebt } from "../service";
@@ -28,7 +29,9 @@ const CHART_POINTS = 48;
 const INDEX_START = "2007Q1";
 const INE_URL = "https://www.ine.es";
 
-type SheetId = "property" | "value" | "debt" | "rental";
+/** Las hojas y la acción con la que guarda cada una. */
+const SHEETS = { property: savePropertyAction, value: saveValuationAction, debt: saveDebtAction, rental: saveRentalAction };
+type SheetId = keyof typeof SHEETS;
 
 export interface PropertyScreenProps {
   view: PropertyView;
@@ -39,8 +42,9 @@ export interface PropertyScreenProps {
 
 export function PropertyScreen({ view, linkable, baseCurrency, today }: PropertyScreenProps) {
   const { t, locale, lang } = useI18n();
+  const allows = useAllows();
   const [sheet, setSheet] = useState<{ open: SheetId | null; key: number }>({ open: null, key: 0 });
-  const show = (open: SheetId) => setSheet((s) => ({ open, key: s.key + 1 }));
+  const show = (open: SheetId) => allows(SHEETS[open]) && setSheet((s) => ({ open, key: s.key + 1 }));
   const close = () => setSheet((s) => ({ ...s, open: null }));
   const { property } = view;
   const share = formatPercent(property.ownershipPercent / 100, { signed: false, digits: property.ownershipPercent % 1 ? 2 : 0, locale });
@@ -119,6 +123,9 @@ function Summary({ view: { property, ownValueCents, equityCents, debt }, share }
 }
 
 function ValueCard({ view, today, onAdd }: { view: PropertyView; today: ISODate; onAdd: () => void }) {
+  const allows = useAllows();
+  const setAutoValue = useAction(setAutoValueAction);
+  const deleteValuation = useAction(deleteValuationAction);
   const { t, locale } = useI18n();
   const router = useRouter();
   const { property, value, valueCents } = view;
@@ -130,9 +137,10 @@ function ValueCard({ view, today, onAdd }: { view: PropertyView; today: ISODate;
   const dates = sampleDates(property.purchaseDate, today, CHART_POINTS);
 
   async function toggle(next: boolean) {
+    if (!allows(setAutoValueAction)) return;
     setAuto(next);
     setBusy(true);
-    const result = await setAutoValueAction(property.id, next);
+    const result = await setAutoValue(property.id, next);
     setBusy(false);
     if (!result.ok) {
       setAuto(!next);
@@ -145,7 +153,7 @@ function ValueCard({ view, today, onAdd }: { view: PropertyView; today: ISODate;
   async function remove() {
     if (!removing) return;
     setBusy(true);
-    const result = await deleteValuationAction(property.id, removing.date);
+    const result = await deleteValuation(property.id, removing.date);
     setBusy(false);
     if (!result.ok) {
       toast.error(result.error);

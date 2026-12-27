@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Check, Link2, Pencil, Plus, Trash2, Users, X } from "lucide-react";
+import { useAction, useAllows } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import {
   AmountInput,
@@ -32,7 +33,7 @@ import { cn } from "@/lib/cn";
 import { formatDate, type ISODate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { ActionResult } from "@/lib/result";
-import { deleteSplitAction, recordSplitAction, resolveClaimAction, saveSplitAction, setPaidAction } from "../actions";
+import { createSplitLinkAction, deleteSplitAction, recordSplitAction, resolveClaimAction, saveSplitAction, setPaidAction } from "../actions";
 import { balance, equalShares, pendingClaims, type SplitView } from "../calc";
 import { SplitLinkSheet } from "./split-link-sheet";
 
@@ -141,6 +142,10 @@ export function SplitsView({ splits, totals, categories, accounts, currency, tod
 }
 
 function SplitCard({ split, payerName, onEdit }: { split: SplitView; payerName: string; onEdit: () => void }) {
+  const setPaid = useAction(setPaidAction);
+  const resolveClaim = useAction(resolveClaimAction);
+  const recordSplit = useAction(recordSplitAction);
+  const allows = useAllows();
   const { t, locale } = useI18n();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
@@ -167,12 +172,12 @@ function SplitCard({ split, payerName, onEdit }: { split: SplitView; payerName: 
     router.refresh();
   }
 
-  const toggle = (participantId: string, paid: boolean) => change(participantId, setPaidAction({ splitId: split.id, participantId, paid }));
-  const answer = (participantId: string, accept: boolean) => change(participantId, resolveClaimAction({ splitId: split.id, participantId, accept }));
+  const toggle = (participantId: string, paid: boolean) => change(participantId, setPaid({ splitId: split.id, participantId, paid }));
+  const answer = (participantId: string, accept: boolean) => change(participantId, resolveClaim({ splitId: split.id, participantId, accept }));
 
   async function record() {
     setBusy(split.id);
-    const result = await recordSplitAction(split.id);
+    const result = await recordSplit(split.id);
     setBusy(null);
     if (!result.ok) {
       toast.error(result.error);
@@ -230,7 +235,7 @@ function SplitCard({ split, payerName, onEdit }: { split: SplitView; payerName: 
             size="sm"
             leftIcon={<Link2 />}
             aria-label={t(`Enlace de ${split.title}`, `Link for ${split.title}`)}
-            onClick={() => setSharing(true)}
+            onClick={() => allows(createSplitLinkAction) && setSharing(true)}
             className="shrink-0"
           >
             {t("Enlace", "Link")}
@@ -321,6 +326,8 @@ function SplitSheet({
   today: ISODate;
   onClose: () => void;
 }) {
+  const saveSplit = useAction(saveSplitAction);
+  const deleteSplit = useAction(deleteSplitAction);
   const { t, lang, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -359,7 +366,7 @@ function SplitSheet({
 
   function submit() {
     startTransition(async () => {
-      const result = await saveSplitAction(split?.id ?? null, {
+      const result = await saveSplit(split?.id ?? null, {
         title,
         totalCents,
         currency,
@@ -385,7 +392,7 @@ function SplitSheet({
 
   async function remove() {
     if (!split) return;
-    const result = await deleteSplitAction(split.id);
+    const result = await deleteSplit(split.id);
     if (!result.ok) {
       toast.error(result.error);
       return;

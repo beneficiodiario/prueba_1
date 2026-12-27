@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Copy, Ellipsis, ExternalLink, Pencil, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
+import { useHost } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, IconButton, Menu, Switch, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -54,7 +55,9 @@ export function WalletCard({ wallet, currency, syncing, now, onSync, onRename, o
   const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const meta = getChainMeta(wallet.chain);
-  const explorer = wallet.kind === "address" && meta ? meta.explorer.replace("{a}", encodeURIComponent(wallet.address)) : null;
+  // Fuera de la aplicación las direcciones son inventadas: no hay nada que ver en el explorador.
+  const invented = useHost() !== null;
+  const explorer = !invented && wallet.kind === "address" && meta ? meta.explorer.replace("{a}", encodeURIComponent(wallet.address)) : null;
   const listId = `wallet-${wallet.id}-tokens`;
   const rows = showAll ? [...wallet.balances, ...wallet.unpricedBalances] : wallet.balances;
   const tokenCount = wallet.balances.length + wallet.unpricedBalances.length;

@@ -22,8 +22,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useHost } from "@/components/host/host";
+import Link from "@/components/host/link";
+import { usePathname } from "@/components/host/navigation";
 import { useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/components/motion";
 import type { Lang } from "@/lib/i18n";
@@ -106,6 +107,8 @@ export interface AppShellProps {
   user: { name: string; email: string; image: string | null };
   /** Marco y foto del perfil (ver `getHeaderProfile`). */
   profile: HeaderProfile;
+  /** Aviso que acompaña a todas las pantallas, siempre a la vista. Quien lo pone dice cuánto ocupa en `--notice-h`. */
+  notice?: ReactNode;
   children: ReactNode;
 }
 
@@ -114,8 +117,15 @@ export interface AppShellProps {
  * - Móvil: cabecera mínima + barra inferior flotante con el botón de captura en el centro.
  * - Escritorio: lateral flotante de vidrio.
  */
-export function AppShell({ user, profile, children }: AppShellProps) {
+export function AppShell({ user, profile, notice, children }: AppShellProps) {
   const pathname = usePathname();
+  const host = useHost();
+  // Quien aloja la aplicación fuera de ella puede no tener todas las pantallas.
+  const offers = ({ href }: { href: string }) => !host || host.supports(href);
+  const tools = TOOLS_NAV.filter(offers);
+  const canScan = offers({ href: routes.scan });
+  const hasSettings = offers({ href: routes.settings });
+  const hasProfile = offers({ href: routes.profile });
   const { t, lang } = useI18n();
   useRememberLanguage();
   const avatarName = user.name || user.email;
@@ -158,15 +168,17 @@ export function AppShell({ user, profile, children }: AppShellProps) {
                 {PRIMARY_NAV.map((item) => (
                   <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
                 ))}
-                <RailLink
-                  item={{ href: routes.scan, label: { es: "Escanear ticket", en: "Scan receipt" }, icon: ScanLine }}
-                  active={pathname.startsWith(routes.scan)}
-                />
+                {canScan && (
+                  <RailLink
+                    item={{ href: routes.scan, label: { es: "Escanear ticket", en: "Scan receipt" }, icon: ScanLine }}
+                    active={pathname.startsWith(routes.scan)}
+                  />
+                )}
               </nav>
 
               <nav aria-label={t("Herramientas", "Tools")} className="mt-5 flex flex-col gap-1 [@media(max-height:1000px)]:gap-0 [@media(max-height:840px)]:mt-3">
                 <p className="px-3.5 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
-                {TOOLS_NAV.map((item) => (
+                {tools.map((item) => (
                   <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
                 ))}
               </nav>
@@ -174,29 +186,38 @@ export function AppShell({ user, profile, children }: AppShellProps) {
 
             <div className="flex shrink-0 flex-col gap-1 pt-4 [@media(max-height:840px)]:pt-2">
               <div className="flex items-center gap-1">
-                <div className="min-w-0 flex-1">
-                  <RailLink
-                    item={{ href: routes.settings, label: { es: "Ajustes", en: "Settings" }, icon: Settings }}
-                    active={pathname.startsWith(routes.settings)}
-                  />
-                </div>
+                {hasSettings && (
+                  <div className="min-w-0 flex-1">
+                    <RailLink
+                      item={{ href: routes.settings, label: { es: "Ajustes", en: "Settings" }, icon: Settings }}
+                      active={pathname.startsWith(routes.settings)}
+                    />
+                  </div>
+                )}
                 <LanguageToggle />
               </div>
               <div className="mt-2 flex items-center gap-2 rounded-card border border-line bg-surface/60 p-1.5">
-                <Link
-                  href={routes.profile}
-                  aria-current={onProfile ? "page" : undefined}
-                  className={cn(
-                    "flex min-w-0 flex-1 items-center gap-2.5 rounded-btn p-1 transition-colors hover:bg-surface-sunken",
-                    onProfile && "bg-brand-500/10",
-                  )}
-                >
-                  <OwnAvatar size={40} name={avatarName} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold leading-tight text-fg">{user.name || t("Tu cuenta", "Your account")}</span>
-                    <span className={cn("block truncate text-xs", onProfile ? "text-fg-muted" : "text-fg-subtle")}>{t("Mi perfil", "My profile")}</span>
-                  </span>
-                </Link>
+                {hasProfile ? (
+                  <Link
+                    href={routes.profile}
+                    aria-current={onProfile ? "page" : undefined}
+                    className={cn(
+                      "flex min-w-0 flex-1 items-center gap-2.5 rounded-btn p-1 transition-colors hover:bg-surface-sunken",
+                      onProfile && "bg-brand-500/10",
+                    )}
+                  >
+                    <OwnAvatar size={40} name={avatarName} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold leading-tight text-fg">{user.name || t("Tu cuenta", "Your account")}</span>
+                      <span className={cn("block truncate text-xs", onProfile ? "text-fg-muted" : "text-fg-subtle")}>{t("Mi perfil", "My profile")}</span>
+                    </span>
+                  </Link>
+                ) : (
+                  <p className="flex min-w-0 flex-1 items-center gap-2.5 p-1 text-sm font-semibold leading-tight text-fg">
+                    <OwnAvatar size={40} name={avatarName} />
+                    <span className="min-w-0 flex-1">{avatarName}</span>
+                  </p>
+                )}
                 <ThemeToggle className="size-9" />
               </div>
             </div>
@@ -205,36 +226,41 @@ export function AppShell({ user, profile, children }: AppShellProps) {
 
         {/* ───── Columna de contenido ───── */}
         <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-          {/* Cabecera (móvil) */}
-          <header className="pt-safe sticky top-0 z-30 lg:hidden">
-            <div className="glass flex h-14 items-center justify-between border-x-0 border-t-0 px-4">
+          {/* Cabecera (móvil); en escritorio solo queda el aviso, si hay. */}
+          <header className={cn("pt-safe sticky top-0 z-30", !notice && "lg:hidden")}>
+            <div className="lg:hidden glass flex h-14 items-center justify-between border-x-0 border-t-0 px-4">
               <Link href={routes.app} className="flex items-center" aria-label={t("Ir al inicio", "Go to home")}>
                 {/* En móviles estrechos, solo el símbolo: deja sitio al selector de idioma. */}
                 <Logo size={28} className="max-[389px]:[&>svg]:hidden" />
               </Link>
               <div className="flex items-center gap-1">
                 {/* En pantallas de menos de 360 px no cabe; el idioma sigue en Ajustes. */}
-                <LanguageToggle className="max-[359px]:hidden" />
+                <LanguageToggle className={cn(hasSettings && "max-[359px]:hidden")} />
                 <ThemeToggle className="size-10" />
-                <Link
-                  href={routes.settings}
-                  aria-label={t("Ajustes", "Settings")}
-                  aria-current={pathname.startsWith(routes.settings) ? "page" : undefined}
-                  className="grid size-10 place-items-center rounded-full text-fg-muted transition-[transform,color,background-color] duration-200 hover:bg-surface-sunken hover:text-fg active:scale-90"
-                >
-                  <Settings aria-hidden className="size-5" />
-                </Link>
-                <Link
-                  href={routes.profile}
-                  aria-label={t("Mi perfil", "My profile")}
-                  aria-current={onProfile ? "page" : undefined}
-                  // Avatar de 32 px dentro de un área táctil de 44 px.
-                  className="grid size-11 place-items-center rounded-full transition-transform duration-200 active:scale-90"
-                >
-                  <OwnAvatar size={32} name={avatarName} />
-                </Link>
+                {hasSettings && (
+                  <Link
+                    href={routes.settings}
+                    aria-label={t("Ajustes", "Settings")}
+                    aria-current={pathname.startsWith(routes.settings) ? "page" : undefined}
+                    className="grid size-10 place-items-center rounded-full text-fg-muted transition-[transform,color,background-color] duration-200 hover:bg-surface-sunken hover:text-fg active:scale-90"
+                  >
+                    <Settings aria-hidden className="size-5" />
+                  </Link>
+                )}
+                {hasProfile && (
+                  <Link
+                    href={routes.profile}
+                    aria-label={t("Mi perfil", "My profile")}
+                    aria-current={onProfile ? "page" : undefined}
+                    // Avatar de 32 px dentro de un área táctil de 44 px.
+                    className="grid size-11 place-items-center rounded-full transition-transform duration-200 active:scale-90"
+                  >
+                    <OwnAvatar size={32} name={avatarName} />
+                  </Link>
+                )}
               </div>
             </div>
+            {notice}
           </header>
 
           <main id="contenido" className="pb-tabbar mx-auto w-full max-w-[1120px] flex-1 px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-10">
@@ -254,7 +280,7 @@ export function AppShell({ user, profile, children }: AppShellProps) {
               <button
                 type="button"
                 onClick={() => setQuickOpen((v) => !v)}
-                aria-label={t("Añadir movimiento o escanear ticket", "Add a transaction or scan a receipt")}
+                aria-label={canScan ? t("Añadir movimiento o escanear ticket", "Add a transaction or scan a receipt") : t("Añadir movimiento", "Add a transaction")}
                 aria-haspopup="dialog"
                 aria-expanded={quickOpen}
                 className="bg-brand-vivid relative -mt-7 inline-flex size-[62px] items-center justify-center rounded-full text-white shadow-glow-lg ring-[5px] ring-bg transition-transform duration-300 ease-spring active:scale-90"
@@ -273,23 +299,10 @@ export function AppShell({ user, profile, children }: AppShellProps) {
         {/* ───── Acciones rápidas ───── */}
         <Sheet open={quickOpen} onClose={closeQuick} title={t("¿Qué quieres hacer?", "What would you like to do?")}>
           <div className="flex flex-col gap-3 pb-2">
-            <Link
-              href={routes.scan}
-              onClick={closeQuick}
-              className="bg-brand-gradient shine group flex items-center gap-4 rounded-blob p-5 text-white shadow-glow transition-transform duration-200 active:scale-[0.98]"
-            >
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-[20px] bg-white/20 backdrop-blur-sm">
-                <ScanLine className="size-7" strokeWidth={2.2} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-lg font-bold leading-tight">{t("Escanear ticket", "Scan receipt")}</span>
-                <span className="block text-sm text-white/85">{t("Haz una foto y rellenamos el gasto por ti", "Take a photo and we'll fill in the expense for you")}</span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 opacity-80 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
+            {canScan && <ScanCard onClick={closeQuick} />}
 
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {QUICK_ACTIONS.map((action) => (
+              {QUICK_ACTIONS.filter(offers).map((action) => (
                 <li key={action.href}>
                   <Link
                     href={action.href}
@@ -317,7 +330,7 @@ export function AppShell({ user, profile, children }: AppShellProps) {
             <nav aria-label={t("Herramientas", "Tools")} className="mt-2 flex flex-col gap-2">
               <p className="px-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
               <ul className="grid grid-cols-2 gap-2">
-                {TOOLS_NAV.map((item) => (
+                {tools.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
@@ -335,6 +348,26 @@ export function AppShell({ user, profile, children }: AppShellProps) {
         </Sheet>
       </div>
     </OwnPhotoProvider>
+  );
+}
+
+function ScanCard({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
+  return (
+    <Link
+      href={routes.scan}
+      onClick={onClick}
+      className="bg-brand-gradient shine group flex items-center gap-4 rounded-blob p-5 text-white shadow-glow transition-transform duration-200 active:scale-[0.98]"
+    >
+      <span className="flex size-14 shrink-0 items-center justify-center rounded-[20px] bg-white/20 backdrop-blur-sm">
+        <ScanLine className="size-7" strokeWidth={2.2} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-lg font-bold leading-tight">{t("Escanear ticket", "Scan receipt")}</span>
+        <span className="block text-sm text-white/85">{t("Haz una foto y rellenamos el gasto por ti", "Take a photo and we'll fill in the expense for you")}</span>
+      </span>
+      <ChevronRight className="size-5 shrink-0 opacity-80 transition-transform duration-300 group-hover:translate-x-1" />
+    </Link>
   );
 }
 

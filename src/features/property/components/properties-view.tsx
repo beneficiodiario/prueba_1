@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useAllows } from "@/components/host/host";
+import Link from "@/components/host/link";
+import { useRouter } from "@/components/host/navigation";
 import { Building2, ChevronRight, Plus } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { Button, Card, EmptyState, PageHeader } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { routes } from "@/lib/site";
+import { savePropertyAction } from "../actions";
 import { propertyKind, type PropertyView } from "../calc";
 import type { PropertiesOverview } from "../service";
 import { PropertyTile } from "./bits";
@@ -23,8 +25,9 @@ export interface PropertiesViewProps extends PropertiesOverview {
 export function PropertiesView({ views, totals, approximate, baseCurrency, openNew }: PropertiesViewProps) {
   const { t, locale } = useI18n();
   const router = useRouter();
+  const allows = useAllows();
   const [sheet, setSheet] = useState({ open: openNew, key: 0 });
-  const show = () => setSheet((s) => ({ open: true, key: s.key + 1 }));
+  const show = () => allows(savePropertyAction) && setSheet((s) => ({ open: true, key: s.key + 1 }));
   const money = (cents: number) => formatMoney(cents, baseCurrency, { locale, trimZeros: true });
 
   return (

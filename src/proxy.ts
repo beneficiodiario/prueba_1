@@ -16,6 +16,8 @@ import { isPublicLimitedPath, takePublicVisit } from "@/server/public-limit";
  *   tocar Redis (ver `src/server/public-limit.ts`).
  * - Guías públicas: ponen aquí su política de seguridad, porque son las únicas que pueden llevar
  *   anuncios (ver `src/lib/ads.ts`).
+ * - Demo (`/demo`): se pinta sin saber quién la mira. De todo lo que manda el navegador solo pasa el
+ *   idioma, así que ni lee la cuenta de quien tenga sesión ni puede tocarla.
  * - Zona privada: comprobación optimista; si no hay cookie de sesión, redirige al login sin
  *   llegar a renderizar. La validación real de la sesión se hace siempre en el servidor
  *   (`requireUser`), nunca aquí.
@@ -23,6 +25,7 @@ import { isPublicLimitedPath, takePublicVisit } from "@/server/public-limit";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isAdPath(pathname)) return guideResponse(request);
+  if (pathname === "/demo") return demoResponse(request);
   if (pathname === "/") {
     if (!isNativeApp(request) || !hasSessionCookie(request)) return NextResponse.next();
     const url = request.nextUrl.clone();
@@ -59,6 +62,13 @@ const hasSessionCookie = (request: NextRequest): boolean => Boolean(getSessionCo
 
 const isNativeApp = (request: NextRequest): boolean => request.headers.get("user-agent")?.includes(NATIVE_UA_MARKER) ?? false;
 
+function demoResponse(request: NextRequest): NextResponse {
+  const headers = new Headers(request.headers);
+  headers.set("cookie", `${LANG_COOKIE}=${langFromHeaders(request.headers)}`);
+  headers.delete("authorization");
+  return NextResponse.next({ request: { headers } });
+}
+
 function guideResponse(request: NextRequest): NextResponse {
   const withAds = adSlot() !== null && !isNativeApp(request) && !hasSessionCookie(request);
   const headers = new Headers(request.headers);
@@ -84,6 +94,7 @@ export const config = {
     { source: "/", has: [{ type: "header", key: "user-agent", value: ".*ControlDiarioApp.*" }] },
     "/en",
     "/es",
+    "/demo",
     "/app/:path*",
     "/u/:path*",
     "/r/:path*",

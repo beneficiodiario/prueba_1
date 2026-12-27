@@ -2,12 +2,15 @@ import "server-only";
 import { z } from "zod";
 import { isISODate, todayISO } from "@/lib/dates";
 import { newId, tables, withUserLock } from "@/lib/db";
-import type { AccountMember, AccountPermission, AccountSplit, Transaction } from "@/lib/db/schema";
+import type { AccountSplit, Transaction } from "@/lib/db/schema";
 import { ApiError, parseOrThrow } from "@/server/api";
 import { tr } from "@/server/i18n";
 import { MOVEMENTS_LOCK_SCOPE, loadTransactions } from "@/server/transactions";
 import { loadMembers, membersOf, writeShared } from "./access";
-import { OWNER, groupBalance, takenBps, type Debt, type PersonBalance } from "./shares";
+import { TITULAR, balanceView, calculateBalance, canSettle, canUndo, type BalanceView, type Viewer } from "./balance-view";
+import { OWNER } from "./shares";
+
+export { balanceView, type BalanceView };
 
 /**
  * Balance entre las personas de una cuenta con porcentajes. Marcar un pago como hecho solo lo apunta
@@ -16,71 +19,6 @@ import { OWNER, groupBalance, takenBps, type Debt, type PersonBalance } from "./
  * Cada petición vuelve a calcular el balance con el cerrojo del titular y solo admite un pago que esté
  * en él: ni importes inventados, ni dos veces el mismo.
  */
-
-/** Quién mira o cambia el balance. `member` null = la persona titular. */
-interface Viewer {
-  member: Pick<AccountMember, "id"> | null;
-  permission: AccountPermission;
-}
-
-const TITULAR: Viewer = { member: null, permission: "manage" };
-
-export interface BalanceView {
-  /** Día desde el que cuentan los gastos. */
-  since: string;
-  totalCents: number;
-  /** Por `OWNER` o el id de su acceso. Quien ya no está en la cuenta aparece solo si queda algo pendiente. */
-  people: PersonBalance[];
-  /** `canSettle`: quien mira puede marcarlo como pagado. */
-  debts: (Debt & { canSettle: boolean })[];
-  /** Pagos ya marcados, del más reciente al más antiguo. */
-  settlements: (Debt & { id: string; date: string; canUndo: boolean })[];
-}
-
-const viewerId = ({ member }: Viewer) => member?.id ?? OWNER;
-
-/** Quien solo apunta marca los pagos en los que participa; quien gestiona y el titular, cualquiera. */
-const canSettle = (viewer: Viewer, { fromId, toId }: Pick<Debt, "fromId" | "toId">) =>
-  viewer.permission === "manage" || (viewer.permission === "add" && [fromId, toId].includes(viewerId(viewer)));
-
-const canUndo = (viewer: Viewer, createdBy: string | null) =>
-  viewer.permission === "manage" || (viewer.permission === "add" && createdBy === viewerId(viewer));
-
-const calculate = (split: AccountSplit, transactions: readonly Transaction[], members: readonly AccountMember[]) =>
-  groupBalance(
-    split,
-    transactions.filter((tx) => tx.accountId === split.id),
-    [OWNER, ...members.map((m) => m.id)],
-    todayISO(),
-  );
-
-/** El balance tal y como lo ve cada uno. null si no hay porcentajes ni queda nada de cuando los hubo. */
-export function balanceView(
-  split: AccountSplit | null,
-  transactions: readonly Transaction[],
-  members: readonly AccountMember[],
-  viewer: Viewer = TITULAR,
-): BalanceView | null {
-  if (!split) return null;
-  const { people, debts, totalCents } = calculate(split, transactions, members);
-  if (takenBps(members) === 0 && debts.length === 0 && split.settlements.length === 0) return null;
-  return {
-    since: split.since,
-    totalCents,
-    people,
-    debts: debts.map((d) => ({ ...d, canSettle: canSettle(viewer, d) })),
-    settlements: split.settlements
-      .map((s) => ({
-        id: s.id,
-        fromId: s.fromId ?? OWNER,
-        toId: s.toId ?? OWNER,
-        amountCents: s.amountCents,
-        date: s.date,
-        canUndo: canUndo(viewer, s.createdBy ?? OWNER),
-      }))
-      .reverse(),
-  };
-}
 
 /** Balance de una cuenta propia, para su titular. */
 export async function getOwnBalance(ownerId: string, accountId: string, transactions: readonly Transaction[]): Promise<BalanceView | null> {
@@ -121,7 +59,7 @@ export async function settleDebt(userId: string, id: string, input: unknown): Pr
       throw new ApiError(403, tr("No puedes marcar pagos de otras personas en esta cuenta.", "You can't mark other people's payments on this account."));
     }
     const [transactions, members] = await Promise.all([loadTransactions(split.userId), tables.accountMembers.all(split.userId)]);
-    const { debts } = calculate(split, transactions, membersOf(members, split.id));
+    const { debts } = calculateBalance(split, transactions, membersOf(members, split.id));
     if (!debts.some((d) => d.fromId === debt.fromId && d.toId === debt.toId && d.amountCents === debt.amountCents)) {
       throw new ApiError(409, tr("El balance ha cambiado. Míralo otra vez antes de marcarlo.", "The balance has changed. Check it again before marking it."));
     }

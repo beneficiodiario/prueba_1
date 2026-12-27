@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/host/link";
 import { Check, ReceiptText } from "lucide-react";
 import { TagLine } from "@/features/rules/components/tag-dot";
 import type { TagOption } from "@/features/rules/types";

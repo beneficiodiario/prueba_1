@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { Trash2 } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Sheet, toast } from "@/components/ui";
 import type { Property } from "@/lib/db/schema";
@@ -10,6 +11,7 @@ import { saveRentalAction } from "../actions";
 
 /** Hoja con lo que entra y lo que se va con el alquiler. Móntala con una `key` nueva en cada apertura. */
 export function RentalSheet({ open, onClose, property }: { open: boolean; onClose: () => void; property: Property }) {
+  const saveRental = useAction(saveRentalAction);
   const { t } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -26,7 +28,7 @@ export function RentalSheet({ open, onClose, property }: { open: boolean; onClos
 
   function save(input: unknown, message: string, start: typeof startTransition) {
     start(async () => {
-      const result = await saveRentalAction(property.id, input);
+      const result = await saveRental(property.id, input);
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         toast.error(result.error);

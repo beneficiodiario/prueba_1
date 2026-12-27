@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/host/link";
+import { useRouter } from "@/components/host/navigation";
 import { SkipForward, Undo2 } from "lucide-react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, Sheet, buttonClasses, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -31,6 +32,9 @@ export interface ChargeRef {
 
 /** Saltar y deshacer desde cualquier pantalla, con su aviso. */
 export function useChargeActions() {
+  const undoCharge = useAction(undoChargeAction);
+  const skipCharge = useAction(skipChargeAction);
+  const confirmCharge = useAction(confirmChargeAction);
   const { t, locale } = useI18n();
   const router = useRouter();
   const [busy, startTransition] = useTransition();
@@ -52,7 +56,7 @@ export function useChargeActions() {
 
   function undo(charge: ChargeRef, onDone?: () => void) {
     run(
-      () => undoChargeAction(charge.recurringId, charge.date),
+      () => undoCharge(charge.recurringId, charge.date),
       () => {
         onDone?.();
         toast.success(t("Deshecho", "Undone"), { description: describe(charge) });
@@ -64,7 +68,7 @@ export function useChargeActions() {
 
   function skip(charge: ChargeRef, onDone?: () => void) {
     run(
-      () => skipChargeAction(charge.recurringId, charge.date),
+      () => skipCharge(charge.recurringId, charge.date),
       () => {
         onDone?.();
         toast.success(t("Saltado esta vez", "Skipped this time"), undoable(charge));
@@ -74,7 +78,7 @@ export function useChargeActions() {
 
   function confirm(charge: ChargeRef, values: { amountCents: number | null; paidOn: string }, onDone: () => void, onFieldErrors: (errors: Record<string, string>) => void) {
     run(
-      () => confirmChargeAction(charge.recurringId, { date: charge.date, amountCents: values.amountCents, paidOn: values.paidOn }),
+      () => confirmCharge(charge.recurringId, { date: charge.date, amountCents: values.amountCents, paidOn: values.paidOn }),
       () => {
         onDone();
         toast.success(charge.flow === "income" ? t("Ingreso apuntado en Movimientos", "Income added to Transactions") : t("Cargo apuntado en Movimientos", "Payment added to Transactions"), undoable(charge));

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { CHART_COLORS } from "@/components/charts";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { useReducedMotion } from "@/components/motion";
 import { toast } from "@/components/ui";
@@ -28,6 +29,7 @@ const CONFETTI = Array.from({ length: PIECES }, (_, i) => ({
  * durante dos segundos. Se anota al salir para que no se repita. Móntala con `key={goal.id}`.
  */
 export function GoalCelebration({ goal }: { goal: { id: string; name: string } }) {
+  const markGoalCelebrated = useAction(markGoalCelebratedAction);
   const { t } = useI18n();
   const reduced = useReducedMotion();
   const done = useRef(false);
@@ -37,8 +39,8 @@ export function GoalCelebration({ goal }: { goal: { id: string; name: string } }
     done.current = true;
     toast.success(t("¡Objetivo conseguido!", "Goal reached!"), { description: goal.name });
     // Si no se puede anotar (sin conexión), se celebrará otra vez en la próxima visita.
-    void markGoalCelebratedAction(goal.id).catch(() => undefined);
-  }, [goal, t]);
+    void markGoalCelebrated(goal.id).catch(() => undefined);
+  }, [goal, markGoalCelebrated, t]);
 
   if (reduced) return null;
   return (

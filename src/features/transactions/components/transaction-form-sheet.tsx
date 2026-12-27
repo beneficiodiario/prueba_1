@@ -1,11 +1,12 @@
 "use client";
 
 import { useId, useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ReceiptText, Trash2, Wand2 } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
 import { CurrencyOptions } from "@/components/currency-options";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import {
   AmountInput,
@@ -110,6 +111,13 @@ function TransactionFormSheetInner({
   onSaved,
   onDeleted,
 }: TransactionFormSheetProps) {
+  const updateSharedTransaction = useAction(updateSharedTransactionAction);
+  const createSharedTransaction = useAction(createSharedTransactionAction);
+  const updateTransaction = useAction(updateTransactionAction);
+  const createTransaction = useAction(createTransactionAction);
+  const deleteSharedTransaction = useAction(deleteSharedTransactionAction);
+  const deleteTransaction = useAction(deleteTransactionAction);
+  const restoreTransaction = useAction(restoreTransactionAction);
   const i18n = useI18n();
   const { t, locale, lang } = i18n;
   const router = useRouter();
@@ -226,11 +234,11 @@ function TransactionFormSheetInner({
     startTransition(async () => {
       const result = sharedAccountId
         ? transaction
-          ? await updateSharedTransactionAction(sharedAccountId, transaction.id, input)
-          : await createSharedTransactionAction(sharedAccountId, input)
+          ? await updateSharedTransaction(sharedAccountId, transaction.id, input)
+          : await createSharedTransaction(sharedAccountId, input)
         : transaction
-          ? await updateTransactionAction(transaction.id, input)
-          : await createTransactionAction(input);
+          ? await updateTransaction(transaction.id, input)
+          : await createTransaction(input);
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         if (result.fieldErrors && ("currency" in result.fieldErrors || "note" in result.fieldErrors || "taxCents" in result.fieldErrors)) {
@@ -260,7 +268,7 @@ function TransactionFormSheetInner({
     if (!transaction) return;
     setDeleting(true);
     if (sharedAccountId) {
-      const removed = await deleteSharedTransactionAction(sharedAccountId, transaction.id);
+      const removed = await deleteSharedTransaction(sharedAccountId, transaction.id);
       setDeleting(false);
       if (!removed.ok) {
         toast.error(removed.error);
@@ -272,7 +280,7 @@ function TransactionFormSheetInner({
       toast.success(t("Movimiento eliminado", "Transaction deleted"));
       return;
     }
-    const result = await deleteTransactionAction(transaction.id);
+    const result = await deleteTransaction(transaction.id);
     setDeleting(false);
     if (!result.ok) {
       toast.error(result.error);
@@ -288,7 +296,7 @@ function TransactionFormSheetInner({
       action: {
         label: t("Deshacer", "Undo"),
         onClick: () => {
-          void restoreTransactionAction(snapshot).then((r) => {
+          void restoreTransaction(snapshot).then((r) => {
             if (r.ok) {
               toast.success(t("Movimiento recuperado", "Transaction restored"));
               router.refresh();

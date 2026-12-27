@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Field, Select, Switch, toast } from "@/components/ui";
 import type { AssetDetails, OpClosing } from "@/lib/db/schema/investments";
@@ -45,6 +46,7 @@ function closingOptions(details: AssetDetails, t: Translate): { value: Closing; 
 
 /** Aportación o cierre de un activo con campos propios, y su corrección. */
 export function TradeForm({ formId, asset, openUnits, opening, editing, baseCurrency, onSubmittingChange, onDone }: TradeFormProps) {
+  const saveTrade = useAction(saveTradeAction);
   const { t, lang, locale } = useI18n();
   const { details, quoteCurrency } = asset;
   const option = details.kind === "option" ? details : null;
@@ -99,7 +101,7 @@ export function TradeForm({ formId, asset, openUnits, opening, editing, baseCurr
         premium: option && byMarket && premium === null ? t("Indica la prima.", "Enter the premium.") : undefined,
         amountCents: missingAmount,
       },
-      () => saveTradeAction(asset.id, editing?.id ?? null, input),
+      () => saveTrade(asset.id, editing?.id ?? null, input),
     );
     if (!saved) return;
     toast.success(editing ? t("Operación actualizada", "Transaction updated") : opening ? t("Aportación guardada", "Contribution saved") : t("Cierre guardado", "Closing saved"));

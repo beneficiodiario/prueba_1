@@ -63,6 +63,11 @@ describe("sitemap", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
+  it("incluye la demo, y los textos para modelos de lenguaje también", () => {
+    expect(urls).toContain(`${site.url}${routes.demo}`);
+    for (const text of [buildLlmsTxt(), buildLlmsFullTxt()]) expect(text).toContain(`${site.url}${routes.demo}`);
+  });
+
   it("no incluye los enlaces de los gastos divididos", () => {
     expect(urls.some((u) => u.includes(routes.sharedSplit))).toBe(false);
   });
@@ -262,6 +267,7 @@ describe("dominio de producción", () => {
     const urls = prod.sitemap().map((e) => e.url);
     expect(urls).toEqual([
       `${PRODUCTION_URL}/`,
+      `${PRODUCTION_URL}${routes.demo}`,
       ...Object.values(routes.guides).map((p) => `${PRODUCTION_URL}${p}`),
       ...Object.values(routes.calculators).map((p) => `${PRODUCTION_URL}${p}`),
       ...[routes.legal.privacy, routes.legal.terms, routes.legal.cookies, routes.legal.notice, routes.legal.deleteAccount].map((p) => `${PRODUCTION_URL}${p}`),

@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
+import { useAction } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, Input, Sheet, toast } from "@/components/ui";
 import { formatMoney } from "@/lib/money";
@@ -21,6 +22,7 @@ export interface ContributionSheetProps {
 
 /** Hoja para apartar dinero o devolverlo. Móntala con una `key` nueva en cada apertura. */
 export function ContributionSheet({ open, onClose, goal, kind, savedCents, today }: ContributionSheetProps) {
+  const addContribution = useAction(addContributionAction);
   const { t, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
@@ -37,7 +39,7 @@ export function ContributionSheet({ open, onClose, goal, kind, savedCents, today
       return;
     }
     startTransition(async () => {
-      const result = await addContributionAction(goal.id, { kind, amountCents, date, note });
+      const result = await addContribution(goal.id, { kind, amountCents, date, note });
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
         toast.error(result.error);

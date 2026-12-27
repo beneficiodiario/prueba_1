@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import { CalendarDays, Check, Undo2 } from "lucide-react";
+import { useAction, useAllows } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import { Avatar, Button, Card, ConfirmDialog, Field, IconButton, Input, Sheet, toast } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -34,6 +35,9 @@ export interface BalanceCardProps {
 
 /** Quién ha pagado de más y de menos en una cuenta con porcentajes, y con qué pagos se quedan en paz. */
 export function BalanceCard({ id, balance, people, selfId, currency, canSetSince = false }: BalanceCardProps) {
+  const settleDebt = useAction(settleDebtAction);
+  const undoSettlement = useAction(undoSettlementAction);
+  const allows = useAllows();
   const { t, locale } = useI18n();
   const router = useRouter();
   const [settling, setSettling] = useState<Debt | null>(null);
@@ -76,7 +80,7 @@ export function BalanceCard({ id, balance, people, selfId, currency, canSetSince
   async function settle() {
     if (!settling) return;
     const { fromId, toId, amountCents } = settling;
-    await run("settle", settleDebtAction(id, { fromId, toId, amountCents }), t("Pago marcado", "Payment marked"));
+    await run("settle", settleDebt(id, { fromId, toId, amountCents }), t("Pago marcado", "Payment marked"));
     setSettling(null);
   }
 
@@ -95,7 +99,7 @@ export function BalanceCard({ id, balance, people, selfId, currency, canSetSince
           </p>
         </div>
         {canSetSince && (
-          <Button variant="ghost" size="sm" leftIcon={<CalendarDays />} onClick={() => setSinceOpen(true)} className="-ml-3 sm:ml-0">
+          <Button variant="ghost" size="sm" leftIcon={<CalendarDays />} onClick={() => allows(setBalanceSinceAction) && setSinceOpen(true)} className="-ml-3 sm:ml-0">
             {t("Cambiar fecha", "Change date")}
           </Button>
         )}
@@ -162,7 +166,7 @@ export function BalanceCard({ id, balance, people, selfId, currency, canSetSince
                       variant="ghost"
                       aria-label={`${t("Deshacer", "Undo")}: ${paidText(s)}`}
                       disabled={busy !== null}
-                      onClick={() => void run(s.id, undoSettlementAction(id, s.id), t("Pago desmarcado: vuelve al balance", "Payment unmarked: it's back in the balance"))}
+                      onClick={() => void run(s.id, undoSettlement(id, s.id), t("Pago desmarcado: vuelve al balance", "Payment unmarked: it's back in the balance"))}
                     >
                       <Undo2 />
                     </IconButton>
@@ -200,6 +204,7 @@ export function BalanceCard({ id, balance, people, selfId, currency, canSetSince
 }
 
 function SinceSheet({ open, onClose, accountId, since }: { open: boolean; onClose: () => void; accountId: string; since: string }) {
+  const setBalanceSince = useAction(setBalanceSinceAction);
   const { t } = useI18n();
   const router = useRouter();
   const [date, setDate] = useState(since);
@@ -209,7 +214,7 @@ function SinceSheet({ open, onClose, accountId, since }: { open: boolean; onClos
   async function save(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
-    const result = await setBalanceSinceAction(accountId, date);
+    const result = await setBalanceSince(accountId, date);
     setSaving(false);
     if (!result.ok) {
       setError(result.fieldErrors?.since ?? result.error);

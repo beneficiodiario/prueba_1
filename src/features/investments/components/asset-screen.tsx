@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/host/navigation";
 import useSWR from "swr";
 import { ArrowDownLeft, ArrowUpRight, Ellipsis, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { useAction, useAllows, useReader } from "@/components/host/host";
 import { useI18n } from "@/components/i18n/provider";
 import {
   AnimatedNumber,
@@ -25,7 +26,7 @@ import { formatDate } from "@/lib/dates";
 import type { Translate } from "@/lib/i18n";
 import { formatMoney, formatPercent, formatPrice, formatUnits } from "@/lib/money";
 import { routes } from "@/lib/site";
-import { deleteOperationAction } from "../actions";
+import { addOperationAction, deleteOperationAction } from "../actions";
 import { incomeTotals, totalReturn, type PaymentView } from "../dividends/calc";
 import { IncomeSection } from "../dividends/components/income-section";
 import { operationLabel, operationText } from "../product-text";
@@ -63,13 +64,14 @@ export interface AssetScreenProps {
 type SheetState = { kind: "op"; side: OpSide; editing?: OperationView } | { kind: "manual" } | { kind: "terms" } | null;
 
 export function AssetScreen({ asset, position: initialPosition, operations, payments, accounts, baseCurrency }: AssetScreenProps) {
+  const deleteOperation = useAction(deleteOperationAction);
   const { t, lang, locale } = useI18n();
   const router = useRouter();
   const formId = useId();
   const manual = asset.provider === "manual";
   const { details } = asset;
   const short = isShort(details);
-  const live = useSWR<Portfolio>(SUMMARY_URL, fetchJson, {
+  const live = useSWR<Portfolio>(SUMMARY_URL, useReader(fetchJson), {
     refreshInterval: PORTFOLIO_REFRESH_MS,
     dedupingInterval: 10_000,
     refreshWhenHidden: false,
@@ -79,7 +81,9 @@ export function AssetScreen({ asset, position: initialPosition, operations, paym
   const [loadedAt] = useState(() => Date.now());
   const asOf = live.data?.asOf ?? pos.priceAsOf ?? loadedAt;
 
+  const allows = useAllows();
   const [sheet, setSheet] = useState<SheetState>(null);
+  const show = (next: SheetState) => allows(addOperationAction) && setSheet(next);
   const [submitting, setSubmitting] = useState(false);
   const [toDelete, setToDelete] = useState<OperationView | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -103,7 +107,7 @@ export function AssetScreen({ asset, position: initialPosition, operations, paym
   async function confirmDelete() {
     if (!toDelete) return;
     setDeleting(true);
-    const res = await deleteOperationAction(toDelete.id);
+    const res = await deleteOperation(toDelete.id);
     setDeleting(false);
     if (!res.ok) {
       toast.error(res.error);
@@ -216,32 +220,32 @@ export function AssetScreen({ asset, position: initialPosition, operations, paym
         {details ? (
           <>
             {manual && (
-              <Button onClick={() => setSheet(isLoan(details) ? { kind: "terms" } : { kind: "manual" })} leftIcon={isLoan(details) ? <Pencil /> : <RefreshCw />} disabled={!open}>
+              <Button onClick={() => show(isLoan(details) ? { kind: "terms" } : { kind: "manual" })} leftIcon={isLoan(details) ? <Pencil /> : <RefreshCw />} disabled={!open}>
                 {isLoan(details) ? t("Editar condiciones", "Edit terms") : labels.value}
               </Button>
             )}
-            <Button variant="secondary" onClick={() => setSheet({ kind: "op", side: short ? "buy" : "sell" })} leftIcon={<ArrowUpRight />} disabled={!open}>
+            <Button variant="secondary" onClick={() => show({ kind: "op", side: short ? "buy" : "sell" })} leftIcon={<ArrowUpRight />} disabled={!open}>
               {labels.close}
             </Button>
-            <Button variant="secondary" onClick={() => setSheet({ kind: "op", side: openingSide(details) })} leftIcon={<Plus />}>
+            <Button variant="secondary" onClick={() => show({ kind: "op", side: openingSide(details) })} leftIcon={<Plus />}>
               {labels.open}
             </Button>
           </>
         ) : manual ? (
           <>
-            <Button onClick={() => setSheet({ kind: "manual" })} leftIcon={<RefreshCw />}>
+            <Button onClick={() => show({ kind: "manual" })} leftIcon={<RefreshCw />}>
               {labels.value}
             </Button>
-            <Button variant="secondary" onClick={() => setSheet({ kind: "op", side: "buy" })} leftIcon={<Plus />}>
+            <Button variant="secondary" onClick={() => show({ kind: "op", side: "buy" })} leftIcon={<Plus />}>
               {labels.open}
             </Button>
           </>
         ) : (
           <>
-            <Button onClick={() => setSheet({ kind: "op", side: "buy" })} leftIcon={<Plus />}>
+            <Button onClick={() => show({ kind: "op", side: "buy" })} leftIcon={<Plus />}>
               {labels.open}
             </Button>
-            <Button variant="secondary" onClick={() => setSheet({ kind: "op", side: "sell" })} leftIcon={<ArrowUpRight />} disabled={!open}>
+            <Button variant="secondary" onClick={() => show({ kind: "op", side: "sell" })} leftIcon={<ArrowUpRight />} disabled={!open}>
               {labels.close}
             </Button>
           </>
@@ -323,8 +327,8 @@ export function AssetScreen({ asset, position: initialPosition, operations, paym
                   </IconButton>
                 )}
                 items={[
-                  { label: t("Editar", "Edit"), icon: <Pencil />, onSelect: () => setSheet({ kind: "op", side: op.side, editing: op }) },
-                  { label: t("Borrar", "Delete"), icon: <Trash2 />, tone: "danger", onSelect: () => setToDelete(op) },
+                  { label: t("Editar", "Edit"), icon: <Pencil />, onSelect: () => show({ kind: "op", side: op.side, editing: op }) },
+                  { label: t("Borrar", "Delete"), icon: <Trash2 />, tone: "danger", onSelect: () => allows(deleteOperationAction) && setToDelete(op) },
                 ]}
               />
             </li>
