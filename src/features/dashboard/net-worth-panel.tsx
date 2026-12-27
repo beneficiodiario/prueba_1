@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { AreaChart } from "@/components/charts";
 import { useI18n } from "@/components/i18n/provider";
 import { AnimatedNumber, Delta, Skeleton } from "@/components/ui";
@@ -18,10 +19,14 @@ export interface NetWorthPanelProps {
   today: string;
   /** Saldo de las cuentas en el tiempo; null = no se pudo cargar y no hay gráfica que enseñar. */
   accountsHistory: HistoryPoint[] | null;
+  /** Inmuebles menos deudas, en las mismas fechas. Ausente si no hay ni unos ni otras. */
+  estateHistory?: HistoryPoint[];
   hasInvestments: boolean;
   /** Los precios son de ahora mismo. */
   live: boolean;
   note?: string;
+  /** Lo que tiene y lo que debe, bajo la cifra. */
+  breakdown?: ReactNode;
 }
 
 /** "Patrimonio total": la cifra, lo que ha cambiado este mes y su evolución. */
@@ -50,14 +55,16 @@ function Figures({
   currency,
   today,
   accountsHistory,
+  estateHistory,
   investments,
   failed = false,
   live,
   note,
+  breakdown,
 }: FiguresProps & { /** null = aún cargando (o ha fallado). */ investments: HistoryPoint[] | null; failed?: boolean }) {
   const { t, locale } = useI18n();
   const money = (n: number) => formatMoney(Math.round(n), currency, { locale });
-  const series = accountsHistory && investments ? netWorthSeries({ accounts: accountsHistory, investments, walletsCents, totalCents }) : null;
+  const series = accountsHistory && investments ? netWorthSeries({ accounts: accountsHistory, investments, estate: estateHistory, walletsCents, totalCents }) : null;
   const change = series ? monthChange(series, today) : null;
 
   return (
@@ -88,6 +95,7 @@ function Figures({
         <Skeleton className="h-7 w-40" />
       ) : null}
       {note ? <p className="text-[13px] text-fg-muted">{note}</p> : null}
+      {breakdown}
 
       {series ? (
         // Con el dedo, aquí se desliza para volver: el cursor del gráfico queda para ratón y teclado.
@@ -117,6 +125,14 @@ function Figures({
       {series && walletsCents !== 0 ? (
         <p className="text-xs text-fg-subtle">
           {t("Las carteras cuentan con su saldo de hoy en toda la gráfica.", "Wallets count at today's balance across the whole chart.")}
+        </p>
+      ) : null}
+      {series && estateHistory ? (
+        <p className="text-xs text-fg-subtle">
+          {t(
+            "Cada inmueble sigue sus valoraciones y cada deuda baja con los cargos que apuntas. Antes del primer dato que tenemos cuentan igual que en él, para que añadirlos no parezca una ganancia ni una pérdida.",
+            "Each property follows its valuations and each debt goes down with the payments you record. Before the first figure we have, they count the same as that figure, so adding them doesn't look like a gain or a loss.",
+          )}
         </p>
       ) : null}
     </section>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, ChevronRight, Landmark, Layers, Link2, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Building2, CalendarClock, ChevronRight, Landmark, Layers, Link2, ScanLine, TrendingUp, Users, Wallet } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { colorAt } from "@/components/charts";
 import { Card, Delta, IconTile, ProgressBar, buttonClasses } from "@/components/ui";
@@ -12,6 +12,8 @@ import { DashboardHero, type HeroCell } from "@/features/dashboard/hero";
 import { HomePager } from "@/features/dashboard/home-pager";
 import { startDashboardMovements } from "@/features/dashboard/movements";
 import { NetWorthPanel } from "@/features/dashboard/net-worth-panel";
+import { getWealth } from "@/features/dashboard/wealth";
+import { WealthBreakdown, hasBreakdown } from "@/features/dashboard/wealth-breakdown";
 import { SharedAccountsList } from "@/features/accounts/components/shared-accounts-list";
 import { toAccountOption } from "@/features/accounts/calc";
 import type { AccountsOverview } from "@/features/accounts/service";
@@ -21,6 +23,7 @@ import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
 import { ShareTile } from "@/features/links/components/share-tile";
 import { getSlotView } from "@/features/links/server";
+import { listProperties } from "@/features/property/service";
 import { nextCharge } from "@/features/recurring/calc";
 import { listRecurring, recurringTotals as sumRecurring } from "@/features/recurring/service";
 import { FirstSteps } from "@/features/onboarding/components/first-steps";
@@ -93,7 +96,7 @@ export default async function DashboardPage() {
   const today = todayISO();
   const m = movementBlocks(currency, today);
 
-  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurring, splits, linkSlot, cardCount, hasExpense, daily, session] = await Promise.all([
+  const [cashflow, breakdown, monthly, categories, recent, totalCount, budgets, portfolioOrNull, walletsOrNull, accountsOrNull, sharedAccounts, recurringOrNull, propertiesOrNull, splits, linkSlot, cardCount, hasExpense, daily, session] = await Promise.all([
     safe(m.cashflow, {
       incomeCents: 0,
       expenseCents: 0,
@@ -112,7 +115,8 @@ export default async function DashboardPage() {
     safe<WalletsSummary | null>(getWalletsSummary(user.id, currency), null),
     safe<AccountsOverview | null>(m.accounts, null),
     safe(listSharedAccounts(user.id), []),
-    safe(listRecurring(user.id), []),
+    safe(listRecurring(user.id), null),
+    safe(listProperties(user.id), null),
     safe(listSplits(user.id), []),
     safe(getSlotView(user.id), null),
     COLLECTION_ENABLED ? safe(tables.cards.count(user.id), 0) : 0,
@@ -132,9 +136,13 @@ export default async function DashboardPage() {
   const accounts = accountsOrNull?.accounts ?? [];
   const accountsTotalCents = accountsOrNull?.totalCents ?? 0;
   const hasAccounts = accounts.length > 0;
+  const recurring = recurringOrNull ?? [];
+  const properties = propertiesOrNull ?? [];
+  const wealth = recurringOrNull && propertiesOrNull ? await safe(getWealth({ properties, recurring, accounts, currency, today }), null) : null;
+  const hasProperties = properties.length > 0;
   const hasAssets = hasInvestments || hasWallets;
-  const hasWealth = hasAssets || hasAccounts;
-  const loadFailed = portfolioFailed || walletsFailed || accountsFailed;
+  const hasWealth = hasAssets || hasAccounts || hasProperties;
+  const loadFailed = portfolioFailed || walletsFailed || accountsFailed || wealth === null;
 
   // ── Primeros pasos ──────────────────────────────────────────────────────────
   const steps: GuideSteps = { expense: hasExpense, investment: hasInvestments, wallet: hasWallets };
@@ -153,12 +161,16 @@ export default async function DashboardPage() {
   const starting = guide === "start";
 
   // ── Cifra principal ─────────────────────────────────────────────────────────
+  const debtsCents = (wealth?.mortgagesCents ?? 0) + (wealth?.loansCents ?? 0);
+  const isNetWorth = hasProperties || (hasWealth && debtsCents > 0);
   const cells: HeroCell[] = hasWealth
     ? [
         ...(hasAccounts ? [{ label: t("Cuentas", "Accounts"), cents: accountsTotalCents, href: routes.accounts }] : []),
         // Con cuentas, inversiones y carteras solo salen si hay algo en ellas.
         ...(hasInvestments || !hasAccounts ? [{ label: t("Inversiones", "Investments"), cents: portfolio.valueCents, href: routes.investments }] : []),
         ...(hasWallets || !hasAccounts ? [{ label: t("Carteras", "Wallets"), cents: wallets.totalCents, href: routes.wallets }] : []),
+        ...(hasProperties && wealth ? [{ label: t("Inmuebles", "Property"), cents: wealth.propertiesCents, href: routes.properties }] : []),
+        ...(debtsCents > 0 ? [{ label: t("Deudas", "Debts"), cents: -debtsCents, href: hasProperties ? routes.properties : routes.recurring }] : []),
         // Corto: «Balance de septiembre» no cabe en la celda de un móvil.
         { label: t("Balance del mes", "This month"), cents: cashflow.netCents, href: routes.transactions, signed: true },
       ]
@@ -167,12 +179,13 @@ export default async function DashboardPage() {
         { label: t("Gastos", "Expenses"), cents: cashflow.expenseCents, href: `${routes.transactions}?tipo=gastos` },
       ];
 
-  const totalCents = portfolio.valueCents + wallets.totalCents + accountsTotalCents;
+  const totalCents = portfolio.valueCents + wallets.totalCents + accountsTotalCents + (wealth?.netCents ?? 0);
   // Sin todas las partes no hay curva: un hueco parecería una pérdida.
   const accountsHistory =
     hasWealth && accountsOrNull && !loadFailed
-      ? await safe(m.accountsHistory(accountsOrNull, portfolio.positions.map((p) => p.firstDate)), null)
+      ? await safe(m.accountsHistory(accountsOrNull, [...portfolio.positions.map((p) => p.firstDate), ...(wealth?.firstDates ?? [])]), null)
       : null;
+  const estateHistory = accountsHistory && wealth && isNetWorth ? await wealth.history(accountsHistory.map((p) => p.date)) : undefined;
 
   // Un saldo de wallet leído hace un rato no es un fallo: se refresca en segundo plano para la próxima visita.
   const walletsNeedAttention = hasWallets && (wallets.needsAttention ?? wallets.stale);
@@ -188,9 +201,11 @@ export default async function DashboardPage() {
       : hasWealth
         ? accountsOrNull?.approximate
           ? t("Tienes cuentas en otra moneda sin tipo de cambio disponible: el total es aproximado.", "Some accounts are in a currency with no exchange rate available, so the total is approximate.")
-          : pricesStale
-            ? t("Algún precio no se ha podido actualizar; se muestra el último conocido.", "Some prices couldn't be updated, so we're showing the last known ones.")
-            : undefined
+          : wealth?.approximate
+            ? t("Tienes inmuebles o deudas en otra moneda sin tipo de cambio disponible: el total es aproximado.", "Some properties or debts are in a currency with no exchange rate available, so the total is approximate.")
+            : pricesStale
+              ? t("Algún precio no se ha podido actualizar; se muestra el último conocido.", "Some prices couldn't be updated, so we're showing the last known ones.")
+              : undefined
         : cashflow.count === 0
           ? t("Aún no hay movimientos este mes.", "No transactions yet this month.")
           : undefined;
@@ -233,6 +248,15 @@ export default async function DashboardPage() {
         : t("Banco, ahorro, efectivo… cada una con su saldo", "Bank, savings, cash… each with its own balance"),
     },
     {
+      href: routes.properties,
+      icon: <Building2 className="size-5" />,
+      color: "var(--brand-fg)",
+      title: t("Inmuebles", "Property"),
+      text: hasProperties
+        ? `${properties.length} ${properties.length === 1 ? t("inmueble", "property") : t("inmuebles", "properties")}${wealth ? ` · ${formatMoney(wealth.propertiesCents, currency, { locale, trimZeros: true })}` : ""}`
+        : t("Lo que vale tu casa y lo que te queda de hipoteca", "What your home is worth and what's left on the mortgage"),
+    },
+    {
       href: routes.recurring,
       icon: <CalendarClock className="size-5" />,
       color: "var(--info)",
@@ -268,6 +292,18 @@ export default async function DashboardPage() {
     },
   ];
 
+  const wealthDetail =
+    wealth && hasBreakdown(wealth) ? (
+      <WealthBreakdown
+        wealth={wealth}
+        accountsCents={accountsTotalCents}
+        investmentsCents={portfolio.valueCents}
+        walletsCents={wallets.totalCents}
+        currency={currency}
+        lang={lang}
+      />
+    ) : null;
+
   const netWorthView = (
     <div className="flex flex-col gap-5 pt-1">
       <NetWorthPanel
@@ -276,6 +312,8 @@ export default async function DashboardPage() {
         currency={currency}
         today={today}
         accountsHistory={accountsHistory}
+        estateHistory={estateHistory}
+        breakdown={wealthDetail}
         hasInvestments={hasInvestments}
         live={hasAssets && !pricesStale && !loadFailed}
         note={hasWealth || loadFailed ? heroNote : undefined}
@@ -369,21 +407,24 @@ export default async function DashboardPage() {
         <>
           <DashboardHero
             label={
-              hasAccounts
-                ? t("Todo tu dinero, hoy", "All your money, today")
-                : hasWealth
-                  ? t("Inversiones y carteras, a precio de hoy", "Investments and wallets, at today's prices")
-                  : t(`Balance de ${monthName(today, locale, true)}`, `${monthName(today, locale, true)} balance`)
+              isNetWorth
+                ? t("Tu patrimonio neto, hoy", "Your net worth, today")
+                : hasAccounts
+                  ? t("Todo tu dinero, hoy", "All your money, today")
+                  : hasWealth
+                    ? t("Inversiones y carteras, a precio de hoy", "Investments and wallets, at today's prices")
+                    : t(`Balance de ${monthName(today, locale, true)}`, `${monthName(today, locale, true)} balance`)
             }
             valueCents={hasWealth ? totalCents : cashflow.netCents}
             currency={currency}
             deltaRatio={hasInvestments ? portfolio.pnlRatio : null}
             deltaCents={hasInvestments ? portfolio.pnlCents : null}
-            deltaCaption={hasInvestments ? (hasAccounts ? t("en tus inversiones", "on your investments") : t("desde que invertiste", "since you invested")) : undefined}
+            deltaCaption={hasInvestments ? (hasAccounts || isNetWorth ? t("en tus inversiones", "on your investments") : t("desde que invertiste", "since you invested")) : undefined}
             note={heroNote}
             cells={cells}
             calm={!hasWealth && cashflow.netCents < 0}
           />
+          {wealthDetail}
 
           {/* Accesos rápidos */}
           <nav data-no-swipe aria-label={t("Acciones rápidas", "Quick actions")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
