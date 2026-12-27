@@ -83,7 +83,22 @@ const sections: LegalSection[] = [
             Gastos e ingresos: importe, moneda, fecha, hora de la compra (si la pones o sale en el ticket), categoría,
             comercio, método de pago, impuestos y notas que añadas.
           </li>
-          <li>Categorías y presupuestos que crees.</li>
+          <li>
+            Si importas el extracto de tu banco, el archivo se lee en tu dispositivo y no se sube. Solo guardamos los
+            movimientos que confirmes y cuáles fueron los de la última importación, para que puedas deshacerla.
+          </li>
+          <li>
+            Categorías, etiquetas, presupuestos y objetivos de ahorro que crees, y las reglas que pones para ordenar tus
+            movimientos.
+          </li>
+          <li>
+            Gastos e ingresos que se repiten: nombre, importe, cada cuánto, cuenta y, en una hipoteca o un préstamo, lo que
+            queda por pagar y su interés.
+          </li>
+          <li>
+            Inmuebles que añadas: nombre, tipo, comunidad autónoma (no pedimos la dirección), compra, qué parte es tuya,
+            valoraciones, hipoteca y alquiler.
+          </li>
           <li>
             Cuentas que crees para repartir tu dinero: nombre, tipo, moneda, saldo y traspasos entre ellas. Los apuntas
             tú; la aplicación no se conecta a tu banco ni te pide ningún número de cuenta.
@@ -288,7 +303,8 @@ const sections: LegalSection[] = [
         </UL>
         <P>
           Es solo lectura: nadie puede cambiar nada desde tu perfil. Si enseñas una cuenta que compartes con otras personas,
-          también se ven los movimientos que ellas apunten en ella, sin decir quién los apuntó.
+          también se ven los movimientos que ellas apunten en ella, sin decir quién los apuntó. Si la repartís por
+          porcentajes, solo se ve tu parte del saldo, los ingresos y los gastos, y ningún movimiento.
         </P>
         <P>
           Nunca muestra tu correo, tus notas, las fotos de tus tickets, las direcciones ni los nombres de tus wallets, ni

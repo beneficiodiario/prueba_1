@@ -472,7 +472,7 @@ export default async function DashboardPage() {
         <h2 id="herramientas" className="text-xl font-bold">
           {t("Herramientas", "Tools")}
         </h2>
-        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
           {tools.map((tool) => (
             <li key={tool.href} className="min-w-0">
               <Link href={tool.href} className="block h-full">

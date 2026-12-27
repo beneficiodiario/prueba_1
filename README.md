@@ -37,6 +37,12 @@ Sin `.env.local` la app también arranca: usa un almacén en fichero (`./data/kv
 | --- | --- |
 | Inicio | Saldo del mes, flujo de ingresos y gastos, gráficas y accesos rápidos. |
 | Movimientos | Añadir, editar y borrar gastos e ingresos con categorías, etiquetas, filtros y búsqueda. Reglas que ponen categoría, etiquetas y nombre de comercio solas. |
+| Importar extractos | Excel, CSV o PDF del banco, leídos en el dispositivo: reconoce los bancos más comunes, avisa de lo que ya estaba apuntado y se puede deshacer. |
+| Cuentas | Banco, ahorro, efectivo o tarjeta, con saldos y traspasos. Se comparten con permisos y porcentajes, y dice quién debe a quién. |
+| Recurrentes y agenda | Suscripciones, seguros, nómina, hipotecas y préstamos, que se pueden apuntar solos. La agenda reúne lo que viene y cómo quedará el saldo. |
+| Objetivos | Metas de ahorro con cifra y fecha, ligadas a una cuenta o con aportaciones a mano. |
+| Dividir gastos | Reparto de una cena o un viaje, con un enlace para que cada persona vea su parte sin registrarse. |
+| Calculadoras | Páginas públicas en `/calculadoras`, sin cuenta: funcionan en el navegador y no guardan nada. |
 | Escanear ticket | Foto con la cámara (o desde la galería) → importe, fecha, hora y comercio leídos por OCR en el dispositivo (Tesseract, gratis y privado); opcionalmente con Claude (IA) si configuras la clave. |
 | Inmuebles | Valor (el tuyo o una estimación con el índice de precios del INE), hipoteca, parte ya tuya y rentabilidad del alquiler. Suman al patrimonio y las deudas restan ([criterios](docs/inmuebles.md)). |
 | Inversiones | Cripto, acciones, ETF y fondos con precio en vivo, rentabilidad y evolución. También planes de pensiones, crowdfunding, depósitos, letras y bonos, opciones y metales físicos, y los dividendos e intereses que cobras. |

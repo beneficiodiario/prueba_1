@@ -77,7 +77,7 @@ Velora junta en un solo sitio lo que gastas, lo que ingresas y lo que tienes inv
 
 APUNTA EN SEGUNDOS
 • Haz una foto al ticket: Velora lee el comercio, la fecha y el importe, y tú lo revisas antes de guardar.
-• Apunta gastos e ingresos a mano, o importa el CSV que descargas de tu banco.
+• Apunta gastos e ingresos a mano, o importa el extracto que descargas de tu banco (CSV, Excel o PDF).
 • Lleva varias cuentas: banco, ahorro, efectivo o tarjeta. Los saldos los pones tú; Velora no se conecta a tu banco.
 
 ENTIENDE EN QUÉ SE VA
@@ -127,7 +127,7 @@ Velora brings what you spend, what you earn and what you have invested into one 
 
 LOG IT IN SECONDS
 • Take a photo of the receipt: Velora reads the shop, the date and the total, and you check it before saving.
-• Add expenses and income by hand, or import the CSV you download from your bank.
+• Add expenses and income by hand, or import the statement you download from your bank (CSV, Excel or PDF).
 • Keep several accounts: bank, savings, cash or card. You enter the balances; Velora does not connect to your bank.
 
 SEE WHERE IT GOES

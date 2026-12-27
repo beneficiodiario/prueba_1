@@ -136,9 +136,9 @@ export function AppShell({ user, profile, children }: AppShellProps) {
         </a>
         <Backdrop />
 
-        {/* ───── Lateral (escritorio) ───── En pantallas bajas se junta para que quepa hasta el perfil. */}
+        {/* ───── Lateral (escritorio) ───── En pantallas bajas se juntan las filas y, si aun así no caben, se desplazan ellas: el perfil queda siempre a la vista. */}
         <aside className="sticky top-0 z-30 hidden h-dvh w-[272px] shrink-0 p-4 lg:block">
-          <div className="glass no-scrollbar flex h-full flex-col overflow-y-auto rounded-blob p-4 shadow-e2">
+          <div className="glass flex h-full flex-col rounded-blob p-4 shadow-e2">
             <Link href={routes.app} className="mb-6 mt-1 flex items-center px-2 [@media(max-height:840px)]:mb-4" aria-label={t("Ir al inicio", "Go to home")}>
               <Logo size={34} />
             </Link>
@@ -153,24 +153,26 @@ export function AppShell({ user, profile, children }: AppShellProps) {
               {t("Añadir", "Add")}
             </button>
 
-            <nav aria-label={t("Principal", "Main")} className="flex flex-col gap-1 [@media(max-height:840px)]:gap-0">
-              {PRIMARY_NAV.map((item) => (
-                <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
-              ))}
-              <RailLink
-                item={{ href: routes.scan, label: { es: "Escanear ticket", en: "Scan receipt" }, icon: ScanLine }}
-                active={pathname.startsWith(routes.scan)}
-              />
-            </nav>
+            <div className="no-scrollbar -mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+              <nav aria-label={t("Principal", "Main")} className="flex flex-col gap-1 [@media(max-height:1000px)]:gap-0">
+                {PRIMARY_NAV.map((item) => (
+                  <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
+                ))}
+                <RailLink
+                  item={{ href: routes.scan, label: { es: "Escanear ticket", en: "Scan receipt" }, icon: ScanLine }}
+                  active={pathname.startsWith(routes.scan)}
+                />
+              </nav>
 
-            <nav aria-label={t("Herramientas", "Tools")} className="mt-5 flex flex-col gap-1 [@media(max-height:840px)]:gap-0">
-              <p className="px-3.5 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
-              {TOOLS_NAV.map((item) => (
-                <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
-              ))}
-            </nav>
+              <nav aria-label={t("Herramientas", "Tools")} className="mt-5 flex flex-col gap-1 [@media(max-height:1000px)]:gap-0">
+                <p className="px-3.5 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle">{t("Herramientas", "Tools")}</p>
+                {TOOLS_NAV.map((item) => (
+                  <RailLink key={item.href} item={item} active={isActive(pathname, item)} />
+                ))}
+              </nav>
+            </div>
 
-            <div className="mt-auto flex flex-col gap-1 pt-4">
+            <div className="flex shrink-0 flex-col gap-1 pt-4">
               <div className="flex items-center gap-1">
                 <div className="min-w-0 flex-1">
                   <RailLink
@@ -361,7 +363,7 @@ function RailLink({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex h-12 items-center gap-3 rounded-btn px-3.5 text-[15px] font-medium transition-colors duration-200",
+        "relative flex h-12 items-center gap-3 rounded-btn px-3.5 text-[15px] font-medium transition-colors duration-200 [@media(max-height:1000px)]:h-10 [@media(max-height:840px)]:h-9",
         active ? "text-brand-fg" : "text-fg-muted hover:bg-surface-sunken hover:text-fg",
       )}
     >

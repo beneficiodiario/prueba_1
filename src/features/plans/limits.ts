@@ -121,8 +121,8 @@ export async function assertCsvAllowed(userId: string): Promise<void> {
   throw new ApiError(
     403,
     tr(
-      "Importar y exportar movimientos en CSV es del plan Investor. Puedes descargar todos tus datos en JSON desde Ajustes.",
-      "Importing and exporting transactions as CSV is part of Investor. You can download all your data as JSON from Settings.",
+      "Importar el extracto del banco y exportar los movimientos en CSV es del plan Investor. Puedes descargar todos tus datos en JSON desde Ajustes.",
+      "Importing your bank statement and exporting transactions as CSV is part of Investor. You can download all your data as JSON from Settings.",
     ),
   );
 }

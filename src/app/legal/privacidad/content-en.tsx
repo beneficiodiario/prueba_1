@@ -72,7 +72,21 @@ export const sections: LegalSection[] = [
             Expenses and income: amount, currency, date, time of purchase (if you enter it or it is on the receipt), category,
             merchant, payment method, taxes and any notes you add.
           </li>
-          <li>Categories and budgets you create.</li>
+          <li>
+            If you import your bank statement, the file is read on your device and is not uploaded. We only store the
+            transactions you confirm and which ones were in the last import, so that you can undo it.
+          </li>
+          <li>
+            Categories, tags, budgets and savings goals you create, and the rules you set up to sort your transactions.
+          </li>
+          <li>
+            Recurring expenses and income: name, amount, how often, account and, for a mortgage or a loan, what is left to pay
+            and its interest rate.
+          </li>
+          <li>
+            Properties you add: name, type, region (we don’t ask for the address), purchase, which share is yours, valuations,
+            mortgage and rental.
+          </li>
           <li>
             Accounts you create to divide up your money: name, type, currency, balance and transfers between them. You enter
             them yourself; the application does not connect to your bank or ask you for any account number.
@@ -275,7 +289,8 @@ export const sections: LegalSection[] = [
         </UL>
         <P>
           It is read-only: nobody can change anything from your profile. If you show an account that you share with other
-          people, the transactions they add to it are also shown, without saying who added them.
+          people, the transactions they add to it are also shown, without saying who added them. If you split it by
+          percentages, only your share of the balance, income and expenses is shown, and no transactions.
         </P>
         <P>
           It never shows your email, your notes, your receipt photos, the addresses or names of your wallets, or internal
