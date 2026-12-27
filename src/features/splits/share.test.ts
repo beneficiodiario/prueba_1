@@ -220,7 +220,7 @@ describe("cuándo deja de valer", () => {
     expect(await incomes(userId)).toHaveLength(1);
   });
 
-  it("al caducar, aunque el puntero siguiera ahí", async () => {
+  it("al caducar", async () => {
     const { userId, split, token, expiresAt } = await shared();
     expect(expiresAt - Date.now()).toBeGreaterThan((SPLIT_LINK_DAYS - 1) * 86_400_000);
     const row = (await tables.splits.get(userId, split.id))!;
@@ -229,8 +229,13 @@ describe("cuándo deja de valer", () => {
     vi.setSystemTime(expiresAt + 1);
     expect(toSplitView(row).link).toMatchObject({ live: false });
     await gone(token, idOf(split, "Ana"));
-    vi.useRealTimers();
+  });
+
+  it("manda lo que dice el reparto: si ahí ha caducado, no vale aunque el puntero siga en el almacén", async () => {
+    const { userId, split, token } = await shared();
+    const row = (await tables.splits.get(userId, split.id))!;
     await tables.splits.put(userId, { ...row, link: { ...row.link!, expiresAt: Date.now() - 1 } });
+    expect(await kv.keys(`splitlink:${row.link!.tokenHash}`)).toHaveLength(1);
     await gone(token, idOf(split, "Ana"));
   });
 
