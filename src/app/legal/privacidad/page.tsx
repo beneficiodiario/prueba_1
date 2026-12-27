@@ -208,6 +208,11 @@ const sections: LegalSection[] = [
             has descartado la invitación a instalar la app y si has activado o rechazado los avisos en ese dispositivo. Lo detalla la{" "}
             <Link href={routes.legal.cookies}>Política de cookies</Link>.
           </li>
+          <li>
+            En la app de Android, solo en tu móvil: si pides la huella o la cara al abrirla y, si pones el widget de resumen
+            y eliges ver los importes, el gasto del mes y tu dinero, que se borran al cerrar sesión. La huella y la cara las comprueba Android:
+            Velora no las recibe ni las guarda. Este bloqueo tapa la pantalla; no cifra tus datos.
+          </li>
         </UL>
         <H3>Avisos en tus dispositivos</H3>
         <UL>

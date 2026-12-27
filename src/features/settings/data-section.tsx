@@ -12,6 +12,7 @@ import { authErrorMessage, callAuth } from "@/features/auth/errors";
 import { FormAlert, focusFirstInvalid } from "@/features/auth/form-alert";
 import { PasswordInput } from "@/features/auth/password-input";
 import { useEmailCode } from "@/features/auth/use-email-code";
+import { releaseDevice } from "@/features/device/device-client";
 import { forgetTarget, releasePush } from "@/features/notifications/push-client";
 import { authClient } from "@/lib/auth-client";
 import { routes, site } from "@/lib/site";
@@ -196,6 +197,7 @@ function DeleteAccountSheet({
     }
     // La cuenta ya no existe: el servidor ha borrado los datos y caducado las cookies.
     await forgetTarget().catch(() => undefined);
+    await releaseDevice();
     await callAuth(() => authClient.signOut());
     toast.success(t("Tu cuenta se ha eliminado", "Your account has been deleted"), {
       description: t(`Hemos borrado todos tus datos. Gracias por haber usado ${site.name}.`, `We've erased all your data. Thank you for using ${site.name}.`),
@@ -208,6 +210,7 @@ function DeleteAccountSheet({
   async function reauthenticate() {
     await releasePush();
     await callAuth(() => authClient.signOut());
+    await releaseDevice();
     router.replace(`${routes.login}?next=${encodeURIComponent(routes.settings)}`);
     router.refresh();
   }

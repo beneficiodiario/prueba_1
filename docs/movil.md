@@ -8,6 +8,7 @@ Hay dos formas de tener Velora como app. Las dos usan el mismo código y el mism
 | Actualizaciones | Al instante | Al instante (la app carga la web desplegada) |
 | Cámara para tickets | Sí | Sí |
 | Avisos | Sí (en iPhone, solo instalada) | Android sí; iOS no |
+| Bloqueo con huella o cara, y widgets | No | Android sí; iOS escrito, sin añadir |
 | Acceso | Código de 6 cifras por correo | Código de 6 cifras por correo |
 | Coste | Ninguno | Cuentas de desarrollador (Google 25 USD una vez; Apple 99 USD/año) |
 
@@ -88,6 +89,57 @@ Android comprueba `assetlinks.json` al instalar: despliega primero la web y desp
 
 En iOS no está configurado: las invitaciones se abren en Safari.
 
+### Bloqueo con huella, cara o el código del móvil
+
+**Ajustes → Bloqueo y widgets → Pedir huella o cara al abrir.** Viene apagado, se guarda en el móvil (no en la cuenta) y activarlo o desactivarlo pide confirmar quién eres. Solo aparece dentro de la app: en el navegador y en la PWA no sale, y en una app de Android anterior a esta función explica que hay que actualizarla.
+
+- Usa `BiometricPrompt` de AndroidX con el PIN, el patrón o la contraseña del móvil como alternativa (`AppLock.java`). Velora no recibe la huella ni la cara: Android solo dice si es la persona.
+- **Cuándo se pide**: siempre al abrir la app desde cero y, al volver a ella, pasado el tiempo elegido (al momento, 1 o 5 minutos). Las reglas están en `LockState.java`, con sus tests. «Al momento» es literal: también la pide al volver de la cámara o del selector de fotos.
+- **Mientras está bloqueada** la página se oculta (tampoco la lee TalkBack) y encima hay una ventana con el logo y el botón **Desbloquear**. Los enlaces, los avisos y los widgets cargan su pantalla por debajo: se ve después de desbloquear.
+- **Recientes**: en Android 13 o posterior no se guarda la imagen de la app. Hasta Android 12 la única forma es `FLAG_SECURE`, que además impide hacer capturas de pantalla de Velora mientras el bloqueo está activado.
+- **Si el móvil se queda sin bloqueo de pantalla**, el ajuste queda en pausa y la app se abre: no habría forma de entrar. Al volver a poner un PIN se pide otra vez.
+- **Qué protege**: lo que se ve en la pantalla. No cifra nada ni cierra la sesión. Al cerrar sesión el ajuste se queda, porque es del móvil.
+
+### Widgets
+
+Dos, para la pantalla de inicio. Se adaptan al tamaño, al modo claro u oscuro y al idioma elegido en la app (hasta abrirla, el del móvil).
+
+| Widget | Qué hace | Ficheros |
+| --- | --- | --- |
+| Accesos rápidos | Abre la app en apuntar un gasto, apuntar un ingreso o escanear un ticket | `QuickWidget.java`, `QuickAction.java` |
+| Resumen del mes | Gastos del mes y dinero, con la fecha del dato | `SummaryWidget.java`, `SummaryData.java` |
+
+- **Los importes vienen ocultos.** Se enseñan con **Ajustes → Bloqueo y widgets → Ver importes en el widget**; al ocultarlos se borran del móvil. Ocultos, la web ni siquiera los pide al servidor.
+- **De dónde salen**: la web los pide a `/api/device/summary` al abrir la app y al salir de ella, y deja los textos ya escritos en el móvil (`src/features/device`, puente `DevicePlugin.java`). El widget no llama al servidor y en el móvil no se guardan la sesión, cookies ni claves. Si no se abre la app, el dato es antiguo, y por eso lleva el mes y la fecha.
+- La segunda cifra es la que encabeza el inicio de la app: patrimonio neto, todo tu dinero, inversiones o el balance del mes, según lo que tenga la cuenta.
+- **Se vacía** al cerrar sesión (también si se cierra desde otro dispositivo, al abrir la app), al eliminar la cuenta, al entrar con otra y al quitar el widget. Con otra cuenta los importes vuelven a estar ocultos.
+- El de resumen **no se puede poner en la pantalla de bloqueo** de Android 16 QPR1 o posterior (`res/xml-v36/widget_summary.xml`); el de accesos rápidos, sí.
+- No se pueden cambiar los nombres `QuickWidget` y `SummaryWidget` ni los identificadores de sus botones: los widgets ya puestos dejarían de funcionar.
+
+La lógica se prueba con `gradlew :app:testDebugUnitTest`; que la web y la app usan los mismos nombres, con `src/test/android-device.test.ts`; y las pantallas, con `e2e/movil-bloqueo-widgets.spec.ts`, que imita el puente. La huella de verdad y los widgets en la pantalla de inicio hay que probarlos en un móvil o en un emulador.
+
+### Bloqueo y widgets en iOS
+
+**Escrito, pero sin compilar ni probar**: se hizo sin Mac. El código está en `ios/App/Pendiente/`, fuera del proyecto de Xcode, así que hoy la app de iPhone no lo lleva y se compila igual que antes. Mientras falte, la web no enseña el ajuste en el iPhone.
+
+| Carpeta | Destino en Xcode |
+| --- | --- |
+| `Pendiente/App/` | `App` |
+| `Pendiente/Widgets/` | `VeloraWidgets` (nuevo) |
+| `Pendiente/Compartido/` | Los dos |
+
+Con un Mac:
+
+1. `npm run cap:sync` y abre `ios/App/App.xcodeproj` con Xcode.
+2. **File → New → Target → Widget Extension**. Nombre `VeloraWidgets`, sin *Live Activity* ni *Configuration App Intent*, y **Activate** si lo pregunta. *Minimum Deployments*: iOS 16, como la app. Borra los ficheros `.swift` de ejemplo que crea.
+3. Arrastra los ficheros de `Pendiente/` al proyecto (sin copiarlos) y marca en cada uno su destino según la tabla.
+4. **Signing & Capabilities → + Capability → App Groups** en los dos destinos, con el grupo `group.com.beneficiodiario.controldiario` (tiene que ser el de `DeviceStore.swift`).
+5. `ios/App/App/Info.plist`: añade `NSFaceIDUsageDescription` con «Velora usa Face ID para desbloquear la app si activas el bloqueo.» Sin esa línea, iOS cierra la app al usar Face ID.
+6. `ios/App/App/CapacitorView.swift`: cambia `CAPBridgeViewController()` por `VeloraViewController()` en `makeUIViewController`. Con eso se registra el puente y el ajuste aparece solo.
+7. Compila y prueba en un iPhone: activar y desactivar, cancelar, los tres tiempos, el cambiador de apps, abrir con un botón del widget estando bloqueada, cerrar sesión y entrar con otra cuenta.
+8. Repasa los textos de `src/features/device/components/device-section.tsx`: hablan de huella, de PIN o patrón y de cómo se pone un widget en Android.
+9. Mueve los ficheros a su sitio definitivo, borra `Pendiente/` y actualiza `src/test/android-device.test.ts`, este documento y los textos legales, que hoy solo nombran Android.
+
 ### Cambiar el identificador de la app
 
 El identificador es `com.beneficiodiario.controldiario`. Si quieres uno propio (p. ej. `com.tuempresa.caudal`), cámbialo **antes de la primera publicación** (después ya no se puede):
@@ -99,7 +151,7 @@ El identificador es `com.beneficiodiario.controldiario`. Si quieres uno propio (
 
 ### Configuración nativa aplicada
 
-- **Android** (`android/app/src/main/AndroidManifest.xml`): permiso `CAMERA` (se pide al pulsar Escanear) y `POST_NOTIFICATIONS` (se pide al activar los avisos en Ajustes), icono, color y canal de los avisos, Firebase sin registro automático ni analítica, `uses-feature` de cámara no obligatorio, `<queries>` para que el selector de ficheros encuentre la app de cámara (Android 11+), orientación vertical, `allowBackup="false"` (las cookies de sesión no se copian a la nube de Google).
+- **Android** (`android/app/src/main/AndroidManifest.xml`): permiso `CAMERA` (se pide al pulsar Escanear) y `POST_NOTIFICATIONS` (se pide al activar los avisos en Ajustes), icono, color y canal de los avisos, Firebase sin registro automático ni analítica, `uses-feature` de cámara no obligatorio, `<queries>` para que el selector de ficheros encuentre la app de cámara (Android 11+), orientación vertical, `allowBackup="false"` (las cookies de sesión y lo que enseña el widget no se copian a la nube de Google) y los dos receptores de los widgets. AndroidX Biometric añade `USE_BIOMETRIC` y `USE_FINGERPRINT`, que no piden permiso a la persona. El `.aab` lleva siempre los dos idiomas (`bundle.language.enableSplit = false` en `app/build.gradle`), porque el de la app puede no ser el del móvil.
 - **iOS** (`ios/App/App/Info.plist`): `NSCameraUsageDescription` y `NSPhotoLibraryUsageDescription` en español, región de desarrollo `es`, orientación vertical en iPhone, `ITSAppUsesNonExemptEncryption = false` (solo usa el cifrado estándar de HTTPS).
 - **Iconos y splash**: generados por `npm run icons` (icono adaptativo de Android con degradado de marca y capa monocroma para iconos temáticos; splash claro y oscuro en Android e iOS). Si prefieres la herramienta oficial, los originales están en `mobile/assets/` y se usan con `npx @capacitor/assets generate --assetPath mobile/assets` (requiere instalar `@capacitor/assets`).
 

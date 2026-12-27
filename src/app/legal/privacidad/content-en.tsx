@@ -195,6 +195,12 @@ export const sections: LegalSection[] = [
             details are in the{" "}
             <Link href={routes.legal.cookies}>Cookie policy</Link>.
           </li>
+          <li>
+            In the Android app, only on your phone: whether you ask for your fingerprint or face to open it and, if you add the
+            summary widget and choose to show the amounts, the month’s expenses and your money, which are deleted when you sign
+            out. Your fingerprint and face are checked by Android: Velora does not receive or store them. This lock covers the
+            screen; it does not encrypt your data.
+          </li>
         </UL>
         <H3>Notifications on your devices</H3>
         <UL>

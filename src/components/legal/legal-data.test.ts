@@ -100,7 +100,7 @@ describe("dónde están los datos", () => {
 });
 
 describe("inventario de cookies y almacenamiento", () => {
-  it("es exactamente lo que guarda la app en el navegador", () => {
+  it("es exactamente lo que guarda la app en el navegador y en el móvil", () => {
     expect(cookieInventory.map((c) => c.name)).toEqual([
       "controldiario.session_token",
       LANG_COOKIE,
@@ -110,7 +110,9 @@ describe("inventario de cookies y almacenamiento", () => {
       PUSH_STORAGE_KEY,
       PUSH_ANSWER_KEY,
       "controldiario-static-*, controldiario-ocr-*, controldiario-shell-*",
+      "velora_device",
     ]);
+    expect(source("android/app/src/main/java/com/beneficiodiario/controldiario/DeviceStore.java")).toContain('FILE = "velora_device"');
     const layout = source("src/app/layout.tsx");
     expect(layout).toContain('localStorage.getItem("theme")');
     expect(cookieInventory[0].duration).toMatch(/^30 días/);

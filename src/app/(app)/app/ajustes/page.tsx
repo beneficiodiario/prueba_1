@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/server/i18n";
 import { PageHeader } from "@/components/ui";
+import { DeviceSection } from "@/features/device/components/device-section";
 import { getSecurityOverview } from "@/features/settings/account-data";
 import { isAiOcrAvailable } from "@/features/settings/ai";
 import { NotificationsSection } from "@/features/notifications/components/notifications-section";
@@ -54,6 +55,7 @@ export default async function SettingsPage() {
             isAdmin={isPushAdmin(user)}
           />
         )}
+        <DeviceSection account={accountTagOf(user.id)} />
         <InstallSection />
         <AiSection available={aiAvailable} consent={settings.aiOcrConsent} />
         <SecuritySection hasPassword={security.hasPassword} codeLogin={security.codeLogin} sessions={security.sessions} />
