@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 import { generateVAPIDKeys } from "web-push";
 import { PUSH_ADMIN_EMAIL } from "./e2e/fixtures";
@@ -78,6 +79,9 @@ export default defineConfig({
           VAPID_PUBLIC_KEY: vapid.publicKey,
           VAPID_PRIVATE_KEY: vapid.privateKey,
           PUSH_ADMIN_EMAILS: PUSH_ADMIN_EMAIL,
+          // Conexiones encendidas con una clave maestra de usar y tirar, y los brókers simulados dentro del servidor.
+          CONNECTIONS_KEY: `e2e:${randomBytes(32).toString("base64")}`,
+          NODE_OPTIONS: "--import ./e2e/fixtures/brokers.mjs",
           BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-0001",
         },
       },
