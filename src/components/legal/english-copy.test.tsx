@@ -7,6 +7,10 @@ import EliminarCuentaPage from "@/app/legal/eliminar-cuenta/page";
 import PrivacidadPage from "@/app/legal/privacidad/page";
 import TerminosPage from "@/app/legal/terminos/page";
 import GuidePage from "@/app/(marketing)/[guia]/page";
+import FifoPage from "@/app/(marketing)/calculadoras/ganancias-fifo/page";
+import MortgagePage from "@/app/(marketing)/calculadoras/hipoteca/page";
+import Form721Page from "@/app/(marketing)/calculadoras/modelo-721/page";
+import CalculatorsPage from "@/app/(marketing)/calculadoras/page";
 import HomePage from "@/app/(marketing)/page";
 import { I18nProvider } from "@/components/i18n/provider";
 import { landingContent } from "@/components/marketing/content-i18n";
@@ -31,6 +35,10 @@ const pages: Record<string, () => ReactElement | Promise<ReactElement>> = {
   términos: () => TerminosPage(),
   "eliminar cuenta": () => EliminarCuentaPage(),
   pie: () => <SiteFooter />,
+  calculadoras: () => CalculatorsPage(),
+  hipoteca: () => MortgagePage(),
+  "modelo 721": () => Form721Page(),
+  "ganancias por FIFO": () => FifoPage(),
   ...Object.fromEntries(Object.values(routes.guides).map((path) => [path, () => GuidePage({ params: Promise.resolve({ guia: path.slice(1) }) })])),
 };
 
@@ -47,6 +55,9 @@ describe("versión inglesa", () => {
       .replaceAll("Agencia Española de Protección de Datos", "")
       // Rutas y anclas: no se traducen.
       .replace(/\/(?:legal\/eliminar-cuenta|control-de-gastos|escanear-tickets|seguimiento-de-inversiones|dividir-gastos)/g, "")
+      .replace(/\/calculadoras(?:\/[a-z0-9-]+)?/g, "")
+      // Las fuentes oficiales de las calculadoras están en español y sus direcciones también.
+      .replace(/https:\/\/[^\s"\\]+\.(?:gob\.es|bde\.es|boe\.es)\/[^\s"\\]*/g, "")
       .replace(/\b(?:href|id|aria-labelledby|aria-describedby)="[^"]*"/g, "");
     expect(markup).not.toMatch(/[áéíóúñ¿¡«»]/i);
     expect(markup).not.toMatch(/\b(?:el|los|las|del|una|para|con|sin|gastos|cuenta|datos|hoy|Cerrar|Entrar)\b/);

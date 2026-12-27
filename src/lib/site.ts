@@ -139,6 +139,13 @@ export const routes = {
     investments: "/seguimiento-de-inversiones",
     splits: "/dividir-gastos",
   },
+  /** Calculadoras públicas, sin cuenta (contenido en `marketing/calculators.ts`). */
+  calculators: {
+    index: "/calculadoras",
+    mortgage: "/calculadoras/hipoteca",
+    form721: "/calculadoras/modelo-721",
+    fifo: "/calculadoras/ganancias-fifo",
+  },
   legal: {
     privacy: "/legal/privacidad",
     terms: "/legal/terminos",

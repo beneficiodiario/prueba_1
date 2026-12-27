@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { buttonClasses } from "@/components/ui";
 import { LOCALES, translator, type Lang } from "@/lib/i18n";
 import { routes } from "@/lib/site";
+import { calculatorsFor } from "./calculators";
 import { guidesFor, type Guide } from "./guides";
 import { ReferralLink } from "./referral-link";
 
@@ -15,6 +16,7 @@ const UNIT_AFTER_SECTION = 1;
 export function GuideArticle({ guide, lang, unit }: { guide: Guide; lang: Lang; unit?: ReactNode }) {
   const t = translator(lang);
   const others = guidesFor(lang).filter((other) => other !== guide);
+  const calculators = calculatorsFor(lang).filter((page) => page.guide === guide.path);
   const updated = new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(guide.updated));
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-14 lg:px-8">
@@ -92,6 +94,20 @@ export function GuideArticle({ guide, lang, unit }: { guide: Guide; lang: Lang; 
               </li>
             ))}
           </ul>
+          {calculators.length > 0 && (
+            <>
+              <p className="mt-8 font-display text-sm font-bold text-fg">{t("Calculadoras sin registrarte", "Calculators, no sign-up")}</p>
+              <ul className="mt-3">
+                {calculators.map((page) => (
+                  <li key={page.path}>
+                    <ReferralLink href={page.path} className="inline-flex min-h-11 items-center text-fg-muted hover:text-brand-fg">
+                      {page.label}
+                    </ReferralLink>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </nav>
       </div>
     </div>

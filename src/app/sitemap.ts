@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { CONSULTED } from "@/components/marketing/calculator-sources";
+import { calculators } from "@/components/marketing/calculators";
 import { guides } from "@/components/marketing/guides";
 import { legal, routes, site } from "@/lib/site";
 
@@ -18,6 +20,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...guides.map((guide) => ({
       url: url(guide.path),
       lastModified: new Date(guide.updated),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+    { url: url(routes.calculators.index), lastModified: new Date(CONSULTED), changeFrequency: "monthly", priority: 0.7 },
+    ...calculators.map((page) => ({
+      url: url(page.path),
+      lastModified: new Date(page.updated),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),

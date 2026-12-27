@@ -1,5 +1,6 @@
 import { LOCALES, type Lang } from "@/lib/i18n";
-import { legal, ownerDescriptionFor, site, siteText, social } from "@/lib/site";
+import { legal, ownerDescriptionFor, routes, site, siteText, social } from "@/lib/site";
+import type { CalculatorPage } from "./calculators";
 import type { FaqItem } from "./content";
 import type { Guide } from "./guides";
 
@@ -104,6 +105,63 @@ export function guideJsonLd(guide: Guide, lang: Lang = "es") {
     isPartOf: { "@id": siteId },
     about: { "@id": appId },
     publisher: { "@id": publisherId },
+  };
+}
+
+/** Calculadora pública: la página, con sus fuentes, y la herramienta que contiene, que es gratis. */
+export function calculatorJsonLd(page: CalculatorPage, lang: Lang = "es") {
+  const url = `${site.url}${page.path}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": url,
+      url,
+      name: page.title,
+      description: page.description,
+      inLanguage: LOCALES[lang],
+      dateModified: page.updated,
+      isPartOf: { "@id": siteId },
+      mainEntity: { "@id": `${url}#calculator` },
+      citation: page.sources.map((source) => ({ "@type": "CreativeWork", name: source.label, url: source.url })),
+      publisher: { "@id": publisherId },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "@id": `${url}#calculator`,
+      name: page.label,
+      url,
+      description: page.summary,
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Web",
+      browserRequirements: "JavaScript",
+      inLanguage: LOCALES[lang],
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+      publisher: { "@id": publisherId },
+    },
+  ];
+}
+
+/** Índice de calculadoras, con una entrada por página. */
+export function calculatorIndexJsonLd(index: Pick<Guide, "title" | "description">, pages: readonly CalculatorPage[], updated: string, lang: Lang = "es") {
+  const url = `${site.url}${routes.calculators.index}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": url,
+    url,
+    name: index.title,
+    description: index.description,
+    inLanguage: LOCALES[lang],
+    dateModified: updated,
+    isPartOf: { "@id": siteId },
+    publisher: { "@id": publisherId },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: pages.map((page, i) => ({ "@type": "ListItem", position: i + 1, name: page.label, url: `${site.url}${page.path}` })),
+    },
   };
 }
 
