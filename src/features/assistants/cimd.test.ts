@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MCP_URL, ORIGIN, REDIRECT_URI, TestProvider, appFetch, authorizeUrl, connect, form, openAuthorization, redeem, refresh, signUpPerson, type Person } from "@/test/assistants";
+import type { KV } from "@/lib/kv";
 import { kv, setupTestDb } from "@/test/db";
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
@@ -75,6 +76,47 @@ describe("programas que se identifican con su ficha pública (CIMD)", () => {
     const response = await redeem(signed, back.searchParams.get("code") ?? "", { resource: MCP_URL });
     expect(response.ok).toBe(false);
     expect(await kv.keys("mcp:client:*")).toContain(`mcp:client:${signed}`);
+  });
+});
+
+describe("nadie sin cuenta puede gastar la base de datos ni el cupo de los demás", () => {
+  const post = (path: string, body: string, ip: string) => appFetch(`${ORIGIN}${path}`, { method: "POST", headers: { "x-forwarded-for": ip }, body });
+  /** Las órdenes que llegan al almacén que hay debajo de `kv`. */
+  const reads = () => {
+    const base = (globalThis as unknown as { __caudalKV?: { base: KV } }).__caudalKV?.base;
+    if (!base) throw new Error("El almacén aún no está creado.");
+    return [vi.spyOn(base, "get"), vi.spyOn(base, "incr")];
+  };
+
+  it("una petición que nombra a muchos programas se rechaza sin mirar ninguno", async () => {
+    const spies = reads();
+    const many = new URLSearchParams(Array.from({ length: 1000 }, (_, i) => ["client_id", String(i)]));
+    for (const path of ["/oauth2/token", "/oauth2/revoke"]) expect((await post(path, many.toString(), "198.51.100.1")).status).toBe(400);
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it("quien insiste se frena sin tocar la base de datos, y las demás IP siguen igual", async () => {
+    for (let i = 0; i < 600; i++) await post("/oauth2/token", "client_id=a&client_id=b", "198.51.100.2");
+    const spies = reads();
+    const token = await post("/oauth2/token", "client_id=a", "198.51.100.2");
+    expect(token.status).toBe(429);
+    expect(Number(token.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect((await post("/oauth2/register", "{}", "198.51.100.2")).status).toBe(429);
+    expect((await open(cardOf("insistente"), "198.51.100.2")).get("error")).toBe("temporarily_unavailable");
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+    expect((await post("/oauth2/token", "client_id=a", "198.51.100.3")).status).toBe(401);
+  });
+
+  it("una IP que agota sus altas no gasta las de todos", async () => {
+    const day = Math.floor(Date.now() / 86_400_000);
+    await kv.set(`rl:mcp-register:198.51.100.4:${day}`, 500);
+    const before = await kv.get(`rl:mcp-register:${day}`);
+    const body = JSON.stringify({ client_name: "Prueba", redirect_uris: [REDIRECT_URI] });
+    expect((await post("/oauth2/register", body, "198.51.100.4")).status).toBe(429);
+    expect(await kv.get(`rl:mcp-register:${day}`)).toEqual(before);
+    expect((await post("/oauth2/register", body, "198.51.100.5")).ok).toBe(true);
   });
 });
 

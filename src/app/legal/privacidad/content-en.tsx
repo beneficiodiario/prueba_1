@@ -660,7 +660,7 @@ export const sections: LegalSection[] = [
           <li>
             <strong>Phone payments</strong>: each payment, until you confirm or discard it and for {retention.phonePaymentDays}{" "}
             more days, so it isn&apos;t repeated; it is removed the next time another one arrives or you open that screen. The
-            data of each phone, until you remove it.
+            data of each phone, until you remove it or reset your password.
           </li>
           <li>
             <strong>Notifications</strong>: the data of each device, until you turn them off on it, sign out or its browser stops
@@ -668,7 +668,7 @@ export const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Connected assistants</strong>: until you withdraw their access, they go unused for {retention.assistantDays}{" "}
-            days, you reset your password or you delete your account.
+            days, you change or reset your password or you delete your account.
           </li>
           <li>
             <strong>Access codes</strong>: they expire after {retention.accessCodeMinutes} minutes and can only be used once.

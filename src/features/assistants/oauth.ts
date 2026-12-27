@@ -44,7 +44,14 @@ const MAX_BODY_BYTES = 16 * 1024;
 /** La petición entera viaja en la dirección de la pantalla de permiso, y al entrar en la cuenta, en `?next=` (tope de 2048). */
 const MAX_REQUEST_URL = 1900;
 const DAY_MS = 24 * 60 * 60_000;
+/**
+ * Freno de cada IP, en memoria: va antes que nada, para que quien insiste sin cuenta no gaste ni una lectura de la base
+ * de datos. Holgado, porque Claude y ChatGPT piden los tokens de muchas personas desde las mismas IP.
+ */
+const REQUESTS_PER_IP: RateLimitOptions = { limit: 600, windowMs: 60_000, shared: false };
 const DAILY_REGISTRATIONS: RateLimitOptions = { limit: 2000, windowMs: DAY_MS };
+/** Una sola IP no puede gastar el cupo de todos. */
+const DAILY_REGISTRATIONS_PER_IP: RateLimitOptions = { limit: 500, windowMs: DAY_MS };
 /**
  * Fichas públicas que aún no conocemos. Cada una es una descarga y un registro que puede provocar
  * cualquiera sin cuenta, así que van contadas. Las de los asistentes en uso ya están guardadas.
@@ -140,6 +147,14 @@ function oauthError(status: number, error: string, description: string): Respons
   return Response.json({ error, error_description: description }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+function tooMany(retryAfterSec: number, description: string): Response {
+  const response = oauthError(429, "temporarily_unavailable", description);
+  response.headers.set("Retry-After", String(retryAfterSec));
+  return response;
+}
+
+const perIp = (headers: Headers) => rateLimit(`mcp-oauth:${clientIpFrom(headers)}`, REQUESTS_PER_IP);
+
 /**
  * Pasa la petición al proveedor. Nunca lleva las cookies salvo al autorizar, que es lo único que
  * necesita saber quién ha entrado, y nunca las cambia.
@@ -199,6 +214,7 @@ export async function handleAuthorize(request: Request): Promise<Response> {
 
   // Un parámetro repetido puede significar cosas distintas para quien lo comprueba y para quien lo usa.
   if ([...AUTHORIZE_PARAMS, "scope", "resource"].some((name) => asked.getAll(name).length > 1)) return failed("invalid_request");
+  if (!(await perIp(request.headers)).ok) return failed("temporarily_unavailable");
 
   const query = new URLSearchParams();
   for (const name of AUTHORIZE_PARAMS) {
@@ -235,12 +251,16 @@ function claimedClients(form: URLSearchParams): string[] {
 
 /** POST /oauth2/token y /oauth2/revoke. */
 export async function handleTokenRequest(request: Request, path: "/oauth2/token" | "/oauth2/revoke"): Promise<Response> {
+  const { ok, retryAfterSec } = await perIp(request.headers);
+  if (!ok) return tooMany(retryAfterSec, "too many requests");
   const body = await readBody(request);
   if (body === null) return oauthError(413, "invalid_request", "request too large");
+  const claimed = claimedClients(new URLSearchParams(body));
+  // Cada uno sería una lectura de la base de datos, y una petición de verdad solo nombra el suyo.
+  if (claimed.length > 1) return oauthError(400, "invalid_request", "a single client is required");
   // Quien trae un código o un token pasó antes por la autorización y quedó guardado. A uno desconocido
   // no se le busca la ficha: sería dejar que cualquiera nos hiciera descargar y guardar lo que quisiera.
-  const known = await Promise.all(claimedClients(new URLSearchParams(body)).map(readClient));
-  if (known.includes(null)) return oauthError(401, "invalid_client", "unknown client");
+  if (claimed.length === 1 && !(await readClient(claimed[0]))) return oauthError(401, "invalid_client", "unknown client");
   return forward(request, path, { body, contentType: "application/x-www-form-urlencoded" });
 }
 
@@ -249,6 +269,8 @@ export async function handleTokenRequest(request: Request, path: "/oauth2/token"
  * cliente público; el resto de lo que envíe (logotipos, claves, permisos) se ignora.
  */
 export async function handleRegister(request: Request): Promise<Response> {
+  const burst = await perIp(request.headers);
+  if (!burst.ok) return tooMany(burst.retryAfterSec, "too many requests");
   const body = await readBody(request);
   if (body === null) return oauthError(413, "invalid_client_metadata", "request too large");
   let sent: unknown;
@@ -262,11 +284,10 @@ export async function handleRegister(request: Request): Promise<Response> {
   if (!Array.isArray(redirects) || redirects.length === 0 || redirects.length > 10 || !redirects.every((uri) => typeof uri === "string" && uri.length <= 500 && isSafeRedirect(uri))) {
     return oauthError(400, "invalid_redirect_uri", "between 1 and 10 redirect URIs are required: https, a loopback address or an app scheme in reverse domain form (com.example.app:)");
   }
-  const { ok, retryAfterSec } = await rateLimit("mcp-register", DAILY_REGISTRATIONS);
-  if (!ok) {
-    const response = oauthError(429, "temporarily_unavailable", "too many registrations");
-    response.headers.set("Retry-After", String(retryAfterSec));
-    return response;
+  // En este orden: lo que se le rechaza a una IP no gasta el cupo de las demás.
+  for (const [key, limit] of [[`mcp-register:${clientIpFrom(request.headers)}`, DAILY_REGISTRATIONS_PER_IP], ["mcp-register", DAILY_REGISTRATIONS]] as const) {
+    const { ok, retryAfterSec } = await rateLimit(key, limit);
+    if (!ok) return tooMany(retryAfterSec, "too many registrations");
   }
   return forward(request, "/oauth2/register", {
     contentType: "application/json",

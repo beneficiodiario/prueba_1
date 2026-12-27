@@ -679,7 +679,7 @@ const sections: LegalSection[] = [
           <li>
             <strong>Pagos con el móvil</strong>: cada pago, hasta que lo confirmas o lo descartas y{" "}
             {retention.phonePaymentDays} días más, para no repetirlo; se elimina la siguiente vez que llega otro o abres esa
-            pantalla. Los datos de cada móvil, hasta que lo quitas.
+            pantalla. Los datos de cada móvil, hasta que lo quitas o restableces tu contraseña.
           </li>
           <li>
             <strong>Avisos</strong>: los datos de cada dispositivo, hasta que los apagas en él, cierras sesión o su navegador deja
@@ -687,7 +687,7 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Asistentes conectados</strong>: hasta que les retiras el acceso, pasan {retention.assistantDays} días sin
-            usarse, restableces tu contraseña o borras la cuenta.
+            usarse, cambias o restableces tu contraseña o borras la cuenta.
           </li>
           <li>
             <strong>Códigos de acceso</strong>: caducan a los {retention.accessCodeMinutes} minutos y solo sirven una vez.

@@ -11,7 +11,7 @@ export async function disconnectAllAssistants(userId: string): Promise<void> {
 }
 
 /**
- * Al restablecer la contraseña. Primero al momento y otra vez con el cerrojo, por si alguien estaba
+ * Al restablecer o cambiar la contraseña. Primero al momento y otra vez con el cerrojo, por si alguien estaba
  * conectando uno justo entonces con una sesión que ya no vale.
  */
 export async function cutOffAssistants(userId: string): Promise<void> {

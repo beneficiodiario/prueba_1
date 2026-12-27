@@ -38,7 +38,7 @@ Para añadir una herramienta: defínela en `tools.ts` con su permiso, reutiliza 
 ## Seguridad
 
 - Códigos y tokens se guardan solo como hash. El de acceso dura 1 hora; el de renovación, 30 días, y cambia en cada uso. Si se reutiliza uno ya cambiado, se corta la conexión.
-- Todo token cuelga del permiso guardado en `tables.assistantGrants`. Al borrar esa fila (retirar el acceso, restablecer la contraseña, darse de baja) deja de valer en ese instante.
+- Todo token cuelga del permiso guardado en `tables.assistantGrants`. Al borrar esa fila (retirar el acceso, cambiar o restablecer la contraseña, darse de baja) deja de valer en ese instante.
 - Un token de asistente no abre la aplicación, y la cookie de la aplicación no abre `/mcp`.
 - Mientras la persona no decide, nunca se la envía a la web del programa, ni siquiera con un error.
 - Direcciones de retorno admitidas: https, el propio ordenador y el esquema de una aplicación con forma de dominio al revés (`com.ejemplo.app:`) o de la lista de `clients.ts`. Los demás esquemas se rechazan: algunos abren una web cualquiera y parecería un programa del dispositivo.

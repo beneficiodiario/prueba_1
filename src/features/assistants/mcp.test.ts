@@ -119,6 +119,28 @@ describe("quién puede llamar", () => {
   });
 });
 
+describe("cambiar la contraseña desde Ajustes", () => {
+  const change = (person: Person, currentPassword: string, revokeOtherSessions: boolean) =>
+    auth.api.changePassword({ headers: person.headers, body: { currentPassword, newPassword: "otra-clave-larga-2", revokeOtherSessions } });
+
+  it("desconecta los asistentes, y solo si se ha cambiado de verdad", async () => {
+    const person = await signUpPerson("cambio");
+    const { access_token: token } = await newTokens(person);
+    await expect(change(person, "no-es-la-clave", true)).rejects.toThrow();
+    expect((await rpc(token, listBody)).status).toBe(200);
+    await change(person, "una-clave-larga-1", true);
+    expect((await rpc(token, listBody)).status).toBe(401);
+    expect(await listAssistants(person.userId)).toEqual([]);
+  });
+
+  it("sin cerrar las demás sesiones, los deja como están", async () => {
+    const person = await signUpPerson("solo-clave");
+    const { access_token: token } = await newTokens(person);
+    await change(person, "una-clave-larga-1", false);
+    expect((await rpc(token, listBody)).status).toBe(200);
+  });
+});
+
 describe("cada llamada va a los datos de su persona", () => {
   it("ningún parámetro puede señalar a otra", async () => {
     const secret = await saveAccount(luis.userId, null, { name: "Cuenta de Luis", kind: "bank", currency: "EUR", balanceCents: 1234_56, color: "#00B4D8" });

@@ -54,7 +54,7 @@ export function SecuritySection({ hasPassword, codeLogin, sessions }: SecuritySe
       toast.error(authErrorMessage(error, "revokeSessions", lang).message);
       return;
     }
-    if (await releaseOtherDevices()) toast.success(t("Has cerrado la sesión en tus otros dispositivos", "You've been signed out on your other devices"));
+    if (await releaseOtherDevices()) toast.success(t("Has cerrado la sesión en tus otros dispositivos", "You've been signed out on your other devices"), { description: t("Los asistentes conectados siguen teniendo acceso. Puedes quitarlos en esta pantalla.", "Connected assistants still have access. You can remove them on this screen.") });
     else toast.error(devicesStillNotified(t));
     router.refresh();
   }
@@ -70,7 +70,7 @@ export function SecuritySection({ hasPassword, codeLogin, sessions }: SecuritySe
           title={hasPassword ? t("Cambiar contraseña", "Change password") : t("Crear una contraseña", "Create a password")}
           subtitle={
             hasPassword
-              ? t("Necesitarás la actual. Se cerrarán tus otras sesiones.", "You'll need the current one. Your other sessions will be closed.")
+              ? t("Necesitarás la actual. Se cerrarán tus otras sesiones y se desconectarán tus asistentes.", "You'll need the current one. Your other sessions will be closed and your assistants disconnected.")
               : codeLogin
                 ? t("Ahora entras con un código por correo. Con una contraseña podrás entrar también sin esperar el correo.", "You currently sign in with an email code. With a password you can also sign in without waiting for the email.")
                 : t("Con una contraseña podrás entrar también con tu correo.", "With a password you can also sign in with your email.")
@@ -191,7 +191,7 @@ function PasswordSheet({
         return;
       }
       if (await releaseOtherDevices()) {
-        toast.success(t("Contraseña cambiada", "Password changed"), { description: t("Hemos cerrado la sesión en tus otros dispositivos.", "We've signed you out on your other devices.") });
+        toast.success(t("Contraseña cambiada", "Password changed"), { description: t("Hemos cerrado la sesión en tus otros dispositivos. Si usabas algún asistente, conéctalo de nuevo.", "We've signed you out on your other devices. If you used an assistant, connect it again.") });
       } else toast.error(devicesStillNotified(t));
     } else {
       let result: Awaited<ReturnType<typeof setPasswordAction>>;

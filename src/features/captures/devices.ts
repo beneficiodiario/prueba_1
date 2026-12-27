@@ -96,6 +96,9 @@ export async function authenticateDevice(authorization: string | null): Promise<
   return device;
 }
 
+/** Al restablecer la contraseña. Los pagos que ya habían dejado siguen en la bandeja. */
+export const removeAllCaptureDevices = (userId: string): Promise<void> => withUserLock(userId, "herramientas", () => purgeCaptureTokens(userId));
+
 /** Baja de la persona: suelta los códigos, que están FUERA de sus claves. */
 export async function purgeCaptureTokens(userId: string): Promise<void> {
   const ops = (await tables.captureDevices.all(userId)).flatMap(removeOps);
