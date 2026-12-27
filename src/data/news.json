@@ -1,25 +1,25 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T13:58:31.125Z",
+  "updatedAt": "2026-12-27T14:15:22.130Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "hackeo-navideno-a-coinbase-bybit-habria-congelado-menos-del-",
+      "id": "gigante-electrica-de-japon-vende-su-minera-de-bitcoin-pero-a",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Hackeo navideño a Coinbase: Bybit habría congelado menos del 1% de lo robado",
-        "en": "Hackeo navideño a Coinbase: Bybit habría congelado menos del 1% de lo robado"
+        "es": "Gigante eléctrica de Japón vende su minera de Bitcoin, pero aguas termales podrían darle una segunda vida",
+        "en": "Gigante eléctrica de Japón vende su minera de Bitcoin, pero aguas termales podrían darle una segunda vida"
       },
       "summary": {
-        "es": "Aunque el monto es pequeño frente al robo, el rastreo dejó al descubierto movimientos que comenzaron días antes del ataque. La nota Hackeo navideño a Coinbase: Bybit habría congelado menos del 1% de lo robado se publicó primero en CriptoNoticias - Noticias…",
-        "en": "Aunque el monto es pequeño frente al robo, el rastreo dejó al descubierto movimientos que comenzaron días antes del ataque. La nota Hackeo navideño a Coinbase: Bybit habría congelado menos del 1% de lo robado se publicó primero en CriptoNoticias - Noticias…"
+        "es": "TEPCO transfirió Agile Energy X a XEA Solutions, propiedad total de Kenji Tateiwa, quien dirige la minera. La firma busca ampliar un proyecto en Hokkaido que usaría gas natural asociado a aguas termales para minar BTC y aprovechar el calor residual, aunque…",
+        "en": "TEPCO transfirió Agile Energy X a XEA Solutions, propiedad total de Kenji Tateiwa, quien dirige la minera. La firma busca ampliar un proyecto en Hokkaido que usaría gas natural asociado a aguas termales para minar BTC y aprovechar el calor residual, aunque…"
       },
       "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/robo-navideno-coinbase-bybit-habria-congelado-fondos/"
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/mineria/gigante-electrica-de-japon-vende-su-minera-de-bitcoin-pero-aguas-termales-podrian-darle-una-segunda-vida/"
       },
-      "publishedAt": "2026-12-26T12:51:04.000Z",
+      "publishedAt": "2026-12-27T13:38:43.000Z",
       "tags": []
     },
     {
@@ -42,117 +42,117 @@
       "tags": []
     },
     {
-      "id": "tmc-obtiene-una-certificacion-para-mineria-submarina-y-abre-",
+      "id": "el-salvador-pondria-fin-a-su-programa-visa-para-inversionist",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "TMC obtiene una certificación para minería submarina y abre un nuevo frente legal",
-        "en": "TMC obtiene una certificación para minería submarina y abre un nuevo frente legal"
+        "es": "El Salvador pondría fin a su programa visa para inversionistas antes de cerrar 2026",
+        "en": "El Salvador pondría fin a su programa visa para inversionistas antes de cerrar 2026"
       },
       "summary": {
-        "es": "The Metals Company sostiene que una reforma federal podría dificultar la revocación de un eventual permiso para explotar minerales del fondo del Pacífico. Sin embargo, la certificación que recibió solo abre una revisión ambiental y especialistas legales…",
-        "en": "The Metals Company sostiene que una reforma federal podría dificultar la revocación de un eventual permiso para explotar minerales del fondo del Pacífico. Sin embargo, la certificación que recibió solo abre una revisión ambiental y especialistas legales…"
+        "es": "La Comisión Europea reportó que el país habría notificado en julio la terminación de la Visa de la Libertad. La nota El Salvador pondría fin a su programa visa para inversionistas antes de cerrar 2026 se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "La Comisión Europea reportó que el país habría notificado en julio la terminación de la Visa de la Libertad. La nota El Salvador pondría fin a su programa visa para inversionistas antes de cerrar 2026 se publicó primero en CriptoNoticias - Noticias de…"
       },
       "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/regulacion/tmc-obtiene-una-certificacion-para-mineria-submarina-y-abre-un-nuevo-frente-legal/"
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/regulacion/salvador-pondria-fin-programa-visa-inversionistas-ue/"
       },
-      "publishedAt": "2026-12-26T13:30:32.000Z",
+      "publishedAt": "2026-12-27T13:40:08.000Z",
       "tags": []
     },
     {
-      "id": "etf-de-ethereum-de-blackrock-ethb-atrae-usd-619-millones-mie",
+      "id": "la-dificultad-de-minar-bitcoin-cae-y-marca-su-primer-retroce",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "ETF de Ethereum de BlackRock: ETHB atrae USD $619 millones mientras ETHA pierde USD $1.770 millones",
-        "en": "ETF de Ethereum de BlackRock: ETHB atrae USD $619 millones mientras ETHA pierde USD $1.770 millones"
+        "es": "La dificultad de minar Bitcoin cae y marca su primer retroceso anual de la historia",
+        "en": "La dificultad de minar Bitcoin cae y marca su primer retroceso anual de la historia"
       },
       "summary": {
-        "es": "El ETF de Ethereum con staking de BlackRock acumuló USD $619,09 millones en entradas desde marzo, mientras ETHA registró salidas por USD $1.770 millones en 2026 hasta el 18 de diciembre. El retroceso de ETHA se suma a una pérdida neta de USD $1.740 millones…",
-        "en": "El ETF de Ethereum con staking de BlackRock acumuló USD $619,09 millones en entradas desde marzo, mientras ETHA registró salidas por USD $1.770 millones en 2026 hasta el 18 de diciembre. El retroceso de ETHA se suma a una pérdida neta de USD $1.740 millones…"
+        "es": "El ajuste del 27 de diciembre fue de casi 6% y dejó el indicador 14,56% por debajo del inicio de 2026. La nota La dificultad de minar Bitcoin cae y marca su primer retroceso anual de la historia se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
+        "en": "El ajuste del 27 de diciembre fue de casi 6% y dejó el indicador 14,56% por debajo del inicio de 2026. La nota La dificultad de minar Bitcoin cae y marca su primer retroceso anual de la historia se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
       },
       "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/estados-unidos/etf-de-ethereum-de-blackrock-ethb-atrae-usd-619-millones-mientras-etha-pierde-usd-1-770-millones/"
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/mineria/dificultad-minar-bitcoin-cae-retroceso-anual-2009-2026/"
       },
-      "publishedAt": "2026-12-26T13:24:06.000Z",
+      "publishedAt": "2026-12-27T13:32:55.000Z",
       "tags": []
     },
     {
-      "id": "rusia-reanuda-los-bombardeos-sobre-ucrania-nada-mas-concluir",
+      "id": "2026-el-ano-en-el-que-rusia-estiro-las-lineas-rojas-de-europ",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Rusia reanuda los bombardeos sobre Ucrania nada más concluir la tregua navideña",
-        "en": "Rusia reanuda los bombardeos sobre Ucrania nada más concluir la tregua navideña"
+        "es": "2026, el año en el que Rusia estiró las líneas rojas de Europa",
+        "en": "2026, el año en el que Rusia estiró las líneas rojas de Europa"
       },
       "summary": {
-        "es": "Al menos dos personas ha muerto en ataques con drones en Kiev y Zaporiyia, y el alcalde de la capital ha instado a la población a refugiarse. Los dos países habían denunciado vulneraciones previas del alto el fuego",
-        "en": "Al menos dos personas ha muerto en ataques con drones en Kiev y Zaporiyia, y el alcalde de la capital ha instado a la población a refugiarse. Los dos países habían denunciado vulneraciones previas del alto el fuego"
+        "es": "La preocupación crece en el continente ante la posibilidad de que los ataques híbridos de Putin contra los países que prestan apoyo a Kiev deriven en algún momento en una escalada más allá de Ucrania",
+        "en": "La preocupación crece en el continente ante la posibilidad de que los ataques híbridos de Putin contra los países que prestan apoyo a Kiev deriven en algún momento en una escalada más allá de Ucrania"
       },
       "source": {
         "name": "El País Mundo",
-        "url": "https://elpais.com/internacional/2026-12-26/el-alcalde-de-kiev-dice-que-la-capital-de-ucrania-ha-sido-atacada-con-misiles-luego-de-la-tregua-por-navidad.html"
+        "url": "https://elpais.com/internacional/2026-12-27/2026-el-ano-en-el-que-rusia-estiro-las-lineas-rojas-de-europa.html"
       },
-      "publishedAt": "2026-12-26T13:16:32.000Z",
+      "publishedAt": "2026-12-27T04:45:01.000Z",
       "tags": []
     },
     {
-      "id": "asi-era-viajar-por-alemania-en-1828-goethe-atraveso-40-front",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Así era viajar por Alemania en 1828: Goethe atravesó 40 fronteras",
-        "en": "Así era viajar por Alemania en 1828: Goethe atravesó 40 fronteras"
-      },
-      "summary": {
-        "es": "Durante siglos, Alemania fue un mosaico de pequeños Estados. Esta situación no cambió hasta la fundación del Imperio en 1871. El legado de esta historia sigue siendo perceptible en la República Federal.",
-        "en": "Durante siglos, Alemania fue un mosaico de pequeños Estados. Esta situación no cambió hasta la fundación del Imperio en 1871. El legado de esta historia sigue siendo perceptible en la República Federal."
-      },
-      "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/así-era-viajar-por-alemania-en-1828-goethe-atravesó-40-fronteras/a-80265201?maca=spa-rss-sp-all-1122-rdf"
-      },
-      "publishedAt": "2026-12-26T11:23:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "que-le-roben-tus-datos-a-una-empresa-tiene-un-castigo-ejempl",
+      "id": "china-ya-no-puede-comprar-los-mejores-chips-de-nvidia-asi-qu",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Que le roben tus datos a una empresa tiene un castigo ejemplar (sobre el papel): esto es lo que dice la ley",
-        "en": "Que le roben tus datos a una empresa tiene un castigo ejemplar (sobre el papel): esto es lo que dice la ley"
+        "es": "China ya no puede comprar los mejores chips de Nvidia. Así que está adaptando su IA a los que fabrica en casa",
+        "en": "China ya no puede comprar los mejores chips de Nvidia. Así que está adaptando su IA a los que fabrica en casa"
       },
       "summary": {
-        "es": "Acompañadme en esta triste historia. En marzo de 2021, un ransomware tumbó el SEPE. La Agencia Española de Protección de Datos investigó el caso y concluyó que el organismo \"no disponía de las medidas de seguridad razonables\" y que, además, había avisado…",
-        "en": "Acompañadme en esta triste historia. En marzo de 2021, un ransomware tumbó el SEPE. La Agencia Española de Protección de Datos investigó el caso y concluyó que el organismo \"no disponía de las medidas de seguridad razonables\" y que, además, había avisado…"
+        "es": "Algunas empresas chinas de inteligencia artificial ya no se conforman con que sus modelos funcionen en chips locales, pues están empezando a diseñarlos pensando en ellos desde el primer momento. MiniMax y DeepSeek son los últimos ejemplos, según cuenta el…",
+        "en": "Algunas empresas chinas de inteligencia artificial ya no se conforman con que sus modelos funcionen en chips locales, pues están empezando a diseñarlos pensando en ellos desde el primer momento. MiniMax y DeepSeek son los últimos ejemplos, según cuenta el…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/seguridad/que-le-roben-tus-datos-a-empresa-tiene-castigo-ejemplar-papel-esto-que-dice-ley"
+        "url": "https://www.xataka.com/empresas-y-economia/china-no-puede-comprar-mejores-chips-nvidia-asi-que-esta-adaptando-su-ia-a-que-fabrica-casa"
       },
-      "publishedAt": "2026-12-25T14:00:27.000Z",
+      "publishedAt": "2026-12-22T13:16:27.000Z",
       "tags": []
     },
     {
-      "id": "china-fija-multas-de-hasta-diez-veces-las-ganancias-por-viol",
+      "id": "presidente-libanes-denuncia-escalada-peligrosa-tras-ataque-i",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Presidente libanés denuncia “escalada peligrosa” tras ataque israelí",
+        "en": "Presidente libanés denuncia “escalada peligrosa” tras ataque israelí"
+      },
+      "summary": {
+        "es": "El bombardeo que mató al jefe del Estado Mayor de Hezbolá y otro ataque en Bekaa constituyen “una violación flagrante” de la soberanía y del acuerdo marco de paz, señaló.",
+        "en": "El bombardeo que mató al jefe del Estado Mayor de Hezbolá y otro ataque en Bekaa constituyen “una violación flagrante” de la soberanía y del acuerdo marco de paz, señaló."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/presidente-libanés-denuncia-escalada-peligrosa-tras-ataque-israelí/a-80300740?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-27T11:57:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "nvidia-enfrenta-a-sus-propios-clientes-mientras-su-accion-ca",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "China fija multas de hasta diez veces las ganancias por violar cuotas de tierras raras",
-        "en": "China fija multas de hasta diez veces las ganancias por violar cuotas de tierras raras"
+        "es": "Nvidia enfrenta a sus propios clientes mientras su acción cae 41% desde el máximo",
+        "en": "Nvidia enfrenta a sus propios clientes mientras su acción cae 41% desde el máximo"
       },
       "summary": {
-        "es": "China unificó las sanciones por incumplir cuotas y controles de trazabilidad de tierras raras: las multas pueden alcanzar diez veces las ganancias ilegales y algunas infracciones implican suspender operaciones.",
-        "en": "China unificó las sanciones por incumplir cuotas y controles de trazabilidad de tierras raras: las multas pueden alcanzar diez veces las ganancias ilegales y algunas infracciones implican suspender operaciones."
+        "es": "Las acciones de Nvidia enfrentan una nueva prueba mientras Jensen Huang desarrolla modelos de IA que compiten con compradores de chips como OpenAI y Anthropic. El post Nvidia enfrenta a sus propios clientes mientras su acción cae 41% desde el máximo fue…",
+        "en": "Las acciones de Nvidia enfrentan una nueva prueba mientras Jensen Huang desarrolla modelos de IA que compiten con compradores de chips como OpenAI y Anthropic. El post Nvidia enfrenta a sus propios clientes mientras su acción cae 41% desde el máximo fue…"
       },
       "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/regulacion/china-fija-multas-de-hasta-diez-veces-las-ganancias-por-violar-cuotas-de-tierras-raras/"
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/nvidia-acciones-huang-modelos-ia-clientes/"
       },
-      "publishedAt": "2026-12-26T13:37:57.000Z",
+      "publishedAt": "2026-12-26T15:13:49.000Z",
       "tags": []
     }
   ]
