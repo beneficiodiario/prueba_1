@@ -26,6 +26,8 @@ export const retention = {
   sessionDays: 30,
   /** Validez del enlace para restablecer la contraseña (resetPasswordTokenExpiresIn). */
   resetLinkHours: 1,
+  /** Un asistente conectado que no se usa deja de tener acceso (REFRESH_TOKEN_SECONDS, en src/features/assistants). */
+  assistantDays: 30,
 } as const;
 
 // ── Infraestructura ──────────────────────────────────────────────────────────
@@ -83,6 +85,16 @@ export const pushServices = {
   android: "Firebase Cloud Messaging, de Google",
 } as const;
 
+/**
+ * Asistentes externos (src/features/assistants): solo reciben datos si la persona los conecta y
+ * únicamente de los permisos que marca. Qué se comparte, con quién y cómo se retira.
+ */
+export const assistantAccess = [
+  "Qué se comparte: lo que consulte de los permisos que marques, uno a uno (patrimonio y saldos, movimientos, recurrentes, objetivos e inversiones). Con el permiso de apuntar, que va aparte, también puede añadir gastos e ingresos. Nunca recibe tu contraseña, tu correo, los nombres de las personas con las que compartes cuentas o gastos (salvo que los escribas tú en un concepto o una nota), tus fotos ni las direcciones de tus wallets.",
+  "Con quién: con la empresa del asistente que tú conectas, por ejemplo Anthropic (Claude) u OpenAI (ChatGPT). No trabaja por nuestra cuenta: trata lo que recibe como responsable independiente, según las condiciones que tengas con ella, y puede hacerlo fuera del Espacio Económico Europeo.",
+  "Cómo se retira: en Ajustes → Asistentes, en cualquier momento y con efecto inmediato. Lo que ya haya leído queda en el asistente y tienes que borrarlo allí.",
+] as const;
+
 /** Qué guarda la base de datos (Upstash Redis). No hay otro almacenamiento de ficheros. */
 export const storedData = [
   "tu cuenta: nombre, correo electrónico y, solo si decides crear una, la contraseña transformada en un hash",
@@ -100,6 +112,7 @@ export const storedData = [
   "tus preferencias",
   "si usas las herramientas de Investor, los ajustes y las alertas que configures en ellas; y, si compras un plan, qué compraste, cuándo, el importe y el identificador del cobro, sin los datos de tu tarjeta",
   "si activas los avisos, de cada dispositivo: la dirección a la que se envían, que le da su navegador o Android, el navegador y el sistema operativo, el idioma y la fecha; y qué avisos se te han enviado ya, para no repetirlos",
+  "si conectas un asistente externo: el nombre que da, la dirección a la que vuelve, los permisos que le diste, cuándo lo conectaste y cuándo se usó por última vez, y sus códigos de acceso, como hash, hasta que caducan o se lo retiras",
   "el link que pongas en la vista previa de «Comparte tus links»: solo lo ves tú y se borra a los 30 días de tu último cambio",
   "las fotos de los tickets, recomprimidas y sin metadatos EXIF ni ubicación GPS",
   "tu perfil: nombre público, dirección pública, marco elegido y marcos conseguidos, si es público o privado, qué datos eliges enseñar en él y tu código de invitación",

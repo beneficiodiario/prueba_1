@@ -93,8 +93,9 @@ import type {
  * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
  * e invitación; caduca solo), `splitlink:<hash>` (enlace público de un gasto dividido → quien lo creó
  * y reparto; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria),
- * `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo)
- * y `recurring:auto` (quién tiene recurrentes que se apuntan solos, para la tarea diaria).
+ * `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo),
+ * `recurring:auto` (quién tiene recurrentes que se apuntan solos, para la tarea diaria) y `mcp:*` (programas,
+ * códigos y tokens de los asistentes conectados, solo como hash; ver src/features/assistants/oauth-store.ts).
  *
  * No hay SQL: cada tabla se lee entera (`all`) y se filtra, ordena y agrega en
  * memoria. Un usuario tiene como mucho unos miles de filas, así que es una sola

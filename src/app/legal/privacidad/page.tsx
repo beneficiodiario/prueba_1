@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   aiProvider,
+  assistantAccess,
   chainDataSources,
   infrastructureProviders,
   marketDataSources,
@@ -451,6 +452,16 @@ const sections: LegalSection[] = [
           «Perfil público».
         </P>
         <P>
+          <strong>Si conectas un asistente externo</strong>, como Claude o ChatGPT, le das acceso a parte de tus datos para que te
+          responda sobre ellos. Está apagado hasta que tú lo conectas, y la base jurídica es tu consentimiento (art. 6.1.a RGPD),
+          que das al marcar cada permiso:
+        </P>
+        <UL>
+          {assistantAccess.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </UL>
+        <P>
           No cedemos tus datos a terceros salvo obligación legal. Para prestar el servicio intervienen los siguientes
           proveedores, que tratan los datos por nuestra cuenta como encargados del tratamiento (art. 28 RGPD) según sus
           condiciones de servicio y de tratamiento de datos, o que actúan de forma independiente cuando así se indica:
@@ -557,6 +568,7 @@ const sections: LegalSection[] = [
             <strong>{aiProvider.name}</strong> ({aiProvider.entity}), solo si activas la lectura con IA.
           </li>
           <li>Los servicios que entregan los avisos citados en el apartado anterior, solo si los activas.</li>
+          <li>La empresa del asistente externo que conectes, solo si lo conectas y según las condiciones que tengas con ella.</li>
           <li>
             Algunas fuentes de precios y servicios de cadenas de bloques citados en el apartado anterior, que pueden
             estar fuera del EEE. A ellos solo les llegan símbolos de activos o direcciones públicas de wallets, nunca tu
@@ -613,6 +625,10 @@ const sections: LegalSection[] = [
           <li>
             <strong>Avisos</strong>: los datos de cada dispositivo, hasta que los apagas en él, cierras sesión o su navegador deja
             de aceptarlos. No guardamos los avisos enviados, solo cuáles se te han enviado ya.
+          </li>
+          <li>
+            <strong>Asistentes conectados</strong>: hasta que les retiras el acceso, pasan {retention.assistantDays} días sin
+            usarse, restableces tu contraseña o borras la cuenta.
           </li>
           <li>
             <strong>Códigos de acceso</strong>: caducan a los {retention.accessCodeMinutes} minutos y solo sirven una vez.

@@ -8,6 +8,7 @@ import type {
   AccountSplit,
   AccountTerms,
   Asset,
+  AssistantGrant,
   Budget,
   CollectionCard,
   CustomCategory,
@@ -113,6 +114,8 @@ export interface ExportSource {
   priceAlerts?: PriceAlert[];
   investorSettings?: InvestorSettings | null;
   plan?: PlanRecord | null;
+  /** Asistentes conectados (Claude, ChatGPT…). Sus códigos y tokens no están aquí ni se exportan. */
+  assistants?: AssistantGrant[];
   /** Dispositivos con avisos. */
   pushDevices?: PushDevice[];
   /** Perfil (nombre público, dirección, marcos, invitaciones). Ausente o null si nunca lo abrió. */
@@ -190,6 +193,14 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
         }
       : null,
     /** Sin la dirección de envío ni sus claves: con ellas se podrían mandar avisos a tu dispositivo. */
+    assistants: (source.assistants ?? []).map((a) => ({
+      name: a.name,
+      address: a.host,
+      permissions: a.scopes,
+      connectedAt: iso(a.createdAt),
+      lastUsedAt: iso(a.lastUsedAt),
+      expiresAt: iso(a.expiresAt),
+    })),
     notificationDevices: (source.pushDevices ?? []).map((d) => ({ channel: d.channel, device: d.label, language: d.lang, addedAt: iso(d.createdAt) })),
     profile: source.profile
       ? {

@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import {
   adCookies,
   aiProvider,
+  assistantAccess,
   chainDataSources,
   cookieInventory,
   infrastructureProviders,
@@ -27,6 +28,7 @@ export interface LegalData {
   infrastructureProviders: readonly ServiceProvider[];
   aiProvider: { name: string; entity: string };
   pushServices: { web: string; android: string };
+  assistantAccess: readonly string[];
   storedData: readonly string[];
   marketDataSources: readonly string[];
   walletNetworks: readonly string[];
@@ -66,6 +68,11 @@ const en: LegalData = {
     web: "Google (Chrome, Brave, Opera), Mozilla (Firefox), Apple (Safari) or Microsoft (Edge)",
     android: "Google’s Firebase Cloud Messaging",
   },
+  assistantAccess: [
+    "What is shared: whatever it looks up within the permissions you tick, one by one (net worth and balances, transactions, recurring payments, goals and investments). With the permission to add, which is separate, it can also add expenses and income. It never receives your password, your email address, the names of the people you share accounts or bills with (unless you write them yourself in a description or a note), your photos or the addresses of your wallets.",
+    "Who with: the company behind the assistant you connect, for example Anthropic (Claude) or OpenAI (ChatGPT). It doesn’t work on our behalf: it handles what it receives as an independent controller, under the terms you have with it, and may do so outside the European Economic Area.",
+    "How to withdraw it: in Settings → Assistants, at any time and with immediate effect. What it has already read stays in the assistant, and you have to delete it there.",
+  ],
   storedData: [
     "your account: name, email address and, only if you decide to create one, your password transformed into a hash",
     "single-use access codes, also as a hash, until they expire",
@@ -82,6 +89,7 @@ const en: LegalData = {
     "your preferences",
     "if you use the Investor tools, the settings and alerts you set up in them; and, if you buy a plan, what you bought, when, the amount and the payment identifier, without your card details",
     "if you turn on notifications, for each device: the address they are sent to, which is provided by its browser or by Android, the browser and operating system, the language and the date; and which notifications you have already been sent, so they are not repeated",
+    "if you connect an external assistant: the name it gives, the address it returns to, the permissions you gave it, when you connected it and when it was last used, and its access codes, as a hash, until they expire or you withdraw access",
     "the link you add in the “Share your links” preview: only you can see it, and it is deleted 30 days after your last change",
     "your receipt photos, recompressed and without EXIF metadata or GPS location",
     "your profile: public name, public address, chosen frame and unlocked frames, whether it is public or private, which data you choose to show on it, and your invite code",
@@ -203,6 +211,7 @@ const en: LegalData = {
 const es: LegalData = {
   infrastructureProviders,
   aiProvider,
+  assistantAccess,
   storedData,
   marketDataSources,
   pushServices,

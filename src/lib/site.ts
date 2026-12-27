@@ -132,6 +132,8 @@ export const routes = {
   connections: "/app/conexiones",
   /** Conectar ChatGPT, Claude y otros asistentes. */
   assistants: "/app/asistentes",
+  /** Pantalla en la que se decide qué permisos se dan a un asistente. */
+  assistantsAuthorize: "/app/asistentes/autorizar",
   /** Apuntar lo que se paga con el móvil (Google Wallet, Apple Pay). */
   phonePayments: "/app/pagos-movil",
   /** Resumen de un mes ya cerrado. */

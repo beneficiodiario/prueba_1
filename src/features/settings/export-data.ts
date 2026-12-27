@@ -61,6 +61,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     lastRuleRun,
     recurringState,
     goals,
+    assistants,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
     ctx.internalAdapter.findAccounts(userId),
@@ -97,6 +98,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     getLastRuleRun(userId),
     readRecurringState(userId),
     tables.goals.all(userId),
+    tables.assistantGrants.all(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
 
@@ -151,6 +153,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     accountInvites,
     sharedWithMe: sharedWithMe.sort((a, b) => a.createdAt - b.createdAt),
     accountSplits,
+    assistants: assistants.sort((a, b) => a.createdAt - b.createdAt),
     pushDevices: pushDevices.sort((a, b) => a.createdAt - b.createdAt),
     priceAlerts: priceAlerts.sort((a, b) => a.createdAt - b.createdAt),
     investorSettings,
