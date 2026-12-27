@@ -185,7 +185,7 @@ test.describe("sin cuenta", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("main").getByRole("link", { name: "Apuntar un gasto" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByRole("dialog").getByRole("textbox", { name: "Importe" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(heading(page)).toHaveText("Movimientos");
