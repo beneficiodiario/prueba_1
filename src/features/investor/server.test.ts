@@ -55,6 +55,7 @@ const { addOperation } = await import("@/features/investments/service");
 const { addProduct, saveTrade } = await import("@/features/investments/products-service");
 const { addPayment } = await import("@/features/investments/dividends/service");
 const investor = await import("./server");
+const { estimatedDividendsSource } = await import("./agenda");
 const { BENCHMARKS, DEFAULT_BENCHMARK } = await import("./benchmark");
 const { runPlanTasks } = await import("./daily");
 const { buildTaxCsv } = await import("./tax-csv");
@@ -185,6 +186,19 @@ describe("dividendos", () => {
     expect((await dates()).expected).toHaveLength(2);
     await pay({});
     expect(await dates()).toEqual({ expected: ["2027-07-20"], received: 2, next12: 20_00 });
+  });
+
+  it("los estimados llegan a la agenda solo con Investor", async () => {
+    const email = `agenda-${crypto.randomUUID()}@example.test`;
+    const id = await createTestUser({ email });
+    const { assetId } = await trade(id, ACME, "buy", "2025-01-10", 10, 100);
+    market.dividends.set("yahoo:ACME.MC", { currency: "EUR", events: [{ date: "2026-01-20", amount: 1 }, { date: "2026-07-20", amount: 2 }] });
+    const load = () => estimatedDividendsSource.load({ userId: id, today: "2027-01-15", from: "2027-01-01", to: "2027-01-31", transactions: [] });
+    expect(await load()).toEqual([]);
+    vi.stubEnv("PLANS_PREVIEW_EMAILS", email);
+    expect(await load()).toEqual([
+      { id: `dividends:${assetId}:dividend:2027-01-20`, date: "2027-01-20", title: "Dividendo de Acme, S.A. (estimado)", kind: "income", amountCents: 10_00, currency: "EUR", status: "planned", accountId: null, href: `/app/inversiones/${assetId}` },
+    ]);
   });
 
   it("suma lo cobrado al cambio de cada día y estima el año que viene", async () => {

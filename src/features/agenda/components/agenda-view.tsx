@@ -48,7 +48,7 @@ export function AgendaView({ agenda, month, minMonth, maxMonth, mode, accountNam
     if (event.charge) setCharge({ open: true, ref: event.charge });
   };
   const nameOf = (event: AgendaEvent) => (event.accountId ? accountNames[event.accountId] : undefined);
-  const row = (event: AgendaEvent, inPendingList = false) => <EventRow key={event.id} event={event} accountName={nameOf(event)} inPendingList={inPendingList} onSelect={select} />;
+  const row = (event: AgendaEvent, inPendingList = false) => <EventRow key={event.id} event={event} today={today} accountName={nameOf(event)} inPendingList={inPendingList} onSelect={select} />;
   const monthName = formatMonthLabel(month, locale);
 
   return (
@@ -151,7 +151,7 @@ function DayList({ events, nothing, isCurrent, monthName, today, row }: { events
       <EmptyState
         icon={<CalendarDays />}
         title={t(`Nada en ${monthName}`, `Nothing in ${monthName}`)}
-        description={t("Aquí salen los cobros y pagos que se repiten. Añádelos en Recurrentes.", "Payments and income that repeat show up here. Add them in Recurring.")}
+        description={t("Aquí salen los cobros y pagos que se repiten, y los vencimientos e intereses de tus inversiones. Añade los primeros en Recurrentes.", "Payments and income that repeat show up here, along with your investments’ maturities and interest. Add the first ones in Recurring.")}
         action={
           <Link href={routes.recurring} className={buttonClasses({ variant: "soft" })}>
             {t("Ir a Recurrentes", "Go to Recurring")}
