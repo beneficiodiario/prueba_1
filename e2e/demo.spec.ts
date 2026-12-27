@@ -228,9 +228,12 @@ test("con la sesión iniciada funciona igual y no toca sus datos", async ({ page
   const cookies = await context.cookies();
   await page.goto("/demo#/movimientos?nuevo=gasto");
   const name = `Solo en la demo ${Date.now().toString(36)}`;
+  const dialog = page.getByRole("dialog");
   await amount(page).fill("5");
-  await page.getByRole("dialog").getByPlaceholder("Ej.: Mercadona").fill(name);
-  await page.getByRole("dialog").getByRole("button", { name: "Guardar gasto" }).click();
+  await dialog.getByRole("radio", { name: /Supermercado/ }).click();
+  await dialog.getByPlaceholder("Ej.: Mercadona").fill(name);
+  await dialog.getByRole("button", { name: "Guardar gasto" }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: new RegExp(name) }).first()).toBeVisible();
   // Nada de quien tiene la sesión sale en la página.
   await expect(page.getByText("Ana Prueba")).toHaveCount(0);
