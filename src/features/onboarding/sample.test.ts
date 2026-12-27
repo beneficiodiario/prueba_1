@@ -27,6 +27,7 @@ describe("buildSample", () => {
     expect(s.investmentsCents).toBe(sum(s.positions.map((p) => p.valueCents)));
     expect(s.pnlCents).toBe(sum(s.positions.map((p) => p.pnlCents)));
     expect(s.walletsCents).toBe(sum(s.wallets.map((w) => w.valueCents)));
+    expect(s.property.equityCents).toBe(((s.property.valueCents - s.property.pendingCents) * s.property.ownershipPercent) / 100);
   });
 
   it("usa categorías que existen y enseña también una inversión en pérdidas", () => {

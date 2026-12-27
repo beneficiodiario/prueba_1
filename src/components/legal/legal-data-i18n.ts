@@ -72,6 +72,7 @@ const en: LegalData = {
     "your active sessions",
     "expenses and income, categories and budgets",
     "the money accounts you create (name, type, currency and balance) and the transfers between them",
+    "the properties you add: name, type, region (we don’t ask for the address), purchase price and date, which share is yours, their valuations, the mortgage and the rental",
     "the accounts you share: with whom (the name they chose when joining), who added each transaction, which accounts of other people you have joined, and unused invite links, as a hash, until they are used or expire",
     "investment trades",
     "the public addresses or xpubs of your wallets, with the latest balances read",
@@ -90,6 +91,7 @@ const en: LegalData = {
     "Yahoo Finance (shares, ETFs and funds)",
     "Frankfurter, with the European Central Bank reference rates (currencies)",
     "the public APIs of Coinbase and Binance (cryptocurrency prices when CoinGecko does not respond)",
+    "Spain’s National Statistics Institute, www.ine.es (House Price Index, to estimate the value of a property)",
   ],
   walletNetworks: walletNetworks.map((n) => (n === "Bitcoin (dirección o xpub)" ? "Bitcoin (address or xpub)" : n)),
   chainDataSources: [

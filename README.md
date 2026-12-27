@@ -38,6 +38,7 @@ Sin `.env.local` la app también arranca: usa un almacén en fichero (`./data/kv
 | Inicio | Saldo del mes, flujo de ingresos y gastos, gráficas y accesos rápidos. |
 | Movimientos | Añadir, editar y borrar gastos e ingresos con categorías, filtros y búsqueda. |
 | Escanear ticket | Foto con la cámara (o desde la galería) → importe, fecha, hora y comercio leídos por OCR en el dispositivo (Tesseract, gratis y privado); opcionalmente con Claude (IA) si configuras la clave. |
+| Inmuebles | Valor (el tuyo o una estimación con el índice de precios del INE), hipoteca, parte ya tuya y rentabilidad del alquiler. Suman al patrimonio y las deudas restan ([criterios](docs/inmuebles.md)). |
 | Inversiones | Cripto, acciones, ETF y fondos con precio en vivo, rentabilidad y evolución. |
 | Carteras | Saldo de wallets (Bitcoin, redes EVM, Solana, XRP, Tron…) a partir de la dirección o xpub pública. Solo lectura: la app bloquea cualquier frase semilla o clave privada. |
 

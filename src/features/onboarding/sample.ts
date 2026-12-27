@@ -1,5 +1,6 @@
 import { SAMPLE_ASSETS, simulateHolding, type SampleAsset } from "@/components/marketing/invest-sample";
 import type { DonutSegment } from "@/components/charts";
+import { ownShare } from "@/features/property/calc";
 import type { TransactionDTO } from "@/features/transactions/types";
 import { categoryName, findCategory } from "@/lib/categories";
 import { addDays, addMonths, parseISODate, startOfMonth, type ISODate } from "@/lib/dates";
@@ -33,6 +34,16 @@ export interface SampleWallet {
   valueCents: number;
 }
 
+export interface SampleProperty {
+  name: string;
+  /** Del inmueble entero. */
+  valueCents: number;
+  pendingCents: number;
+  ownershipPercent: number;
+  /** Su parte del valor menos su parte de la deuda. */
+  equityCents: number;
+}
+
 export interface SampleData {
   transactions: TransactionDTO[];
   incomeCents: number;
@@ -45,6 +56,7 @@ export interface SampleData {
   pnlRatio: number;
   wallets: SampleWallet[];
   walletsCents: number;
+  property: SampleProperty;
 }
 
 type Entry = Pick<TransactionDTO, "kind" | "amountCents" | "categoryId" | "paymentMethod"> & { daysAgo: number; merchant: string };
@@ -78,6 +90,9 @@ const WALLETS: readonly { id: string; asset: SampleAsset["id"]; chain: string; l
   { id: "ledger", asset: "btc", chain: "bitcoin", label: "Ledger", amount: 0.0125 },
   { id: "metamask", asset: "eth", chain: "ethereum", label: "MetaMask", amount: 0.2 },
 ];
+
+/** A medias con otra persona, que también paga la mitad de la hipoteca. */
+const PROPERTY = { valueCents: 128_000_00, pendingCents: 46_000_00, ownershipPercent: 50 } as const;
 
 const sampleAsset = (id: SampleAsset["id"]): SampleAsset => {
   const asset = SAMPLE_ASSETS.find((a) => a.id === id);
@@ -137,5 +152,10 @@ export function buildSample(today: ISODate, lang: Lang): SampleData {
     pnlRatio: pnlCents / (investmentsCents - pnlCents),
     wallets,
     walletsCents: sum(wallets, (w) => w.valueCents),
+    property: {
+      ...PROPERTY,
+      name: t("Piso en la playa", "Beach flat"),
+      equityCents: ownShare(PROPERTY.valueCents, PROPERTY.ownershipPercent) - ownShare(PROPERTY.pendingCents, PROPERTY.ownershipPercent),
+    },
   };
 }

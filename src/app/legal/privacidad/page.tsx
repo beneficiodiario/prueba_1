@@ -436,8 +436,8 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Fuentes de datos de mercado</strong>: {marketDataSources.join("; ")}. Las consultas salen de nuestro
-            servidor y solo contienen símbolos de activos y divisas: <strong>no reciben ningún dato tuyo</strong>, ni
-            siquiera tu dirección IP (ven la del servidor).
+            servidor y solo contienen símbolos de activos, divisas o el código de una estadística:{" "}
+            <strong>no reciben ningún dato tuyo</strong>, ni siquiera tu dirección IP (ven la del servidor).
           </li>
           <li>
             <strong>Servicios públicos de cadenas de bloques</strong>, para leer el saldo de tus wallets:{" "}

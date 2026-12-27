@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Eye, Plus } from "lucide-react";
-import { Card, Delta, buttonClasses } from "@/components/ui";
+import { Card, Delta, ProgressBar, buttonClasses } from "@/components/ui";
 import { CashflowBars, CategoryDonut } from "@/features/dashboard/charts";
 import { DashboardHero } from "@/features/dashboard/hero";
 import { AssetLogo } from "@/features/investments/components/bits";
+import { PropertyTile } from "@/features/property/components/bits";
 import { CategoryTile, TransactionRow } from "@/features/transactions/components";
 import { ChainLogo } from "@/features/wallets/chain-logo";
 import { findCategory } from "@/lib/categories";
@@ -122,6 +123,19 @@ export function SampleView({ today, lang }: { today: ISODate; lang: Lang }) {
                 />
               ))}
             </ul>
+          </Panel>
+
+          <Panel title={t("Inmuebles", "Property")}>
+            <ul>
+              <SampleRow
+                leading={<PropertyTile kind="second" />}
+                title={sample.property.name}
+                detail={t(`tu ${sample.property.ownershipPercent} %`, `your ${sample.property.ownershipPercent}%`)}
+                value={euros(sample.property.equityCents, true)}
+                extra={<span className="text-xs text-fg-muted">{t("ya es tuyo", "already yours")}</span>}
+              />
+            </ul>
+            <ProgressBar value={1 - sample.property.pendingCents / sample.property.valueCents} size="sm" ariaLabel={t("Parte ya tuya", "Share already yours")} />
           </Panel>
         </div>
       </div>
