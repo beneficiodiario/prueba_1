@@ -46,6 +46,18 @@ export function chargesMessage(charges: { name: string; date: ISODate }[], today
   return { title, body, url: routes.recurring, tag: "recurring" };
 }
 
+/** Recurrentes que hoy piden confirmación: tocarlo lleva a la agenda, donde se confirman o se saltan. */
+export function confirmMessage(names: string[], lang: Lang): PushMessage {
+  const t = translator(lang);
+  const n = names.length;
+  return {
+    title: n === 1 ? t(`Confirma ${names[0]}`, `Confirm ${names[0]}`) : t(`Tienes ${n} recurrentes por confirmar`, `You have ${n} recurring items to confirm`),
+    body: n === 1 ? t("Apúntalo cuando esté hecho o sáltatelo esta vez.", "Record it once it’s done, or skip it this time.") : list(names, lang),
+    url: routes.agenda,
+    tag: "recurring-confirm",
+  };
+}
+
 export function budgetsMessage(over: string[], near: string[], lang: Lang): PushMessage {
   const t = translator(lang);
   const common = { url: BUDGETS_PATH, tag: "budgets" };

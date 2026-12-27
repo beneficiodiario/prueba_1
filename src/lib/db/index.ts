@@ -71,6 +71,7 @@ import type {
  *   u:<userId>:plan      valor     lo que ha pagado: plan e informes (src/features/plans)
  *   u:<userId>:investor  valor     ajustes de las herramientas de Investor (src/features/investor)
  *   u:<userId>:daily     valor     experiencia, racha y metas de «Tu día» (src/features/daily)
+ *   u:<userId>:recst     valor     huso y propuestas descartadas de los recurrentes (src/features/recurring)
  *
  * Claves globales: `ba:*` (cuentas y sesiones), `pc:*` (caché de precios),
  * `rl:*` (límites de uso), `lock:*` (cerrojos), `outbox:*` (correo en modo demo),
@@ -80,7 +81,8 @@ import type {
  * `profile:ref:<código>` (dirección pública y código de invitación → id; se sueltan al
  * cambiarlos y al borrar la cuenta), y `share:<hash>` (enlace de invitación a una cuenta → titular
  * e invitación; caduca solo), `plans:users` (quién ha pagado alguna vez, para la revisión diaria)
- * y `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo).
+ * y `plans:payment:<cobro>` (cobro de Stripe → persona, para las devoluciones; caduca solo),
+ * y `recurring:auto` (quién tiene recurrentes que se apuntan solos, para la tarea diaria).
  *
  * No hay SQL: cada tabla se lee entera (`all`) y se filtra, ordena y agrega en
  * memoria. Un usuario tiene como mucho unos miles de filas, así que es una sola
@@ -230,6 +232,8 @@ export const PLAN_KEY = "plan";
 export const INVESTOR_KEY = "investor";
 /** Experiencia, racha y metas de «Tu día» (`DailyState`). */
 export const DAILY_KEY = "daily";
+/** Huso y propuestas descartadas de los recurrentes (`RecurringState`). */
+export const RECURRING_STATE_KEY = "recst";
 
 /** Todos los sufijos de clave con datos de un usuario (para borrar la cuenta y para exportar). */
 export const USER_KEY_NAMES: readonly string[] = [
@@ -248,6 +252,7 @@ export const USER_KEY_NAMES: readonly string[] = [
   PLAN_KEY,
   INVESTOR_KEY,
   DAILY_KEY,
+  RECURRING_STATE_KEY,
 ];
 
 /**

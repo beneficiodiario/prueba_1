@@ -19,6 +19,7 @@ import type {
   MoneyTransfer,
   PushDevice,
   RecurringExpense,
+  RecurringState,
   SharedAccountLink,
   SplitExpense,
   Receipt,
@@ -80,6 +81,7 @@ export interface ExportSource {
   walletBalances: WalletBalance[];
   /** Herramientas (opcionales: las exportaciones antiguas de los tests no las traen). */
   recurring?: RecurringExpense[];
+  recurringState?: RecurringState;
   splits?: SplitExpense[];
   cards?: CollectionCard[];
   moneyAccounts?: MoneyAccount[];
@@ -300,6 +302,7 @@ export function buildExportJson(source: ExportSource, opts: ExportOptions) {
     })),
     // Las filas de herramientas no llevan datos derivados: se exportan tal cual, sin el id de usuario.
     recurring: (source.recurring ?? []).map(exportToolRow),
+    recurringState: source.recurringState ?? {},
     splits: (source.splits ?? []).map(exportToolRow),
     cards: (source.cards ?? []).map(exportToolRow),
     moneyAccounts: (source.moneyAccounts ?? []).map(exportToolRow),

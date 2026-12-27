@@ -4,6 +4,7 @@ import { purgeSharingTraces } from "@/features/accounts/sharing-store";
 import { removeAllDevices } from "@/features/notifications/devices";
 import { purgePlanTraces } from "@/features/plans/traces";
 import { purgeProfileTraces } from "@/features/profile/server/lifecycle";
+import { purgeRecurringTraces } from "@/features/recurring/traces";
 import { deleteUserFiles } from "./storage";
 
 /**
@@ -20,7 +21,8 @@ import { deleteUserFiles } from "./storage";
  *     de su foto de perfil. También las cuentas compartidas (`purgeSharingTraces`): quienes se
  *     unieron a las suyas pierden el acceso y sale de aquellas a las que se unió. Y los índices de
  *     sus dispositivos con avisos (`removeAllDevices`). Después, las fotos de tickets (y sus bytes
- *     vuelven al contador global) y los índices de sus compras (`purgePlanTraces`).
+ *     vuelven al contador global), los índices de sus compras (`purgePlanTraces`) y el de quien tiene
+ *     recurrentes que se apuntan solos (`purgeRecurringTraces`).
  *  3. Todas las tablas y preferencias, de golpe, en una operación atómica.
  *  4. Un barrido final de `u:<userId>:*` (`sweepUserData`), por si alguna escritura que ya
  *     estaba en marcha llegó después o queda alguna clave que no esté en la lista.
@@ -40,6 +42,7 @@ export async function purgeUserData(userId: string): Promise<void> {
     await removeAllDevices(userId);
     await deleteUserFiles(userId);
     await purgePlanTraces(userId);
+    await purgeRecurringTraces(userId);
     await kv.atomic(USER_KEY_NAMES.map((name) => ({ op: "del" as const, key: userKey(userId, name) })));
     await sweepUserData(userId);
   } catch (error) {

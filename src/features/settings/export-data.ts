@@ -1,6 +1,7 @@
 import "server-only";
 import { readDailyState } from "@/features/daily/server/service";
 import { exportProfile } from "@/features/profile/server/lifecycle";
+import { readRecurringState } from "@/features/recurring/state";
 import { getLastImport } from "@/features/transactions/import/service";
 import { auth } from "@/lib/auth";
 import { INVESTOR_KEY, PLAN_KEY, kv, tables, userKey } from "@/lib/db";
@@ -18,7 +19,7 @@ const ms = (value: Timestamp | null | undefined): number => {
 /**
  * Lee todos los datos del usuario (siempre por el id de la sesión): cada tabla UNA vez
  * (`tables.x.all` = una orden a Redis) y se ordena en memoria.
- * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + una por tabla + perfil (2) + Investor y plan (2).
+ * Coste: usuario (1) + cuentas (2) + sesiones (1 + una por sesión) + preferencias (1) + una por tabla + perfil (2) + Investor, plan y recurrentes (3).
  */
 export async function collectUserData(userId: string): Promise<ExportSource> {
   const ctx = await auth.$context;
@@ -50,6 +51,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     investorSettings,
     plan,
     daily,
+    recurringState,
   ] = await Promise.all([
     ctx.internalAdapter.findUserById(userId),
     ctx.internalAdapter.findAccounts(userId),
@@ -78,6 +80,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     kv.get<InvestorSettings>(userKey(userId, INVESTOR_KEY)),
     kv.get<PlanRecord>(userKey(userId, PLAN_KEY)),
     readDailyState(userId),
+    readRecurringState(userId),
   ]);
   if (!account) throw new ApiError(404, "No encontramos tu cuenta.");
 
@@ -117,6 +120,7 @@ export async function collectUserData(userId: string): Promise<ExportSource> {
     wallets: wallets.sort((a, b) => a.createdAt - b.createdAt),
     walletBalances,
     recurring: recurring.sort((a, b) => a.createdAt - b.createdAt),
+    recurringState,
     splits: splits.sort((a, b) => b.date.localeCompare(a.date)),
     cards: cards.sort((a, b) => a.createdAt - b.createdAt),
     moneyAccounts: moneyAccounts.sort((a, b) => a.createdAt - b.createdAt),

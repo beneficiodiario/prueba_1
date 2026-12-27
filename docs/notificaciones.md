@@ -4,7 +4,8 @@ Velora envía avisos push y vienen **activados de serie**: al entrar, cada dispo
 
 | Aviso | Cuándo sale |
 | --- | --- |
-| Cargos recurrentes | El día antes del cobro |
+| Cargos recurrentes | El día antes del cobro. Los ingresos no avisan |
+| Recurrentes por confirmar | En la revisión diaria del día que toca, solo los que piden confirmación. Los que se apuntan solos no avisan: la misma tarea los apunta justo antes |
 | Cuentas compartidas | Al momento: alguien se une o apunta un movimiento |
 | Presupuestos | En la revisión diaria: al llegar al 85 % y al pasarse, una vez al mes cada uno |
 | Resumen del mes | El día 1 (hasta el 3 si algún día falló), solo si hubo movimientos |

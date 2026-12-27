@@ -21,7 +21,7 @@ import { INTEREST_LINKS } from "@/features/links/catalog";
 import { LinksGrid } from "@/features/links/components/links-grid";
 import { ShareTile } from "@/features/links/components/share-tile";
 import { getSlotView } from "@/features/links/server";
-import { nextCharge } from "@/features/recurring/calc";
+import { isIncome, nextCharge } from "@/features/recurring/calc";
 import { listRecurring, recurringTotals as sumRecurring } from "@/features/recurring/service";
 import { FirstSteps } from "@/features/onboarding/components/first-steps";
 import { AskName } from "@/features/profile/components/ask-name";
@@ -218,7 +218,8 @@ export default async function DashboardPage() {
   // Herramientas: resumen de una línea cada una (la colección solo cuenta cartas; los cambios de moneda se piden solo si hay más de una).
   const fx = createFxConverter(currency);
   const [recurringTotals, splitTotals] = await Promise.all([sumRecurring(recurring, today, fx), summarizeSplits(splits, fx.convert)]);
-  const nextRecurring = recurring
+  const recurringExpenses = recurring.filter((r) => !isIncome(r));
+  const nextRecurring = recurringExpenses
     .map((r) => ({ r, date: nextCharge(r, today) }))
     .filter((x): x is { r: (typeof recurring)[number]; date: string } => x.date !== null)
     .sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -237,7 +238,7 @@ export default async function DashboardPage() {
       icon: <CalendarClock className="size-5" />,
       color: "var(--info)",
       title: t("Gastos recurrentes", "Recurring payments"),
-      text: recurring.length
+      text: recurringExpenses.length
         ? `${formatMoney(recurringTotals.monthlyCents, currency, { locale, trimZeros: true })} ${t("al mes", "a month")}${nextRecurring ? ` · ${t("próximo", "next")}: ${nextRecurring.r.name}, ${formatDate(nextRecurring.date, "day-month", locale)}` : ""}`
         : t("Hipoteca, seguros, suscripciones…", "Mortgage, insurance, subscriptions…"),
     },

@@ -1,20 +1,48 @@
 /**
- * Filas de las herramientas: gastos recurrentes, gastos compartidos y colección de cartas.
+ * Filas de las herramientas: recurrentes, gastos compartidos y colección de cartas.
  * Importes en céntimos; fechas civiles "YYYY-MM-DD"; marcas de tiempo en milisegundos.
  */
 
-export type RecurringKind = "mortgage" | "loan" | "insurance" | "rent" | "subscription" | "utility" | "other";
+/** Los de ingreso son los cuatro últimos: `isIncome` (`src/features/recurring/calc.ts`) los distingue. "rent" es el alquiler que se paga. */
+export type RecurringKind =
+  | "mortgage" | "loan" | "insurance" | "rent" | "subscription" | "utility" | "other"
+  | "salary" | "rental-income" | "pension" | "other-income";
 
-/** Gasto que se repite cada mes (hipoteca, préstamo, seguro, suscripción…). */
+/** Cada cuántas semanas o meses se repite. Un año son 12 meses. */
+export interface RecurringFrequency {
+  unit: "week" | "month";
+  every: number;
+}
+
+/**
+ * Una vez ya decidida, por su fecha prevista: apuntada, saltada o deshecha ("reopened": vuelve a estar
+ * pendiente y no se apunta sola). El movimiento de una apuntada tiene por id `rec-<recurrente>-<fecha>`.
+ */
+export interface RecurringEntry {
+  date: string;
+  status: "posted" | "skipped" | "reopened";
+  /** Importe con el que se apuntó. */
+  amountCents?: number;
+  /** Capital que bajó de la deuda: es lo que devuelve deshacerla. */
+  principalCents?: number;
+  /** La apuntó la aplicación, no la persona. */
+  auto?: true;
+}
+
+/** Gasto o ingreso que se repite (hipoteca, seguro, suscripción, nómina…). */
 export interface RecurringExpense {
   id: string;
   userId: string;
   name: string;
   kind: RecurringKind;
-  /** Cuota mensual. */
+  /** Cuota mensual. Si no se repite cada mes, lo que supone al mes. */
   monthlyCents: number;
+  /** Importe de cada vez. Solo si no se repite cada mes. */
+  amountCents?: number;
+  /** Falta en los de cada mes y en los anteriores a poder elegirla. */
+  frequency?: RecurringFrequency;
   currency: string;
-  /** Día del mes en que se carga (1-31; en meses más cortos, el último día). */
+  /** Día del mes en que se carga (1-31; en meses más cortos, el último día). Por semanas no se usa: cuentan desde `startDate`. */
   chargeDay: number;
   startDate: string;
   /** Último cargo previsto. null = sin fin (seguro, suscripción). */
@@ -28,10 +56,28 @@ export interface RecurringExpense {
   /** Cuenta en la que se apunta el cargo. Si se borró, el cargo se apunta sin cuenta. */
   accountId?: string | null;
   note: string | null;
-  /** Último mes ("YYYY-MM") cuyo cargo ya se apuntó como movimiento. */
+  /** Último mes ("YYYY-MM") apuntado antes de que existiera `log`. Ya no se escribe. */
   lastPaidMonth: string | null;
+  /** "auto" = se apunta solo; "ask" = pide confirmación. Falta en los anteriores a poder elegirlo, que nunca se apuntan solos. */
+  mode?: "auto" | "ask";
+  /** Con "auto", primer día que se apunta solo: lo anterior pide confirmación. */
+  autoFrom?: string;
+  /** Lo previsto antes de este día se da por resuelto. Falta en los anteriores a `mode`: solo cuentan desde el mes en curso. */
+  since?: string;
+  /** Día en que se pausó. */
+  pausedOn?: string | null;
+  /** Veces ya decididas, de la más antigua a la más reciente. */
+  log?: RecurringEntry[];
   createdAt: number;
   updatedAt: number;
+}
+
+/** Lo que los recurrentes recuerdan de cada persona, aparte de cada uno. */
+export interface RecurringState {
+  /** Huso IANA de su dispositivo: decide si ya es el día. Solo se guarda si algo se apunta solo. */
+  timeZone?: string;
+  /** Propuestas descartadas (`Suggestion.key`). */
+  dismissed?: string[];
 }
 
 export interface SplitParticipant {
