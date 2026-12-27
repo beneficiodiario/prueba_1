@@ -333,6 +333,35 @@ describe("CSV exportado por Velora", () => {
     );
   });
 
+  it("trae las etiquetas que ya existen, aunque lleven comas, y dice cuáles faltan", () => {
+    const tags = ["+Casa, jardín", "Casa", "Viaje"].map((name, i) => ({ id: `t${i}`, name, color: "#00b4d8" }));
+    const tagged = [
+      tx({ id: "a", amountCents: 100, date: "2026-12-03", tagIds: ["t0", "t2"] }),
+      tx({ id: "b", amountCents: 200, date: "2026-12-02", tagIds: ["t1"] }),
+      tx({ id: "c", amountCents: 300, date: "2026-12-01" }),
+    ];
+    const { table, format } = read(decodeCsv(new TextEncoder().encode(buildTransactionsCsv(tagged, [], [], "es", tags))).text);
+    const same = buildRows(table, format, { currency: "EUR", categories, tags });
+    expect(same.rows.map((r) => r.tagIds)).toEqual([["t0", "t2"], ["t1"], []]);
+    expect(same.missingTags).toEqual([]);
+
+    const other = buildRows(table, format, { currency: "EUR", categories, tags: [{ id: "x", name: "VIAJE", color: "#00b4d8" }] });
+    expect(other.rows.map((r) => r.tagIds)).toEqual([["x"], [], []]);
+    expect(other.missingTags).toEqual(["+Casa", "jardín", "Casa"]);
+  });
+
+  it("las etiquetas de las reglas se suman a las del archivo", () => {
+    const { table, format } = read("Fecha;Concepto;Importe;Etiquetas\n01/12/2026;Bar;-1,50;Viaje");
+    const { rows } = buildRows(table, format, { currency: "EUR", categories, tags: [{ id: "t2", name: "Viaje", color: "#00b4d8" }] });
+    const rule: TransactionRule = {
+      id: "r", userId: "u", name: "Bares", enabled: true, position: 0, match: "all", createdAt: 1, updatedAt: 1,
+      conditions: [{ field: "merchant", operator: "contains", value: "bar" }],
+      actions: { categoryId: null, categoryKind: null, merchant: null, tagIds: ["ocio"] },
+    };
+    expect(withSuggestions(rows, () => null, labelRows(rows, createRuleEngine([rule]), null))[0].tagIds).toEqual(["t2", "ocio"]);
+    expect(withSuggestions(rows, () => null)[0].tagIds).toEqual(["t2"]);
+  });
+
   it("la hora solo sale de una columna propia: la que va pegada a la fecha puede ser la del apunte del banco", () => {
     const own = movements("Fecha;Hora;Concepto;Importe\n01/12/2026;9:05:33;Bar;-1,50\n02/12/2026;;Bar;-1,50\n03/12/2026;ayer;Bar;-1,50");
     expect(own.rows.map((r) => r.time)).toEqual(["09:05", null, null]);

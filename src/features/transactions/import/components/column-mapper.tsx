@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { detectValues, isComplete, type ColumnMap, type ColumnRole, type FileTable, type ImportFormat } from "../detect";
 import type { DateOrder, DecimalMark } from "../values";
 
-const OPTIONAL: readonly ColumnRole[] = ["time", "note", "kind", "category", "method", "tax", "currency", "account", "balance", "status"];
+const OPTIONAL: readonly ColumnRole[] = ["time", "note", "kind", "category", "method", "tax", "currency", "account", "tags", "balance", "status"];
 const VALUE_ROLES: readonly ColumnRole[] = ["date", "amount", "debit", "credit"];
 const MAX_OPTION = 48;
 
@@ -49,6 +49,7 @@ export function ColumnMapper({
     tax: t("IVA", "VAT"),
     currency: t("Moneda", "Currency"),
     account: t("Cuenta", "Account"),
+    tags: t("Etiquetas", "Tags"),
     status: t("Estado", "Status"),
   };
   const columnName = (index: number) => table.header?.[index]?.trim() || t(`Columna ${index + 1}`, `Column ${index + 1}`);

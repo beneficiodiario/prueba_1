@@ -1,3 +1,4 @@
+import { read } from "@e965/xlsx";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestUser, setupTestDb } from "@/test/db";
 import { createTransaction } from "@/server/transactions";
@@ -59,5 +60,47 @@ describe("GET /api/export", () => {
     for (let i = 0; i < 11; i += 1) statuses.push((await call("csv")).status);
     expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true);
     expect(statuses[10]).toBe(429);
+  });
+});
+
+describe("GET /api/export?format=xlsx", () => {
+  const excel = (query = "") => GET(new Request(`http://localhost:3000/api/export?format=xlsx${query}`), undefined);
+  const sheets = async (res: Response) => read(new Uint8Array(await res.arrayBuffer()), { type: "array" });
+
+  it("exige sesión", async () => {
+    current.id = null;
+    expect((await excel()).status).toBe(401);
+  });
+
+  it("descarga todo, o solo los movimientos con los filtros de su pantalla", async () => {
+    current.id = await createTestUser();
+    await createTransaction(current.id, { kind: "expense", amountCents: 1999, date: "2026-11-30", categoryId: "ocio", merchant: "=Cine" });
+    await createTransaction(current.id, { kind: "income", amountCents: 5000, date: "2025-11-30", categoryId: "nomina", merchant: "Empresa" });
+
+    const all = await excel();
+    expect(all.status).toBe(200);
+    expect(all.headers.get("Cache-Control")).toContain("no-store");
+    expect(all.headers.get("Content-Type")).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    expect(all.headers.get("Content-Disposition")).toMatch(/^attachment; filename="velora-datos-\d{4}-\d{2}-\d{2}\.xlsx"$/);
+    const book = await sheets(all);
+    expect(book.SheetNames).toEqual(["Resumen", "Movimientos"]);
+    expect(book.Sheets.Movimientos["!ref"]).toBe("A1:L3");
+
+    const year = await sheets(await excel("&from=2025-01-01&to=2025-12-31"));
+    expect(year.Sheets.Movimientos.F2).toMatchObject({ t: "s", v: "Empresa" });
+
+    const filtered = await excel("&scope=movements&mes=2026-11&tipo=gastos");
+    expect(filtered.headers.get("Content-Disposition")).toMatch(/filename="velora-movimientos-\d{4}-\d{2}-\d{2}\.xlsx"/);
+    expect((await sheets(filtered)).Sheets.Movimientos.F2).toMatchObject({ t: "s", v: "=Cine" });
+  });
+
+  it("rechaza periodos que no valen y comparte el límite con las otras descargas", async () => {
+    current.id = await createTestUser();
+    for (const query of ["&from=2026-01-01", "&to=2026-01-01", "&from=2026-02-01&to=2026-01-01", "&from=2026-02-30&to=2026-03-01", "&from=ayer&to=hoy", "&scope=todo"]) {
+      expect((await excel(query)).status, query).toBe(400);
+    }
+    for (let i = 0; i < 5; i += 1) expect((await excel()).status).toBe(200);
+    for (let i = 0; i < 5; i += 1) expect((await call("csv")).status).toBe(200);
+    expect((await excel()).status).toBe(429);
   });
 });

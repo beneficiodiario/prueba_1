@@ -3,12 +3,12 @@ import { listAccounts } from "@/features/accounts/service";
 import { monthToReview } from "@/features/month-review/months";
 import { listRules } from "@/features/rules/server/rules";
 import { listTags } from "@/features/rules/server/tags";
-import { NO_TAG } from "@/features/rules/types";
 import type { MoneyAccount, Tag, Transaction, TransactionRule } from "@/lib/db/schema";
 import type { Category, CategoryKind } from "@/lib/categories";
 import { monthKey } from "@/lib/dates";
 import { getUserSettings } from "@/server/settings";
 import { countTransactions, listTransactions } from "@/server/transactions";
+import { accountFilterOf, categoryFilterOf, inAccount, tagFilterOf, withTag } from "./filters";
 import type { ResolvedPeriod } from "./period";
 import {
   computeTagTotals,
@@ -44,8 +44,7 @@ export interface MovementsPageQuery {
   editar?: string;
 }
 
-/** Valor de `?cuenta=` para ver solo los movimientos sin cuenta. */
-export const NO_ACCOUNT = "ninguna";
+export { NO_ACCOUNT } from "./filters";
 
 export interface MovementsPageData {
   baseCurrency: string;
@@ -90,20 +89,15 @@ export async function loadMovementsPage(userId: string, query: MovementsPageQuer
     listTags(userId),
     listRules(userId),
   ]);
-  const accountFilter = rawAccount === NO_ACCOUNT || accounts.some((a) => a.id === rawAccount) ? (rawAccount ?? null) : null;
-  const tagFilter = rawTag === NO_TAG || tags.some((t) => t.id === rawTag) ? (rawTag ?? null) : null;
+  const accountFilter = accountFilterOf(rawAccount, accounts);
+  const tagFilter = tagFilterOf(rawTag, tags);
   // Con una cuenta o una etiqueta elegida, toda la pantalla habla de ella (menos los presupuestos, que son globales).
-  const inAccount = accountFilter ? all.transactions.filter((t) => (t.accountId ?? NO_ACCOUNT) === accountFilter) : all.transactions;
-  const data = {
-    ...all,
-    transactions: tagFilter
-      ? inAccount.filter((t) => (tagFilter === NO_TAG ? !t.tagIds?.length : t.tagIds?.includes(tagFilter)))
-      : inAccount,
-  };
+  const ofAccount = inAccount(all.transactions, accountFilter);
+  const data = { ...all, transactions: withTag(ofAccount, tagFilter) };
   const baseCurrency = settings.baseCurrency;
   const categories = await getUserCategories(userId, data);
 
-  const category = rawCategory ? categories.find((c) => c.id === rawCategory && (!kind || c.kind === kind)) : undefined;
+  const category = categoryFilterOf(rawCategory, kind, categories);
   const filter: ListFilter = { from: period.from, to: period.to, kind, categoryId: category?.id, search: q || undefined };
 
   const [summary, breakdown, rows, total, budgets, tagTotals] = await Promise.all([
@@ -112,7 +106,7 @@ export async function loadMovementsPage(userId: string, query: MovementsPageQuer
     listTransactions(userId, { ...filter, limit }, data.transactions),
     countTransactions(userId, filter, data.transactions),
     getBudgetsWithProgress(userId, monthKey(today), baseCurrency, all),
-    computeTagTotals(inAccount, period, createFxConverter(baseCurrency, all.fxCache)),
+    computeTagTotals(ofAccount, period, createFxConverter(baseCurrency, all.fxCache)),
   ]);
   const editing = editar ? (all.transactions.find((t) => t.id === editar) ?? null) : null;
   const dayTotals = await getDayTotals(userId, filter, rows.map((t) => t.date), baseCurrency, data);

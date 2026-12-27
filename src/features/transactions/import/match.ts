@@ -109,8 +109,6 @@ export interface SuggestedRow extends ImportRow {
   /** La que pone una regla o, si no, la de los movimientos anteriores del mismo comercio. */
   suggestion: string | null;
   suggestedBy: "rule" | "history" | null;
-  /** Etiquetas que ponen las reglas. */
-  tagIds: string[];
 }
 
 /** Añade a cada fila su grupo, lo que ponen las reglas y la categoría que sugiere el historial. */
@@ -120,7 +118,7 @@ export function withSuggestions(
   labels: ReadonlyMap<number, RuleChanges> = new Map(),
 ): SuggestedRow[] {
   return rows.map((row) => {
-    const { categoryId: byRule = null, merchant = row.merchant, tagIds = [] } = labels.get(row.index) ?? {};
+    const { categoryId: byRule = null, merchant = row.merchant, tagIds = row.tagIds } = labels.get(row.index) ?? {};
     const key = merchantKey(merchant);
     // Con el nombre limpio de una regla, el historial puede tener cualquiera de los dos.
     const byHistory = byRule ? null : (suggest(key, row.kind) ?? (merchant === row.merchant ? null : suggest(merchantKey(row.merchant), row.kind)));

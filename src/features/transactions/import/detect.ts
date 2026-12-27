@@ -20,6 +20,7 @@ export type ColumnRole =
   | "tax"
   | "currency"
   | "account"
+  | "tags"
   /** Si se completó o se quedó pendiente, rechazado o anulado. */
   | "status";
 
@@ -81,6 +82,7 @@ const TITLES: readonly (readonly [ColumnRole, readonly RegExp[]])[] = [
   ["currency", [/^(moneda|divisa|currency)\b/]],
   ["account", [/^(cuenta|account)$/]],
   ["time", [/^(hora|time)$/]],
+  ["tags", [/^(etiquetas|tags)$/]],
   ["status", [/^(estado|state|status)$/]],
 ];
 

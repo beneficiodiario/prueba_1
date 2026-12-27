@@ -1,3 +1,5 @@
+import { MAX_TAGS_PER_TRANSACTION } from "@/features/rules/limits";
+import type { TagOption } from "@/features/rules/types";
 import { categoryName, type Category } from "@/lib/categories";
 import type { PaymentMethod, TransactionKind } from "@/lib/db/schema";
 import { foldText } from "@/lib/fold";
@@ -10,6 +12,7 @@ import { currencyOfAmount, currencyOfTitle, isUnsettled, parseCurrency, parseDat
 const MAX_CENTS = 1_000_000_000_00;
 const MAX_MERCHANT = 120;
 const MAX_NOTE = 500;
+const MAX_TAG_NAME = 30;
 
 export interface ImportRow {
   /** Posición en el archivo: identifica la fila en la pantalla. */
@@ -27,6 +30,8 @@ export interface ImportRow {
   taxCents: number | null;
   /** Cuenta escrita en el archivo ("" si no la trae). */
   account: string;
+  /** Etiquetas escritas en el archivo que ya tiene la persona. */
+  tagIds: string[];
   /** Todas sus celdas, saldo incluido, son iguales a las de una fila anterior. */
   repeated: boolean;
 }
@@ -43,6 +48,8 @@ export interface RowIssue {
 export interface BuiltRows {
   rows: ImportRow[];
   issues: RowIssue[];
+  /** Etiquetas del archivo que la persona no tiene: no se crean solas. */
+  missingTags: string[];
 }
 
 type Amount = { kind: TransactionKind; amountCents: number } | { problem: RowProblem };
@@ -105,6 +112,26 @@ function categoryFinder(categories: readonly Category[]) {
   return (name: string, kind: TransactionKind) => byName.get(`${kind}:${foldText(name).trim()}`) ?? null;
 }
 
+/** Etiquetas por nombre, en una celda como la que escribe la exportación: «Casa, Viaje». Un nombre puede llevar comas. */
+function tagReader(tags: readonly TagOption[], missing: Set<string>) {
+  const key = (name: string) => foldText(name).trim();
+  const byName = new Map(tags.map((tag) => [key(tag.name), tag.id]));
+  return (cell: string): string[] => {
+    const parts = cell.split(",");
+    const found = new Set<string>();
+    for (let at = 0; at < parts.length; ) {
+      // Primero el nombre más largo: «Casa, jardín» antes que «Casa».
+      let end = Math.min(parts.length, at + MAX_TAG_NAME);
+      while (end > at && !byName.has(key(parts.slice(at, end).join(",")))) end -= 1;
+      const id = byName.get(key(parts.slice(at, end).join(",")));
+      if (id) found.add(id);
+      else if (parts[at].trim()) missing.add(parts[at].trim());
+      at = Math.max(end, at + 1);
+    }
+    return [...found].slice(0, MAX_TAGS_PER_TRANSACTION);
+  };
+}
+
 /** Los totales y saldos que algunos extractos ponen al final de la tabla. */
 const isTotal = (cells: readonly string[]) => /^(sub)?(total|totales|saldo|suma|balance)\b/.test(foldText(cells.find(Boolean) ?? "").trim());
 
@@ -113,12 +140,14 @@ const clip = (text: string, max: number) => plainText(text).slice(0, max).trim()
 export function buildRows(
   table: FileTable,
   format: ImportFormat,
-  { currency: defaultCurrency, categories }: { currency: string; categories: readonly Category[] },
+  { currency: defaultCurrency, categories, tags = [] }: { currency: string; categories: readonly Category[]; tags?: readonly TagOption[] },
 ): BuiltRows {
   const { columns, dateOrder, decimal } = format;
   const direction = directionSource(table, format);
   const usualCurrency = titleCurrency(table, columns, defaultCurrency) ?? defaultCurrency;
   const findCategory = categoryFinder(categories);
+  const missingTags = new Set<string>();
+  const readTags = tagReader(tags, missingTags);
   const seen = new Set<string>();
   const rows: ImportRow[] = [];
   const issues: RowIssue[] = [];
@@ -156,12 +185,13 @@ export function buildRows(
       paymentMethod: cell("method") ? parseMethod(cell("method")) : null,
       taxCents: taxCents !== null && taxCents >= 0 && taxCents <= amount.amountCents ? taxCents : null,
       account: plainText(cell("account")),
+      tagIds: cell("tags") ? readTags(plainText(cell("tags"))) : [],
       // Sin columna de saldo, dos filas iguales pueden ser dos compras de verdad.
       repeated: columns.balance !== undefined && seen.has(raw),
     });
     seen.add(raw);
   });
-  return { rows, issues };
+  return { rows, issues, missingTags: [...missingTags] };
 }
 
 /** Lo que suman unas filas en una moneda. */
