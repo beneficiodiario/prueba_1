@@ -88,6 +88,50 @@ Android comprueba `assetlinks.json` al instalar: despliega primero la web y desp
 
 En iOS no está configurado: las invitaciones se abren en Safari.
 
+### Pagos con el móvil
+
+En `/app/pagos-movil`. Los pagos **nunca se apuntan solos**: llegan a una bandeja, con la categoría que propongan las reglas, y se confirman, corrigen o descartan. El código está en `src/features/captures`.
+
+**La dirección.** `POST /api/public/pagos`, la misma para Android y para Atajos:
+
+```http
+Authorization: Bearer <código del móvil>
+Content-Type: application/json
+
+{ "amount": "12,50 €", "merchant": "Café Inventado", "at": "2026-12-27T10:22:05+01:00", "id": "k3x9" }
+```
+
+- `amount` es lo único obligatorio (número o texto; sin moneda se usa la principal). `merchant` lleva el comercio; en un gasto dictado va `concept` en su lugar. `at` e `id` son opcionales: sin fecha es el momento en que llega, y un `id` repetido no crea otro pago. Cualquier otro campo se rechaza.
+- Responde 202 sin decir nada más. Un código que falta, inventado o retirado da siempre el mismo 401.
+- El código tiene 256 bits, se enseña una vez y se guarda solo su hash. Sirve para dejar pagos en la bandeja y para nada más. Hay uno por móvil y se retira desde la pantalla.
+- Límites: 60 envíos cada 10 minutos por móvil, 200 pagos por confirmar y 10 móviles.
+- Dos avisos del mismo importe y comercio en menos de 2 minutos son un solo pago, y la bandeja lo dice. Un pago confirmado se reconoce al importar después el extracto del banco.
+
+**Android.** En `android/app/src/main/java/com/beneficiodiario/controldiario/payments/`:
+
+| Fichero | Qué hace |
+| --- | --- |
+| `PaymentListener` | Servicio que recibe las notificaciones. Lista cerrada: solo `com.google.android.apps.walletnfcrel` (Google Wallet); las demás se descartan sin mirar su contenido. |
+| `PaymentNotice` | Lee el aviso. Una devolución, un pago rechazado o una oferta se ignoran; lo que no se entiende entero no se envía, y la pantalla dice cuántos van. |
+| `PaymentStore` | Código y pagos por enviar, cifrados con una clave del almacén de Android (AES-GCM). |
+| `PaymentSender` | Envía y reintenta (de 1 minuto a 1 hora). Con un 401 se apaga y lo borra todo. |
+| `PaymentCapture` | Enciende y apaga el servicio, que en el manifiesto viene con `enabled="false"`. |
+| `PhonePaymentsPlugin` | Lo que puede pedir la web: `status`, `enable`, `disable` y `openAccessSettings`. |
+
+Hacen falta dos pasos de la persona: aceptar la explicación en Velora y encender Velora en el **acceso a las notificaciones** de Android, que no se puede pedir con un diálogo. La web se actualiza sola y la app no: si la instalada es anterior, la pantalla dice que hay que actualizarla.
+
+Google no documenta el texto de los avisos de Google Wallet. El lector sale de los que describen proyectos de código abierto (título = comercio, texto = «1,70 € con Visa ••1234») y se prueba con textos inventados (`PaymentNoticeTest`). **Antes de publicar hay que probarlo con un pago de verdad.**
+
+Para probarlo:
+
+1. Compila e instala la APK, entra en Velora y ve a **Movimientos → Pagos con el móvil → Activar**.
+2. Si se instala desde el navegador o un chat, Play Protect puede bloquearla en algunos países solo por declarar este permiso, y desde Android 13 puede hacer falta **Ajustes → Aplicaciones → Velora → ⋮ → Permitir ajustes restringidos**. Con la prueba interna de Google Play se evitan las dos cosas.
+3. Paga algo pequeño con Google Wallet. Tiene que salir en la bandeja en unos segundos. Prueba también sin conexión, y una devolución si puedes.
+
+`./gradlew testDebugUnitTest` ejecuta los tests de Java, y `src/features/captures/android.test.ts` comprueba que la web, el manifiesto y Java dicen lo mismo.
+
+**iPhone.** No necesita la app: la persona crea una automatización **Transacción** en Atajos que llama a la dirección de arriba, y un atajo aparte para Siri. La guía está en la propia pantalla, con los nombres de la ayuda de Apple en español y en inglés (27 de diciembre de 2026). Apple no documenta las cabeceras de «Obtener contenido de URL» ni qué datos da cada transacción, y hay quien cuenta que la automatización salta también con pagos rechazados o sin comercio: por eso todo pasa por la bandeja. Falta recorrerla en un iPhone.
+
 ### Cambiar el identificador de la app
 
 El identificador es `com.beneficiodiario.controldiario`. Si quieres uno propio (p. ej. `com.tuempresa.caudal`), cámbialo **antes de la primera publicación** (después ya no se puede):
@@ -99,7 +143,7 @@ El identificador es `com.beneficiodiario.controldiario`. Si quieres uno propio (
 
 ### Configuración nativa aplicada
 
-- **Android** (`android/app/src/main/AndroidManifest.xml`): permiso `CAMERA` (se pide al pulsar Escanear) y `POST_NOTIFICATIONS` (se pide al activar los avisos en Ajustes), icono, color y canal de los avisos, Firebase sin registro automático ni analítica, `uses-feature` de cámara no obligatorio, `<queries>` para que el selector de ficheros encuentre la app de cámara (Android 11+), orientación vertical, `allowBackup="false"` (las cookies de sesión no se copian a la nube de Google).
+- **Android** (`android/app/src/main/AndroidManifest.xml`): permiso `CAMERA` (se pide al pulsar Escanear) y `POST_NOTIFICATIONS` (se pide al activar los avisos en Ajustes), icono, color y canal de los avisos, Firebase sin registro automático ni analítica, `uses-feature` de cámara no obligatorio, `<queries>` para que el selector de ficheros encuentre la app de cámara (Android 11+), orientación vertical, `allowBackup="false"` (las cookies de sesión no se copian a la nube de Google), y el servicio que lee los avisos de Google Wallet, apagado hasta que la persona lo activa ([Pagos con el móvil](#pagos-con-el-móvil)).
 - **iOS** (`ios/App/App/Info.plist`): `NSCameraUsageDescription` y `NSPhotoLibraryUsageDescription` en español, región de desarrollo `es`, orientación vertical en iPhone, `ITSAppUsesNonExemptEncryption = false` (solo usa el cifrado estándar de HTTPS).
 - **Iconos y splash**: generados por `npm run icons` (icono adaptativo de Android con degradado de marca y capa monocroma para iconos temáticos; splash claro y oscuro en Android e iOS). Si prefieres la herramienta oficial, los originales están en `mobile/assets/` y se usan con `npx @capacitor/assets generate --assetPath mobile/assets` (requiere instalar `@capacitor/assets`).
 

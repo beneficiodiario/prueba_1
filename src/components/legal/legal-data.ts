@@ -1,4 +1,5 @@
 import { INSTALL_DISMISS_DAYS, INSTALL_DISMISS_KEY } from "@/components/pwa/dismissal";
+import { RESOLVED_DAYS } from "@/features/captures/limits";
 import { PUSH_ANSWER_KEY, PUSH_LATER_DAYS, PUSH_STORAGE_KEY } from "@/features/notifications/catalog";
 import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { LANG_COOKIE } from "@/lib/i18n";
@@ -26,6 +27,8 @@ export const retention = {
   sessionDays: 30,
   /** Validez del enlace para restablecer la contraseña (resetPasswordTokenExpiresIn). */
   resetLinkHours: 1,
+  /** Pagos con el móvil ya confirmados o descartados (RESOLVED_DAYS). */
+  phonePaymentDays: RESOLVED_DAYS,
 } as const;
 
 // ── Infraestructura ──────────────────────────────────────────────────────────
@@ -90,6 +93,7 @@ export const storedData = [
   "tus sesiones iniciadas",
   "gastos e ingresos, categorías, presupuestos, etiquetas y las reglas que crees para ordenarlos",
   "las cuentas de dinero que crees (nombre, tipo, moneda y saldo) y los traspasos entre ellas",
+  `si conectas un móvil para apuntar pagos: su nombre, su zona horaria, cuándo se usó por última vez y su código, como hash; y de cada pago que llega, el importe con su moneda, el comercio (o lo que dictes) y la fecha, hasta que lo confirmas o descartas y ${retention.phonePaymentDays} días más, para no repetirlo`,
   "los gastos e ingresos que se repiten y, en hipotecas y préstamos, lo que queda por pagar",
   "tus objetivos de ahorro: nombre, cantidad, fecha y lo que apartas para cada uno",
   "los inmuebles que añadas: nombre, tipo, comunidad autónoma (no pedimos la dirección), precio y fecha de compra, qué parte es tuya, sus valoraciones, la hipoteca y el alquiler",
