@@ -58,10 +58,16 @@ vi.mock("@capacitor/push-notifications", () => ({
   },
 }));
 
-const client = await import("./push-client");
+let client = await import("./push-client");
+/** Entrar y salir de la cuenta cargan la página entera: solo queda lo que guarda el navegador. */
+const openPage = async () => {
+  vi.resetModules();
+  client = await import("./push-client");
+};
 const options = { support: "web" as const, publicKey: "clave", account: "ana", lang: "es" as const, channelName: "Avisos" };
 
-beforeEach(() => {
+beforeEach(async () => {
+  await openPage();
   registered.clear();
   storage.clear();
   subscription = null;
@@ -211,9 +217,20 @@ describe("activados de serie", () => {
     permission("granted");
     await client.releasePush();
     expect(registered.size).toBe(0);
+    await openPage();
     expect(await offer()).toBeNull();
     expect(registered.size).toBe(1);
     expect(client.readRecord()).toMatchObject({ account });
+  });
+
+  it("mientras se cierra la sesión no se reactivan, aunque la pantalla se actualice", async () => {
+    await client.enablePush(options);
+    permission("granted");
+    await client.releasePush();
+    await client.syncPush(account, lang);
+    expect(await offer()).toBeNull();
+    expect(subscription).toBeNull();
+    expect(registered.size).toBe(0);
   });
 
   it("también a quien los activó antes de que se guardara la respuesta", async () => {
@@ -222,6 +239,7 @@ describe("activados de serie", () => {
     permission("granted");
     await client.syncPush(account, lang);
     await client.releasePush();
+    await openPage();
     expect(await offer()).toBeNull();
     expect(registered.size).toBe(1);
   });
@@ -230,6 +248,7 @@ describe("activados de serie", () => {
     await client.enablePush(options);
     permission("granted");
     await client.releasePush();
+    await openPage();
     expect(await offer("luis")).toBe("web");
     expect(registered.size).toBe(0);
   });

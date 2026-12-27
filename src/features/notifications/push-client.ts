@@ -306,7 +306,8 @@ export async function pushToOffer(channels: PushChannels, options: Omit<EnableOp
   const support = await detectSupport(channels);
   if (support !== "web" && support !== "android") return null;
   const permission = await permissionState(support);
-  if (permission === "denied") return null;
+  // Al soltar este dispositivo para cerrar sesión, el servidor devuelve la pantalla al día y esto se vuelve a mirar.
+  if (permission === "denied" || signOuts > 0) return null;
   if (answer === "on" && permission === "granted") {
     await enablePush({ ...options, support, publicKey: channels.web });
     return null;
