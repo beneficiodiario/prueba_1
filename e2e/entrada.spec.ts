@@ -22,6 +22,42 @@ test("los accesos están a la vista en la portada, sin abrir el menú ni bajar",
   await expect(signIn).toHaveCount(0);
 });
 
+test("el aviso de cookies no tapa los accesos en un móvil pequeño", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/");
+  const gotIt = page.getByRole("button", { name: "Entendido" });
+  await expect(gotIt).toBeInViewport({ ratio: 1 });
+  const hero = page.locator("section[aria-labelledby=hero-title]");
+  const notice = page.getByRole("region", { name: "Solo cookies necesarias" });
+  // El aviso entra deslizándose: se mide cuando ya está quieto.
+  for (const name of ["Crear cuenta gratis", "Entrar"]) {
+    await expect
+      .poll(async () => {
+        const [link, box] = await Promise.all([hero.getByRole("link", { name, exact: true }).boundingBox(), notice.boundingBox()]);
+        return link && box ? box.y - (link.y + link.height) : -1;
+      }, { message: `«${name}» queda por encima del aviso` })
+      .toBeGreaterThanOrEqual(0);
+  }
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("al cambiar de pantalla el título no queda debajo de la cabecera", async ({ page }) => {
+  await apiSignUp(page.request, "titulo");
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/app");
+  const title = page.locator("main h1");
+  const nav = page.getByRole("navigation", { name: "Principal" });
+  for (const [name, path] of [["Inversiones", "/app/inversiones"], ["Inicio", "/app"]] as const) {
+    await page.evaluate(() => scrollTo({ top: 400, behavior: "instant" }));
+    // Una pantalla vacía da para bajar poco, pero ya basta para tapar el título.
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(50);
+    await nav.getByRole("link", { name }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(title).toBeVisible();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  }
+});
+
 test("en la app del móvil, con sesión no se pasa por la portada", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, storageState: STORAGE_WITHOUT_SESSION, userAgent: "Mozilla/5.0 (Linux; Android 16) ControlDiarioApp" });
   const page = await context.newPage();

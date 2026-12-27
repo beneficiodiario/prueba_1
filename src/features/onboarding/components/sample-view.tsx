@@ -144,7 +144,7 @@ export function SampleView({ today, lang }: { today: ISODate; lang: Lang }) {
 
 function Panel({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <Card as="section" id={id} radius="blob" padding="lg" className="flex scroll-mt-36 flex-col gap-4 lg:scroll-mt-24">
+    <Card as="section" id={id} radius="blob" padding="lg" className="flex scroll-mt-17 flex-col gap-4 lg:scroll-mt-14">
       <h2 className="text-xl font-bold">{title}</h2>
       {children}
     </Card>

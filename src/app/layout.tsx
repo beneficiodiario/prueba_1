@@ -91,6 +91,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const adsNonce = (await headers()).get(ADS_NONCE_HEADER) ?? undefined;
   return (
     <html
+      // El desplazamiento es suave (globals.css): con esto Next lo apaga al cambiar de página y sube de golpe.
+      data-scroll-behavior="smooth"
       lang={lang}
       className={`${outfit.variable} ${interTight.variable} ${jetbrains.variable} h-full antialiased`}
       suppressHydrationWarning

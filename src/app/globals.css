@@ -269,9 +269,17 @@
     scroll-behavior: smooth;
   }
 
-  /* Lo que se trae a la vista (foco de teclado, anclas) no se queda debajo de la barra de abajo. */
+  /*
+   * Lo que se trae a la vista (foco de teclado, anclas) no se queda debajo de la cabecera ni de la barra de
+   * abajo. Arriba es justo donde empieza el contenido (cabecera + margen de `main`, en app-shell): Next mira
+   * este valor para saber si al cambiar de pantalla tiene que subir.
+   */
+  html:has(.pb-tabbar) {
+    scroll-padding-top: 40px;
+  }
   @media (width < 64rem) {
     html:has(.pb-tabbar) {
+      scroll-padding-top: calc(var(--safe-top) + 76px);
       scroll-padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 28px);
     }
   }
