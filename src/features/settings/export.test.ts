@@ -342,6 +342,18 @@ describe("exportación JSON (con base de datos)", () => {
     expect(csv).not.toContain("SECRETO-LUIS");
   });
 
+  it("los asistentes conectados salen con sus permisos, sin identificadores ni nada que sirva para entrar", async () => {
+    const leo = await createTestUser({ name: "Leo" });
+    const at = Date.UTC(2026, 11, 1, 8);
+    const grant = { id: "permiso-interno", userId: leo, name: "Claude", clientId: "programa-interno", host: "claude.ai", scopes: ["summary:read"], createdAt: at, lastUsedAt: null, expiresAt: at + 1000 };
+    await tables.assistantGrants.put(leo, grant);
+    await tables.assistantGrants.put("otra-persona", { ...grant, userId: "otra-persona", name: "Ajeno" });
+    const json = buildExportJson(await collectUserData(leo), { generatedAt: new Date(at), baseUrl: "https://caudal.example/", appName: site.name });
+    expect(json.assistants).toEqual([
+      { name: "Claude", address: "claude.ai", permissions: ["summary:read"], connectedAt: "2026-12-01T08:00:00.000Z", lastUsedAt: null, expiresAt: "2026-12-01T08:00:01.000Z" },
+    ]);
+  });
+
   it("los inmuebles salen con sus valoraciones, su deuda y su alquiler, y solo los propios", async () => {
     const eva = await createTestUser({ name: "Eva" });
     const at = Date.UTC(2026, 11, 1, 8);
