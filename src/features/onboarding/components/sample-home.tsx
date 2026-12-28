@@ -27,7 +27,7 @@ const IDS = { transactions: "ejemplo-movimientos", accounts: "ejemplo-cuentas", 
 const MAX_RECENT = 7;
 const MAX_POSITIONS = 5;
 
-const EVENT_COLOR: Record<AgendaEvent["kind"], string> = { expense: "var(--danger)", income: "var(--success)", info: "var(--info)" };
+const EVENT_COLOR: Record<AgendaEvent["kind"], string> = { expense: "var(--expense)", income: "var(--income)", info: "var(--info)" };
 
 export interface SampleHomeProps {
   sample: SampleData;

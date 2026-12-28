@@ -6,6 +6,7 @@ import { CurrencyOptions } from "@/components/currency-options";
 import { LanguageControl } from "@/components/i18n/language-switch";
 import { useI18n } from "@/components/i18n/provider";
 import { ListGroup, SegmentedControl, Select } from "@/components/ui";
+import { ContrastControl } from "@/components/shell/contrast";
 import { useTheme, type ThemePreference } from "@/components/shell/theme";
 import { useBaseCurrency } from "./use-base-currency";
 
@@ -73,6 +74,7 @@ export function PreferencesSection({ baseCurrency }: { baseCurrency: string }) {
             className="sm:w-auto"
           />
         </div>
+        <ContrastControl className="px-4 py-4" />
       </ListGroup>
     </section>
   );

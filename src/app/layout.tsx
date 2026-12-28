@@ -80,10 +80,10 @@ export const viewport: Viewport = {
 };
 
 /**
- * Aplica el tema antes del primer pintado para evitar el parpadeo claro→oscuro.
- * Preferencia en localStorage("theme"): "light" | "dark" | "system" (por defecto).
+ * Aplica el tema y el alto contraste antes del primer pintado para evitar el parpadeo.
+ * Preferencias en localStorage: "theme" ("light" | "dark" | "system", por defecto) y "contrast" ("high" o nada).
  */
-const themeScript = `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem("theme")||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);if(localStorage.getItem("contrast")==="high")document.documentElement.dataset.contrast="high";}catch(e){}})();`;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();

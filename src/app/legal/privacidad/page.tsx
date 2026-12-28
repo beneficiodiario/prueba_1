@@ -234,7 +234,7 @@ const sections: LegalSection[] = [
             el nuestro. Se borra cuando ya no queda ninguno.
           </li>
           <li>
-            En tu navegador (no en nuestros servidores): el tema claro u oscuro, tu elección en el aviso de cookies, si
+            En tu navegador (no en nuestros servidores): el tema claro u oscuro, el alto contraste, tu elección en el aviso de cookies, si
             has descartado la invitación a instalar la app y si has activado o rechazado los avisos en ese dispositivo. Lo detalla la{" "}
             <Link href={routes.legal.cookies}>Política de cookies</Link>.
           </li>

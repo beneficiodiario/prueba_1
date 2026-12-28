@@ -238,7 +238,7 @@ function RecurringRow({ row, category, today, onEdit, onCharge }: { row: Recurri
           </span>
         </span>
         <span className="flex shrink-0 flex-col items-end">
-          <span className={income ? "money text-lg font-bold text-success-fg" : "money text-lg font-bold text-fg"}>
+          <span className={income ? "money text-lg font-bold text-income" : "money text-lg font-bold text-expense"}>
             {income && "+"}
             {formatMoney(chargeAmount(row), row.currency, { locale })}
           </span>

@@ -127,7 +127,7 @@ export const sections: LegalSection[] = [
           Article 22.2 of Spanish Law 34/2002 (LSSI-CE) exempts from the duty to obtain consent those cookies that serve
           solely to enable communication or that are strictly necessary to provide a service you have expressly requested.
           Keeping you signed in, caching the app code and remembering the preferences you choose yourself (such as the
-          language, the theme, your answer to the cookie notice or that you do not want to install the app) fall within that
+          language, the theme, high contrast, your answer to the cookie notice or that you do not want to install the app) fall within that
           exception, according to the AEPD Guide.
         </P>
         <P>

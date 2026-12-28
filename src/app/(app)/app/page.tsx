@@ -507,13 +507,13 @@ export default async function DashboardPage() {
             <dl className="grid grid-cols-2 gap-3">
               <div className="min-w-0 rounded-card bg-surface-sunken p-3 min-[360px]:p-4">
                 <dt className="text-sm text-fg-muted">{t(`Ingresos de ${monthName(today, locale)}`, `${monthName(today, locale)} income`)}</dt>
-                <dd className="money mt-1 text-[clamp(1rem,5vw,1.25rem)] font-bold text-success-fg [overflow-wrap:anywhere] sm:text-2xl">
+                <dd className="money mt-1 text-[clamp(1rem,5vw,1.25rem)] font-bold text-income [overflow-wrap:anywhere] sm:text-2xl">
                   {formatMoney(cashflow.incomeCents, currency, { locale, trimZeros: true })}
                 </dd>
               </div>
               <div className="min-w-0 rounded-card bg-surface-sunken p-3 min-[360px]:p-4">
                 <dt className="text-sm text-fg-muted">{t(`Gastos de ${monthName(today, locale)}`, `${monthName(today, locale)} expenses`)}</dt>
-                <dd className="money mt-1 text-[clamp(1rem,5vw,1.25rem)] font-bold text-fg [overflow-wrap:anywhere] sm:text-2xl">
+                <dd className="money mt-1 text-[clamp(1rem,5vw,1.25rem)] font-bold text-expense [overflow-wrap:anywhere] sm:text-2xl">
                   {formatMoney(cashflow.expenseCents, currency, { locale, trimZeros: true })}
                 </dd>
               </div>

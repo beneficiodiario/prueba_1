@@ -193,7 +193,7 @@ function PreviewRow({ row, category, tags, disabled, onMark, onEdit }: PreviewRo
         cents={row.kind === "income" ? row.amountCents : -row.amountCents}
         currency={row.currency}
         signed
-        className={cn("shrink-0 text-[15px] font-semibold", !row.selected ? "text-fg-muted" : row.kind === "income" && "text-success-fg")}
+        className={cn("shrink-0 text-[15px] font-semibold", !row.selected ? "text-fg-muted" : row.kind === "income" ? "text-income" : "text-expense")}
       />
     </li>
   );

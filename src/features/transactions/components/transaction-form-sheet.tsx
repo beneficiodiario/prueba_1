@@ -364,7 +364,7 @@ function TransactionFormSheetInner({
               data-autofocus={initial ? undefined : ""}
               aria-invalid={errors.amountCents ? true : undefined}
               aria-describedby={errors.amountCents ? `${ids.amount}-error` : undefined}
-              className={cn(isExpense ? "text-fg" : "[&_input]:text-success-fg")}
+              className={isExpense ? "[&_input]:text-expense" : "[&_input]:text-income"}
             />
             {errors.amountCents && <FieldError id={`${ids.amount}-error`}>{errors.amountCents}</FieldError>}
             {transaction?.receiptId && (

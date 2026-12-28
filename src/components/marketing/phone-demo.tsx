@@ -179,7 +179,7 @@ export function PhoneDemo() {
                   <p className="truncate text-[13px] font-medium text-fg">Mercadona</p>
                   <p className="text-[11px] text-fg-subtle">{t("Supermercado · hoy", "Groceries · today")}</p>
                 </div>
-                <span className="money text-[13px] font-semibold text-fg">{t("−42,18 €", "−€42.18")}</span>
+                <span className="money text-[13px] font-semibold text-expense">{t("−42,18 €", "−€42.18")}</span>
               </li>
               <li className="flex items-center gap-2.5 px-3 py-2">
                 <IconTile icon={Briefcase} size="sm" color="#10B981" />
@@ -187,7 +187,7 @@ export function PhoneDemo() {
                   <p className="truncate text-[13px] font-medium text-fg">{t("Nómina", "Salary")}</p>
                   <p className="text-[11px] text-fg-subtle">{t("Ingreso · 28 nov", "Income · 28 Nov")}</p>
                 </div>
-                <span className="money text-[13px] font-semibold text-success-fg">{t("+1.850,00 €", "+€1,850.00")}</span>
+                <span className="money text-[13px] font-semibold text-income">{t("+1.850,00 €", "+€1,850.00")}</span>
               </li>
               <li className="flex items-center gap-2.5 px-3 py-2">
                 <IconTile icon={Bitcoin} size="sm" color="#F59E0B" />

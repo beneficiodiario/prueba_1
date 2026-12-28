@@ -9,8 +9,8 @@ import { formatMoney } from "@/lib/money";
 import type { AgendaEvent } from "../types";
 
 const LOOKS = {
-  expense: { icon: ArrowUpRight, color: "var(--danger)" },
-  income: { icon: ArrowDownLeft, color: "var(--success)" },
+  expense: { icon: ArrowUpRight, color: "var(--expense)" },
+  income: { icon: ArrowDownLeft, color: "var(--income)" },
   info: { icon: Info, color: "var(--info)" },
 } as const;
 
@@ -42,7 +42,7 @@ export function EventRow({ event, today, accountName, inPendingList = false, onS
       trailing={
         <span className="flex flex-col items-end gap-1">
           {event.amountCents !== null && (
-            <span className={cn("money font-semibold", skipped ? "text-fg-subtle line-through" : event.kind === "income" ? "text-success-fg" : "text-fg")}>
+            <span className={cn("money font-semibold", skipped ? "text-fg-subtle line-through" : event.kind === "income" ? "text-income" : "text-expense")}>
               {event.kind === "income" && "+"}
               {formatMoney(event.amountCents, event.currency, { locale })}
             </span>

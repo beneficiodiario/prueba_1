@@ -24,11 +24,9 @@ export function CashflowBars({
     <BarChart
       data={data}
       series={[
-        // brand-500 sobre blanco (2,5:1) y brand-800 sobre la superficie oscura (2,6:1) no llegaban
-        // al 3:1 de WCAG 1.4.11, y dos azules se confundían. Verde = ingreso como en el resto de la app;
-        // ambos tokens tienen variante clara/oscura con contraste ≥ 4,5:1 sobre la superficie.
-        { key: "income", label: t("Ingresos", "Income"), color: "var(--success-fg)" },
-        { key: "expense", label: t("Gastos", "Expenses"), color: "var(--brand-fg)" },
+        // Los mismos colores que los importes en el resto de la app, con ≥ 3:1 sobre la superficie (WCAG 1.4.11).
+        { key: "income", label: t("Ingresos", "Income"), color: "var(--income)" },
+        { key: "expense", label: t("Gastos", "Expenses"), color: "var(--expense)" },
       ]}
       height={200}
       formatValue={(n) => formatMoney(Math.round(n), currency, { locale, compact: Math.abs(n) >= 1_000_000, trimZeros: true })}

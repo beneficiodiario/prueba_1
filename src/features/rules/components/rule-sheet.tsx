@@ -7,6 +7,7 @@ import { CurrencyOptions } from "@/components/currency-options";
 import { useI18n } from "@/components/i18n/provider";
 import { AmountInput, Button, Field, FieldError, IconButton, Input, SegmentedControl, Select, Sheet, toast } from "@/components/ui";
 import type { AccountOption } from "@/features/accounts/calc";
+import { cn } from "@/lib/cn";
 import { PAYMENT_METHODS, categoryName, findCategory, paymentMethodName, type Category } from "@/lib/categories";
 import { formatDate } from "@/lib/dates";
 import type { PaymentMethod, RuleCondition, RuleTextOperator, TransactionKind, TransactionRule } from "@/lib/db/schema";
@@ -471,7 +472,7 @@ function ApplyStep({ preview, categories, tags }: { preview: RulePreview; catego
                 {added.length > 0 && <TagLine tags={added} className="mt-1" />}
               </span>
               <span className="shrink-0 text-right">
-                <span className="money block text-sm font-semibold text-fg">{formatMoney(s.kind === "income" ? s.amountCents : -s.amountCents, s.currency, { locale, signed: true })}</span>
+                <span className={cn("money block text-sm font-semibold", s.kind === "income" ? "text-income" : "text-expense")}>{formatMoney(s.kind === "income" ? s.amountCents : -s.amountCents, s.currency, { locale, signed: true })}</span>
                 <span className="block text-xs text-fg-subtle">{formatDate(s.date, "medium", locale)}</span>
               </span>
             </li>

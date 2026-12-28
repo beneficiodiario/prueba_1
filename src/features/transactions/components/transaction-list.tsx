@@ -86,7 +86,7 @@ export function TransactionList({
           >
             <h3 className="truncate text-sm font-semibold text-fg">{capitalize(formatRelativeDay(g.date, ref, locale))}</h3>
             <span
-              className={cn("money shrink-0 text-sm font-semibold", g.net > 0 ? "text-success-fg" : "text-fg-muted")}
+              className={cn("money shrink-0 text-sm font-semibold", g.net > 0 ? "text-income" : "text-fg-muted")}
             >
               {formatMoney(g.net, baseCurrency, { locale, signed: true })}
             </span>

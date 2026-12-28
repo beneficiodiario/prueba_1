@@ -35,7 +35,7 @@ export function paymentMethodLabel(id: string | null, lang: Lang = "es"): string
   return id ? paymentMethodName(id, lang) : null;
 }
 
-/** Fila de un movimiento: categoría, comercio, detalle e importe (ingresos en verde con "+"). */
+/** Fila de un movimiento: categoría, comercio, detalle e importe (ingresos en verde con "+", gastos en rojo con "-"). */
 export function TransactionRow({ transaction: tx, category, accountName, tags = [], selected, onSelect, href, showDate = false, lang = "es", className }: TransactionRowProps) {
   const t = translator(lang);
   const locale = LOCALES[lang];
@@ -97,7 +97,7 @@ export function TransactionRow({ transaction: tx, category, accountName, tags = 
         {subtitle && <span className="mt-0.5 block truncate text-sm text-fg-muted">{subtitle}</span>}
         {tags.length > 0 && <TagLine tags={tags} className="mt-1" />}
       </span>
-      <span className={cn("money shrink-0 text-right text-[15px] font-semibold", income ? "text-success-fg" : "text-fg")}>
+      <span className={cn("money shrink-0 text-right text-[15px] font-semibold", income ? "text-income" : "text-expense")}>
         {amount}
       </span>
     </>

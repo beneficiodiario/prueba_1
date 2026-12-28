@@ -307,13 +307,13 @@ export function ImportDraft({ data, today, fileName, file, chosenTable, onTable,
                   <div key={total.currency} className="grid grid-cols-2 gap-3">
                     <div>
                       <dt className="text-sm text-fg-muted">{t("Ingresos", "Income")}</dt>
-                      <dd className="text-lg font-semibold text-success-fg">
+                      <dd className="text-lg font-semibold text-income">
                         <Money cents={total.incomeCents} currency={total.currency} />
                       </dd>
                     </div>
                     <div>
                       <dt className="text-sm text-fg-muted">{t("Gastos", "Expenses")}</dt>
-                      <dd className="text-lg font-semibold">
+                      <dd className="text-lg font-semibold text-expense">
                         <Money cents={total.expenseCents} currency={total.currency} />
                       </dd>
                     </div>

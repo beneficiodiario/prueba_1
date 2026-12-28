@@ -207,6 +207,13 @@ export const cookieInventory: readonly CookieEntry[] = [
     owner: own,
   },
   {
+    name: "contrast",
+    purpose: "Recuerda que quieres ver la app en alto contraste. Solo existe mientras lo tienes activado y no se guarda en tu cuenta.",
+    type: "Almacenamiento local (localStorage), preferencia solicitada por ti",
+    duration: "Hasta que lo desactives o lo borres desde el navegador",
+    owner: own,
+  },
+  {
     name: "cookie-consent",
     purpose: "Guarda tu elección en el aviso de cookies y la fecha en que la tomaste, para no volver a preguntarte.",
     type: "Almacenamiento local (localStorage), técnico necesario",

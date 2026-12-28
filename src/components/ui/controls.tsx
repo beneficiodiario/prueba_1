@@ -31,8 +31,8 @@ export function Switch({ checked, onCheckedChange, disabled, className, ...aria 
       className={cn(
         "relative inline-flex h-8 w-[52px] shrink-0 items-center rounded-pill p-1 transition-colors duration-300 ease-out-quart",
         "after:absolute after:-inset-1.5 after:content-[''] disabled:cursor-not-allowed disabled:opacity-50",
-        // Pista apagada en `fg-subtle`: ≥ 3:1 frente a la superficie (WCAG 1.4.11); `line-strong` daba 1,5:1.
-        checked ? "bg-brand-600" : "bg-fg-subtle",
+        // Pista apagada en `track-off`: ≥ 3:1 frente a la superficie (WCAG 1.4.11); `line-strong` daba 1,5:1.
+        checked ? "bg-brand-600" : "bg-track-off",
         className,
       )}
       {...aria}
@@ -161,9 +161,9 @@ export type ProgressTone = "brand" | "success" | "warning" | "danger";
 
 const FILLS: Record<ProgressTone, string> = {
   brand: "linear-gradient(90deg, var(--brand-400), var(--brand-600))",
-  success: "linear-gradient(90deg, #34d399, var(--success))",
+  success: "linear-gradient(90deg, var(--success-soft), var(--success))",
   warning: "linear-gradient(90deg, #fcd34d, var(--warning))",
-  danger: "linear-gradient(90deg, #fb7185, var(--danger))",
+  danger: "linear-gradient(90deg, var(--danger-soft), var(--danger))",
 };
 
 const STROKES: Record<ProgressTone, string> = {

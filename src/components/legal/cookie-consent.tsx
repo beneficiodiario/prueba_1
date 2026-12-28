@@ -235,8 +235,8 @@ export function CookieConsent({ withAds = false }: { withAds?: boolean }) {
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-fg-muted">
                   {t(
-                    "Mantienen tu sesión iniciada de forma segura y recuerdan el idioma, el tema claro u oscuro y tu respuesta a este aviso. Sin ellas la aplicación no funciona, por eso siempre están activas.",
-                    "They keep you signed in securely and remember your language, the light or dark theme and your answer to this notice. The application does not work without them, so they are always on.",
+                    "Mantienen tu sesión iniciada de forma segura y recuerdan el idioma, el tema claro u oscuro, el alto contraste y tu respuesta a este aviso. Sin ellas la aplicación no funciona, por eso siempre están activas.",
+                    "They keep you signed in securely and remember your language, the light or dark theme, high contrast and your answer to this notice. The application does not work without them, so they are always on.",
                   )}
                 </p>
               </div>

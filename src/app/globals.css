@@ -19,6 +19,8 @@
   --fg-muted: #475569;
   /* AA: ≥ 4,5:1 también sobre surface-sunken (antes #64748b: 4,34:1). */
   --fg-subtle: #5f6f84;
+  /* Pista de un interruptor apagado: ≥ 3:1 con la superficie y con el pulgar blanco, también en alto contraste. */
+  --track-off: #5f6f84;
 
   /* Líneas */
   --line: #e2e8f0;
@@ -52,6 +54,15 @@
   --warning-fg: #a74b08;
   --info: #6366f1;
   --info-fg: #4338ca;
+  /* Extremo claro del degradado de las barras de progreso. */
+  --success-soft: #34d399;
+  --danger-soft: #fb7185;
+
+  /* Dinero que entra y que sale: importes, barras e iconos. Aparte de success/danger, que son estados.
+     El verde es claro a propósito (3,35:1 sobre blanco, no llega a AA en texto pequeño): se distingue mejor
+     del texto y del rojo. Quien necesite más tiene el alto contraste, a 7:1. */
+  --income: #14a06a;
+  --expense: #c81e1e;
 
   /* Sombra */
   --shadow-rgb: 15 23 42;
@@ -90,6 +101,7 @@
   --fg: #f1f5f9;
   --fg-muted: #94a3b8;
   --fg-subtle: #7889a0;
+  --track-off: #7889a0;
 
   --line: #222e46;
   --line-strong: #33415e;
@@ -102,6 +114,9 @@
   --warning-fg: #fbbf24;
   --info-fg: #a5b4fc;
 
+  --income: #6ee7b7;
+  --expense: #f87171;
+
   --shadow-rgb: 0 0 0;
   --shadow-k: 5;
 
@@ -109,6 +124,53 @@
   --glass-line: rgb(51 65 94 / 0.6);
 
   color-scheme: dark;
+}
+
+/* Alto contraste (components/shell/contrast.tsx). Azul y naranja en vez de verde y rojo: se distinguen con
+   cualquier daltonismo. Textos a 7:1 (AAA) y bordes a 3:1. Los dos bloques definen los mismos tokens: el
+   claro va detrás de `.dark` y, si faltara uno en el oscuro, se colaría el valor claro. */
+[data-contrast="high"] {
+  --fg: #020617;
+  --fg-muted: #334155;
+  --fg-subtle: #3d4b60;
+  --line: #7c8a9e;
+  --line-strong: #475569;
+  --brand-fg: #00507a;
+
+  --success: #1d4ed8;
+  --success-fg: #1e40af;
+  --success-soft: #3b82f6;
+  --danger: #b03a00;
+  --danger-fg: #8f2d00;
+  --danger-soft: #d9560b;
+  --danger-solid: #991b1b;
+  --warning-fg: #6b3a00;
+  --info-fg: #3730a3;
+
+  --income: #1e40af;
+  --expense: #8f2d00;
+}
+
+.dark[data-contrast="high"] {
+  --fg: #ffffff;
+  --fg-muted: #cbd5e1;
+  --fg-subtle: #b4c0d0;
+  --line: #64748b;
+  --line-strong: #94a3b8;
+  --brand-fg: #67e8f9;
+
+  --success: #3b82f6;
+  --success-fg: #93c5fd;
+  --success-soft: #93c5fd;
+  --danger: #f97316;
+  --danger-fg: #ffa366;
+  --danger-soft: #ffa366;
+  --danger-solid: #991b1b;
+  --warning-fg: #fde047;
+  --info-fg: #c7d2fe;
+
+  --income: #93c5fd;
+  --expense: #ffa366;
 }
 
 @theme inline {
@@ -121,6 +183,7 @@
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
+  --color-track-off: var(--track-off);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
@@ -147,6 +210,8 @@
   --color-warning-fg: var(--warning-fg);
   --color-info: var(--info);
   --color-info-fg: var(--info-fg);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
 
   /* Tipografía */
   --font-display: var(--font-outfit), system-ui, sans-serif;

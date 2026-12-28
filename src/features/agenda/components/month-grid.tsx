@@ -13,7 +13,7 @@ const TITLES = 2;
 function dotColor({ kind, status }: AgendaEvent): string {
   if (status === "skipped") return "bg-line-strong";
   if (status === "pending") return "bg-warning";
-  const color = kind === "income" ? "bg-success" : kind === "expense" ? "bg-danger" : "bg-info";
+  const color = kind === "income" ? "bg-income" : kind === "expense" ? "bg-expense" : "bg-info";
   return status === "done" ? `${color} opacity-45` : color;
 }
 
