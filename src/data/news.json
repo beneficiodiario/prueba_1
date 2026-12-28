@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27T14:15:22.130Z",
+  "updatedAt": "2026-12-28T17:31:33.839Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "gigante-electrica-de-japon-vende-su-minera-de-bitcoin-pero-a",
+      "id": "xrp-solana-cardano-y-zcash-ponen-a-prueba-su-descentralizaci",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Gigante eléctrica de Japón vende su minera de Bitcoin, pero aguas termales podrían darle una segunda vida",
-        "en": "Gigante eléctrica de Japón vende su minera de Bitcoin, pero aguas termales podrían darle una segunda vida"
+        "es": "XRP, Solana, Cardano y Zcash ponen a prueba su descentralización",
+        "en": "XRP, Solana, Cardano y Zcash ponen a prueba su descentralización"
       },
       "summary": {
-        "es": "TEPCO transfirió Agile Energy X a XEA Solutions, propiedad total de Kenji Tateiwa, quien dirige la minera. La firma busca ampliar un proyecto en Hokkaido que usaría gas natural asociado a aguas termales para minar BTC y aprovechar el calor residual, aunque…",
-        "en": "TEPCO transfirió Agile Energy X a XEA Solutions, propiedad total de Kenji Tateiwa, quien dirige la minera. La firma busca ampliar un proyecto en Hokkaido que usaría gas natural asociado a aguas termales para minar BTC y aprovechar el calor residual, aunque…"
+        "es": "¿Cuánto poder tienen realmente las empresas, las fundaciones, los inversionistas y los mineros sobre el destino de estas redes? La nota XRP, Solana, Cardano y Zcash ponen a prueba su descentralización se publicó primero en CriptoNoticias - Noticias de…",
+        "en": "¿Cuánto poder tienen realmente las empresas, las fundaciones, los inversionistas y los mineros sobre el destino de estas redes? La nota XRP, Solana, Cardano y Zcash ponen a prueba su descentralización se publicó primero en CriptoNoticias - Noticias de…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tecnologia/xrp-solana-cardano-zcash-descentralizacion/"
+      },
+      "publishedAt": "2026-12-28T12:33:42.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-ley-de-propiedad-horizontal-lo-aclara-los-propietarios-na",
+      "category": "ai",
+      "importance": "high",
+      "title": {
+        "es": "La Ley de Propiedad Horizontal lo aclara: los propietarios nacidos en 1956 o antes no pueden renunciar sin más a ser presidentes de la…",
+        "en": "La Ley de Propiedad Horizontal lo aclara: los propietarios nacidos en 1956 o antes no pueden renunciar sin más a ser presidentes de la…"
+      },
+      "summary": {
+        "es": "Ser presidente de la comunidad de vecinos es una tarea que requiere tiempo, gestiones y roces constantes con los vecinos, por eso hay muchas ocasiones en las que estos no quieren serlo. Pero si la junta no se pone de acuerdo para designar a uno, toca tirar…",
+        "en": "Ser presidente de la comunidad de vecinos es una tarea que requiere tiempo, gestiones y roces constantes con los vecinos, por eso hay muchas ocasiones en las que estos no quieren serlo. Pero si la junta no se pone de acuerdo para designar a uno, toca tirar…"
+      },
+      "source": {
+        "name": "Genbeta",
+        "url": "https://www.genbeta.com/hogar/ley-propiedad-horizontal-aclara-propietarios-nacidos-1956-antes-no-pueden-renunciar-a-ser-presidentes-comunidad-articulo-13-2-les-deja-pedir-relevo"
+      },
+      "publishedAt": "2026-12-28T12:02:46.000Z",
+      "tags": []
+    },
+    {
+      "id": "10-noticias-para-hoy-ee-uu-ataca-cuba-bitcoin-cae-bajo-usd-4",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "10 noticias para hoy: EE.UU. ataca Cuba, Bitcoin cae bajo USD $48.000 y Ethereum prepara Glamsterdam",
+        "en": "10 noticias para hoy: EE.UU. ataca Cuba, Bitcoin cae bajo USD $48.000 y Ethereum prepara Glamsterdam"
+      },
+      "summary": {
+        "es": "Estados Unidos lanzó un ataque de precisión contra instalaciones militares y el astillero naval del puerto de La Habana, Cuba rompió relaciones diplomáticas y Bitcoin cayó bajo USD $48.000; además, Strive cerró el año con 44.444 BTC y Ethereum alista…",
+        "en": "Estados Unidos lanzó un ataque de precisión contra instalaciones militares y el astillero naval del puerto de La Habana, Cuba rompió relaciones diplomáticas y Bitcoin cayó bajo USD $48.000; además, Strive cerró el año con 44.444 BTC y Ethereum alista…"
       },
       "source": {
         "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/mineria/gigante-electrica-de-japon-vende-su-minera-de-bitcoin-pero-aguas-termales-podrian-darle-una-segunda-vida/"
+        "url": "https://www.diariobitcoin.com/noticias/10-noticias-para-hoy-ee-uu-ataca-cuba-bitcoin-cae-bajo-usd-48-000-y-ethereum-prepara-glamsterdam/"
       },
-      "publishedAt": "2026-12-27T13:38:43.000Z",
+      "publishedAt": "2026-12-28T17:25:18.000Z",
       "tags": []
     },
     {
-      "id": "me-aterra-que-la-ia-haya-empezado-a-enshitificarse",
-      "category": "ai",
-      "importance": "high",
-      "title": {
-        "es": "Me aterra que la IA haya empezado a “enshitificarse”",
-        "en": "Me aterra que la IA haya empezado a “enshitificarse”"
-      },
-      "summary": {
-        "es": "Cuando Anthropic lanzó Claude Opus 5.5, me flipó muy fuerte. Hacía cosas impresionantes a una velocidad relativamente alta para ser un modelo que piensa tanto, sobre todo comparado con Opus 4.8, cuya verborrea no había por dónde cogerla. No fui el único: a…",
-        "en": "Cuando Anthropic lanzó Claude Opus 5.5, me flipó muy fuerte. Hacía cosas impresionantes a una velocidad relativamente alta para ser un modelo que piensa tanto, sobre todo comparado con Opus 4.8, cuya verborrea no había por dónde cogerla. No fui el único: a…"
-      },
-      "source": {
-        "name": "Xataka",
-        "url": "https://www.xataka.com/opinion/me-aterra-que-ia-haya-empezado-a-enshitificarse"
-      },
-      "publishedAt": "2026-12-22T17:45:14.000Z",
-      "tags": []
-    },
-    {
-      "id": "el-salvador-pondria-fin-a-su-programa-visa-para-inversionist",
+      "id": "la-batalla-de-trump-contra-la-fed-ya-se-libra-desde-dentro",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "El Salvador pondría fin a su programa visa para inversionistas antes de cerrar 2026",
-        "en": "El Salvador pondría fin a su programa visa para inversionistas antes de cerrar 2026"
+        "es": "La batalla de Trump contra la FED ya se libra desde dentro",
+        "en": "La batalla de Trump contra la FED ya se libra desde dentro"
       },
       "summary": {
-        "es": "La Comisión Europea reportó que el país habría notificado en julio la terminación de la Visa de la Libertad. La nota El Salvador pondría fin a su programa visa para inversionistas antes de cerrar 2026 se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "La Comisión Europea reportó que el país habría notificado en julio la terminación de la Visa de la Libertad. La nota El Salvador pondría fin a su programa visa para inversionistas antes de cerrar 2026 se publicó primero en CriptoNoticias - Noticias de…"
+        "es": "Que un nominado de la Casa Blanca resista recortes de tasas revela una disputa por el mando monetario y el valor del dólar. La nota La batalla de Trump contra la FED ya se libra desde dentro se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
+        "en": "Que un nominado de la Casa Blanca resista recortes de tasas revela una disputa por el mando monetario y el valor del dólar. La nota La batalla de Trump contra la FED ya se libra desde dentro se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/regulacion/salvador-pondria-fin-programa-visa-inversionistas-ue/"
+        "url": "https://www.criptonoticias.com/finanzas/batalla-trump-contra-fed-ya-se-libra-desde/"
       },
-      "publishedAt": "2026-12-27T13:40:08.000Z",
+      "publishedAt": "2026-12-28T17:11:42.000Z",
       "tags": []
     },
     {
-      "id": "la-dificultad-de-minar-bitcoin-cae-y-marca-su-primer-retroce",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "La dificultad de minar Bitcoin cae y marca su primer retroceso anual de la historia",
-        "en": "La dificultad de minar Bitcoin cae y marca su primer retroceso anual de la historia"
-      },
-      "summary": {
-        "es": "El ajuste del 27 de diciembre fue de casi 6% y dejó el indicador 14,56% por debajo del inicio de 2026. La nota La dificultad de minar Bitcoin cae y marca su primer retroceso anual de la historia se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
-        "en": "El ajuste del 27 de diciembre fue de casi 6% y dejó el indicador 14,56% por debajo del inicio de 2026. La nota La dificultad de minar Bitcoin cae y marca su primer retroceso anual de la historia se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mineria/dificultad-minar-bitcoin-cae-retroceso-anual-2009-2026/"
-      },
-      "publishedAt": "2026-12-27T13:32:55.000Z",
-      "tags": []
-    },
-    {
-      "id": "2026-el-ano-en-el-que-rusia-estiro-las-lineas-rojas-de-europ",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "2026, el año en el que Rusia estiró las líneas rojas de Europa",
-        "en": "2026, el año en el que Rusia estiró las líneas rojas de Europa"
-      },
-      "summary": {
-        "es": "La preocupación crece en el continente ante la posibilidad de que los ataques híbridos de Putin contra los países que prestan apoyo a Kiev deriven en algún momento en una escalada más allá de Ucrania",
-        "en": "La preocupación crece en el continente ante la posibilidad de que los ataques híbridos de Putin contra los países que prestan apoyo a Kiev deriven en algún momento en una escalada más allá de Ucrania"
-      },
-      "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/internacional/2026-12-27/2026-el-ano-en-el-que-rusia-estiro-las-lineas-rojas-de-europa.html"
-      },
-      "publishedAt": "2026-12-27T04:45:01.000Z",
-      "tags": []
-    },
-    {
-      "id": "china-ya-no-puede-comprar-los-mejores-chips-de-nvidia-asi-qu",
+      "id": "un-programador-quiso-averiguar-por-que-claude-le-cerro-dos-c",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "China ya no puede comprar los mejores chips de Nvidia. Así que está adaptando su IA a los que fabrica en casa",
-        "en": "China ya no puede comprar los mejores chips de Nvidia. Así que está adaptando su IA a los que fabrica en casa"
+        "es": "Un programador quiso averiguar por qué Claude le cerró dos cuentas. Terminó descubriendo cómo Anthropic espiaba a sus usuarios",
+        "en": "Un programador quiso averiguar por qué Claude le cerró dos cuentas. Terminó descubriendo cómo Anthropic espiaba a sus usuarios"
       },
       "summary": {
-        "es": "Algunas empresas chinas de inteligencia artificial ya no se conforman con que sus modelos funcionen en chips locales, pues están empezando a diseñarlos pensando en ellos desde el primer momento. MiniMax y DeepSeek son los últimos ejemplos, según cuenta el…",
-        "en": "Algunas empresas chinas de inteligencia artificial ya no se conforman con que sus modelos funcionen en chips locales, pues están empezando a diseñarlos pensando en ellos desde el primer momento. MiniMax y DeepSeek son los últimos ejemplos, según cuenta el…"
+        "es": "Anthropic es uno de los laboratorios de IA más importantes del mundo y también de los más criticados; no en vano, se está ganando opiniones contrarias debido a sus últimos movimientos: desde el boicot de Claude a los investigadores a la prohibición de…",
+        "en": "Anthropic es uno de los laboratorios de IA más importantes del mundo y también de los más criticados; no en vano, se está ganando opiniones contrarias debido a sus últimos movimientos: desde el boicot de Claude a los investigadores a la prohibición de…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/empresas-y-economia/china-no-puede-comprar-mejores-chips-nvidia-asi-que-esta-adaptando-su-ia-a-que-fabrica-casa"
+        "url": "https://www.xataka.com/robotica-e-ia/programador-quiso-averiguar-que-claude-le-cerro-dos-cuentas-termino-descubriendo-como-anthropic-espiaba-a-sus-usuarios"
       },
-      "publishedAt": "2026-12-22T13:16:27.000Z",
+      "publishedAt": "2026-12-28T09:30:33.000Z",
       "tags": []
     },
     {
-      "id": "presidente-libanes-denuncia-escalada-peligrosa-tras-ataque-i",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Presidente libanés denuncia “escalada peligrosa” tras ataque israelí",
-        "en": "Presidente libanés denuncia “escalada peligrosa” tras ataque israelí"
-      },
-      "summary": {
-        "es": "El bombardeo que mató al jefe del Estado Mayor de Hezbolá y otro ataque en Bekaa constituyen “una violación flagrante” de la soberanía y del acuerdo marco de paz, señaló.",
-        "en": "El bombardeo que mató al jefe del Estado Mayor de Hezbolá y otro ataque en Bekaa constituyen “una violación flagrante” de la soberanía y del acuerdo marco de paz, señaló."
-      },
-      "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/presidente-libanés-denuncia-escalada-peligrosa-tras-ataque-israelí/a-80300740?maca=spa-rss-sp-all-1122-rdf"
-      },
-      "publishedAt": "2026-12-27T11:57:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "nvidia-enfrenta-a-sus-propios-clientes-mientras-su-accion-ca",
+      "id": "donald-trump-nombrado-el-enemigo-mas-peligroso-de-estados-un",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Nvidia enfrenta a sus propios clientes mientras su acción cae 41% desde el máximo",
-        "en": "Nvidia enfrenta a sus propios clientes mientras su acción cae 41% desde el máximo"
+        "es": "Donald Trump nombrado el enemigo más peligroso de Estados Unidos. No es un país",
+        "en": "Donald Trump nombrado el enemigo más peligroso de Estados Unidos. No es un país"
       },
       "summary": {
-        "es": "Las acciones de Nvidia enfrentan una nueva prueba mientras Jensen Huang desarrolla modelos de IA que compiten con compradores de chips como OpenAI y Anthropic. El post Nvidia enfrenta a sus propios clientes mientras su acción cae 41% desde el máximo fue…",
-        "en": "Las acciones de Nvidia enfrentan una nueva prueba mientras Jensen Huang desarrolla modelos de IA que compiten con compradores de chips como OpenAI y Anthropic. El post Nvidia enfrenta a sus propios clientes mientras su acción cae 41% desde el máximo fue…"
+        "es": "Donald Trump ha nombrado al enemigo más peligroso de Estados Unidos. No es China. No es Rusia. Es la Reserva Federal, el banco central que ahora dirige un hombre que él mismo eligió. El presidente hizo esta declaración el domingo, menos de tres semanas…",
+        "en": "Donald Trump ha nombrado al enemigo más peligroso de Estados Unidos. No es China. No es Rusia. Es la Reserva Federal, el banco central que ahora dirige un hombre que él mismo eligió. El presidente hizo esta declaración el domingo, menos de tres semanas…"
       },
       "source": {
         "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/nvidia-acciones-huang-modelos-ia-clientes/"
+        "url": "https://es.beincrypto.com/trump-nombro-america-enemigo-peligroso/"
       },
-      "publishedAt": "2026-12-26T15:13:49.000Z",
+      "publishedAt": "2026-12-28T05:27:19.000Z",
+      "tags": []
+    },
+    {
+      "id": "trump-arremete-contra-la-fed-y-la-cataloga-como-el-enemigo-m",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "Trump arremete contra la Fed y la cataloga como el “enemigo más grande y peligroso” de EE UU",
+        "en": "Trump arremete contra la Fed y la cataloga como el “enemigo más grande y peligroso” de EE UU"
+      },
+      "summary": {
+        "es": "El presidente exige que la Reserva Federal reduzca los tipos de interés, pese a que la inflación permanece por encima del objetivo del 2% anual del banco central",
+        "en": "El presidente exige que la Reserva Federal reduzca los tipos de interés, pese a que la inflación permanece por encima del objetivo del 2% anual del banco central"
+      },
+      "source": {
+        "name": "Cinco Días",
+        "url": "https://elpais.com/us/2026-12-28/las-actas-de-la-fed-las-ultimas-pistas-del-banco-de-cara-a-un-2027-bajo-la-persistente-presion-de-trump.html"
+      },
+      "publishedAt": "2026-12-28T09:16:49.000Z",
+      "tags": []
+    },
+    {
+      "id": "estados-unidos-lanza-un-ataque-de-precision-contra-cuba",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Estados Unidos lanza un “ataque de precisión” contra Cuba",
+        "en": "Estados Unidos lanza un “ataque de precisión” contra Cuba"
+      },
+      "summary": {
+        "es": "El presidente estadounidense dice que el objetivo era eliminar un “programa de drones”, tilda la operación de “éxito absoluto” y amenaza con más bombardeos si La Habana responde. El régimen cubano replica: “Patria o muerte, venceremos”",
+        "en": "El presidente estadounidense dice que el objetivo era eliminar un “programa de drones”, tilda la operación de “éxito absoluto” y amenaza con más bombardeos si La Habana responde. El régimen cubano replica: “Patria o muerte, venceremos”"
+      },
+      "source": {
+        "name": "El País Mundo",
+        "url": "https://elpais.com/internacional/2026-12-28/trump-asegura-que-ee-uu-ha-atacado-cuba.html"
+      },
+      "publishedAt": "2026-12-28T15:51:10.000Z",
       "tags": []
     }
   ]
