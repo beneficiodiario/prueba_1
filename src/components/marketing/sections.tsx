@@ -353,8 +353,10 @@ export function Faq({ lang }: { lang: Lang }) {
 
 /* ───────────────────────── Llamada final ───────────────────────── */
 
-export function FinalCta({ lang }: { lang: Lang }) {
+/** `next`: a dónde llevar al entrar o al crear la cuenta. */
+export function FinalCta({ lang, next }: { lang: Lang; next?: string }) {
   const t = translator(lang);
+  const after = next ? `?next=${encodeURIComponent(next)}` : "";
   return (
     <section aria-labelledby="cta-title" className="pb-20 sm:pb-28">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -372,13 +374,13 @@ export function FinalCta({ lang }: { lang: Lang }) {
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 min-[400px]:flex-row">
             <ReferralLink
-              href={routes.register}
+              href={`${routes.register}${after}`}
               className="inline-flex h-14 items-center justify-center rounded-[18px] bg-white px-7 font-display text-base font-semibold text-brand-800 shadow-e3 transition-transform duration-300 ease-out-expo hover:-translate-y-0.5 active:scale-[0.97]"
             >
               {t("Crear cuenta gratis", "Create a free account")}
             </ReferralLink>
             <ReferralLink
-              href={routes.login}
+              href={`${routes.login}${after}`}
               className="inline-flex h-14 items-center justify-center rounded-[18px] px-7 font-display text-base font-semibold text-white ring-1 ring-white/40 transition-colors duration-300 hover:bg-white/10"
             >
               {t("Ya tengo cuenta", "I already have an account")}

@@ -5,6 +5,7 @@ import { Logo, OwnerMark } from "@/components/brand/logo";
 import { useI18n } from "@/components/i18n/provider";
 import { articleLinks } from "@/components/marketing/article-links";
 import { calculatorLinks } from "@/components/marketing/calculator-links";
+import { sectionIds } from "@/components/marketing/content";
 import { guideLinks } from "@/components/marketing/guide-links";
 import { ReferralLink } from "@/components/marketing/referral-link";
 import { cn } from "@/lib/cn";
@@ -20,6 +21,7 @@ import { legalLinks } from "./legal-links";
 const appLinks = [
   ...guideLinks,
   { href: routes.demo, label: { es: "Demo sin registro", en: "Demo without an account" } },
+  { href: `/#${sectionIds.allFeatures}`, label: { es: "Todas las funciones", en: "All features" } },
   { href: "/#como-funciona", label: { es: "Cómo funciona", en: "How it works" } },
   { href: "/#privacidad", label: { es: "Privacidad y seguridad", en: "Privacy and security" } },
   { href: "/#preguntas", label: { es: "Preguntas frecuentes", en: "FAQ" } },

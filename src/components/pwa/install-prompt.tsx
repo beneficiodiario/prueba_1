@@ -2,16 +2,16 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Share, SquarePlus, X } from "lucide-react";
-import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
 import { LogoMark } from "@/components/brand/logo";
+import { useInApp } from "@/components/shell/use-in-app";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
-import { routes, site } from "@/lib/site";
+import { site } from "@/lib/site";
 import { readDismissal, saveDismissal } from "./dismissal";
 import { useInstallPrompt } from "./hooks";
 
@@ -80,20 +80,19 @@ export function IosInstallSheet({ open, onClose }: IosInstallSheetProps) {
 }
 
 /**
- * Invitación discreta a instalar la app. Solo dentro de /app, unos segundos
+ * Invitación discreta a instalar la app. Solo dentro de ella, unos segundos
  * después de entrar, si el navegador lo permite, si no está ya instalada (ni
  * es la app nativa) y si no se descartó en los últimos 30 días.
  */
 export function InstallPrompt() {
   const { t } = useI18n();
   const { kind, platform, install } = useInstallPrompt();
-  const pathname = usePathname();
   const reduced = useReducedMotion();
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   const [iosOpen, setIosOpen] = useState(false);
 
-  const inApp = pathname === routes.app || pathname.startsWith(`${routes.app}/`);
+  const inApp = useInApp();
 
   useEffect(() => {
     if (!inApp || !kind) return;

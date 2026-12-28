@@ -66,8 +66,8 @@ describe("límite por IP de las páginas públicas (en memoria)", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(get("/u/otra", "203.0.113.10").status).toBe(200);
     // La zona privada sigue igual: sin cookie, al login (y no cuenta para el límite).
-    const app = get("/app/perfil", "203.0.113.9");
+    const app = get("/app/ajustes", "203.0.113.9");
     expect(app.status).toBe(307);
-    expect(app.headers.get("location")).toContain("/login?next=%2Fapp%2Fperfil");
+    expect(app.headers.get("location")).toContain("/login?next=%2Fapp%2Fajustes");
   });
 });

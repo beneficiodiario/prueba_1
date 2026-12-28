@@ -26,8 +26,10 @@ describe("la petición de la demo", () => {
   });
 
   it("no abre nada de la zona privada", () => {
-    for (const to of [routes.app, routes.sample, routes.transactions, `${routes.accounts}/casa`]) {
+    for (const to of [routes.app, routes.sample, routes.settings, `${routes.accounts}/casa`]) {
       expect(new URL(visit(to, { referer: `http://localhost:3000${routes.demo}` }).headers.get("location") ?? "").pathname, to).toBe(routes.login);
     }
+    // Las que se pueden compartir enseñan su resumen público, no la pantalla.
+    expect(visit(routes.transactions).headers.get("x-middleware-rewrite")).toMatch(/\/funciones\/movimientos$/);
   });
 });

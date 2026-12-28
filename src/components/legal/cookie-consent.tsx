@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Cookie } from "lucide-react";
 import { useReducedMotion } from "@/components/motion";
 import { useI18n } from "@/components/i18n/provider";
+import { useInApp } from "@/components/shell/use-in-app";
 import { Button, Sheet, Switch } from "@/components/ui";
 import { routes } from "@/lib/site";
 import {
@@ -151,7 +152,7 @@ export function CookieConsent({ withAds = false }: { withAds?: boolean }) {
   // En móvil es una sola fila, para no tapar los botones de entrar y crear cuenta: el detalle está en
   // la política y las preferencias, en el pie.
   // En la demo tampoco: es la aplicación, no usa ninguna cookie y taparía su barra de abajo.
-  const inUse = pathname === routes.demo || pathname === routes.app || pathname.startsWith(`${routes.app}/`);
+  const inUse = useInApp() || pathname === routes.demo;
   const showNotice = ready && consent === null && !prefsOpen && !inUse && !withAds;
 
   return (

@@ -153,7 +153,7 @@ export const guidesEn: readonly Guide[] = [
       "Bring your shares, ETFs, funds and crypto together and see what they're worth and how much you've made or lost. Read-only wallets, no keys needed.",
     heading: "All your investments in a single portfolio",
     intro: `${site.name} brings together your shares, ETFs, funds and cryptocurrencies and tells you what they're worth and how much you've made or lost. You log your purchases, or import the file from your broker, and the app looks up the prices. It can't move your money.`,
-    updated: "2026-12-27",
+    updated: "2026-12-28",
     sections: [
       {
         title: "How it works",
@@ -204,7 +204,7 @@ export const guidesEn: readonly Guide[] = [
       },
       {
         question: "Can I import trades from my broker?",
-        answer: "Yes, using the file you download from Interactive Brokers, Trading 212, DEGIRO, Trade Republic or Bitvavo. You see what will be added before anything is saved, and you can undo it.",
+        answer: "Yes, in two ways. With the file you download from Interactive Brokers, Trading 212, DEGIRO, Trade Republic or Bitvavo: you see what will be added before anything is saved, and you can undo it. Or by connecting Interactive Brokers, Trading 212, Indexa Capital, Bitvavo or Bit2Me with a read-only key that you create: trades arrive once a day.",
       },
     ],
   },

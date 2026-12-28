@@ -8,17 +8,17 @@ import { firstParam, getSignInMethods, redirectIfSignedIn } from "@/features/aut
 import type { SearchParams } from "@/features/auth/types";
 import { REFERRAL_PARAM } from "@/features/profile/types";
 import { parseReferralParam } from "@/features/profile/ui-logic";
-import { site } from "@/lib/site";
+import { routes, site } from "@/lib/site";
+import { socialMeta } from "@/lib/social-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return {
-    title: t("Entrar", "Sign in"),
-    description: t(
-      `Entra en ${site.name} con un código que te enviamos por correo.`,
-      `Sign in to ${site.name} with a code we email you.`,
-    ),
-  };
+  const { t, lang } = await getI18n();
+  const title = t("Entrar", "Sign in");
+  const description = t(
+    `Entra en ${site.name} con un código que te enviamos por correo.`,
+    `Sign in to ${site.name} with a code we email you.`,
+  );
+  return { title, description, ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.login, lang }) };
 }
 
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {

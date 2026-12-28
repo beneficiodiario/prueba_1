@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
@@ -30,9 +29,10 @@ function AuthActions({ stacked = false, onNavigate }: { stacked?: boolean; onNav
   const { data, isPending } = useSession();
   if (data?.session) {
     return (
-      <Link href={routes.app} onClick={onNavigate} className={buttonClasses({ size: "sm", fullWidth: stacked })}>
+      // Sin `Link`: así el router no arrastra a la aplicación lo que guardó de estas páginas sin sesión.
+      <a href={routes.app} onClick={onNavigate} className={buttonClasses({ size: "sm", fullWidth: stacked })}>
         {t("Abrir", "Open")} {site.name}
-      </Link>
+      </a>
     );
   }
   return (

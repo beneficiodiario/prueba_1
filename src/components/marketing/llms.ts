@@ -14,6 +14,7 @@ import { bankEntries, bankIndex } from "./banks";
 import { calculators } from "./calculators";
 import { comparisonIndex, comparisonsFor } from "./comparisons";
 import { faq, pillars, privacyPoints, sectionIds, steps } from "./content";
+import { featuresFor, FEATURES_UPDATED, type Feature } from "./features";
 import { guides } from "./guides";
 import { taxGuidesFor } from "./tax-guides";
 
@@ -32,6 +33,22 @@ function legalLinksMd(): string[] {
 }
 
 const banks = bankEntries("es");
+const features = featuresFor("es");
+const featuresNote = "Cada dirección enseña, sin cuenta, un resumen de esa función con datos inventados. Con la sesión iniciada es la pantalla de la aplicación.";
+
+/** Resumen público de una función. Las cifras de su ejemplo no se copian: son inventadas. */
+const featureMd = ({ path, heading, intro, can, limit }: Feature) => [
+  `### ${heading}`,
+  "",
+  `Página: ${abs(path)} (actualizada el ${FEATURES_UPDATED})`,
+  "",
+  intro,
+  "",
+  ...can.map((text) => `- ${text}`),
+  "",
+  limit,
+  "",
+];
 
 export function buildLlmsTxt(): string {
   return [
@@ -47,6 +64,12 @@ export function buildLlmsTxt(): string {
     ...pillars.map((p) => `- [${p.title}](${abs(routes.home)}#${sectionIds.features}): ${p.summary}`),
     `- [Demo sin registro](${abs(routes.demo)}): la aplicación con datos inventados, para recorrerla y apuntar gastos de prueba sin crear cuenta. Todo ocurre en la página: no se envía ni se guarda, y al recargar vuelve al principio.`,
     `- [Empezar](${abs(routes.login)}): acceso gratuito con un código de 6 cifras enviado por correo; la cuenta se crea la primera vez y la contraseña es opcional.`,
+    "",
+    "## Todas las funciones",
+    "",
+    featuresNote,
+    "",
+    ...features.map((feature) => `- [${feature.label}](${abs(feature.path)}): ${feature.description}`),
     "",
     "## Funciones en detalle",
     "",
@@ -156,7 +179,7 @@ export function buildLlmsFullTxt(): string {
     "- Reglas que ponen la categoría, las etiquetas y el nombre del comercio.",
     "- Cobros y pagos recurrentes, que se confirman o se apuntan solos, y una agenda con lo que viene.",
     "- Objetivos de ahorro con cifra y fecha.",
-    "- Pagos con Apple Pay, con una automatización de la app Atajos del iPhone: llegan a una bandeja y la persona los confirma.",
+    "- Pagos con el móvil: los de Google Wallet, con la app de Android, y los de Apple Pay, con una automatización de la app Atajos del iPhone. Llegan a una bandeja y la persona los confirma.",
     "- Servidor MCP para consultar los propios datos desde un asistente compatible y, con un permiso aparte, apuntar gastos e ingresos. La persona marca los permisos y los retira cuando quiere.",
     "- Exportación a Excel, con una hoja por tema, y también en CSV y JSON.",
     "",
@@ -174,6 +197,7 @@ export function buildLlmsFullTxt(): string {
     pillars[1].summary,
     "",
     "- Activos admitidos: criptomonedas, acciones, fondos cotizados (ETF) y fondos, con precio; depósitos, letras y bonos, planes de pensiones, crowdfunding, opciones y metales físicos. Se apuntan también los dividendos e intereses cobrados.",
+    "- Conexión opcional de solo lectura con Interactive Brokers, Trading 212, Indexa Capital, Bitvavo y Bit2Me: la persona crea una clave que solo permite leer, se guarda cifrada y las operaciones llegan una vez al día. También se importa el archivo de Interactive Brokers, Trading 212, DEGIRO, Trade Republic y Bitvavo.",
     `- Precios de fuentes públicas: ${marketDataSources.join("; ")}.`,
     "- Las consultas de precios salen del servidor de la aplicación y solo contienen símbolos de cotización: ningún dato personal.",
     "- Los precios pueden llegar con retraso o contener errores; se muestran como referencia.",
@@ -230,6 +254,11 @@ export function buildLlmsFullTxt(): string {
     "",
     "No es asesoramiento financiero. Los precios pueden llegar con retraso o contener errores.",
     "",
+    "## Todas las funciones, una a una",
+    "",
+    featuresNote,
+    "",
+    ...features.flatMap(featureMd),
     "## Funciones en detalle",
     "",
     ...guides.flatMap((guide) => pageMd(guide)),

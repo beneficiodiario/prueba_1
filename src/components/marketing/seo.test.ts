@@ -4,6 +4,7 @@ import sitemap from "@/app/sitemap";
 import { serializeJsonLd } from "@/components/legal/json-ld";
 import { cookieInventory, walletNetworks } from "@/components/legal/legal-data";
 import { MAX_IMPORT_ROWS } from "@/features/transactions/import/limits";
+import { FEATURE_PATHS } from "@/lib/public-features";
 import { legal, PRODUCTION_URL, routes, site, social } from "@/lib/site";
 import { bankArticlesFor } from "./banks";
 import { calculatorLinks } from "./calculator-links";
@@ -34,7 +35,7 @@ describe("robots", () => {
 
   it("permite lo público y bloquea las zonas privadas para todos", () => {
     const all = rules.find((r) => r.userAgent === "*");
-    expect(all?.allow).toBe("/");
+    expect(all?.allow).toEqual(["/", ...FEATURE_PATHS]);
     expect(all?.disallow).toEqual(expect.arrayContaining([routes.app, "/api/", "/dev/"]));
   });
 
@@ -59,11 +60,13 @@ describe("sitemap", () => {
   const entries = sitemap();
   const urls = entries.map((e) => e.url);
 
-  it("incluye todas las páginas públicas y ninguna privada", () => {
+  it("incluye todas las páginas públicas y, de la zona privada, solo las que tienen resumen", () => {
     expect(urls).toEqual(
       expect.arrayContaining([`${site.url}/`, ...[...Object.values(routes.guides), ...Object.values(routes.calculators), ...articlePaths].map((p) => `${site.url}${p}`), ...Object.values(routes.legal).map((p) => `${site.url}${p}`)]),
     );
-    expect(urls.some((u) => u.includes("/app") || u.includes("/api"))).toBe(false);
+    const paths = urls.map((u) => new URL(u).pathname);
+    expect(paths.filter((path) => /^\/app(\/|$)/.test(path))).toEqual([...FEATURE_PATHS]);
+    expect(paths.some((path) => path.startsWith("/api") || path.startsWith("/funciones"))).toBe(false);
     expect(new Set(urls).size).toBe(urls.length);
   });
 
@@ -273,6 +276,7 @@ describe("dominio de producción", () => {
       `${PRODUCTION_URL}/`,
       `${PRODUCTION_URL}${routes.demo}`,
       ...Object.values(routes.guides).map((p) => `${PRODUCTION_URL}${p}`),
+      ...FEATURE_PATHS.map((p) => `${PRODUCTION_URL}${p}`),
       ...Object.values(routes.calculators).map((p) => `${PRODUCTION_URL}${p}`),
       ...articlePaths.map((p) => `${PRODUCTION_URL}${p}`),
       ...[routes.legal.privacy, routes.legal.terms, routes.legal.cookies, routes.legal.notice, routes.legal.deleteAccount].map((p) => `${PRODUCTION_URL}${p}`),

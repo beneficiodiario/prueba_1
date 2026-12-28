@@ -6,6 +6,7 @@ import { AUTH_COOKIE_PREFIX } from "@/lib/auth-shared";
 import { adsCsp, APP_CSP } from "@/lib/csp";
 import { LANG_COOKIE, LANG_COOKIE_MAX_AGE, langFromHeaders, translator } from "@/lib/i18n";
 import { clientIpFrom } from "@/lib/client-ip";
+import { FEATURE_ROUTE, featureRoute, isFeaturePath, isShareableVisit } from "@/lib/public-features";
 import { isPublicLimitedPath, takePublicVisit } from "@/server/public-limit";
 
 /**
@@ -18,7 +19,9 @@ import { isPublicLimitedPath, takePublicVisit } from "@/server/public-limit";
  *   anuncios (ver `src/lib/ads.ts`).
  * - Demo (`/demo`): se pinta sin saber quién la mira. De todo lo que manda el navegador solo pasa el
  *   idioma, así que ni lee la cuenta de quien tenga sesión ni puede tocarla.
- * - Zona privada: comprobación optimista; si no hay cookie de sesión, redirige al login sin
+ * - Pantallas de la aplicación abiertas sin sesión: en la misma dirección sale su resumen público, que es lo que ven
+ *   quien recibe el enlace, los buscadores y las redes (ver `src/lib/public-features.ts`).
+ * - Resto de la zona privada: comprobación optimista; si no hay cookie de sesión, redirige al login sin
  *   llegar a renderizar. La validación real de la sesión se hace siempre en el servidor
  *   (`requireUser`), nunca aquí.
  */
@@ -48,8 +51,18 @@ export function proxy(request: NextRequest) {
     });
   }
 
+  if (pathname.startsWith(`${FEATURE_ROUTE}/`)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/app${pathname.slice(FEATURE_ROUTE.length)}`;
+    return isFeaturePath(url.pathname) ? NextResponse.redirect(url, 308) : NextResponse.next();
+  }
+
   if (!hasSessionCookie(request)) {
     const url = request.nextUrl.clone();
+    if (isFeaturePath(pathname) && opensSharedLink(request)) {
+      url.pathname = featureRoute(pathname);
+      return NextResponse.rewrite(url);
+    }
     const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
     url.pathname = "/login";
     url.search = next && next !== "/app" ? `?next=${encodeURIComponent(next)}` : "";
@@ -59,6 +72,17 @@ export function proxy(request: NextRequest) {
 }
 
 const hasSessionCookie = (request: NextRequest): boolean => Boolean(getSessionCookie(request, { cookiePrefix: AUTH_COOKIE_PREFIX }));
+
+/**
+ * ¿Alguien abre el enlace, y no la propia aplicación? Cuando la sesión caduca con la aplicación abierta, sus enlaces
+ * piden la pantalla por debajo (`same-origin`, sin navegar) y lo que toca es volver a entrar. En la app del móvil
+ * siempre hay que entrar.
+ */
+function opensSharedLink(request: NextRequest): boolean {
+  const { method, headers } = request;
+  const fromTheApp = headers.get("sec-fetch-site") === "same-origin" && headers.get("sec-fetch-mode") !== "navigate";
+  return (method === "GET" || method === "HEAD") && !fromTheApp && !isNativeApp(request) && isShareableVisit(request.nextUrl);
+}
 
 const isNativeApp = (request: NextRequest): boolean => request.headers.get("user-agent")?.includes(NATIVE_UA_MARKER) ?? false;
 
@@ -96,6 +120,7 @@ export const config = {
     "/es",
     "/demo",
     "/app/:path*",
+    "/funciones/:path+",
     "/u/:path*",
     "/r/:path*",
     "/unirse/:path*",

@@ -117,7 +117,7 @@ const en: LandingContent = {
     },
     {
       question: "Do I need to share my keys?",
-      answer: `Never. Not your seed phrase, not your private keys, not your exchange passwords. If anyone asks you for them on behalf of ${site.name}, it is a scam.`,
+      answer: `No. We never ask for your seed phrase, your private keys or your bank or exchange passwords: if anyone asks you for them on behalf of ${site.name}, it is a scam. The only thing you can add, if you want your trades to arrive on their own, is a read-only key that you create at your broker or exchange. It is stored encrypted and you can delete it whenever you like.`,
     },
     {
       question: "Can I use it on iPhone and Android?",

@@ -138,6 +138,7 @@ Resumen de lo que hay que tocar a mano. La tabla completa está en el [README](.
 - [ ] `/legal/privacidad` y `/legal/aviso-legal` muestran BeneficioDiario y `beneficiodiarioficial@gmail.com`.
 - [ ] En la consola de Upstash se ven las claves con prefijo `caudal:` (no `caudal:local:`).
 - [ ] Desde el móvil: se puede instalar como app (PWA).
+- [ ] En una ventana privada, `/app/asistentes` enseña su resumen, y al mandar el enlace por WhatsApp sale con su título y su imagen.
 
 ---
 
@@ -209,7 +210,7 @@ Cada persona puede conectar Interactive Brokers, Trading 212, Indexa Capital, Bi
 
 **Para cambiarla**, pon la nueva delante y la anterior detrás, con otro nombre y separadas por una coma (`k2:…,k1:…`), y vuelve a desplegar. Cada conexión se cifra con la nueva en su siguiente lectura: deja pasar unos días antes de quitar la anterior. Las que fallan porque su clave ha caducado o ya no vale no se vuelven a cifrar hasta que la persona la cambie; al quitar la anterior, esas piden la clave otra vez.
 
-**Para apagarla**, borra la variable y vuelve a desplegar. Las operaciones ya traídas se quedan y las claves siguen cifradas en la base de datos, sin nadie que pueda leerlas, hasta que se borre la cuenta o se vuelva a encender.
+**Para apagarla**, borra la variable, quita `routes.connections` de `FEATURE_PATHS` (`src/lib/public-features.ts`), que es lo que la anuncia a quien no tiene cuenta, y vuelve a desplegar. Las operaciones ya traídas se quedan y las claves siguen cifradas en la base de datos, sin nadie que pueda leerlas, hasta que se borre la cuenta o se vuelva a encender.
 
 La lectura diaria revisa hasta 40 cuentas en 45 segundos, empezando por las que llevan más tiempo sin leerse. Los límites están en `src/features/connections/server/daily.ts`.
 

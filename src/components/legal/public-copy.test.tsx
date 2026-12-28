@@ -89,8 +89,8 @@ describe("texto público", () => {
   it.each(Object.keys(publicTexts))("%s: no ofrece inicio de sesión con Google ni con X", (name) => {
     const text = publicTexts[name];
     expect(text).not.toMatch(/(entra\w*|acced\w*|contin\w*|sesión|cuenta) (con|de|en) Google|con Google o/i);
-    // Google solo aparece donde se explican los anuncios de las guías.
-    if (name !== "privacidad" && name !== "cookies") expect(text).not.toMatch(/Google/);
+    // Google solo aparece donde se explican los anuncios de las guías, y Google Wallet donde se cuentan los pagos con el móvil.
+    if (name !== "privacidad" && name !== "cookies") expect(text).not.toMatch(/Google(?! Wallet)/);
     expect(text).not.toMatch(/X \(Twitter\)|Twitter|Continuar con X|con X\b|Google o X/);
   });
 

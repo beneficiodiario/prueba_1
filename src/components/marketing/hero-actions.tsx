@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useI18n } from "@/components/i18n/provider";
 import { buttonClasses } from "@/components/ui";
 import { useSession } from "@/lib/auth-client";
@@ -23,9 +22,9 @@ export function HeroActions() {
   if (data?.session) {
     return (
       <>
-        <Link href={routes.app} className={buttonClasses({ size: "lg" })}>
+        <a href={routes.app} className={buttonClasses({ size: "lg" })}>
           {t("Abrir", "Open")} {site.name}
-        </Link>
+        </a>
         {how}
       </>
     );

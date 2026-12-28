@@ -2,17 +2,15 @@ import type { Metadata } from "next";
 import type { Lang } from "@/lib/i18n";
 import { site, siteText, social } from "@/lib/site";
 
-/** Imagen para compartir (generada por `src/app/opengraph-image.tsx`). */
-const image = (lang: Lang) => ({
-  width: 1200,
-  height: 630,
-  alt: `${site.name}, ${lang === "en" ? "an app by BeneficioDiario" : "una app de BeneficioDiario"}: ${siteText(lang).tagline}`,
-});
+const IMAGE_SIZE = { width: 1200, height: 630 } as const;
+
+/** Imagen general para compartir (generada por `src/app/opengraph-image.tsx`). */
+const generalAlt = (lang: Lang) => `${site.name}, ${lang === "en" ? "an app by BeneficioDiario" : "una app de BeneficioDiario"}: ${siteText(lang).tagline}`;
 
 /**
  * Etiquetas de Open Graph y X de una página. Cuando una página define `openGraph` o `twitter`,
  * Next sustituye el bloque entero del diseño raíz (imagen incluida): por eso se declaran aquí
- * completos, y todas las páginas que se comparten usan esta función.
+ * completos, y todas las páginas que se comparten usan esta función. `image`: la de esa página, si tiene una propia.
  */
 export function socialMeta(page: {
   title: string;
@@ -20,8 +18,10 @@ export function socialMeta(page: {
   path: string;
   type?: "website" | "article";
   lang?: Lang;
+  image?: { url: string; alt: string };
 }): Pick<Metadata, "openGraph" | "twitter"> {
-  const { title, description, path, type = "website", lang = "es" } = page;
+  const { title, description, path, type = "website", lang = "es", image } = page;
+  const images = (generalUrl: string) => [{ url: image?.url ?? generalUrl, alt: image?.alt ?? generalAlt(lang), ...IMAGE_SIZE }];
   return {
     openGraph: {
       title,
@@ -30,7 +30,7 @@ export function socialMeta(page: {
       type,
       siteName: site.name,
       locale: lang === "en" ? "en_GB" : "es_ES",
-      images: [{ url: "/opengraph-image", ...image(lang) }],
+      images: images("/opengraph-image"),
     },
     twitter: {
       card: "summary_large_image",
@@ -38,7 +38,7 @@ export function socialMeta(page: {
       creator: social.xHandle,
       title,
       description,
-      images: [{ url: "/twitter-image", ...image(lang) }],
+      images: images("/twitter-image"),
     },
   };
 }
