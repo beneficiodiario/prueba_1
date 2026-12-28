@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LanguageControl } from "@/components/i18n/language-switch";
+import { ContrastControl } from "@/components/shell/contrast";
 import { getI18n } from "@/server/i18n";
 import { AuthHeading } from "@/features/auth/auth-heading";
 import { oauthErrorMessage } from "@/features/auth/errors";
@@ -36,6 +37,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
         <p className="text-sm font-medium text-fg-muted">Elige tu idioma · Choose your language</p>
         <LanguageControl fullWidth />
       </div>
+      <ContrastControl className="mb-6 rounded-card border border-line px-4 py-3" />
       <AuthHeading title={t("Crea tu cuenta", "Create your account")}>
         {methods.code
           ? t("Te enviamos un código a tu correo y listo. La contraseña es opcional.", "We email you a code and that's it. A password is optional.")

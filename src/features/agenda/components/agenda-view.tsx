@@ -117,8 +117,8 @@ export function AgendaView({ agenda, month, minMonth, maxMonth, mode, accountNam
 
         <aside className="flex min-w-0 flex-col gap-4">
           <dl className="grid grid-cols-2 gap-3">
-            <Stat label={t("Entra", "Coming in")} value={formatMoney(agenda.totals.incomeCents, currency, { locale })} tone="text-success-fg" />
-            <Stat label={t("Sale", "Going out")} value={formatMoney(agenda.totals.expenseCents, currency, { locale })} tone="text-fg" />
+            <Stat label={t("Entra", "Coming in")} value={formatMoney(agenda.totals.incomeCents, currency, { locale })} tone="text-income" />
+            <Stat label={t("Sale", "Going out")} value={formatMoney(agenda.totals.expenseCents, currency, { locale })} tone="text-expense" />
           </dl>
           <p className="-mt-1 px-1 text-xs text-fg-subtle">
             {t(`Lo que hay en la agenda de ${monthName}, apuntado o por venir.`, `What’s in the calendar for ${monthName}, recorded or still to come.`)}

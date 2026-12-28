@@ -218,7 +218,7 @@ export const sections: LegalSection[] = [
             not ours. It is deleted when none are left.
           </li>
           <li>
-            In your browser (not on our servers): the light or dark theme, your choice in the cookie notice, whether you
+            In your browser (not on our servers): the light or dark theme, high contrast, your choice in the cookie notice, whether you
             have dismissed the invitation to install the app, and whether you have turned on or declined notifications on that device. The
             details are in the{" "}
             <Link href={routes.legal.cookies}>Cookie policy</Link>.

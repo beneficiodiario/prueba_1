@@ -194,13 +194,13 @@ function AccountCard({ account, handle }: { account: SharedOverview["accounts"][
           <div>
             <dt className="text-sm text-fg-muted">{t("Ingresos este mes", "Income this month")}</dt>
             <dd>
-              <Money cents={month.incomeCents} currency={account.currency} className="font-semibold text-success-fg" />
+              <Money cents={month.incomeCents} currency={account.currency} className="font-semibold text-income" />
             </dd>
           </div>
           <div>
             <dt className="text-sm text-fg-muted">{t("Gastos este mes", "Expenses this month")}</dt>
             <dd>
-              <Money cents={month.expenseCents} currency={account.currency} className="font-semibold text-fg" />
+              <Money cents={month.expenseCents} currency={account.currency} className="font-semibold text-expense" />
             </dd>
           </div>
         </dl>
@@ -346,8 +346,8 @@ export function SharedAccountView({ account }: { account: SharedAccount }) {
                 ],
               }))}
               series={[
-                { key: "income", label: t("Ingresos", "Income"), color: "var(--success-fg)" },
-                { key: "expense", label: t("Gastos", "Expenses"), color: "var(--brand-fg)" },
+                { key: "income", label: t("Ingresos", "Income"), color: "var(--income)" },
+                { key: "expense", label: t("Gastos", "Expenses"), color: "var(--expense)" },
               ]}
               height={180}
               formatValue={(n) => new Intl.NumberFormat(locale, { style: "currency", currency: account.currency, maximumFractionDigits: 0 }).format(n)}

@@ -70,8 +70,8 @@ export function TagTotals({
                   </span>
                 </span>
                 <span className="shrink-0 text-right">
-                  {(expenseCents > 0 || incomeCents === 0) && <span className="money block text-sm font-semibold text-fg">{money(expenseCents)}</span>}
-                  {incomeCents > 0 && <span className="money block text-sm font-semibold text-success-fg">{money(incomeCents, true)}</span>}
+                  {(expenseCents > 0 || incomeCents === 0) && <span className="money block text-sm font-semibold text-expense">{money(expenseCents)}</span>}
+                  {incomeCents > 0 && <span className="money block text-sm font-semibold text-income">{money(incomeCents, true)}</span>}
                 </span>
               </button>
             </li>

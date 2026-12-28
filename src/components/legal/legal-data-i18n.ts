@@ -144,6 +144,13 @@ const en: LegalData = {
       owner: own,
     },
     {
+      name: "contrast",
+      purpose: "Remembers that you want to see the app in high contrast. It only exists while you have it turned on and is not saved to your account.",
+      type: "Local storage (localStorage), preference requested by you",
+      duration: "Until you turn it off or delete it from your browser",
+      owner: own,
+    },
+    {
       name: "cookie-consent",
       purpose: "Stores your choice in the cookie notice and the date you made it, so we do not ask you again.",
       type: "Local storage (localStorage), strictly necessary",

@@ -74,14 +74,14 @@ const QUICK_ACTIONS: { href: string; label: Label; hint: Label; icon: LucideIcon
     label: { es: "Añadir gasto", en: "Add expense" },
     hint: { es: "Escribe el importe y listo", en: "Type the amount and you're done" },
     icon: ArrowUpRight,
-    color: "var(--danger)",
+    color: "var(--expense)",
   },
   {
     href: `${routes.transactions}?nuevo=ingreso`,
     label: { es: "Añadir ingreso", en: "Add income" },
     hint: { es: "Nómina, ventas, reembolsos…", en: "Salary, sales, refunds…" },
     icon: ArrowDownLeft,
-    color: "var(--success)",
+    color: "var(--income)",
   },
   {
     href: `${routes.investments}?nueva=1`,

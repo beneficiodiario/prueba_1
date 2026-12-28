@@ -91,7 +91,7 @@ function LedgerLine({ row, currency, showBalance, href, onOpen, onRemove }: Ledg
         <span className="mt-0.5 block truncate text-sm text-fg-muted">{details.filter(Boolean).join(" · ")}</span>
       </span>
       <span className="shrink-0 text-right">
-        <span className={cn("money block text-[15px] font-semibold", row.deltaCents > 0 ? "text-success-fg" : "text-fg")}>
+        <span className={cn("money block text-[15px] font-semibold", row.deltaCents > 0 ? "text-income" : row.type === "transaction" ? "text-expense" : "text-fg")}>
           {formatMoney(row.deltaCents, currency, { locale, signed: true })}
         </span>
         {showBalance && (

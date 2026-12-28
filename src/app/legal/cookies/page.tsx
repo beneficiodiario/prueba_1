@@ -121,7 +121,7 @@ const sections: LegalSection[] = [
         <P>
           El artículo 22.2 de la Ley 34/2002 (LSSI-CE) exime del deber de recabar consentimiento a las cookies que sirven
           únicamente para permitir la comunicación o que son estrictamente necesarias para prestar un servicio que has
-          solicitado expresamente. Mantener tu sesión iniciada, guardar en caché el código de la app y recordar las preferencias que tú mismo eliges (como el idioma, el tema, tu respuesta al aviso
+          solicitado expresamente. Mantener tu sesión iniciada, guardar en caché el código de la app y recordar las preferencias que tú mismo eliges (como el idioma, el tema, el alto contraste, tu respuesta al aviso
           de cookies o que no quieres instalar la app) entran en esa excepción, según la Guía de la AEPD.
         </P>
         <P>

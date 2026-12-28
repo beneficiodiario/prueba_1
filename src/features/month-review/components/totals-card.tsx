@@ -61,8 +61,8 @@ export function TotalsCard({ review, i18n }: { review: MonthReview; i18n: Texts 
   const { totals, previous, average, currency, comparison } = review;
   const name = monthName(review.month, locale);
   const rows = [
-    { label: t("Ingresos", "Income"), key: "incomeCents", tone: "text-success-fg" },
-    { label: t("Gastos", "Expenses"), key: "expenseCents", tone: "text-fg" },
+    { label: t("Ingresos", "Income"), key: "incomeCents", tone: "text-income" },
+    { label: t("Gastos", "Expenses"), key: "expenseCents", tone: "text-expense" },
     { label: t("Ahorro", "Savings"), key: "netCents", tone: "text-fg" },
   ] as const;
   const missing = missingComparison(review, i18n);

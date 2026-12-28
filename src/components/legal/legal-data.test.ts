@@ -113,6 +113,7 @@ describe("inventario de cookies y almacenamiento", () => {
       "controldiario.session_token",
       LANG_COOKIE,
       "theme",
+      "contrast",
       CONSENT_STORAGE_KEY,
       INSTALL_DISMISS_KEY,
       PUSH_STORAGE_KEY,
@@ -123,6 +124,7 @@ describe("inventario de cookies y almacenamiento", () => {
     expect(source("android/app/src/main/java/com/beneficiodiario/controldiario/DeviceStore.java")).toContain('FILE = "velora_device"');
     const layout = source("src/app/layout.tsx");
     expect(layout).toContain('localStorage.getItem("theme")');
+    expect(layout).toContain('localStorage.getItem("contrast")');
     expect(cookieInventory[0].duration).toMatch(/^30 días/);
   });
 

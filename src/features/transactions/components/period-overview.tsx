@@ -63,17 +63,17 @@ export function SummaryTiles({ summary, currency, periodLabel }: { summary: Summ
       <div className="grid grid-cols-2 gap-3">
         <Card padding="sm" className="flex min-w-0 flex-col gap-2">
           <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">
-            <IconTile icon={<ArrowDownLeft />} color="var(--success)" size="sm" shape="circle" />
+            <IconTile icon={<ArrowDownLeft />} color="var(--income)" size="sm" shape="circle" />
             {t("Ingresos", "Income")}
           </span>
-          <AnimatedNumber value={summary.incomeCents} format={fmt} className={cn("font-display text-xl font-bold text-success-fg", wrap)} />
+          <AnimatedNumber value={summary.incomeCents} format={fmt} className={cn("font-display text-xl font-bold text-income", wrap)} />
         </Card>
         <Card padding="sm" className="flex min-w-0 flex-col gap-2">
           <span className="flex items-center gap-2 text-sm font-medium text-fg-muted">
-            <IconTile icon={<ArrowUpRight />} color="var(--fg-muted)" size="sm" shape="circle" />
+            <IconTile icon={<ArrowUpRight />} color="var(--expense)" size="sm" shape="circle" />
             {t("Gastos", "Expenses")}
           </span>
-          <AnimatedNumber value={summary.expenseCents} format={fmt} className={cn("font-display text-xl font-bold text-fg", wrap)} />
+          <AnimatedNumber value={summary.expenseCents} format={fmt} className={cn("font-display text-xl font-bold text-expense", wrap)} />
         </Card>
       </div>
       {summary.approximate && <ApproximateHint className="px-1" />}
