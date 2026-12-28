@@ -11,6 +11,7 @@ import { CodeStep } from "@/features/auth/code-step";
 import { authErrorMessage, callAuth } from "@/features/auth/errors";
 import { FormAlert, focusFirstInvalid } from "@/features/auth/form-alert";
 import { PasswordInput } from "@/features/auth/password-input";
+import { goToWithNewSession } from "@/features/auth/session-navigation";
 import { useEmailCode } from "@/features/auth/use-email-code";
 import { forgetPhone } from "@/features/captures/phone-client";
 import { releaseDevice } from "@/features/device/device-client";
@@ -220,8 +221,7 @@ function DeleteAccountSheet({
     await releasePush();
     await callAuth(() => authClient.signOut());
     await releaseDevice();
-    router.replace(`${routes.login}?next=${encodeURIComponent(routes.settings)}`);
-    router.refresh();
+    goToWithNewSession(`${routes.login}?next=${encodeURIComponent(routes.settings)}`);
   }
 
   return (

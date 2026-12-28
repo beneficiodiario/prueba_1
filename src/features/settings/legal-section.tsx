@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { BookOpen, Cookie, FileText, Info, Landmark, LogOut, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/components/i18n/provider";
 import { SignatureLine } from "@/components/legal/site-footer";
 import { Button, IconTile, ListGroup, ListRow, toast } from "@/components/ui";
 import { authErrorMessage, callAuth } from "@/features/auth/errors";
+import { goToWithNewSession } from "@/features/auth/session-navigation";
 import { releasePhone } from "@/features/captures/phone-client";
 import { releaseDevice } from "@/features/device/device-client";
 import { releasePush } from "@/features/notifications/push-client";
@@ -21,7 +21,6 @@ const LEGAL = [
 ] as const;
 
 export function LegalSection({ version }: { version: string }) {
-  const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
   const { t, lang } = useI18n();
 
@@ -35,8 +34,7 @@ export function LegalSection({ version }: { version: string }) {
       return;
     }
     await releaseDevice();
-    router.replace(routes.login);
-    router.refresh();
+    goToWithNewSession(routes.login);
   }
 
   return (

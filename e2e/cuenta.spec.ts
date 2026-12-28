@@ -48,6 +48,37 @@ test.describe("cuenta propia: exportar, cerrar sesión y volver a entrar", () =>
     await page.goto("/app/ajustes");
     await expect(page.locator("main").getByText(user.email).first()).toBeVisible();
   });
+
+  // Pasados cinco minutos el router vuelve a pedir las direcciones que ya conocía. Si lo hace sin sesión, guarda que
+  // «/app» acaba en «/login», y al entrar la pantalla se quedaba en blanco.
+  test("volver a entrar con la pestaña abierta desde hace rato", async ({ page }) => {
+    const user = await apiSignUp(page.request, "pestana");
+    await page.clock.install();
+    const signIn = async () => {
+      await page.getByRole("button", { name: "Entrar con contraseña" }).click();
+      await page.getByPlaceholder("nombre@correo.com").fill(user.email);
+      await page.getByLabel("Contraseña", { exact: true }).fill(user.password);
+      await page.getByRole("button", { name: "Entrar", exact: true }).click();
+    };
+
+    await page.goto("/app/ajustes");
+    await dismissCookieNotice(page);
+    await page.clock.fastForward("06:00");
+    await page.getByRole("button", { name: "Cerrar sesión" }).click();
+    await page.waitForURL("**/login");
+    await signIn();
+    await page.waitForURL("**/app");
+    await expect(page.getByRole("heading", { level: 1, name: /Hola/ })).toBeVisible();
+
+    // Lo mismo si la sesión se acaba sola: el enlace lleva a entrar y, al entrar, a donde iba.
+    await page.clock.fastForward("06:00");
+    await page.context().clearCookies({ name: /session/ });
+    await page.getByRole("link", { name: "Movimientos" }).first().click();
+    await page.waitForURL("**/login?next=**");
+    await signIn();
+    await page.waitForURL("**/app/movimientos");
+    await expect(page.getByRole("heading", { level: 1, name: "Movimientos" })).toBeVisible();
+  });
 });
 
 test("un usuario no puede ver ni borrar los datos de otro", async ({ page, browser }) => {
