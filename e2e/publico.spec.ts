@@ -86,7 +86,8 @@ test("robots, sitemap, llms.txt y manifest están publicados", async ({ request 
   expect(robots.status()).toBe(200);
   const robotsText = await robots.text();
   expect(robotsText).toMatch(/Sitemap:/i);
-  expect(robotsText).toMatch(/Disallow: \/app/);
+  expect(robotsText).toMatch(/Disallow: \/app$/m);
+  expect(robotsText).toMatch(/Allow: \/app\/asistentes$/m);
   expect(robotsText).toMatch(/GPTBot|ClaudeBot/);
 
   const sitemap = await request.get("/sitemap.xml");
@@ -97,7 +98,10 @@ test("robots, sitemap, llms.txt y manifest están publicados", async ({ request 
   // Se miran las rutas, no el texto: el propio dominio (https://app.…) ya contiene "/app".
   const paths = [...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => new URL(loc ?? "").pathname);
   expect(paths).toContain("/");
-  expect(paths.filter((path) => /^\/(app|api|dev)(\/|$)/.test(path))).toEqual([]);
+  expect(paths.filter((path) => /^\/(api|dev|funciones)(\/|$)/.test(path))).toEqual([]);
+  // De la zona privada, solo las pantallas que sin sesión enseñan su resumen (`resumenes.spec.ts`).
+  expect(paths.filter((path) => /^\/app(\/|$)/.test(path)).length).toBeGreaterThan(15);
+  expect(paths).not.toContain("/app/ajustes");
 
   const llms = await request.get("/llms.txt");
   expect(llms.status()).toBe(200);
@@ -120,7 +124,7 @@ test("las respuestas llevan cabeceras de seguridad", async ({ request }) => {
 });
 
 test("la zona privada y la API exigen sesión", async ({ page, request }) => {
-  await page.goto("/app/movimientos");
+  await page.goto("/app/ajustes");
   await expect(page).toHaveURL(/\/login/);
   for (const path of ["/api/wallets", "/api/receipts", "/api/export?format=json", "/api/investments/summary"]) {
     expect((await request.get(path)).status(), path).toBe(401);

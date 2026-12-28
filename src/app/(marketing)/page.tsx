@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/legal/json-ld";
 import { landingContent } from "@/components/marketing/content-i18n";
+import { AllFeatures } from "@/components/marketing/all-features";
 import { Hero } from "@/components/marketing/hero";
 import { Faq, Features, FinalCta, HowItWorks, Pricing, PrivacySection } from "@/components/marketing/sections";
 import {
@@ -45,6 +46,7 @@ export default async function HomePage() {
       />
       <Hero lang={lang} />
       <Features lang={lang} />
+      <AllFeatures lang={lang} />
       <HowItWorks lang={lang} />
       <Pricing lang={lang} />
       <PrivacySection lang={lang} />

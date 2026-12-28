@@ -9,6 +9,7 @@ import { legal, site } from "@/lib/site";
 
 export const sectionIds = {
   features: "funciones",
+  allFeatures: "todas-las-funciones",
   how: "como-funciona",
   pricing: "precios",
   privacy: "privacidad",
@@ -132,7 +133,7 @@ export const faq: readonly FaqItem[] = [
   {
     question: "¿Necesito dar mis claves?",
     answer:
-      `Nunca. Ni la frase semilla, ni claves privadas, ni contraseñas de exchanges. Si alguien te las pide en nombre de ${site.name}, es un intento de fraude.`,
+      `No. La frase semilla, las claves privadas y las contraseñas de tu banco o de tu exchange no se piden nunca: si alguien te las pide en nombre de ${site.name}, es un intento de fraude. Lo único que puedes añadir, si quieres que tus operaciones lleguen solas, es una clave de solo lectura que creas tú en tu bróker o exchange. Se guarda cifrada y la borras cuando quieras.`,
   },
   {
     question: "¿Puedo usarlo en iPhone y Android?",

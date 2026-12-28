@@ -24,6 +24,14 @@ export function useReferral(): string | null {
   return given ?? inUrl;
 }
 
+/**
+ * Lo mismo con la página cargada entera. Es el que hay que usar hacia `/app/…`: esas direcciones enseñan una cosa
+ * con sesión y otra sin ella, y el router no puede guardarse la que tocaba antes.
+ */
+export function ReferralAnchor({ href, ...props }: ComponentProps<"a"> & { href: string }) {
+  return <a href={withReferral(href, useReferral())} {...props} />;
+}
+
 /** `Link` que conserva la invitación, si la hay. */
 export function ReferralLink({ href, ...props }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
   return <Link href={withReferral(href, useReferral())} {...props} />;

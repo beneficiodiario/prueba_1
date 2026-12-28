@@ -4,6 +4,7 @@ import { articleAuthors } from "./article-authors";
 import type { Article } from "./article-types";
 import type { CalculatorPage } from "./calculators";
 import type { FaqItem } from "./content";
+import { featuresFor } from "./features";
 import type { Guide } from "./guides";
 
 /** Datos estructurados schema.org. Sin valoraciones ni reseñas inventadas. */
@@ -46,28 +47,10 @@ export function organizationJsonLd(lang: Lang = "es") {
   };
 }
 
-const FEATURES_ES = [
-  "Acceso con un código enviado por correo, sin contraseña obligatoria",
-  "Registro de gastos e ingresos",
-  "Importación de movimientos desde un Excel, CSV o PDF del banco",
-  "Lectura de tickets por foto en el propio dispositivo",
-  "Presupuestos y categorías",
-  "Valor actual de criptomonedas, acciones y ETF",
-  "Consulta de wallets en modo solo lectura",
-  "Reparto de gastos entre varias personas",
-  "Exportación de datos en Excel, CSV y JSON",
-];
-
-const FEATURES_EN = [
-  "Sign in with a code sent by email, no password required",
-  "Expense and income tracking",
-  "Transaction import from a bank Excel, CSV or PDF file",
-  "Receipt reading from a photo, on the device itself",
-  "Budgets and categories",
-  "Current value of cryptocurrencies, shares and ETFs",
-  "Read-only wallet balances",
-  "Bill splitting between several people",
-  "Data export as Excel, CSV and JSON",
+const featureList = (lang: Lang) => [
+  lang === "en" ? "Sign in with a code sent by email, no password required" : "Acceso con un código enviado por correo, sin contraseña obligatoria",
+  ...featuresFor(lang).map(({ label, summary }) => `${label}: ${summary}`),
+  lang === "en" ? "Data export as Excel, CSV and JSON" : "Exportación de datos en Excel, CSV y JSON",
 ];
 
 export function softwareApplicationJsonLd(lang: Lang = "es") {
@@ -89,12 +72,12 @@ export function softwareApplicationJsonLd(lang: Lang = "es") {
       price: "0",
       priceCurrency: "EUR",
     },
-    featureList: lang === "en" ? FEATURES_EN : FEATURES_ES,
+    featureList: featureList(lang),
   };
 }
 
 /** Página que explica una función de la app. */
-export function guideJsonLd(guide: Guide, lang: Lang = "es") {
+export function guideJsonLd(guide: Pick<Guide, "path" | "title" | "description" | "updated">, lang: Lang = "es") {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",

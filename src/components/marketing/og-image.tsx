@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { ReactNode } from "react";
 import { ImageResponse } from "next/og";
+import type { Lang } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 export const ogSize = { width: 1200, height: 630 } as const;
@@ -41,11 +42,13 @@ export function OgFrame({
   images,
   footer,
   hero = false,
+  lang = "es",
   children,
 }: {
   images: OgImages;
   footer: string;
   hero?: boolean;
+  lang?: Lang;
   children: ReactNode;
 }) {
   return (
@@ -90,7 +93,7 @@ export function OgFrame({
         >
           {footer}
         </div>
-        <div style={{ display: "flex", fontSize: 26, fontWeight: 500, color: "#e0f7fa" }}>Una app de BeneficioDiario</div>
+        <div style={{ display: "flex", fontSize: 26, fontWeight: 500, color: "#e0f7fa" }}>{lang === "en" ? "An app by BeneficioDiario" : "Una app de BeneficioDiario"}</div>
       </div>
     </div>
   );

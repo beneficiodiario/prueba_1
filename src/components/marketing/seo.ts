@@ -1,6 +1,6 @@
 import { routes } from "@/lib/site";
 
-/** Zonas privadas o internas que ningún rastreador debe recorrer. `/app` cubre también `/app/…`. */
+/** Zonas privadas o internas que ningún rastreador debe recorrer. `/app` cubre también `/app/…`, menos las pantallas con resumen público (`robots.ts`). */
 export const PRIVATE_PATHS = [routes.app, "/api/", "/dev/"] as const;
 
 /**

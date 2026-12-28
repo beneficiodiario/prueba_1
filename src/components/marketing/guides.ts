@@ -181,7 +181,7 @@ export const guides: readonly Guide[] = [
       "Junta tus acciones, ETF, fondos y criptomonedas y mira cuánto valen y cuánto ganas o pierdes. Con wallets en solo lectura y sin dar claves.",
     heading: "Todas tus inversiones, en una sola cartera",
     intro: `${site.name} reúne tus acciones, ETF, fondos y criptomonedas y te dice cuánto valen y cuánto has ganado o perdido. Apuntas tus compras, o importas el archivo de tu bróker, y la app busca los precios. No puede mover tu dinero.`,
-    updated: "2026-12-27",
+    updated: "2026-12-28",
     sections: [
       {
         title: "Cómo se usa",
@@ -232,7 +232,7 @@ export const guides: readonly Guide[] = [
       },
       {
         question: "¿Puedo importar las operaciones de mi bróker?",
-        answer: "Sí, con el archivo que descargas de Interactive Brokers, Trading 212, DEGIRO, Trade Republic o Bitvavo. Antes de guardar nada ves qué se va a apuntar, y puedes deshacerlo.",
+        answer: "Sí, de dos formas. Con el archivo que descargas de Interactive Brokers, Trading 212, DEGIRO, Trade Republic o Bitvavo: antes de guardar nada ves qué se va a apuntar, y puedes deshacerlo. O conectando Interactive Brokers, Trading 212, Indexa Capital, Bitvavo o Bit2Me con una clave de solo lectura que creas tú: las operaciones llegan una vez al día.",
       },
     ],
   },

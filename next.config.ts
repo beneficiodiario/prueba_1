@@ -67,6 +67,7 @@ const nextConfig: NextConfig = {
         "/icons/:path*",
         "/opengraph-image",
         "/twitter-image",
+        "/compartir/:path*",
         "/api/public/avatar/:handle",
         // Imágenes para compartir del perfil público y de la invitación.
         "/u/:handle/opengraph-image",

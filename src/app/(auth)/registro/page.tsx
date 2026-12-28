@@ -10,17 +10,17 @@ import { firstParam, getSignInMethods, redirectIfSignedIn } from "@/features/aut
 import type { SearchParams } from "@/features/auth/types";
 import { REFERRAL_PARAM } from "@/features/profile/types";
 import { parseReferralParam } from "@/features/profile/ui-logic";
-import { site } from "@/lib/site";
+import { routes, site } from "@/lib/site";
+import { socialMeta } from "@/lib/social-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return {
-    title: t("Crear cuenta", "Create account"),
-    description: t(
-      `Crea tu cuenta de ${site.name} y empieza a controlar tus gastos e inversiones.`,
-      `Create your ${site.name} account and start keeping track of your expenses and investments.`,
-    ),
-  };
+  const { t, lang } = await getI18n();
+  const title = t("Crear cuenta", "Create account");
+  const description = t(
+    `Crea tu cuenta de ${site.name} y empieza a controlar tus gastos e inversiones.`,
+    `Create your ${site.name} account and start keeping track of your expenses and investments.`,
+  );
+  return { title, description, ...socialMeta({ title: `${title} · ${site.name}`, description, path: routes.register, lang }) };
 }
 
 export default async function RegisterPage({ searchParams }: { searchParams: SearchParams }) {

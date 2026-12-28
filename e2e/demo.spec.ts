@@ -206,7 +206,7 @@ test.describe("sin cuenta", () => {
 
   test("la zona privada sigue pidiendo la sesión", async ({ page }) => {
     await page.goto("/demo");
-    for (const to of ["/app", "/app/ejemplo", "/app/movimientos", "/app/cuentas/casa"]) {
+    for (const to of ["/app", "/app/ejemplo", "/app/ajustes", "/app/cuentas/casa"]) {
       await page.goto(to);
       await expect(page, to).toHaveURL(/\/login/);
     }
