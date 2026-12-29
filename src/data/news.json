@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T17:31:33.839Z",
+  "updatedAt": "2026-12-29T15:38:21.622Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "xrp-solana-cardano-y-zcash-ponen-a-prueba-su-descentralizaci",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "XRP, Solana, Cardano y Zcash ponen a prueba su descentralización",
-        "en": "XRP, Solana, Cardano y Zcash ponen a prueba su descentralización"
-      },
-      "summary": {
-        "es": "¿Cuánto poder tienen realmente las empresas, las fundaciones, los inversionistas y los mineros sobre el destino de estas redes? La nota XRP, Solana, Cardano y Zcash ponen a prueba su descentralización se publicó primero en CriptoNoticias - Noticias de…",
-        "en": "¿Cuánto poder tienen realmente las empresas, las fundaciones, los inversionistas y los mineros sobre el destino de estas redes? La nota XRP, Solana, Cardano y Zcash ponen a prueba su descentralización se publicó primero en CriptoNoticias - Noticias de…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/xrp-solana-cardano-zcash-descentralizacion/"
-      },
-      "publishedAt": "2026-12-28T12:33:42.000Z",
-      "tags": []
-    },
-    {
-      "id": "la-ley-de-propiedad-horizontal-lo-aclara-los-propietarios-na",
+      "id": "facebook-paso-de-ser-la-red-social-mas-querida-a-una-de-las-",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "La Ley de Propiedad Horizontal lo aclara: los propietarios nacidos en 1956 o antes no pueden renunciar sin más a ser presidentes de la…",
-        "en": "La Ley de Propiedad Horizontal lo aclara: los propietarios nacidos en 1956 o antes no pueden renunciar sin más a ser presidentes de la…"
+        "es": "Facebook pasó de ser la red social más querida a una de las empresas más odiadas. Anthropic está siguiendo sus pasos",
+        "en": "Facebook pasó de ser la red social más querida a una de las empresas más odiadas. Anthropic está siguiendo sus pasos"
       },
       "summary": {
-        "es": "Ser presidente de la comunidad de vecinos es una tarea que requiere tiempo, gestiones y roces constantes con los vecinos, por eso hay muchas ocasiones en las que estos no quieren serlo. Pero si la junta no se pone de acuerdo para designar a uno, toca tirar…",
-        "en": "Ser presidente de la comunidad de vecinos es una tarea que requiere tiempo, gestiones y roces constantes con los vecinos, por eso hay muchas ocasiones en las que estos no quieren serlo. Pero si la junta no se pone de acuerdo para designar a uno, toca tirar…"
-      },
-      "source": {
-        "name": "Genbeta",
-        "url": "https://www.genbeta.com/hogar/ley-propiedad-horizontal-aclara-propietarios-nacidos-1956-antes-no-pueden-renunciar-a-ser-presidentes-comunidad-articulo-13-2-les-deja-pedir-relevo"
-      },
-      "publishedAt": "2026-12-28T12:02:46.000Z",
-      "tags": []
-    },
-    {
-      "id": "10-noticias-para-hoy-ee-uu-ataca-cuba-bitcoin-cae-bajo-usd-4",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "10 noticias para hoy: EE.UU. ataca Cuba, Bitcoin cae bajo USD $48.000 y Ethereum prepara Glamsterdam",
-        "en": "10 noticias para hoy: EE.UU. ataca Cuba, Bitcoin cae bajo USD $48.000 y Ethereum prepara Glamsterdam"
-      },
-      "summary": {
-        "es": "Estados Unidos lanzó un ataque de precisión contra instalaciones militares y el astillero naval del puerto de La Habana, Cuba rompió relaciones diplomáticas y Bitcoin cayó bajo USD $48.000; además, Strive cerró el año con 44.444 BTC y Ethereum alista…",
-        "en": "Estados Unidos lanzó un ataque de precisión contra instalaciones militares y el astillero naval del puerto de La Habana, Cuba rompió relaciones diplomáticas y Bitcoin cayó bajo USD $48.000; además, Strive cerró el año con 44.444 BTC y Ethereum alista…"
-      },
-      "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/noticias/10-noticias-para-hoy-ee-uu-ataca-cuba-bitcoin-cae-bajo-usd-48-000-y-ethereum-prepara-glamsterdam/"
-      },
-      "publishedAt": "2026-12-28T17:25:18.000Z",
-      "tags": []
-    },
-    {
-      "id": "la-batalla-de-trump-contra-la-fed-ya-se-libra-desde-dentro",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "La batalla de Trump contra la FED ya se libra desde dentro",
-        "en": "La batalla de Trump contra la FED ya se libra desde dentro"
-      },
-      "summary": {
-        "es": "Que un nominado de la Casa Blanca resista recortes de tasas revela una disputa por el mando monetario y el valor del dólar. La nota La batalla de Trump contra la FED ya se libra desde dentro se publicó primero en CriptoNoticias - Noticias de Bitcoin,…",
-        "en": "Que un nominado de la Casa Blanca resista recortes de tasas revela una disputa por el mando monetario y el valor del dólar. La nota La batalla de Trump contra la FED ya se libra desde dentro se publicó primero en CriptoNoticias - Noticias de Bitcoin,…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/finanzas/batalla-trump-contra-fed-ya-se-libra-desde/"
-      },
-      "publishedAt": "2026-12-28T17:11:42.000Z",
-      "tags": []
-    },
-    {
-      "id": "un-programador-quiso-averiguar-por-que-claude-le-cerro-dos-c",
-      "category": "ai",
-      "importance": "high",
-      "title": {
-        "es": "Un programador quiso averiguar por qué Claude le cerró dos cuentas. Terminó descubriendo cómo Anthropic espiaba a sus usuarios",
-        "en": "Un programador quiso averiguar por qué Claude le cerró dos cuentas. Terminó descubriendo cómo Anthropic espiaba a sus usuarios"
-      },
-      "summary": {
-        "es": "Anthropic es uno de los laboratorios de IA más importantes del mundo y también de los más criticados; no en vano, se está ganando opiniones contrarias debido a sus últimos movimientos: desde el boicot de Claude a los investigadores a la prohibición de…",
-        "en": "Anthropic es uno de los laboratorios de IA más importantes del mundo y también de los más criticados; no en vano, se está ganando opiniones contrarias debido a sus últimos movimientos: desde el boicot de Claude a los investigadores a la prohibición de…"
+        "es": "Hay empresas que se ganan una reputación en sus comienzos y, con el paso de los años, terminan despertando opiniones contrarias a las del inicio. Porque no cumplieron las expectativas, terminaron abandonando a los usuarios o explotando en exceso su…",
+        "en": "Hay empresas que se ganan una reputación en sus comienzos y, con el paso de los años, terminan despertando opiniones contrarias a las del inicio. Porque no cumplieron las expectativas, terminaron abandonando a los usuarios o explotando en exceso su…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/programador-quiso-averiguar-que-claude-le-cerro-dos-cuentas-termino-descubriendo-como-anthropic-espiaba-a-sus-usuarios"
+        "url": "https://www.xataka.com/opinion/facebook-paso-ser-red-social-querida-a-empresas-odiadas-anthropic-esta-siguiendo-sus-pasos"
       },
-      "publishedAt": "2026-12-28T09:30:33.000Z",
+      "publishedAt": "2026-12-29T14:30:47.000Z",
       "tags": []
     },
     {
-      "id": "donald-trump-nombrado-el-enemigo-mas-peligroso-de-estados-un",
-      "category": "stocks",
+      "id": "chatgpt-ya-permite-crear-y-probar-apps-de-iphone-desde-el-pr",
+      "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Donald Trump nombrado el enemigo más peligroso de Estados Unidos. No es un país",
-        "en": "Donald Trump nombrado el enemigo más peligroso de Estados Unidos. No es un país"
+        "es": "ChatGPT ya permite crear y probar apps de iPhone desde el propio móvil",
+        "en": "ChatGPT ya permite crear y probar apps de iPhone desde el propio móvil"
       },
       "summary": {
-        "es": "Donald Trump ha nombrado al enemigo más peligroso de Estados Unidos. No es China. No es Rusia. Es la Reserva Federal, el banco central que ahora dirige un hombre que él mismo eligió. El presidente hizo esta declaración el domingo, menos de tres semanas…",
-        "en": "Donald Trump ha nombrado al enemigo más peligroso de Estados Unidos. No es China. No es Rusia. Es la Reserva Federal, el banco central que ahora dirige un hombre que él mismo eligió. El presidente hizo esta declaración el domingo, menos de tres semanas…"
+        "es": "OpenAI ha añadido a Codex Cloud, su agente de programación en la nube, una vista previa interactiva de aplicaciones para iPhone y iPad. Esto quiere decir que ahora el usuario puede describir en ChatGPT la app que tiene en mente y podrá probarla en el…",
+        "en": "OpenAI ha añadido a Codex Cloud, su agente de programación en la nube, una vista previa interactiva de aplicaciones para iPhone y iPad. Esto quiere decir que ahora el usuario puede describir en ChatGPT la app que tiene en mente y podrá probarla en el…"
       },
       "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/trump-nombro-america-enemigo-peligroso/"
+        "name": "Xataka",
+        "url": "https://www.xataka.com/aplicaciones/chatgpt-permite-crear-probar-apps-iphone-propio-movil"
       },
-      "publishedAt": "2026-12-28T05:27:19.000Z",
+      "publishedAt": "2026-12-29T12:46:56.000Z",
       "tags": []
     },
     {
-      "id": "trump-arremete-contra-la-fed-y-la-cataloga-como-el-enemigo-m",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "Trump arremete contra la Fed y la cataloga como el “enemigo más grande y peligroso” de EE UU",
-        "en": "Trump arremete contra la Fed y la cataloga como el “enemigo más grande y peligroso” de EE UU"
-      },
-      "summary": {
-        "es": "El presidente exige que la Reserva Federal reduzca los tipos de interés, pese a que la inflación permanece por encima del objetivo del 2% anual del banco central",
-        "en": "El presidente exige que la Reserva Federal reduzca los tipos de interés, pese a que la inflación permanece por encima del objetivo del 2% anual del banco central"
-      },
-      "source": {
-        "name": "Cinco Días",
-        "url": "https://elpais.com/us/2026-12-28/las-actas-de-la-fed-las-ultimas-pistas-del-banco-de-cara-a-un-2027-bajo-la-persistente-presion-de-trump.html"
-      },
-      "publishedAt": "2026-12-28T09:16:49.000Z",
-      "tags": []
-    },
-    {
-      "id": "estados-unidos-lanza-un-ataque-de-precision-contra-cuba",
+      "id": "trump-bajo-presion-en-ee-uu-por-su-ofensiva-militar-contra-c",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Estados Unidos lanza un “ataque de precisión” contra Cuba",
-        "en": "Estados Unidos lanza un “ataque de precisión” contra Cuba"
+        "es": "Trump, bajo presión en EE. UU. por su ofensiva militar contra Cuba",
+        "en": "Trump, bajo presión en EE. UU. por su ofensiva militar contra Cuba"
       },
       "summary": {
-        "es": "El presidente estadounidense dice que el objetivo era eliminar un “programa de drones”, tilda la operación de “éxito absoluto” y amenaza con más bombardeos si La Habana responde. El régimen cubano replica: “Patria o muerte, venceremos”",
-        "en": "El presidente estadounidense dice que el objetivo era eliminar un “programa de drones”, tilda la operación de “éxito absoluto” y amenaza con más bombardeos si La Habana responde. El régimen cubano replica: “Patria o muerte, venceremos”"
+        "es": "China y Rusia llevan el ataque de Estados Unidos contra Cuba al Consejo de Seguridad de la ONU. Mientras crecen las críticas internacionales, expertos y fuentes de inteligencia cuestionan la amenaza alegada por Trump.",
+        "en": "China y Rusia llevan el ataque de Estados Unidos contra Cuba al Consejo de Seguridad de la ONU. Mientras crecen las críticas internacionales, expertos y fuentes de inteligencia cuestionan la amenaza alegada por Trump."
       },
       "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/internacional/2026-12-28/trump-asegura-que-ee-uu-ha-atacado-cuba.html"
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/trump-bajo-presión-en-ee-uu-por-su-ofensiva-militar-contra-cuba/a-80312351?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-28T15:51:10.000Z",
+      "publishedAt": "2026-12-29T10:32:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "por-que-la-conexion-bancaria-entre-venezuela-y-ee-uu-no-elim",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Por qué la conexión bancaria entre Venezuela y EE. UU. no elimina el riesgo de tus pagos",
+        "en": "Por qué la conexión bancaria entre Venezuela y EE. UU. no elimina el riesgo de tus pagos"
+      },
+      "summary": {
+        "es": "Si pagas o cobras desde Venezuela, confiar solo en un anuncio puede frenar tus fondos. ¿Qué muestran los documentos legales y qué debes preguntar?. La nota Por qué la conexión bancaria entre Venezuela y EE. UU. no elimina el riesgo de tus pagos se publicó…",
+        "en": "Si pagas o cobras desde Venezuela, confiar solo en un anuncio puede frenar tus fondos. ¿Qué muestran los documentos legales y qué debes preguntar?. La nota Por qué la conexión bancaria entre Venezuela y EE. UU. no elimina el riesgo de tus pagos se publicó…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/regulacion/conexion-bancaria-entre-venezuela-ee-uu-no-elimina/"
+      },
+      "publishedAt": "2026-12-29T15:15:20.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-capa-base-en-2027-ser-tu-propio-banco-sera-un-trabajo-de-",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "La Capa Base: en 2027, ser tu propio banco será un trabajo de tiempo completo",
+        "en": "La Capa Base: en 2027, ser tu propio banco será un trabajo de tiempo completo"
+      },
+      "summary": {
+        "es": "Los hackeos de 2026 reforzaron la defensa de la autocustodia. Las fallas de las wallets mostraron cuánto exige de quien ahorra a largo plazo. La nota La Capa Base: en 2027, ser tu propio banco será un trabajo de tiempo completo se publicó primero en…",
+        "en": "Los hackeos de 2026 reforzaron la defensa de la autocustodia. Las fallas de las wallets mostraron cuánto exige de quien ahorra a largo plazo. La nota La Capa Base: en 2027, ser tu propio banco será un trabajo de tiempo completo se publicó primero en…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/opinion/capa-base-2027-ser-tu-propio-banco-sera/"
+      },
+      "publishedAt": "2026-12-29T11:00:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "comprar-bitcoin-o-sostener-sus-acciones-el-dilema-financiero",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Comprar bitcoin o sostener sus acciones: el dilema financiero de Strategy de cara al 2027",
+        "en": "Comprar bitcoin o sostener sus acciones: el dilema financiero de Strategy de cara al 2027"
+      },
+      "summary": {
+        "es": "La firma sigue acumulando bitcoin, pero sus compromisos financieros y el costo de captar capital compiten con esa estrategia. La nota Comprar bitcoin o sostener sus acciones: el dilema financiero de Strategy de cara al 2027 se publicó primero en…",
+        "en": "La firma sigue acumulando bitcoin, pero sus compromisos financieros y el costo de captar capital compiten con esa estrategia. La nota Comprar bitcoin o sostener sus acciones: el dilema financiero de Strategy de cara al 2027 se publicó primero en…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/mercados/comprar-bitcoin-sostener-acciones-dilema-financiero-strategy/"
+      },
+      "publishedAt": "2026-12-29T15:35:05.000Z",
+      "tags": []
+    },
+    {
+      "id": "zelenski-advierte-que-rusia-prepara-nuevos-ataques-masivos-a",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Zelenski advierte que Rusia prepara nuevos ataques masivos a Kiev",
+        "en": "Zelenski advierte que Rusia prepara nuevos ataques masivos a Kiev"
+      },
+      "summary": {
+        "es": "El presidente ucraniano denuncia que Moscú prepara nuevos bombardeos contra infraestructuras de Kiev y reclama a Estados Unidos que acelere la entrega de misiles para reforzar sus defensas antiaéreas.",
+        "en": "El presidente ucraniano denuncia que Moscú prepara nuevos bombardeos contra infraestructuras de Kiev y reclama a Estados Unidos que acelere la entrega de misiles para reforzar sus defensas antiaéreas."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/zelenski-advierte-que-rusia-prepara-nuevos-ataques-masivos-a-kiev/a-80314127?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-29T13:19:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-dma-impulso-las-selecciones-de-firefox-mozilla-cifra-el-e",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "La DMA impulsó las selecciones de Firefox: Mozilla cifra el efecto en más de 8 millones",
+        "en": "La DMA impulsó las selecciones de Firefox: Mozilla cifra el efecto en más de 8 millones"
+      },
+      "summary": {
+        "es": "Mozilla atribuye más de 8 millones de selecciones de Firefox a las pantallas de elección de navegador exigidas por la Ley de Mercados Digitales en móviles. El avance contrasta con las pérdidas reportadas en Windows y con la dependencia financiera de un único…",
+        "en": "Mozilla atribuye más de 8 millones de selecciones de Firefox a las pantallas de elección de navegador exigidas por la Ley de Mercados Digitales en móviles. El avance contrasta con las pérdidas reportadas en Windows y con la dependencia financiera de un único…"
+      },
+      "source": {
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/regulacion/la-dma-impulso-las-selecciones-de-firefox-mozilla-cifra-el-efecto-en-mas-de-8-millones/"
+      },
+      "publishedAt": "2026-12-29T15:33:26.000Z",
       "tags": []
     }
   ]
