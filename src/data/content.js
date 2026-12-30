@@ -1,5 +1,5 @@
 import { DELTA, TOP5 } from './articles/market.js'
-import { GRVT, KAST, NUEVOS, VOID } from './articles/projects.js'
+import { GRVT, KAST, NUEVOS, TXFLOW_CAMPAIGN, VOID } from './articles/projects.js'
 
 // ── Projects ──
 export const projects = [
@@ -203,6 +203,24 @@ export const cryptoPortfolio = [
 
 // ── Blog Posts ──
 export const blogPosts = [
+  {
+    id: 8,
+    slug: 'campana-puntos-txflow-fin-de-ano-2026',
+    seoTitle: { es: 'Campaña de puntos TxFlow: 29 dic 2026 – 5 ene 2027', en: 'TxFlow points campaign: 29 Dec 2026 – 5 Jan 2027' },
+    title: { es: 'Campaña de puntos TxFlow: hasta 55 puntos antes del 5 de enero', en: 'TxFlow points campaign: up to 55 points before 5 January' },
+    excerpt: { es: 'TxFlow abre una campaña corta con 3 tareas y 30.000 puntos en bote hasta el 5 de enero. Qué paga cada tarea, qué vigilar y cómo apuntarse con nuestro enlace de referido.', en: 'TxFlow opens a short 3-task campaign with a 30,000-point pool until 5 January. What each task pays, what to watch and how to join with our referral link.' },
+    date: '30 Dic 2026',
+    modifiedAt: '2026-12-30',
+    tag: { es: 'Campaña', en: 'Campaign' },
+    readTime: '3 min',
+    image: '/txflow-cover.webp',
+    imageAlt: { es: 'Portada de TxFlow: campaña corta de puntos de fin de año', en: 'TxFlow cover: short end-of-year points campaign' },
+    related: [],
+    content: TXFLOW_CAMPAIGN,
+    refLink: 'https://app.txflow.com/r/M12HAK2TB6',
+    refCode: 'M12HAK2TB6',
+    refLabel: { es: 'Empezar en TxFlow', en: 'Start on TxFlow' },
+  },
   {
     id: 7,
     slug: 'nuevos-proyectos-pocket-dragons-cambria',
