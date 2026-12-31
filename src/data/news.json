@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T14:53:50.890Z",
+  "updatedAt": "2026-12-31T15:05:27.544Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "facebook-me-devolvio-a-mis-amigos-del-instituto-y-acabe-inte",
+      "id": "ya-es-oficial-la-nsa-desvela-que-cifrados-de-internet-son-lo",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Facebook me devolvió a mis amigos del instituto y acabé intentando usarla lo menos posible. Con Claude me está pasando lo mismo",
-        "en": "Facebook me devolvió a mis amigos del instituto y acabé intentando usarla lo menos posible. Con Claude me está pasando lo mismo"
+        "es": "Ya es oficial: la NSA desvela qué cifrados de internet \"son los más vulnerables y deben mitigarse de inmediato",
+        "en": "Ya es oficial: la NSA desvela qué cifrados de internet \"son los más vulnerables y deben mitigarse de inmediato"
       },
       "summary": {
-        "es": "Hay empresas que se ganan una reputación en sus comienzos y, con el paso de los años, terminan despertando opiniones contrarias a las del inicio. Porque no cumplieron las expectativas, terminaron abandonando a los usuarios o explotando en exceso su…",
-        "en": "Hay empresas que se ganan una reputación en sus comienzos y, con el paso de los años, terminan despertando opiniones contrarias a las del inicio. Porque no cumplieron las expectativas, terminaron abandonando a los usuarios o explotando en exceso su…"
+        "es": "La NSA ha vuelto a hablar sobre la migración a la criptografía poscuántica y ha insistido en pisar en acelerador. El comunicado, firmado tanto por la Agencia de Seguridad Nacional estadounidense como por la CISA, el NIST y las oficinas del Director de…",
+        "en": "La NSA ha vuelto a hablar sobre la migración a la criptografía poscuántica y ha insistido en pisar en acelerador. El comunicado, firmado tanto por la Agencia de Seguridad Nacional estadounidense como por la CISA, el NIST y las oficinas del Director de…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/opinion/facebook-paso-ser-red-social-querida-a-empresas-odiadas-anthropic-esta-siguiendo-sus-pasos"
+        "url": "https://www.xataka.com/seguridad/nsa-vuelve-a-carga-migracion-poscuantica-estos-algoritmos-que-quiere-jubilar-cuanto-antes"
       },
-      "publishedAt": "2026-12-29T14:30:00.000Z",
+      "publishedAt": "2026-12-31T06:49:00.000Z",
       "tags": []
     },
     {
-      "id": "bittensor-se-detiene-solana-dice-adios-a-plataforma-de-prest",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Bittensor se detiene, Solana dice adiós a plataforma de préstamos y 21Shares cerrará ETF",
-        "en": "Bittensor se detiene, Solana dice adiós a plataforma de préstamos y 21Shares cerrará ETF"
-      },
-      "summary": {
-        "es": "Los últimos días de 2026 traen malas noticias para varias altcoins, entre incidentes de seguridad y el cierre de productos financieros. La nota Bittensor se detiene, Solana dice adiós a plataforma de préstamos y 21Shares cerrará ETF se publicó primero en…",
-        "en": "Los últimos días de 2026 traen malas noticias para varias altcoins, entre incidentes de seguridad y el cierre de productos financieros. La nota Bittensor se detiene, Solana dice adiós a plataforma de préstamos y 21Shares cerrará ETF se publicó primero en…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/mercados/bittensor-detiene-solana-adios-prestamos-21shares-etf/"
-      },
-      "publishedAt": "2026-12-30T11:19:52.000Z",
-      "tags": []
-    },
-    {
-      "id": "alexandr-wang-jefe-de-ia-de-meta-la-ia-va-a-ser-sin-duda-mej",
+      "id": "spacex-entreno-a-grok-con-respuestas-de-claude-hasta-que-le-",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Alexandr Wang, jefe de IA de Meta: \"La IA va a ser, sin duda, mejor que los humanos creando empresas\"",
-        "en": "Alexandr Wang, jefe de IA de Meta: \"La IA va a ser, sin duda, mejor que los humanos creando empresas\""
+        "es": "SpaceX entrenó a Grok con respuestas de Claude hasta que le pillaron. Elon Musk responde: \"No nos cortaron ellos, los corté yo\"",
+        "en": "SpaceX entrenó a Grok con respuestas de Claude hasta que le pillaron. Elon Musk responde: \"No nos cortaron ellos, los corté yo\""
       },
       "summary": {
-        "es": "Alexandr Wang, director de IA de Meta, dijo el pasado verano ante un grupo de fundadores de startups que la inteligencia artificial acabará siendo mejor que las personas creando empresas, en un tono pasado de rosca: “Somos unos auténticos idiotas. Los…",
-        "en": "Alexandr Wang, director de IA de Meta, dijo el pasado verano ante un grupo de fundadores de startups que la inteligencia artificial acabará siendo mejor que las personas creando empresas, en un tono pasado de rosca: “Somos unos auténticos idiotas. Los…"
+        "es": "El equipo de ingeniería de SpaceX usó de tapadillo los modelos de Anthropic para entrenar a Grok, según The New York Times. Esta práctica de usar a Claude como profesor se prolongó durante más de un año y en ese periodo se apañaron para sortear los sucesivos…",
+        "en": "El equipo de ingeniería de SpaceX usó de tapadillo los modelos de Anthropic para entrenar a Grok, según The New York Times. Esta práctica de usar a Claude como profesor se prolongó durante más de un año y en ese periodo se apañaron para sortear los sucesivos…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/alexandr-wang-jefe-ia-meta-ia-va-a-ser-duda-mejor-que-humanos-creando-empresas"
+        "url": "https://www.xataka.com/robotica-e-ia/spacex-entreno-a-grok-respuestas-claude-que-le-pillaron-elon-musk-responde-no-nos-cortaron-ellos-corte-yo"
       },
-      "publishedAt": "2026-12-30T11:07:25.000Z",
+      "publishedAt": "2026-12-31T08:29:00.000Z",
       "tags": []
     },
     {
-      "id": "aave-elimina-usd-83-72-millones-en-deuda-incobrable-ocho-mes",
+      "id": "los-fracasos-hackeos-y-escandalos-que-sacudieron-a-bitcoin-y",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Aave elimina USD $83,72 millones en deuda incobrable ocho meses después del hack de Kelp",
-        "en": "Aave elimina USD $83,72 millones en deuda incobrable ocho meses después del hack de Kelp"
+        "es": "Los fracasos, hackeos y escándalos que sacudieron a Bitcoin y las criptomonedas en 2026",
+        "en": "Los fracasos, hackeos y escándalos que sacudieron a Bitcoin y las criptomonedas en 2026"
       },
       "summary": {
-        "es": "Aave eliminó el déficit de USD $83,72 millones que arrastraba en Ethereum tras el exploit de Kelp DAO, con una combinación de fondos de tesorería y recursos generados por liquidaciones. La recuperación, sin embargo, aún tiene un capítulo pendiente en…",
-        "en": "Aave eliminó el déficit de USD $83,72 millones que arrastraba en Ethereum tras el exploit de Kelp DAO, con una combinación de fondos de tesorería y recursos generados por liquidaciones. La recuperación, sin embargo, aún tiene un capítulo pendiente en…"
-      },
-      "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/seguridad/aave-elimina-usd-8372-millones-en-deuda-incobrable-ocho-meses-despues-del-hack-de-kelp/"
-      },
-      "publishedAt": "2026-12-30T14:06:29.000Z",
-      "tags": []
-    },
-    {
-      "id": "el-eslabon-humano-como-la-extorsion-sin-hackeos-acumulo-1-60",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "El eslabón humano: cómo la extorsión “sin hackeos” acumuló 1.604 bitcoin en 2026",
-        "en": "El eslabón humano: cómo la extorsión “sin hackeos” acumuló 1.604 bitcoin en 2026"
-      },
-      "summary": {
-        "es": "ZachXBT atribuye a una llamada falsa el drenaje de tesorerías corporativas y la caída de defensas que muchas firmas creían sólidas. La nota El eslabón humano: cómo la extorsión “sin hackeos” acumuló 1.604 bitcoin en 2026 se publicó primero en CriptoNoticias…",
-        "en": "ZachXBT atribuye a una llamada falsa el drenaje de tesorerías corporativas y la caída de defensas que muchas firmas creían sólidas. La nota El eslabón humano: cómo la extorsión “sin hackeos” acumuló 1.604 bitcoin en 2026 se publicó primero en CriptoNoticias…"
+        "es": "Algunos proyectos se hundieron y otros quedaron bajo investigación. Lo más inquietante fue quién terminó pagando la cuenta. La nota Los fracasos, hackeos y escándalos que sacudieron a Bitcoin y las criptomonedas en 2026 se publicó primero en CriptoNoticias -…",
+        "en": "Algunos proyectos se hundieron y otros quedaron bajo investigación. Lo más inquietante fue quién terminó pagando la cuenta. La nota Los fracasos, hackeos y escándalos que sacudieron a Bitcoin y las criptomonedas en 2026 se publicó primero en CriptoNoticias -…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/eslabon-humano-extorsion-sin-hackeos-sumo-1604-btc/"
+        "url": "https://www.criptonoticias.com/seguridad-bitcoin/fracasos-hackeos-escandalos-sacudieron-bitcoin-criptomonedas/"
       },
-      "publishedAt": "2026-12-30T13:15:39.000Z",
+      "publishedAt": "2026-12-31T13:00:00.000Z",
       "tags": []
     },
     {
-      "id": "puede-el-s-p-500-tener-un-rally-sin-un-recorte-de-tasas-en-2",
-      "category": "stocks",
+      "id": "2026-puso-a-prueba-la-seguridad-el-mercado-y-la-autonomia-de",
+      "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "¿Puede el S&P 500 tener un rally sin un recorte de tasas en 2027? Argumentos a favor y en contra",
-        "en": "¿Puede el S&P 500 tener un rally sin un recorte de tasas en 2027? Argumentos a favor y en contra"
+        "es": "2026 puso a prueba la seguridad, el mercado y la autonomía de Bitcoin",
+        "en": "2026 puso a prueba la seguridad, el mercado y la autonomía de Bitcoin"
       },
       "summary": {
-        "es": "Las acciones podrían subir en 2027 sin que se recorte una sola vez la tasa de interés. El jefe de inversiones de Raymond James, Larry Adam, llama al fin de las subidas de tasas de la Reserva Federal (Fed) un catalizador muy positivo. El problema para los…",
-        "en": "Las acciones podrían subir en 2027 sin que se recorte una sola vez la tasa de interés. El jefe de inversiones de Raymond James, Larry Adam, llama al fin de las subidas de tasas de la Reserva Federal (Fed) un catalizador muy positivo. El problema para los…"
+        "es": "Los ataques informáticos, la presión regulatoria y los avances en IA y computación cuántica marcaron un año de desafíos para el ecosistema. La nota 2026 puso a prueba la seguridad, el mercado y la autonomía de Bitcoin se publicó primero en CriptoNoticias -…",
+        "en": "Los ataques informáticos, la presión regulatoria y los avances en IA y computación cuántica marcaron un año de desafíos para el ecosistema. La nota 2026 puso a prueba la seguridad, el mercado y la autonomía de Bitcoin se publicó primero en CriptoNoticias -…"
       },
       "source": {
-        "name": "BeInCrypto ES",
-        "url": "https://es.beincrypto.com/raymond-james-senal-fed-impulsa-acciones/"
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tutoriales-guias/2026-puso-a-prueba-seguridad-mercado-autonomia-bitcoin/"
       },
-      "publishedAt": "2026-12-30T10:50:24.000Z",
+      "publishedAt": "2026-12-31T08:58:00.000Z",
       "tags": []
     },
     {
-      "id": "la-proxima-batalla-de-trump-es-en-el-congreso-busca-bloquear",
+      "id": "xi-destaca-que-cumbre-con-trump-y-putin-aporto-a-la-estabili",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "La próxima batalla de Trump es en el Congreso: busca bloquear la resolución de Poderes de Guerra",
-        "en": "La próxima batalla de Trump es en el Congreso: busca bloquear la resolución de Poderes de Guerra"
+        "es": "Xi destaca que cumbre con Trump y Putin aportó a la estabilidad global",
+        "en": "Xi destaca que cumbre con Trump y Putin aportó a la estabilidad global"
       },
       "summary": {
-        "es": "La norma que los demócratas han asegurado buscar implementar una vez tomen el control de ambas cámaras del Capitolio este domingo, limita el poder presidencial para enviar tropas al extranjero",
-        "en": "La norma que los demócratas han asegurado buscar implementar una vez tomen el control de ambas cámaras del Capitolio este domingo, limita el poder presidencial para enviar tropas al extranjero"
-      },
-      "source": {
-        "name": "El País Mundo",
-        "url": "https://elpais.com/us/2026-12-30/la-proxima-batalla-de-trump-es-en-el-congreso-busca-bloquear-la-resolucion-de-poderes-de-guerra.html"
-      },
-      "publishedAt": "2026-12-30T09:30:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "rusia-golpea-ucrania-con-cientos-de-drones-y-provoca-apagone",
-      "category": "world",
-      "importance": "high",
-      "title": {
-        "es": "Rusia golpea Ucrania con cientos de drones y provoca apagones masivos",
-        "en": "Rusia golpea Ucrania con cientos de drones y provoca apagones masivos"
-      },
-      "summary": {
-        "es": "Moscú lanzó más de 50 misiles y unos 350 drones contra Ucrania. Los bombardeos dejaron al menos un muerto y provocaron cortes de luz generalizados, mientras ambos países preparan una nueva tregua.",
-        "en": "Moscú lanzó más de 50 misiles y unos 350 drones contra Ucrania. Los bombardeos dejaron al menos un muerto y provocaron cortes de luz generalizados, mientras ambos países preparan una nueva tregua."
+        "es": "En su discurso de fin de año, el mandatario chino destacó la cumbre trilateral de noviembre en Shenzhen. La cita despertó temores por la intención de las potencias de un reparto mundial en \"esferas de influencia\".",
+        "en": "En su discurso de fin de año, el mandatario chino destacó la cumbre trilateral de noviembre en Shenzhen. La cita despertó temores por la intención de las potencias de un reparto mundial en \"esferas de influencia\"."
       },
       "source": {
         "name": "DW Español",
-        "url": "https://www.dw.com/es/rusia-golpea-ucrania-con-cientos-de-drones-y-provoca-apagones-masivos/a-80321120?maca=spa-rss-sp-all-1122-rdf"
+        "url": "https://www.dw.com/es/xi-destaca-que-cumbre-con-trump-y-putin-aportó-a-la-estabilidad-global/a-80326684?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-30T13:35:00.000Z",
+      "publishedAt": "2026-12-31T14:32:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "siete-promesas-de-bitcoin-que-quedaron-a-medio-camino-en-202",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "Siete promesas de Bitcoin que quedaron a medio camino en 2026",
+        "en": "Siete promesas de Bitcoin que quedaron a medio camino en 2026"
+      },
+      "summary": {
+        "es": "El balance de 2026 deja una lección para Bitcoin: que una herramienta funcione en pruebas dice poco sobre cómo responderá cuando falle algo. La nota Siete promesas de Bitcoin que quedaron a medio camino en 2026 se publicó primero en CriptoNoticias - Noticias…",
+        "en": "El balance de 2026 deja una lección para Bitcoin: que una herramienta funcione en pruebas dice poco sobre cómo responderá cuando falle algo. La nota Siete promesas de Bitcoin que quedaron a medio camino en 2026 se publicó primero en CriptoNoticias - Noticias…"
+      },
+      "source": {
+        "name": "CriptoNoticias",
+        "url": "https://www.criptonoticias.com/tecnologia/siete-promesas-bitcoin-quedaron-medio-camino-2026/"
+      },
+      "publishedAt": "2026-12-31T14:00:00.000Z",
+      "tags": []
+    },
+    {
+      "id": "palantir-alcanza-un-record-mientras-crece-el-contrato-maven-",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "Palantir alcanza un récord mientras crece el contrato Maven del Pentágono",
+        "en": "Palantir alcanza un récord mientras crece el contrato Maven del Pentágono"
+      },
+      "summary": {
+        "es": "Palantir registró un máximo histórico el miércoles y sus acciones acumulan un alza de 24% en diciembre. El impulso coincide con el crecimiento de Maven, el sistema de IA del Pentágono que William Blair estima podría duplicar su tasa anualizada de ingresos en…",
+        "en": "Palantir registró un máximo histórico el miércoles y sus acciones acumulan un alza de 24% en diciembre. El impulso coincide con el crecimiento de Maven, el sistema de IA del Pentágono que William Blair estima podría duplicar su tasa anualizada de ingresos en…"
+      },
+      "source": {
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/estados-unidos/palantir-alcanza-un-record-mientras-crece-el-contrato-maven-del-pentagono/"
+      },
+      "publishedAt": "2026-12-31T14:50:42.000Z",
+      "tags": []
+    },
+    {
+      "id": "pese-a-violar-la-tregua-rusia-y-ucrania-intercambian-350-pri",
+      "category": "world",
+      "importance": "high",
+      "title": {
+        "es": "Pese a violar la tregua: Rusia y Ucrania intercambian 350 prisioneros",
+        "en": "Pese a violar la tregua: Rusia y Ucrania intercambian 350 prisioneros"
+      },
+      "summary": {
+        "es": "El alto al fuego negociado por EE. UU. dio una pausa temporal a los ataques tras jornadas mortales. Mientras Moscú denuncia incumplimientos de Kiev, ambos países realizaron un canje de cientos de prisioneros.",
+        "en": "El alto al fuego negociado por EE. UU. dio una pausa temporal a los ataques tras jornadas mortales. Mientras Moscú denuncia incumplimientos de Kiev, ambos países realizaron un canje de cientos de prisioneros."
+      },
+      "source": {
+        "name": "DW Español",
+        "url": "https://www.dw.com/es/pese-a-violar-la-tregua-rusia-y-ucrania-intercambian-350-prisioneros/a-80325268?maca=spa-rss-sp-all-1122-rdf"
+      },
+      "publishedAt": "2026-12-31T12:18:00.000Z",
       "tags": []
     }
   ]
