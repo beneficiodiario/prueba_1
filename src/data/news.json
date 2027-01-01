@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T15:05:27.544Z",
+  "updatedAt": "2027-01-01T15:37:31.074Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
@@ -42,117 +42,117 @@
       "tags": []
     },
     {
-      "id": "los-fracasos-hackeos-y-escandalos-que-sacudieron-a-bitcoin-y",
+      "id": "bitcoin-en-2027-cuanto-margen-de-seguridad-le-queda-frente-a",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Los fracasos, hackeos y escándalos que sacudieron a Bitcoin y las criptomonedas en 2026",
-        "en": "Los fracasos, hackeos y escándalos que sacudieron a Bitcoin y las criptomonedas en 2026"
+        "es": "Bitcoin en 2027: cuánto margen de seguridad le queda frente a la IA y la cuántica",
+        "en": "Bitcoin en 2027: cuánto margen de seguridad le queda frente a la IA y la cuántica"
       },
       "summary": {
-        "es": "Algunos proyectos se hundieron y otros quedaron bajo investigación. Lo más inquietante fue quién terminó pagando la cuenta. La nota Los fracasos, hackeos y escándalos que sacudieron a Bitcoin y las criptomonedas en 2026 se publicó primero en CriptoNoticias -…",
-        "en": "Algunos proyectos se hundieron y otros quedaron bajo investigación. Lo más inquietante fue quién terminó pagando la cuenta. La nota Los fracasos, hackeos y escándalos que sacudieron a Bitcoin y las criptomonedas en 2026 se publicó primero en CriptoNoticias -…"
+        "es": "Un solo traslado puede reducir la exposición de miles de bitcoin. Para quien cobra a diario, el riesgo puede volver con el siguiente pago. La nota Bitcoin en 2027: cuánto margen de seguridad le queda frente a la IA y la cuántica se publicó primero en…",
+        "en": "Un solo traslado puede reducir la exposición de miles de bitcoin. Para quien cobra a diario, el riesgo puede volver con el siguiente pago. La nota Bitcoin en 2027: cuánto margen de seguridad le queda frente a la IA y la cuántica se publicó primero en…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/seguridad-bitcoin/fracasos-hackeos-escandalos-sacudieron-bitcoin-criptomonedas/"
+        "url": "https://www.criptonoticias.com/tecnologia/bitcoin-ante-2027-cuanto-margen-seguridad-le-queda/"
       },
-      "publishedAt": "2026-12-31T13:00:00.000Z",
+      "publishedAt": "2027-01-01T08:00:00.000Z",
       "tags": []
     },
     {
-      "id": "2026-puso-a-prueba-la-seguridad-el-mercado-y-la-autonomia-de",
+      "id": "hayek-ya-habia-advertido-sobre-milei",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "2026 puso a prueba la seguridad, el mercado y la autonomía de Bitcoin",
-        "en": "2026 puso a prueba la seguridad, el mercado y la autonomía de Bitcoin"
+        "es": "Hayek ya había advertido sobre Milei",
+        "en": "Hayek ya había advertido sobre Milei"
       },
       "summary": {
-        "es": "Los ataques informáticos, la presión regulatoria y los avances en IA y computación cuántica marcaron un año de desafíos para el ecosistema. La nota 2026 puso a prueba la seguridad, el mercado y la autonomía de Bitcoin se publicó primero en CriptoNoticias -…",
-        "en": "Los ataques informáticos, la presión regulatoria y los avances en IA y computación cuántica marcaron un año de desafíos para el ecosistema. La nota 2026 puso a prueba la seguridad, el mercado y la autonomía de Bitcoin se publicó primero en CriptoNoticias -…"
+        "es": "Su gobierno suma registros, vigilancia y un manual de incautación sobre Bitcoin, mientras conserva los vetos del kirchnerismo. La nota Hayek ya había advertido sobre Milei se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y criptomonedas.",
+        "en": "Su gobierno suma registros, vigilancia y un manual de incautación sobre Bitcoin, mientras conserva los vetos del kirchnerismo. La nota Hayek ya había advertido sobre Milei se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y criptomonedas."
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tutoriales-guias/2026-puso-a-prueba-seguridad-mercado-autonomia-bitcoin/"
+        "url": "https://www.criptonoticias.com/opinion/hayek-advertido-milei-bitcoin-registros/"
       },
-      "publishedAt": "2026-12-31T08:58:00.000Z",
+      "publishedAt": "2027-01-01T14:41:49.000Z",
       "tags": []
     },
     {
-      "id": "xi-destaca-que-cumbre-con-trump-y-putin-aporto-a-la-estabili",
+      "id": "varios-ataques-de-israel-matan-al-menos-a-18-gazaties-entre-",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Xi destaca que cumbre con Trump y Putin aportó a la estabilidad global",
-        "en": "Xi destaca que cumbre con Trump y Putin aportó a la estabilidad global"
+        "es": "Varios ataques de Israel matan al menos a 18 gazatíes, entre ellos siete miembros de una misma familia",
+        "en": "Varios ataques de Israel matan al menos a 18 gazatíes, entre ellos siete miembros de una misma familia"
       },
       "summary": {
-        "es": "En su discurso de fin de año, el mandatario chino destacó la cumbre trilateral de noviembre en Shenzhen. La cita despertó temores por la intención de las potencias de un reparto mundial en \"esferas de influencia\".",
-        "en": "En su discurso de fin de año, el mandatario chino destacó la cumbre trilateral de noviembre en Shenzhen. La cita despertó temores por la intención de las potencias de un reparto mundial en \"esferas de influencia\"."
+        "es": "Es el balance diario de víctimas más alto desde que Gadi Eisenkot fue nombrado primer ministro el 10 de diciembre, según fuentes palestinas",
+        "en": "Es el balance diario de víctimas más alto desde que Gadi Eisenkot fue nombrado primer ministro el 10 de diciembre, según fuentes palestinas"
       },
       "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/xi-destaca-que-cumbre-con-trump-y-putin-aportó-a-la-estabilidad-global/a-80326684?maca=spa-rss-sp-all-1122-rdf"
+        "name": "El País Mundo",
+        "url": "https://elpais.com/internacional/2027-01-01/al-menos-nueve-gazaties-entre-ellos-un-nino-mueren-en-un-bombardeo-israeli.html"
       },
-      "publishedAt": "2026-12-31T14:32:00.000Z",
+      "publishedAt": "2027-01-01T12:26:48.000Z",
       "tags": []
     },
     {
-      "id": "siete-promesas-de-bitcoin-que-quedaron-a-medio-camino-en-202",
+      "id": "bitcoin-se-sirve-en-copas-la-apuesta-de-un-emprendedor-argen",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Siete promesas de Bitcoin que quedaron a medio camino en 2026",
-        "en": "Siete promesas de Bitcoin que quedaron a medio camino en 2026"
+        "es": "Bitcoin se sirve en copas: la apuesta de un emprendedor argentino",
+        "en": "Bitcoin se sirve en copas: la apuesta de un emprendedor argentino"
       },
       "summary": {
-        "es": "El balance de 2026 deja una lección para Bitcoin: que una herramienta funcione en pruebas dice poco sobre cómo responderá cuando falle algo. La nota Siete promesas de Bitcoin que quedaron a medio camino en 2026 se publicó primero en CriptoNoticias - Noticias…",
-        "en": "El balance de 2026 deja una lección para Bitcoin: que una herramienta funcione en pruebas dice poco sobre cómo responderá cuando falle algo. La nota Siete promesas de Bitcoin que quedaron a medio camino en 2026 se publicó primero en CriptoNoticias - Noticias…"
+        "es": "En 2012, Leandro Furundarena prefirió comprar el FIFA antes que bitcoin. Hoy busca convencer a otros de las bondades del dinero digital. La nota Bitcoin se sirve en copas: la apuesta de un emprendedor argentino se publicó primero en CriptoNoticias - Noticias…",
+        "en": "En 2012, Leandro Furundarena prefirió comprar el FIFA antes que bitcoin. Hoy busca convencer a otros de las bondades del dinero digital. La nota Bitcoin se sirve en copas: la apuesta de un emprendedor argentino se publicó primero en CriptoNoticias - Noticias…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/siete-promesas-bitcoin-quedaron-medio-camino-2026/"
+        "url": "https://www.criptonoticias.com/entrevistas/bitcoin-sirve-copas-emprendedor-argentino/"
       },
-      "publishedAt": "2026-12-31T14:00:00.000Z",
+      "publishedAt": "2027-01-01T12:01:00.000Z",
       "tags": []
     },
     {
-      "id": "palantir-alcanza-un-record-mientras-crece-el-contrato-maven-",
+      "id": "openai-podria-resolver-una-apuesta-historica-de-stephen-hawk",
       "category": "stocks",
       "importance": "high",
       "title": {
-        "es": "Palantir alcanza un récord mientras crece el contrato Maven del Pentágono",
-        "en": "Palantir alcanza un récord mientras crece el contrato Maven del Pentágono"
+        "es": "OpenAI podría resolver una apuesta histórica de Stephen Hawking sobre los agujeros negros",
+        "en": "OpenAI podría resolver una apuesta histórica de Stephen Hawking sobre los agujeros negros"
       },
       "summary": {
-        "es": "Palantir registró un máximo histórico el miércoles y sus acciones acumulan un alza de 24% en diciembre. El impulso coincide con el crecimiento de Maven, el sistema de IA del Pentágono que William Blair estima podría duplicar su tasa anualizada de ingresos en…",
-        "en": "Palantir registró un máximo histórico el miércoles y sus acciones acumulan un alza de 24% en diciembre. El impulso coincide con el crecimiento de Maven, el sistema de IA del Pentágono que William Blair estima podría duplicar su tasa anualizada de ingresos en…"
+        "es": "OpenAI presentó 55 nuevos artículos matemáticos elaborados por un modelo aún no lanzado; uno podría resolver una apuesta de 1997 sobre singularidades desnudas, aunque sus resultados todavía requieren revisión independiente.",
+        "en": "OpenAI presentó 55 nuevos artículos matemáticos elaborados por un modelo aún no lanzado; uno podría resolver una apuesta de 1997 sobre singularidades desnudas, aunque sus resultados todavía requieren revisión independiente."
       },
       "source": {
         "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/estados-unidos/palantir-alcanza-un-record-mientras-crece-el-contrato-maven-del-pentagono/"
+        "url": "https://www.diariobitcoin.com/curiosidades/openai-podria-resolver-una-apuesta-historica-de-stephen-hawking-sobre-los-agujeros-negros/"
       },
-      "publishedAt": "2026-12-31T14:50:42.000Z",
+      "publishedAt": "2027-01-01T15:23:45.000Z",
       "tags": []
     },
     {
-      "id": "pese-a-violar-la-tregua-rusia-y-ucrania-intercambian-350-pri",
+      "id": "13-muertos-en-gaza-tras-ataques-israelies-en-primeras-horas-",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Pese a violar la tregua: Rusia y Ucrania intercambian 350 prisioneros",
-        "en": "Pese a violar la tregua: Rusia y Ucrania intercambian 350 prisioneros"
+        "es": "13 muertos en Gaza tras ataques israelíes en primeras horas de 2027",
+        "en": "13 muertos en Gaza tras ataques israelíes en primeras horas de 2027"
       },
       "summary": {
-        "es": "El alto al fuego negociado por EE. UU. dio una pausa temporal a los ataques tras jornadas mortales. Mientras Moscú denuncia incumplimientos de Kiev, ambos países realizaron un canje de cientos de prisioneros.",
-        "en": "El alto al fuego negociado por EE. UU. dio una pausa temporal a los ataques tras jornadas mortales. Mientras Moscú denuncia incumplimientos de Kiev, ambos países realizaron un canje de cientos de prisioneros."
+        "es": "Entre las víctimas se encuentran los siete miembros de una familia, incluidos dos niños. Hamás acusó a Israel de intensificar las operaciones militares en una “peligrosa escalada”.",
+        "en": "Entre las víctimas se encuentran los siete miembros de una familia, incluidos dos niños. Hamás acusó a Israel de intensificar las operaciones militares en una “peligrosa escalada”."
       },
       "source": {
         "name": "DW Español",
-        "url": "https://www.dw.com/es/pese-a-violar-la-tregua-rusia-y-ucrania-intercambian-350-prisioneros/a-80325268?maca=spa-rss-sp-all-1122-rdf"
+        "url": "https://www.dw.com/es/13-muertos-en-gaza-tras-ataques-israelíes-en-primeras-horas-de-2027/a-80331760?maca=spa-rss-sp-all-1122-rdf"
       },
-      "publishedAt": "2026-12-31T12:18:00.000Z",
+      "publishedAt": "2027-01-01T13:23:00.000Z",
       "tags": []
     }
   ]
