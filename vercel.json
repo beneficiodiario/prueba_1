@@ -5,6 +5,19 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "routes": [
+    {
+      "src": "/.*",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Headless|PhantomJS|Playwright/|Cypress/|Google-Agent| Claude/[0-9]).*" }],
+      "mitigate": { "action": "deny" }
+    },
+    {
+      "src": "/.*",
+      "has": [{ "type": "header", "key": "signature-agent" }],
+      "missing": [{ "type": "header", "key": "user-agent", "value": ".*(compatible|http|[Bb]ot|Google).*" }],
+      "mitigate": { "action": "deny" }
+    }
+  ],
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.beneficiodiario.com" }], "destination": "https://beneficiodiario.com/:path*", "permanent": true },
     { "source": "/app", "destination": "https://app.beneficiodiario.com/", "permanent": false },

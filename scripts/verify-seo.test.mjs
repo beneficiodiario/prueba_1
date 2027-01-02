@@ -73,7 +73,7 @@ test('La 404 tiene contenido útil, noindex y no canonical hacia la portada', ()
   const config = JSON.parse(readFileSync('vercel.json'))
   assert.equal(config.cleanUrls, true)
   assert.equal(config.trailingSlash, false)
-  assert.ok(!config.rewrites && !config.routes, 'Un catch-all convertiría las rutas inexistentes en soft 404')
+  assert.ok(!config.rewrites && config.routes.every(rule => rule.mitigate?.action === 'deny' && !rule.dest), 'Un catch-all convertiría las rutas inexistentes en soft 404')
 })
 
 test('Los enlaces internos apuntan a páginas, archivos y anclas realmente existentes', () => {
@@ -248,4 +248,40 @@ test('La portada declara los proyectos abiertos y cada uno lleva a su tarjeta', 
     assert.deepEqual(list.itemListElement.map(item => item.name).sort(), ['Onchain.cc', 'RISEx', 'TxFlow', 'VOID Network'])
     for (const item of list.itemListElement) assert.ok(html.includes(`id="${new URL(item.url).hash.slice(1)}"`), item.url)
   }
+})
+
+test('Los navegadores automatizados reciben 403 y los rastreadores y las personas entran', () => {
+  const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
+  const matches = ({ key, value }, headers) => headers[key] !== undefined && (!value || new RegExp(`^${value}$`).test(headers[key]))
+  const rules = JSON.parse(readFileSync('vercel.json')).routes
+  const denied = headers => rules.some(({ has = [], missing = [], mitigate }) => mitigate.action === 'deny' &&
+    has.every(rule => matches(rule, headers)) && !missing.some(rule => matches(rule, headers)))
+
+  for (const headers of [
+    { 'user-agent': chrome.replace('Chrome/', 'HeadlessChrome/') },
+    { 'user-agent': chrome.replace('Chrome/', 'Claude/20.3155.1 Chrome/') },
+    { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent) Chrome/159.0.0.0 Safari/537.36' },
+    { 'user-agent': chrome, 'signature-agent': '"https://chatgpt.com"' },
+  ]) assert.ok(denied(headers), JSON.stringify(headers))
+
+  const openai = name => `Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ${name}; +https://openai.com/bot`
+  for (const headers of [
+    { 'user-agent': chrome },
+    { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' },
+    { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0' },
+    { 'user-agent': 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' },
+    { 'user-agent': 'Mediapartners-Google' },
+    { 'user-agent': 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)' },
+    { 'user-agent': 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)' },
+    { 'user-agent': openai('GPTBot/1.4') },
+    { 'user-agent': openai('ChatGPT-User/1.0'), 'signature-agent': '"https://chatgpt.com"' },
+    { 'user-agent': 'TelegramBot (like TwitterBot)' },
+    { 'user-agent': 'node' },
+    {},
+  ]) assert.ok(!denied(headers), JSON.stringify(headers))
+
+  // Apache lleva las mismas expresiones y el corte por navigator.webdriver va antes que cualquier otro script.
+  const apache = readFileSync('public/.htaccess', 'utf8')
+  for (const { value } of rules.flatMap(({ has, missing = [] }) => [...has, ...missing]).filter(rule => rule.value)) assert.ok(apache.includes(value.slice(2, -2)), value)
+  for (const [path, html] of htmlByPath) assert.ok(html.slice(html.indexOf('<script'), html.indexOf('</script>')).includes('navigator.webdriver'), path)
 })

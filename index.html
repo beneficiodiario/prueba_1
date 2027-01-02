@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
+    <!-- Navegadores automatizados (Playwright, Puppeteer, Selenium…) que ocultan su user agent
+         y esquivan el 403 del servidor (vercel.json). Va lo primero para cortar la carga.
+         Los rastreadores declarados pasan, y en local no actúa para poder probar la web. -->
+    <script>
+      if (navigator.webdriver && /(^|\.)beneficiodiario\.com$/.test(location.hostname) &&
+          !/compatible|http|bot|google/i.test(navigator.userAgent)) {
+        window.stop();
+        document.documentElement.innerHTML = '<body><p>403 · Acceso no permitido a navegadores automatizados.</p><p lang="en">Automated browsers are not allowed.</p></body>';
+      }
+    </script>
+
     <!-- Metadatos base. El build genera los específicos de cada URL. -->
     <!-- Debe coincidir con PAGES.home.es de src/data/seo.js: es lo que ve
          el buscador antes de que arranque React. -->

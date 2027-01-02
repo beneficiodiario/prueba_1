@@ -14,6 +14,15 @@ AddDefaultCharset UTF-8
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # 0) Navegadores automatizados y agentes de IA que manejan un navegador: 403.
+  #    Mismas reglas que "routes" en vercel.json; los rastreadores de robots.txt pasan.
+  RewriteCond %{HTTP_USER_AGENT} "(Headless|PhantomJS|Playwright/|Cypress/|Google-Agent| Claude/[0-9])"
+  RewriteRule ^ - [F,L]
+  # Agente que firma sus peticiones (Web Bot Auth) con el user agent de un navegador corriente.
+  RewriteCond %{HTTP:Signature-Agent} .
+  RewriteCond %{HTTP_USER_AGENT} "!(compatible|http|[Bb]ot|Google)"
+  RewriteRule ^ - [F,L]
+
   # 1) Host canónico (sin www) + HTTPS en un solo salto.
   #    www.beneficiodiario.com/x  ->  https://beneficiodiario.com/x
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]

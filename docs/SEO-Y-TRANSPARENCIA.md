@@ -42,6 +42,15 @@ Los archivos llms son una ayuda de navegación; no garantizan que los motores lo
 
 En información financiera son especialmente importantes la exactitud, la autoría y las evidencias. Las guías cubren conceptos diferentes; no son variantes repetidas de palabras clave. [Google: contenido útil y fiable](https://developers.google.com/search/docs/fundamentals/creating-helpful-content).
 
+## Navegadores automatizados
+
+Desde el 27 de diciembre de 2026 no se admiten navegadores automatizados ni agentes de IA que manejan un navegador. Los rastreadores de buscadores y asistentes que lista `robots.txt` siguen entrando.
+
+- **Servidor** (`routes` en `vercel.json`, y lo mismo en `.htaccess`): 403 por user agent (Headless, Playwright, Cypress, Google-Agent, navegador de Claude de escritorio) y por la cabecera `Signature-Agent` cuando el user agent es el de un navegador corriente, como hace [ChatGPT](https://developers.openai.com/commerce/agent-access).
+- **Navegador** (primer script de `index.html`): si `navigator.webdriver` es verdadero, corta la carga y vacía la página. Cubre a quien falsea el user agent; el HTML ya ha viajado, así que no protege frente a quien lo lee sin ejecutar JavaScript.
+
+No se detecta a un agente que usa el navegador normal del usuario (extensiones, navegadores con IA integrada) ni a quien oculta todas las señales. Las comprobaciones automáticas de la web publicada también reciben el bloqueo: hay que hacerlas en local.
+
 ## Tras desplegar
 
 1. Confirmar en Vercel que este repositorio y `main` alimentan el proyecto y conectar `beneficiodiario.com`. Asociar también `www` si se quiere que funcione su redirección.
