@@ -1,158 +1,158 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T15:37:31.074Z",
+  "updatedAt": "2027-01-02T14:16:11.789Z",
   "note": "Este archivo se regenera a diario desde scripts/update-news.mjs vía GitHub Actions. No editar a mano salvo para corregir contenido.",
   "items": [
     {
-      "id": "ya-es-oficial-la-nsa-desvela-que-cifrados-de-internet-son-lo",
+      "id": "anthropic-lleva-mas-de-dos-anos-enviando-el-titulo-de-tus-ch",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "Ya es oficial: la NSA desvela qué cifrados de internet \"son los más vulnerables y deben mitigarse de inmediato",
-        "en": "Ya es oficial: la NSA desvela qué cifrados de internet \"son los más vulnerables y deben mitigarse de inmediato"
+        "es": "Anthropic lleva más de dos años enviando el título de tus chats con Claude y hasta la ubicación del móvil a una empresa antifraude",
+        "en": "Anthropic lleva más de dos años enviando el título de tus chats con Claude y hasta la ubicación del móvil a una empresa antifraude"
       },
       "summary": {
-        "es": "La NSA ha vuelto a hablar sobre la migración a la criptografía poscuántica y ha insistido en pisar en acelerador. El comunicado, firmado tanto por la Agencia de Seguridad Nacional estadounidense como por la CISA, el NIST y las oficinas del Director de…",
-        "en": "La NSA ha vuelto a hablar sobre la migración a la criptografía poscuántica y ha insistido en pisar en acelerador. El comunicado, firmado tanto por la Agencia de Seguridad Nacional estadounidense como por la CISA, el NIST y las oficinas del Director de…"
+        "es": "Puede que Sift no te suene de nada, pero es uno de los actores principales de esta historia que ha dejado en muy mal lugar a uno de los laboratorios de IA más punteros del mundo, y también uno de los que más se jacta de proteger la seguridad: Anthropic. Sift…",
+        "en": "Puede que Sift no te suene de nada, pero es uno de los actores principales de esta historia que ha dejado en muy mal lugar a uno de los laboratorios de IA más punteros del mundo, y también uno de los que más se jacta de proteger la seguridad: Anthropic. Sift…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/seguridad/nsa-vuelve-a-carga-migracion-poscuantica-estos-algoritmos-que-quiere-jubilar-cuanto-antes"
+        "url": "https://www.xataka.com/robotica-e-ia/durante-dos-anos-anthropic-envio-titulos-chats-claude-a-empresa-deteccion-fraude"
       },
-      "publishedAt": "2026-12-31T06:49:00.000Z",
+      "publishedAt": "2027-01-02T08:26:00.000Z",
       "tags": []
     },
     {
-      "id": "spacex-entreno-a-grok-con-respuestas-de-claude-hasta-que-le-",
+      "id": "facebook-me-devolvio-a-mis-amigos-del-instituto-y-acabe-inte",
       "category": "ai",
       "importance": "high",
       "title": {
-        "es": "SpaceX entrenó a Grok con respuestas de Claude hasta que le pillaron. Elon Musk responde: \"No nos cortaron ellos, los corté yo\"",
-        "en": "SpaceX entrenó a Grok con respuestas de Claude hasta que le pillaron. Elon Musk responde: \"No nos cortaron ellos, los corté yo\""
+        "es": "Facebook me devolvió a mis amigos del instituto y acabé intentando usarla lo menos posible. Con Claude me está pasando lo mismo",
+        "en": "Facebook me devolvió a mis amigos del instituto y acabé intentando usarla lo menos posible. Con Claude me está pasando lo mismo"
       },
       "summary": {
-        "es": "El equipo de ingeniería de SpaceX usó de tapadillo los modelos de Anthropic para entrenar a Grok, según The New York Times. Esta práctica de usar a Claude como profesor se prolongó durante más de un año y en ese periodo se apañaron para sortear los sucesivos…",
-        "en": "El equipo de ingeniería de SpaceX usó de tapadillo los modelos de Anthropic para entrenar a Grok, según The New York Times. Esta práctica de usar a Claude como profesor se prolongó durante más de un año y en ese periodo se apañaron para sortear los sucesivos…"
+        "es": "Hay empresas que se ganan una reputación en sus comienzos y, con el paso de los años, terminan despertando opiniones contrarias a las del inicio. Porque no cumplieron las expectativas, terminaron abandonando a los usuarios o explotando en exceso su…",
+        "en": "Hay empresas que se ganan una reputación en sus comienzos y, con el paso de los años, terminan despertando opiniones contrarias a las del inicio. Porque no cumplieron las expectativas, terminaron abandonando a los usuarios o explotando en exceso su…"
       },
       "source": {
         "name": "Xataka",
-        "url": "https://www.xataka.com/robotica-e-ia/spacex-entreno-a-grok-respuestas-claude-que-le-pillaron-elon-musk-responde-no-nos-cortaron-ellos-corte-yo"
+        "url": "https://www.xataka.com/opinion/facebook-paso-ser-red-social-querida-a-empresas-odiadas-anthropic-esta-siguiendo-sus-pasos"
       },
-      "publishedAt": "2026-12-31T08:29:00.000Z",
+      "publishedAt": "2026-12-29T14:30:00.000Z",
       "tags": []
     },
     {
-      "id": "bitcoin-en-2027-cuanto-margen-de-seguridad-le-queda-frente-a",
+      "id": "corea-del-sur-pone-fecha-a-la-transicion-postcuantica-de-sus",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Bitcoin en 2027: cuánto margen de seguridad le queda frente a la IA y la cuántica",
-        "en": "Bitcoin en 2027: cuánto margen de seguridad le queda frente a la IA y la cuántica"
+        "es": "Corea del Sur pone fecha a la transición postcuántica de sus exchanges",
+        "en": "Corea del Sur pone fecha a la transición postcuántica de sus exchanges"
       },
       "summary": {
-        "es": "Un solo traslado puede reducir la exposición de miles de bitcoin. Para quien cobra a diario, el riesgo puede volver con el siguiente pago. La nota Bitcoin en 2027: cuánto margen de seguridad le queda frente a la IA y la cuántica se publicó primero en…",
-        "en": "Un solo traslado puede reducir la exposición de miles de bitcoin. Para quien cobra a diario, el riesgo puede volver con el siguiente pago. La nota Bitcoin en 2027: cuánto margen de seguridad le queda frente a la IA y la cuántica se publicó primero en…"
+        "es": "La transición también alcanzará a los bancos y otros servicios financieros, en un intento por evitar que la amenaza comprometa todo el sistema. La nota Corea del Sur pone fecha a la transición postcuántica de sus exchanges se publicó primero en…",
+        "en": "La transición también alcanzará a los bancos y otros servicios financieros, en un intento por evitar que la amenaza comprometa todo el sistema. La nota Corea del Sur pone fecha a la transición postcuántica de sus exchanges se publicó primero en…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/tecnologia/bitcoin-ante-2027-cuanto-margen-seguridad-le-queda/"
+        "url": "https://www.criptonoticias.com/tecnologia/corea-sur-pone-fecha-a-transicion-postcuantica-sus/"
       },
-      "publishedAt": "2027-01-01T08:00:00.000Z",
+      "publishedAt": "2027-01-02T13:24:54.000Z",
       "tags": []
     },
     {
-      "id": "hayek-ya-habia-advertido-sobre-milei",
+      "id": "la-dificultad-de-mineria-de-bitcoin-registra-su-primera-caid",
       "category": "crypto",
       "importance": "high",
       "title": {
-        "es": "Hayek ya había advertido sobre Milei",
-        "en": "Hayek ya había advertido sobre Milei"
+        "es": "La dificultad de minería de Bitcoin registra su primera caída anual de la historia",
+        "en": "La dificultad de minería de Bitcoin registra su primera caída anual de la historia"
       },
       "summary": {
-        "es": "Su gobierno suma registros, vigilancia y un manual de incautación sobre Bitcoin, mientras conserva los vetos del kirchnerismo. La nota Hayek ya había advertido sobre Milei se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y criptomonedas.",
-        "en": "Su gobierno suma registros, vigilancia y un manual de incautación sobre Bitcoin, mientras conserva los vetos del kirchnerismo. La nota Hayek ya había advertido sobre Milei se publicó primero en CriptoNoticias - Noticias de Bitcoin, Ethereum y criptomonedas."
+        "es": "Hasta finales de octubre, la dificultad aún superaba el nivel con el que comenzó 2026. Tres recortes en los últimos dos meses cambiaron el balance. La nota La dificultad de minería de Bitcoin registra su primera caída anual de la historia se publicó primero…",
+        "en": "Hasta finales de octubre, la dificultad aún superaba el nivel con el que comenzó 2026. Tres recortes en los últimos dos meses cambiaron el balance. La nota La dificultad de minería de Bitcoin registra su primera caída anual de la historia se publicó primero…"
       },
       "source": {
         "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/opinion/hayek-advertido-milei-bitcoin-registros/"
+        "url": "https://www.criptonoticias.com/mineria/dificultad-mineria-bitcoin-registra-su-primera-caida-anual/"
       },
-      "publishedAt": "2027-01-01T14:41:49.000Z",
+      "publishedAt": "2027-01-02T13:55:53.000Z",
       "tags": []
     },
     {
-      "id": "varios-ataques-de-israel-matan-al-menos-a-18-gazaties-entre-",
+      "id": "trump-incendia-oriente-proximo-con-su-nueva-ofensiva-contra-",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "Varios ataques de Israel matan al menos a 18 gazatíes, entre ellos siete miembros de una misma familia",
-        "en": "Varios ataques de Israel matan al menos a 18 gazatíes, entre ellos siete miembros de una misma familia"
+        "es": "Trump incendia Oriente Próximo con su nueva ofensiva contra Irán",
+        "en": "Trump incendia Oriente Próximo con su nueva ofensiva contra Irán"
       },
       "summary": {
-        "es": "Es el balance diario de víctimas más alto desde que Gadi Eisenkot fue nombrado primer ministro el 10 de diciembre, según fuentes palestinas",
-        "en": "Es el balance diario de víctimas más alto desde que Gadi Eisenkot fue nombrado primer ministro el 10 de diciembre, según fuentes palestinas"
+        "es": "Israel y Estados Unidos lanzan bombardeos masivos contra cientos de objetivos. Teherán responde con una oleada de ataques con misiles contra países vecinos. El nuevo Congreso de mayoría demócrata toma posesión el domingo",
+        "en": "Israel y Estados Unidos lanzan bombardeos masivos contra cientos de objetivos. Teherán responde con una oleada de ataques con misiles contra países vecinos. El nuevo Congreso de mayoría demócrata toma posesión el domingo"
       },
       "source": {
         "name": "El País Mundo",
-        "url": "https://elpais.com/internacional/2027-01-01/al-menos-nueve-gazaties-entre-ellos-un-nino-mueren-en-un-bombardeo-israeli.html"
+        "url": "https://elpais.com/us/2027-01-02/trump-incendia-oriente-proximo-con-su-nueva-ofensiva-contra-iran.html"
       },
-      "publishedAt": "2027-01-01T12:26:48.000Z",
+      "publishedAt": "2027-01-02T13:54:46.000Z",
       "tags": []
     },
     {
-      "id": "bitcoin-se-sirve-en-copas-la-apuesta-de-un-emprendedor-argen",
-      "category": "crypto",
-      "importance": "high",
-      "title": {
-        "es": "Bitcoin se sirve en copas: la apuesta de un emprendedor argentino",
-        "en": "Bitcoin se sirve en copas: la apuesta de un emprendedor argentino"
-      },
-      "summary": {
-        "es": "En 2012, Leandro Furundarena prefirió comprar el FIFA antes que bitcoin. Hoy busca convencer a otros de las bondades del dinero digital. La nota Bitcoin se sirve en copas: la apuesta de un emprendedor argentino se publicó primero en CriptoNoticias - Noticias…",
-        "en": "En 2012, Leandro Furundarena prefirió comprar el FIFA antes que bitcoin. Hoy busca convencer a otros de las bondades del dinero digital. La nota Bitcoin se sirve en copas: la apuesta de un emprendedor argentino se publicó primero en CriptoNoticias - Noticias…"
-      },
-      "source": {
-        "name": "CriptoNoticias",
-        "url": "https://www.criptonoticias.com/entrevistas/bitcoin-sirve-copas-emprendedor-argentino/"
-      },
-      "publishedAt": "2027-01-01T12:01:00.000Z",
-      "tags": []
-    },
-    {
-      "id": "openai-podria-resolver-una-apuesta-historica-de-stephen-hawk",
-      "category": "stocks",
-      "importance": "high",
-      "title": {
-        "es": "OpenAI podría resolver una apuesta histórica de Stephen Hawking sobre los agujeros negros",
-        "en": "OpenAI podría resolver una apuesta histórica de Stephen Hawking sobre los agujeros negros"
-      },
-      "summary": {
-        "es": "OpenAI presentó 55 nuevos artículos matemáticos elaborados por un modelo aún no lanzado; uno podría resolver una apuesta de 1997 sobre singularidades desnudas, aunque sus resultados todavía requieren revisión independiente.",
-        "en": "OpenAI presentó 55 nuevos artículos matemáticos elaborados por un modelo aún no lanzado; uno podría resolver una apuesta de 1997 sobre singularidades desnudas, aunque sus resultados todavía requieren revisión independiente."
-      },
-      "source": {
-        "name": "DiarioBitcoin",
-        "url": "https://www.diariobitcoin.com/curiosidades/openai-podria-resolver-una-apuesta-historica-de-stephen-hawking-sobre-los-agujeros-negros/"
-      },
-      "publishedAt": "2027-01-01T15:23:45.000Z",
-      "tags": []
-    },
-    {
-      "id": "13-muertos-en-gaza-tras-ataques-israelies-en-primeras-horas-",
+      "id": "decenas-de-muertos-y-heridos-en-los-paises-de-la-region-atra",
       "category": "world",
       "importance": "high",
       "title": {
-        "es": "13 muertos en Gaza tras ataques israelíes en primeras horas de 2027",
-        "en": "13 muertos en Gaza tras ataques israelíes en primeras horas de 2027"
+        "es": "Decenas de muertos y heridos en los países de la región atrapados por el intercambio de misiles entre Estados Unidos, Israel e Irán",
+        "en": "Decenas de muertos y heridos en los países de la región atrapados por el intercambio de misiles entre Estados Unidos, Israel e Irán"
       },
       "summary": {
-        "es": "Entre las víctimas se encuentran los siete miembros de una familia, incluidos dos niños. Hamás acusó a Israel de intensificar las operaciones militares en una “peligrosa escalada”.",
-        "en": "Entre las víctimas se encuentran los siete miembros de una familia, incluidos dos niños. Hamás acusó a Israel de intensificar las operaciones militares en una “peligrosa escalada”."
+        "es": "La peor parte se la ha llevado Irak, donde aliados de ambos bandos han sido atacados y han fallecido al menos 42 milicianos chiíes, soldados del Ejército regular y civiles",
+        "en": "La peor parte se la ha llevado Irak, donde aliados de ambos bandos han sido atacados y han fallecido al menos 42 milicianos chiíes, soldados del Ejército regular y civiles"
       },
       "source": {
-        "name": "DW Español",
-        "url": "https://www.dw.com/es/13-muertos-en-gaza-tras-ataques-israelíes-en-primeras-horas-de-2027/a-80331760?maca=spa-rss-sp-all-1122-rdf"
+        "name": "El País Mundo",
+        "url": "https://elpais.com/internacional/2027-01-02/decenas-de-muertos-y-heridos-en-los-paises-de-la-region-atrapados-por-el-intercambio-de-misiles-entre-estados-unidos-israel-e-iran.html"
       },
-      "publishedAt": "2027-01-01T13:23:00.000Z",
+      "publishedAt": "2027-01-02T13:51:33.000Z",
+      "tags": []
+    },
+    {
+      "id": "la-venta-de-etf-spot-de-bitcoin-cae-un-75-se-avecina-un-resp",
+      "category": "crypto",
+      "importance": "high",
+      "title": {
+        "es": "La venta de ETF spot de Bitcoin cae un 75%. ¿Se avecina un respiro?",
+        "en": "La venta de ETF spot de Bitcoin cae un 75%. ¿Se avecina un respiro?"
+      },
+      "summary": {
+        "es": "El apetito de Wall Street por vender Bitcoin parece estar disminuyendo. Después de retirar un récord de 6.200 millones de dólares de los ETF spot de Bitcoin de Estados Unidos en noviembre, los inversores terminaron 2026 volviendo a poner dinero en estos…",
+        "en": "El apetito de Wall Street por vender Bitcoin parece estar disminuyendo. Después de retirar un récord de 6.200 millones de dólares de los ETF spot de Bitcoin de Estados Unidos en noviembre, los inversores terminaron 2026 volviendo a poner dinero en estos…"
+      },
+      "source": {
+        "name": "BeInCrypto ES",
+        "url": "https://es.beincrypto.com/salidas-de-etf-de-bitcoin-caen-resistencia-en-85000/"
+      },
+      "publishedAt": "2027-01-02T13:23:19.000Z",
+      "tags": []
+    },
+    {
+      "id": "geely-completa-una-red-de-72-satelites-para-conectar-vehicul",
+      "category": "stocks",
+      "importance": "high",
+      "title": {
+        "es": "Geely completa una red de 72 satélites para conectar vehículos y maquinaria",
+        "en": "Geely completa una red de 72 satélites para conectar vehículos y maquinaria"
+      },
+      "summary": {
+        "es": "Geely completó una constelación de 72 satélites que permite enviar mensajes breves desde vehículos y maquinaria fuera de la cobertura móvil. La empresa ya conecta modelos propios y excavadoras, mientras prepara nuevas fases y explora mercados de América…",
+        "en": "Geely completó una constelación de 72 satélites que permite enviar mensajes breves desde vehículos y maquinaria fuera de la cobertura móvil. La empresa ya conecta modelos propios y excavadoras, mientras prepara nuevas fases y explora mercados de América…"
+      },
+      "source": {
+        "name": "DiarioBitcoin",
+        "url": "https://www.diariobitcoin.com/china/geely-completa-una-red-de-72-satelites-para-conectar-vehiculos-y-maquinaria/"
+      },
+      "publishedAt": "2027-01-02T13:13:22.000Z",
       "tags": []
     }
   ]
